@@ -42,6 +42,7 @@
     why = why || RQ.ss.get("rumiq-login-why") || "";
     // the auth server did not answer: say so, and do not offer a form that cannot work
     const down = RQ.auth.mode === "down";
+    const whyText = WHY[why] || (RQ.ss && RQ.ss.get("rumiq-room-gate") ? "När du har loggat in kommer du tillbaka till ditt rum, med allt du hade valt." : "");
     const arch = (id, alt) => `<span class="lg-arch"><img src="assets/img/rum/${id}-600.webp" srcset="assets/img/rum/${id}-600.webp 600w, assets/img/rum/${id}-900.webp 900w" sizes="(max-width: 900px) 30vw, 14rem" alt="${alt}" loading="lazy" decoding="async"></span>`;
     return {
       title: (signup ? "Skapa konto" : "Logga in") + " · RumIQ",
@@ -51,7 +52,7 @@
               <span class="eyebrow">Mitt hem</span>
               <h1 class="lg-h" id="lgH">Ditt hem, sparat. <em>Alltid med dig.</em></h1>
               <p class="lead">Logga in så sparar vi dina rum, bilder och favoriter, lär oss din stil och visar det som passar just ditt hem. På mobilen och på datorn.</p>
-              ${WHY[why] ? `<p class="lg-why" role="status">${WHY[why]}</p>` : ""}
+              ${whyText ? `<p class="lg-why" role="status">${whyText}</p>` : ""}
               ${down ? `<div class="auth-down" role="status"><h2 class="h3">Inloggningen går inte att nå just nu</h2><p>Det beror inte på dig. Försök igen om en stund. Du kan handla som gäst under tiden, och det du har sparat i den här webbläsaren ligger kvar.</p><div class="ctrl-row"><button class="btn" type="button" id="authRetry">Försök igen</button><a class="btn ghost" href="#butik">Till butiken</a></div></div>` : ""}
               <div id="authMain"${down ? " hidden" : ""}>
                 ${demoNote()}

@@ -8,8 +8,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 class S(socketserver.ThreadingTCPServer): daemon_threads = True
 srv = S(("127.0.0.1", 0), functools.partial(H, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
 B = f"http://127.0.0.1:{srv.server_address[1]}/"
-cfg = open(ROOT + "/assets/js/config.js").read().replace('firebase: { apiKey: "", authDomain: "", projectId: "", appId: "", databaseURL: "", apple: false }',
-      'firebase: { apiKey: "AIzaFAKE", authDomain: "rumiq-test.firebaseapp.com", projectId: "rumiq-test", appId: "1:1:web:1", databaseURL: "https://rumiq-test.firebasedatabase.app", apple: true }')
+cfg = re.sub(r'firebase: \{[^}]*\}', lambda m: 'firebase: { apiKey: "AIzaFAKE", authDomain: "rumiq-test.firebaseapp.com", projectId: "rumiq-test", appId: "1:1:web:1", databaseURL: "https://rumiq-test.firebasedatabase.app", apple: true }', open(ROOT + "/assets/js/config.js").read(), count=1)
 assert "AIzaFAKE" in cfg
 def serve(route):
     u = route.request.url
