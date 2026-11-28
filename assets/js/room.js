@@ -665,7 +665,7 @@
     mode("gate"); fail("");
     const sso = $(".sheet-sso", sheet); sso.hidden = true; sso.innerHTML = "";
     // Google, Apple and Microsoft in one tap, once the sign-in server has said which are switched on
-    if (RQ.auth) RQ.auth.start().then(() => { if (sheet.dataset.mode !== "gate" || RQ.auth.mode !== "supabase" || !RQ.auth.socials.length) return; sso.innerHTML = RQ.socialButtons("Fortsätt"); sso.hidden = false; }, () => {});
+    if (RQ.auth) RQ.auth.start().then(() => { if (sheet.dataset.mode !== "gate" || (RQ.auth.mode !== "supabase" && RQ.auth.mode !== "firebase") || !RQ.auth.socials.length) return; sso.innerHTML = RQ.socialButtons("Fortsätt"); sso.hidden = false; }, () => {});
     setTimeout(() => $("#roomSheetTitle", sheet).focus({ preventScroll: true }), 60); // the new title is read out; Logga in is the next stop
   };
   /* the moment you leave to sign in: the step, what you were about to put in the room, the room type and the photo */

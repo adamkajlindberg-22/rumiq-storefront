@@ -2,6 +2,10 @@
    "demo": everything stays in this browser, no email is sent, no provider is contacted. Only when
            config.js says provider "demo", or on a developer's own machine (localhost) when the auth
            server cannot be reached.
+   "firebase": real accounts through Firebase Authentication, as on Skål & Co (founder 28 nov): Google in a pop-up
+               (a redirect where pop-ups are blocked), Apple when switched on, e-mail with a password. What is saved
+               follows the account in Firebase's Realtime Database, one record per customer: rumiq/{uid}.
+               Used as soon as config.js has the Firebase web config; until then Supabase (below) as before.
    "supabase": real accounts through Supabase Auth (Google, Apple, Microsoft, Facebook, email code).
    "pending": configured for Supabase, not asked yet (the server is only contacted when it is needed).
    "down": configured for Supabase but the auth server did not answer. Nobody is signed in with a
@@ -11,7 +15,9 @@
   const RQ = window.RQ, S = RQ.shop;
   const CFG = (window.RQ_CONFIG && window.RQ_CONFIG.auth) || { provider: "demo", social: ["google", "apple"] };
   const NAMES = { google: "Google", apple: "Apple", azure: "Microsoft", facebook: "Facebook" };
-  let sb = null, pendingCode = null;
+  let sb = null, pendingCode = null, fb = null;
+  const FB = CFG.firebase || {}, FB_VER = "10.14.1";
+  const FB_ON = !!(FB.apiKey && FB.authDomain && FB.projectId); /* the web config from the Firebase console: public values, no secret */
 
   const loadSupabase = () => new Promise((ok, bad) => {
     if (window.supabase) return ok(window.supabase);
@@ -33,6 +39,11 @@
     userId = user.id;
     const { data, error } = await sb.from("profiles").select("full_name, phone, address, marketing, saved").eq("id", user.id).maybeSingle();
     if (error) return console.warn(error);
+    mergeIn(data);
+    pushProfile(true);
+  }
+  /* what the account holds, merged into this browser: lists are joined, the newer room set and the richer taste win */
+  function mergeIn(data) {
     syncing = true;
     try {
       const c = S.customer() || {};
@@ -50,35 +61,59 @@
       });
       S._wish = readLocal("rumiq-wish") || [];
     } finally { syncing = false; }
+  }
+  const savedNow = () => { const saved = {}; Object.entries(SAVED_KEYS).forEach(([k, lk]) => { const v = readLocal(lk); if (v != null) saved[k] = k === "orders" ? v.slice(0, 50) : v; }); return saved; };
+  /* Firebase: one record per customer, rumiq/{uid}, holding the same as Supabase's profile row (as JSON, like Skål & Co) */
+  const fbRef = (uid) => fb && fb.db ? fb.dbm.ref(fb.db, "rumiq/" + uid) : null;
+  async function fbPull(uid) {
+    const r = fbRef(uid); if (!r) return;
+    try { const s = await fb.dbm.get(r); const v = s.exists() ? s.val() : null; const d = v && v.json ? JSON.parse(v.json) : null; if (d) mergeIn(d); }
+    catch (e) { console.warn("RumIQ: Mitt hem kunde inte hämtas från kontot.", e && e.message); }
     pushProfile(true);
   }
+  async function fbPush() {
+    const c = S.customer(), r = userId && fbRef(userId); if (!c || !r) return;
+    const d = { full_name: c.name || null, phone: c.phone || null, address: c.address || {}, marketing: !!c.marketing, locale: (readLocal("rumiq-lang") || "sv"), saved: savedNow() };
+    try { await fb.dbm.set(r, { json: JSON.stringify(d), ts: Date.now() }); } catch (e) { console.warn(e && e.message); }
+  }
   function pushProfile(now) {
-    if (A.mode !== "supabase" || !sb || !userId || syncing) return Promise.resolve();
+    if (!((A.mode === "supabase" && sb) || (A.mode === "firebase" && fb)) || !userId || syncing) return Promise.resolve();
     clearTimeout(pushTimer);
     if (now) return doPush();
     pushTimer = setTimeout(doPush, 1200);
     return Promise.resolve();
   }
   async function doPush() {
+    if (A.mode === "firebase") return fbPush();
     {
       const c = S.customer(); if (!c) return;
       const address = c.address || {};
-      const saved = {}; Object.entries(SAVED_KEYS).forEach(([k, lk]) => { const v = readLocal(lk); if (v != null) saved[k] = k === "orders" ? v.slice(0, 50) : v; });
+      const saved = savedNow();
       const { error } = await sb.from("profiles").upsert({ id: userId, full_name: c.name || null, phone: c.phone || null, address, marketing: !!c.marketing, locale: (readLocal("rumiq-lang") || "sv"), saved });
       if (error) console.warn(error);
     }
   }
 
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, bad) => setTimeout(() => bad(new Error("timeout")), ms))]);
-  const CONFIGURED = CFG.provider === "supabase" && !!CFG.supabaseUrl && !!CFG.supabaseAnonKey;
+  const USE_FB = FB_ON && CFG.provider !== "supabase", SB_ON = !!CFG.supabaseUrl && !!CFG.supabaseAnonKey && (CFG.provider === "supabase" || CFG.provider === "firebase");
+  const CONFIGURED = USE_FB || SB_ON; /* provider "firebase" without its web config yet: Supabase as before */
   const LOCAL = location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const DOWN = "Inloggningen går inte att nå just nu. Försök igen om en stund.";
   // every sign-in call waits for the auth server's answer first, and refuses when there is none
-  const need = async () => { await A.start(); if (A.mode !== "supabase" && A.mode !== "demo") throw new Error(DOWN); return A.mode; };
+  const need = async () => { await A.start(); if (A.mode !== "supabase" && A.mode !== "demo" && A.mode !== "firebase") throw new Error(DOWN); return A.mode; };
+  const FB_ERR = { "auth/invalid-credential": "Fel e-post eller lösenord.", "auth/wrong-password": "Fel e-post eller lösenord.", "auth/user-not-found": "Det finns inget konto med den e-posten.", "auth/email-already-in-use": "Det finns redan ett konto med den e-posten. Logga in i stället.", "auth/weak-password": "Lösenordet behöver minst 6 tecken.", "auth/invalid-email": "E-postadressen ser inte rätt ut.", "auth/popup-closed-by-user": "Inloggningen avbröts.", "auth/cancelled-popup-request": "Inloggningen avbröts.", "auth/too-many-requests": "För många försök. Vänta en stund och prova igen.", "auth/network-request-failed": "Ingen kontakt. Kontrollera uppkopplingen.", "auth/requires-recent-login": "Logga in igen först, sedan kan du radera kontot.", "auth/unauthorized-domain": "Inloggningen är inte påslagen för den här adressen än." };
+  const fbErr = (e) => new Error(FB_ERR[e && e.code] || "Något gick fel. Prova igen.");
+  const provOf = (u) => { const p = (u && u.providerData && u.providerData[0] && u.providerData[0].providerId) || "password"; return p === "google.com" ? "google" : p === "apple.com" ? "apple" : "email"; };
+  /* a Firebase user signed in (or out): the shop's customer follows, and Mitt hem comes from the account */
+  async function fbUser(u) {
+    if (u) { if (userId === u.uid && S.customer()) return; userId = u.uid; S.signIn(u.email || "", u.displayName || "", provOf(u)); await fbPull(u.uid); }
+    else { userId = null; if (S.customer() && S.customer().provider !== "demo-local") S.signOut(); }
+  }
 
   const A = (RQ.auth = {
     configured: CONFIGURED,
-    mode: CONFIGURED ? "pending" : "demo", // "supabase" once the auth server answers, "down" when it does not
+    mode: CONFIGURED ? "pending" : "demo", // "supabase" or "firebase" once it answers, "down" when it does not
+    usesPassword: () => A.mode === "firebase", /* e-mail with a password (Firebase) or a six-digit code (Supabase, the demo) */
     downText: DOWN,
     live: {},                // social providers switched on in Supabase
     socials: (CFG.social || ["google", "apple"]).filter((p) => NAMES[p]),
@@ -86,7 +121,7 @@
     redirect: () => CFG.redirect || new URL("konto/", document.baseURI).href,
     ready: null,
     client: () => (A.mode === "supabase" ? sb : null),
-    async token() { if (A.mode !== "supabase" || !sb) return null; const { data } = await sb.auth.getSession(); return (data.session && data.session.access_token) || null; },
+    async token() { if (A.mode === "firebase" && fb && fb.au.currentUser) return fb.au.currentUser.getIdToken(); if (A.mode !== "supabase" || !sb) return null; const { data } = await sb.auth.getSession(); return (data.session && data.session.access_token) || null; },
 
     // anything that needs the real account state (AI pictures, checkout) calls start() and waits
     start() { return A._started || (A._started = A.init()); },
@@ -94,6 +129,7 @@
     retry() { A._started = null; A.blocked = false; A.mode = CONFIGURED ? "pending" : "demo"; return A.start(); },
     async init() {
       if (!A.configured) return;
+      if (USE_FB) return A.initFirebase();
       const onAccount = () => typeof RQ.router === "function" && /^(konto|logga-in|skapa-konto|mitt-hem|onskelista|studio-stylist|svep-ihop$)/.test(RQ.currentRoute ? RQ.currentRoute() || "" : location.hash.slice(1));
       const fromRedirect = /[?&]code=|access_token=/.test(location.search + location.hash);
       try {
@@ -124,13 +160,52 @@
         if (onAccount()) RQ.router();
       }
     },
+    async initFirebase() {
+      const onAccount = () => typeof RQ.router === "function" && /^(konto|logga-in|skapa-konto|mitt-hem|onskelista|studio-stylist|svep-ihop$)/.test(RQ.currentRoute ? RQ.currentRoute() || "" : location.hash.slice(1));
+      try {
+        const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+        const [app, auth, dbm] = await withTimeout(Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-database.js")]), 9000);
+        const a = app.initializeApp({ apiKey: FB.apiKey, authDomain: FB.authDomain, projectId: FB.projectId, appId: FB.appId, databaseURL: FB.databaseURL });
+        const au = auth.getAuth(a); au.languageCode = (readLocal("rumiq-lang") || "sv");
+        fb = { auth, au, dbm, db: FB.databaseURL ? dbm.getDatabase(a) : null };
+        A.mode = "firebase"; A.live = { google: true, apple: !!FB.apple };
+        A.socials = A.socials.filter((p) => A.live[p]);
+        let back = false; try { back = !!(await auth.getRedirectResult(au)); } catch (e) {}
+        await new Promise((ok) => { let first = true; auth.onAuthStateChanged(au, async (u) => { await fbUser(u); if (first) { first = false; ok(); } }); });
+        S.onChange((what) => { if (["customer", "wish", "lists", "style", "articles", "looks", "orders"].includes(what) && S.customer()) pushProfile(); });
+        if (back && S.customer() && RQ.ss && RQ.ss.get("rumiq-after-login") && RQ.afterLogin) { setTimeout(() => RQ.afterLogin(), 0); return; } /* back from Google's page: on to where you were */
+        if (onAccount()) RQ.router();
+      } catch (e) {
+        A.blocked = true; A.mode = LOCAL && !CFG.strict ? "demo" : "down";
+        console.info("RumIQ: inloggningen kunde inte laddas här.", e && e.message);
+        if (onAccount()) RQ.router();
+      }
+    },
+    /* Firebase: e-mail and password (create, sign in) and a link to choose a new password */
+    async password(mode, email, pass, name) {
+      await need(); if (A.mode !== "firebase") throw new Error("E-post med lösenord är inte påslaget här.");
+      const { auth, au } = fb;
+      try {
+        if (mode === "up") { const c = await auth.createUserWithEmailAndPassword(au, email, pass); if (name) { await auth.updateProfile(c.user, { displayName: name.slice(0, 40) }); } try { await auth.sendEmailVerification(c.user); } catch (x) {} userId = null; await fbUser(c.user); }
+        else { const c = await auth.signInWithEmailAndPassword(au, email, pass); await fbUser(c.user); }
+        return { ok: true };
+      } catch (e) { throw fbErr(e); }
+    },
+    async resetPassword(email) { await need(); if (A.mode !== "firebase") return; try { await fb.auth.sendPasswordResetEmail(fb.au, email); } catch (e) { throw fbErr(e); } },
     async deleteAccount() {
       if (A.mode === "supabase" && sb) { const { error } = await sb.rpc("delete_my_account"); if (error) throw error; await sb.auth.signOut(); }
+      if (A.mode === "firebase" && fb && fb.au.currentUser) { try { const r = fbRef(fb.au.currentUser.uid); if (r) await fb.dbm.remove(r); await fb.auth.deleteUser(fb.au.currentUser); } catch (e) { throw fbErr(e); } userId = null; }
     },
 
     /* Social sign-in. Supabase opens the provider's own sign-in page and returns here. */
     async social(provider, demoEmail) {
-      if ((await need()) === "supabase") {
+      if ((await need()) === "firebase") {
+        const { auth, au } = fb, p = provider === "apple" ? new auth.OAuthProvider("apple.com") : new auth.GoogleAuthProvider();
+        if (provider === "apple") { p.addScope("email"); p.addScope("name"); }
+        try { const c = await auth.signInWithPopup(au, p); await fbUser(c.user); return { ok: true }; }
+        catch (e) { if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) { await auth.signInWithRedirect(au, p); return { redirected: true }; } throw fbErr(e); }
+      }
+      if (A.mode === "supabase") {
         if (!A.live[provider]) throw new Error(`Inloggning med ${NAMES[provider]} är inte påslagen än. Använd e-post så länge.`);
         const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: A.redirect() } });
         if (error) throw error; return { redirected: true };
@@ -158,7 +233,7 @@
       S.signIn(email, pendingCode.name, "email"); if (pendingCode.marketing) S.setProfile({ marketing: true }); pendingCode = null; return { ok: true };
     },
 
-    async signOut() { if (A.mode === "supabase" && sb) { await pushProfile(true); await sb.auth.signOut(); } userId = null; S.signOut(); },
+    async signOut() { if (A.mode === "supabase" && sb) { await pushProfile(true); await sb.auth.signOut(); } if (A.mode === "firebase" && fb) { await pushProfile(true); await fb.auth.signOut(fb.au); } userId = null; S.signOut(); },
   });
 
   /* Official-style sign-in buttons (brand marks per each provider's button guidelines). */

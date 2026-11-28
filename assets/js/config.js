@@ -9,6 +9,12 @@
                           Microsoft (Azure "azure"), Facebook (Meta for Developers).
                           If the auth server cannot be reached (for example in the claude.ai preview,
                           which blocks other sites), the site falls back to demo mode by itself.
+   "firebase" = real accounts with Firebase Authentication, like Skål & Co (founder 28 nov). Fill in firebase
+                below from the Firebase console (Project settings, Your apps, Web app): apiKey, authDomain,
+                projectId, appId and databaseURL (Realtime Database, europe-west1). These are public values.
+                Switch on Google (and Apple, then apple: true) under Authentication > Sign-in method, add the
+                site's address under Authentication > Settings > Authorized domains, and set the database rules
+                in docs/overlamning/firebase.md. Until firebase is filled in, the Supabase values below are used.
    social: which buttons to show, in this order. On the live site a button only shows once that
            provider is switched on in Supabase.
    redirect: where the provider sends people back after signing in (your live address).
@@ -43,7 +49,8 @@
                  Empty = preview mode, nothing is sent and the page says so. */
 window.RQ_CONFIG = {
   auth: {
-    provider: "supabase",
+    provider: "firebase",
+    firebase: { apiKey: "", authDomain: "", projectId: "", appId: "", databaseURL: "", apple: false }, // founder fills in (public web config)
     supabaseUrl: "https://viiqzkuwmhnnhtlcwlpi.supabase.co",
     supabaseAnonKey: "sb_publishable_Wq2AVOAvXSXt9-U90ytpMA_n9Tri6Td", // public key, safe in the browser
 

@@ -59,14 +59,22 @@
                 ${demoNote()}
                 <div class="lg-mailbox" id="authEmail"${signup ? "" : " hidden"}>
                   <div class="seg" role="tablist"><a role="tab" href="#logga-in" aria-selected="${!signup}">Logga in</a><a role="tab" href="#skapa-konto" aria-selected="${signup}">Skapa konto</a></div>
-                  <form id="codeForm" novalidate>
+                  ${RQ.auth.usesPassword() ? `<form id="pwForm" novalidate>
+                    ${signup ? `<label>Förnamn<input name="name" autocomplete="given-name"></label>` : ""}
+                    <label>E-post<input type="email" name="email" autocomplete="email" required></label>
+                    <label>Lösenord${signup ? ", minst 6 tecken" : ""}<input type="password" name="pass" autocomplete="${signup ? "new-password" : "current-password"}" minlength="6" required></label>
+                    ${signup ? `<label class="check"><input type="checkbox" name="terms"> <span>Jag har läst <a href="#juridik-integritet">integritetspolicyn</a> och godkänner <a href="#juridik-villkor">villkoren</a>.</span></label>` : ""}
+                    <button class="btn block" type="submit">${signup ? "Skapa konto" : "Logga in"}</button>
+                    ${signup ? "" : `<button class="link" type="button" id="pwReset" style="border:0;background:none;justify-self:start">Glömt lösenordet?</button>`}
+                    <p class="status" id="pwStatus" role="alert"></p>
+                  </form>` : `<form id="codeForm" novalidate>
                     ${signup ? `<label>Förnamn<input name="name" autocomplete="given-name"></label>` : ""}
                     <label>E-post<input type="email" name="email" autocomplete="email" required></label>
                     ${signup ? `<label class="check"><input type="checkbox" name="terms"> <span>Jag har läst <a href="#juridik-integritet">integritetspolicyn</a> och godkänner <a href="#juridik-villkor">villkoren</a>.</span></label><label class="check"><input type="checkbox" name="news"> Ja tack, skicka nyheter och inspiration ibland. Avregistrera när du vill.</label>` : ""}
                     <button class="btn block" type="submit">${signup ? "Skapa konto med e-post" : "Skicka en inloggningskod"}</button>
                     <p class="small" style="text-align:center">Vi skickar en kod på sex siffror. Inget lösenord behövs.</p>
                     <p class="status" id="codeStatus" role="alert"></p>
-                  </form>
+                  </form>`}
                 </div>
               </div>
               <div id="authStep" hidden></div>
@@ -100,10 +108,24 @@
             setTimeout(() => step.querySelector("input").focus(), 50);
             return;
           }
-          try { b.disabled = true; await RQ.auth.social(p); } catch (e) { b.disabled = false; fail($("#codeStatus", root), e); }
+          try { b.disabled = true; const r = await RQ.auth.social(p); if (r && r.ok) return done(`Välkommen! Du är inloggad med ${name}.`); } catch (e) { b.disabled = false; fail($("#codeStatus", root) || $("#pwStatus", root) || $(".lg-new", root), e); }
         }));
+        // Firebase: e-mail and password
+        const pw = $("#pwForm", root);
+        if (pw) {
+          pw.addEventListener("submit", async (e) => { e.preventDefault(); const st = $("#pwStatus", root); st.classList.remove("err"); st.textContent = "";
+            const email = pw.email.value.trim(), pass = pw.pass.value;
+            if (!emailOk(email)) { RQ.badField(pw.email, st, ""); return fail(st, { message: "Skriv en giltig e-postadress." }); }
+            if (pass.length < 6) { RQ.badField(pw.pass, st, ""); return fail(st, { message: "Lösenordet behöver minst 6 tecken." }); }
+            if (signup && !pw.terms.checked) { RQ.badField(pw.terms, st, ""); return fail(st, { message: "Bekräfta integritetspolicyn och villkoren först." }); }
+            busy(pw, true);
+            try { await RQ.auth.password(signup ? "up" : "in", email, pass, signup ? pw.name.value.trim() : ""); done(signup ? "Ditt konto är skapat. Vi har skickat en länk för att bekräfta e-posten." : "Välkommen tillbaka!"); }
+            catch (er) { busy(pw, false); fail(st, er); } });
+          const rs = $("#pwReset", root); if (rs) rs.addEventListener("click", async () => { const st = $("#pwStatus", root), email = pw.email.value.trim(); if (!emailOk(email)) { st.textContent = "Skriv din e-post först, så skickar vi en länk."; st.classList.add("err"); pw.email.focus(); return; }
+            try { await RQ.auth.resetPassword(email); st.classList.remove("err"); st.textContent = "Vi har skickat en länk för att välja ett nytt lösenord."; } catch (er) { fail(st, er); } });
+        }
         // Email code
-        $("#codeForm", root).addEventListener("submit", async (e) => {
+        if ($("#codeForm", root)) $("#codeForm", root).addEventListener("submit", async (e) => {
           e.preventDefault(); const f = e.currentTarget, st = $("#codeStatus", root); st.classList.remove("err");
           const email = f.email.value.trim();
           if (!emailOk(email)) { RQ.badField(f.email, st, ""); return fail(st, { message: "Skriv en giltig e-postadress." }); }
