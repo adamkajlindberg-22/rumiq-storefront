@@ -297,7 +297,7 @@ with sync_playwright() as p:
     for W, Hh, evening in ((390, 844, False), (360, 740, True)):
         tag = f"[dock {W}{' kväll' if evening else ''}]"
         ctx = context(b, W, Hh, True, evening); pg = page(ctx)
-        for r, key in (("butik/", "butik"), ("mitt-hem/", "sparat"), ("mitt-rum/", "mitt")):
+        for r, key in (("butik/", "butik"), ("mitt-hem/", "mitt"), ("mitt-rum/", "mitt")):
             pg.goto(BASE + r, wait_until="load"); pg.wait_for_timeout(300)
             got = pg.evaluate("""(k) => { const a = document.querySelector(`#dock [data-dock=${k}]`), acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
               const line = getComputedStyle(a, '::after'), others = [...document.querySelectorAll('#dock [data-dock]')].filter((x) => x !== a && getComputedStyle(x, '::after').content !== 'none').length;
