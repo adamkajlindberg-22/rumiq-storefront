@@ -231,7 +231,7 @@ with sync_playwright() as p:
         ok(not any("italic" in u for u in reqs), f"{tag} the italic font is not fetched")
         ok(not any("rumiq-vit" in u for u in reqs), f"{tag} the evening logo is not fetched in day light")
         ok(not any("rumiq-grafit.webp" in u for u in reqs) and any("rumiq-grafit-288" in u for u in reqs), f"{tag} the small logo is used")
-        ok(pg.evaluate("(() => { const i = document.querySelector('.nav-logo .logo-day'); return i.complete && i.naturalWidth === 288 && i.getBoundingClientRect().height > 20; })()"), f"{tag} the logo shows")
+        ok(pg.evaluate("(() => { const i = document.querySelector('.nav-logo .logo-day'); return i.complete && i.naturalWidth === 195 && i.getBoundingClientRect().height > 20; })()"), f"{tag} the logo shows")
         feature = "document.querySelector('#megaShop .feature img')"
         ok(pg.evaluate(f"!{feature}.complete || {feature}.naturalWidth === 0"), f"{tag} the menu photos wait until the menu opens")
         ok(not bad, f"{tag} nothing missing on the shop page: {bad[:2]}")
@@ -240,7 +240,7 @@ with sync_playwright() as p:
             ok(pg.evaluate(f"{feature}.complete && {feature}.naturalWidth > 0 && {feature}.getBoundingClientRect().width > 100"), f"{tag} the menu photos show when the menu is open")
             pg.mouse.move(700, 800); pg.wait_for_timeout(300)
         pg.evaluate("localStorage.setItem('rumiq-ljus', 'kvall')"); pg.goto(BASE + "butik/"); pg.wait_for_timeout(900)
-        ok(pg.evaluate("(() => { const i = document.querySelector('.nav-logo .logo-night'); return i.complete && i.naturalWidth === 288 && getComputedStyle(i).display !== 'none'; })()"), f"{tag} evening: the light logo shows")
+        ok(pg.evaluate("(() => { const i = document.querySelector('.nav-logo .logo-night'); return i.complete && i.naturalWidth === 195 && getComputedStyle(i).display !== 'none'; })()"), f"{tag} evening: the light logo shows")
         pg.evaluate("localStorage.removeItem('rumiq-ljus')")
 
         # an address that does not exist, at any depth, gets a whole page

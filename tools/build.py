@@ -274,7 +274,7 @@ def look_description(l, f):
 
 def ld_org(f):
     org = {"@context": "https://schema.org", "@type": "OnlineStore", "@id": SITE + "#organization", "name": "RumIQ", "url": SITE,
-           "logo": {"@type": "ImageObject", "url": SITE + "assets/brand/rumiq-grafit.webp", "width": 480, "height": 120},
+           "logo": {"@type": "ImageObject", "url": SITE + "assets/brand/rumiq-grafit.webp", "width": 557, "height": 240},
            "email": f["email"], "areaServed": {"@type": "Country", "name": "SE"},
            "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "email": f["email"], "availableLanguage": ["sv", "en"]}}
     c = f.get("company") or {}
