@@ -3697,3 +3697,43 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .brand img{height:2.1rem}
 .gc-card img{width:22%;aspect-ratio:auto}
 @media (min-width:900px){.nav-logo img{height:2.25rem}}
+/* founder 28 nov: Mitt hem is one pill in the header, and the login page (after Skål & Co's Mitt glasskåp) */
+.homepill{position:relative;display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:0 .95rem 0 .32rem;border:1px solid var(--line2);border-radius:999px;color:var(--ink);text-decoration:none;font-size:.92rem;font-weight:560;white-space:nowrap;transition:border-color .2s}
+.homepill .hp-ic{width:2.05rem;height:2.05rem;border-radius:50%;display:grid;place-items:center;background:#EDEDEA;background:var(--bg);color:var(--ink)}
+.homepill .hp-ic svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:1.7}
+.homepill.in .hp-ic{background:#2C4A3E;background:var(--accent);color:#F7F7F4}
+.homepill .badge{position:absolute;top:-.25rem;right:-.25rem}
+@media (hover:hover){.homepill:hover{border-color:var(--ink)}}
+.homepill:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.lg{padding-top:clamp(2rem,6vw,4.5rem);padding-bottom:5rem}
+.lg-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(2rem,5vw,5rem);align-items:center}
+.lg-tx{min-width:0}
+.lg-h{margin:.7rem 0 1.1rem;font-size:clamp(2.5rem,5.6vw,4.4rem);line-height:1.02;letter-spacing:-.035em;font-weight:600;color:var(--ink)}
+.lg-h em{display:block;font-style:normal;color:#2C4A3E;color:var(--accent)}
+.lg .lead{max-width:34rem}
+.lg-why{display:inline-block;margin:1.1rem 0 0;padding:.55rem .95rem;border-radius:var(--r);background:#E3E8E1;color:#22252A;font-size:.92rem}
+.lg-sso{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.6rem}
+.lg-sso .sso{width:auto;min-height:3.25rem;padding:0 1.5rem;border-radius:999px;box-shadow:0 10px 26px -18px rgba(0,0,0,.45)}
+.lg-sso .sso-google{order:-1}
+.lg-sso .lg-mail{min-height:3.25rem;border-radius:999px;padding:0 1.4rem}
+.lg-new{margin-top:.9rem;max-width:34rem;color:var(--ink2)}
+.lg-mailbox{margin-top:1.2rem;max-width:27rem;padding:1.3rem;border:1px solid var(--line2);border-radius:var(--r);background:#F7F7F4;background:var(--paper);display:grid;gap:1rem}
+.lg-mailbox form{display:grid;gap:1rem}
+.lg .note{margin:1rem 0 0!important}
+.lg #authStep{margin-top:1.4rem;max-width:27rem}
+.lg-arches{display:flex;gap:clamp(.6rem,1.5vw,1.2rem);justify-content:center;align-items:flex-end;padding-bottom:1.2rem;border-bottom:2px solid var(--line2)}
+.lg-arch{flex:0 1 13rem;aspect-ratio:3/4.4;border-radius:999px 999px 14px 14px;overflow:hidden;border:1px solid var(--line2);background:var(--img-bg)}
+.lg-arch:nth-child(2){aspect-ratio:3/4.9}
+.lg-arch img{width:100%;height:100%;object-fit:cover;display:block}
+.lg-list{margin-top:clamp(3rem,7vw,5rem);padding-top:2.4rem;border-top:1px solid var(--line)}
+.lg-list ol{list-style:none;padding:0;margin:1.6rem 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.8rem 2.4rem}
+.lg-list li{display:grid;gap:.35rem;align-content:start}
+.lg-n{font-size:.85rem;font-weight:600;letter-spacing:.14em;color:#2C4A3E;color:var(--accent)}
+.lg-list p{margin:0;color:var(--ink2);line-height:1.5}
+.lg-guest{margin-top:2rem;color:var(--ink2)}
+@media (max-width:900px){.lg-hero{grid-template-columns:1fr}.lg-arches{order:-1;justify-content:flex-start;padding-bottom:.8rem}.lg-arch{flex-basis:6.2rem}.lg-list ol{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.lg-list ol{grid-template-columns:1fr}.lg-sso .sso,.lg-sso .lg-mail{width:100%;justify-content:center}.lg-arch{flex-basis:5.4rem}}
+@media (max-width:520px){.lg{padding-top:1.2rem}.lg-arch{flex-basis:4.4rem}.lg-arches{padding-bottom:.6rem}.lg-h{font-size:2.3rem}.lg-why{margin-top:.8rem;font-size:.86rem}.lg-sso{margin-top:1.1rem}}
+.sv-login{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1rem 0;padding:1rem 1.2rem;border-radius:var(--r);background:#E3E8E1}
+.sv-login div{display:grid;gap:.15rem}.sv-login span{font-size:.9rem;color:#3A3D40}
+.mh-acc{margin-top:.6rem}

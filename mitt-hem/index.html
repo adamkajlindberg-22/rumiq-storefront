@@ -17,7 +17,6 @@
 <meta property="og:url" content="https://adamkajlindberg-22.github.io/rumiq-storefront/mitt-hem/">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","@id":"https://adamkajlindberg-22.github.io/rumiq-storefront/#organization","name":"RumIQ","url":"https://adamkajlindberg-22.github.io/rumiq-storefront/","logo":{"@type":"ImageObject","url":"https://adamkajlindberg-22.github.io/rumiq-storefront/assets/brand/rumiq-grafit.webp","width":557,"height":240},"email":"support@rumiq.se","areaServed":{"@type":"Country","name":"SE"},"contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"support@rumiq.se","availableLanguage":["sv","en"]},"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"SE","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":30,"returnMethod":"https://schema.org/ReturnByMail","merchantReturnLink":"https://adamkajlindberg-22.github.io/rumiq-storefront/returer/"}}</script>
-<script type="application/ld+json" data-page>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Hem","item":"https://adamkajlindberg-22.github.io/rumiq-storefront/"},{"@type":"ListItem","position":2,"name":"Mitt hem"}]}</script>
 <meta name="theme-color" content="#EDEDEA">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
@@ -31,7 +30,7 @@ var d=new Date(),h=d.getHours()+d.getMinutes()/60,S=[[8.7,15],[7.6,16.3],[6.3,17
 var eve=h<S[0]||h>=Math.max(S[1],17),t=m==="dag"?"dag":m==="kvall"?"kvall":(eve?"kvall":"dag"),r=document.documentElement;
 r.setAttribute("data-light",t);r.setAttribute("data-light-mode",m);
 var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kvall"?"#191A18":"#EDEDEA";})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=4c3c6019">
+<link rel="stylesheet" href="assets/css/site.min.css?v=3fc3d2d9">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -75,8 +74,7 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
           <button type="button" role="menuitemradio" data-light-set="auto" aria-checked="false"><span>Följ dagsljuset<small>Dämpas efter solnedgången</small></span></button>
           <button type="button" role="menuitemradio" data-light-set="kvall" aria-checked="false"><span>Kväll<small>Mörkt och varmt hela tiden</small></span></button>
         </div></div>
-      <a class="iconbtn" id="accLink" href="konto/" aria-label="Logga in"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
-      <a class="iconbtn wishlink" href="mitt-hem/" aria-label="Mitt hem"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="badge" data-count="wish"></span></a>
+      <a class="homepill wishlink" id="accLink" href="mitt-hem/" aria-label="Mitt hem" title="Mitt hem"><span class="hp-ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><span class="hp-t">Mitt hem</span><span class="badge" data-count="wish"></span></a>
       <button class="iconbtn" type="button" data-open-cart aria-label="Varukorg"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge" data-count="cart"></span></button>
       <button class="iconbtn burger" id="burger" type="button" aria-label="Meny" aria-controls="mnav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></svg></button>
     </div>
@@ -97,30 +95,37 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
 
 
 <noscript><p class="noscript">Butiken behöver JavaScript för varukorg, sök och Mitt rum. Slå på det i webbläsaren, så fungerar allt.</p></noscript>
-<main id="view" class="view first" tabindex="-1"><header class="page-head wrap"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><span aria-current="page">Mitt hem</span></li></ol></nav><span class="eyebrow">Ditt hem</span><h1 class="h1">Mitt hem</h1><p class="lead">Dina rum, bilderna, det du gillar och din stil, samlat så att du kan fortsätta där du slutade. Allt du sparar här är privat.</p>
-          <nav class="jump-nav" aria-label="På sidan"><a href="#mh-rum" class="on" aria-current="true">Mina rum (0)</a></nav></header>
-        <section class="wrap mh" style="padding-bottom:5rem;display:grid;gap:3.2rem">
-          <div id="mh-rum" class="hem-rooms"><div class="sec-row"><div class="sec-head"><h2 class="h3">Mina rum</h2></div></div>
-        <div class="hem-first" id="hemFirst"><span class="eyebrow">Börja här</span><h3 class="h3">Skapa ditt första rum</h3>
-      <p class="lead">Ge rummet ett namn och välj vilket slags rum det är. Allt du gör sedan, bilder, produkter och listor, hamnar där.</p>
-      <form class="hem-first-f" id="hemFirstF" novalidate="">
-        <label>Rummets namn<input name="label" maxlength="40" placeholder="Till exempel Vardagsrum" autocomplete="off"></label>
-        <label>Slags rum<select name="type"><option value="vardagsrum" selected="">Vardagsrum</option><option value="sovrum">Sovrum</option><option value="kok">Kök</option><option value="hall">Hall</option><option value="badrum">Badrum</option><option value="hemmakontor">Hemmakontor</option><option value="uteliv">Uteliv</option></select></label>
-        <fieldset class="hem-first-st"><legend>Stil <small>valfritt</small></legend><div class="chips"><button type="button" class="chip" data-first-style="skandinavisk" aria-pressed="false">Skandinavisk</button><button type="button" class="chip" data-first-style="minimalistisk" aria-pressed="false">Minimalistisk</button><button type="button" class="chip" data-first-style="klassisk" aria-pressed="false">Klassisk</button><button type="button" class="chip" data-first-style="mjuk" aria-pressed="false">Mjuk och ombonad</button></div></fieldset>
-        <div class="ai-row"><button class="btn" type="submit" name="go" value="sample">Börja med ett exempelrum</button><button class="btn ghost" type="submit" name="go" value="own">Lägg in ditt rum</button></div>
-        <p class="small"><span>Ditt eget foto kräver ett gratis konto. Exempelrummen är fria.</span> <span>5 AI-bilder gratis i månaden med konto, när AI-bilderna är igång. Bilderna sparas privat på den här enheten.</span></p></form></div>
-        <ul class="hem-bens" aria-label="Det här får du här">
-      <li><b>Före och efter sparas</b><span>Varje AI-bild hamnar i rummet, med bilden före.</span></li>
-      <li><b>Lista och budget per rum</b><span>Se vad som är kvar att köpa och vad det kostar.</span></li>
-      <li><b>Med dig mellan enheter</b><span>När kontot är aktivt. I dag sparas allt i den här webbläsaren.</span></li></ul></div>
-          <details class="mh-quiet"><summary><span class="h3">Här hamnar också</span><span class="small">Alla bilder, Produkter, Min stil, Stylistsamtal, Looks och moodboards, Artiklar</span></summary><div class="mh-quiet-in"><div id="mh-bilder" class="ai-lib"><div class="sec-row"><div class="sec-head"><h2 class="h3" tabindex="-1">Alla bilder</h2></div>
-        <label class="switch ai-auto"><input type="checkbox" role="switch" id="aiAuto" checked=""><span></span>Spara mina AI-bilder automatiskt</label></div>
-      <p class="small ai-lib-note" id="aiLibNote">Bilderna du har skapat i Mitt rum, med bilden före. Förhandsvisningar är märkta som det. De sparas på den här enheten, och ingen annan kan se dem.</p>
-      <div class="ai-lib-list" id="aiLib"><div class="mh-none"><p><b>Inga rumsbilder än.</b> <span>Varje AI-bild du skapar i Mitt rum hamnar här, med bilden före.</span></p><a class="link" href="mitt-rum/">Till Mitt rum</a></div></div></div><div id="mh-fav"><div class="sec-row"><div class="sec-head"><h2 class="h3">Produkter</h2></div></div><div class="mh-none"><p><b>Inget sparat än.</b> <span>Tryck på hjärtat på en produkt, så hamnar den här.</span></p><a class="link" href="butik/">Till butiken</a></div><a class="sv-nudge" href="svep/"><span class="sv-nudge-cards" aria-hidden="true"><img src="assets/img/p/affisch-horisont-ekram-600.webp" alt="" loading="lazy" style="--k:0"><img src="assets/img/p/vila-paslakanset-linne-600.webp" alt="" loading="lazy" style="--k:1"><img src="assets/img/p/strand-jutematta-600.webp" alt="" loading="lazy" style="--k:2"></span>
-      <span class="sv-nudge-tx"><b>Osäker på vad du gillar?</b><small>Svep tio kort, så sparas det du gillar här och butiken sorterar sig efter dig.</small><span class="tlink">Svep fram din stil</span></span></a></div><div id="mh-stil"><div class="sec-head"><h2 class="h3">Min stil</h2></div><div class="mh-none"><p><b>Ingen stil än.</b> <span>Svep tio kort, så får du din stilprofil och ett färdigt rumsförslag.</span></p><a class="link" href="svep/">Svep fram din stil</a></div></div><div id="mh-chat"><div class="sec-head"><h2 class="h3">Stylistsamtal</h2></div><div class="mh-none"><p><b>Inget sparat samtal.</b> <span>Logga in och fråga stylisten, så sparas samtalet här.</span></p><a class="link" href="studio-stylist/">Fråga stylisten</a></div></div><div id="mh-looks"><div class="sec-row"><div class="sec-head"><h2 class="h3">Sparade looks och moodboards</h2></div><button class="btn ghost sm" type="button" data-board-new="">Ny moodboard</button></div>
-        
-        <div class="mh-none"><p><b>Inga looks än.</b> <span>Spara en färdig look, eller gör en moodboard av det du gillar.</span></p><a class="link" href="looks/">Se alla looks</a></div></div><div id="mh-art"><div class="sec-head"><h2 class="h3">Sparade artiklar</h2></div><div class="mh-none"><p><b>Inga sparade artiklar.</b> <span>Spara en artikel i magasinet, så hamnar den här.</span></p><a class="link" href="magasin/">Till magasinet</a></div></div></div></details>
-          <div class="panel"><h3 class="h3">Dina uppgifter</h3><p class="small" style="margin-top:.5rem">I förhandsversionen finns allt du sparat bara i den här webbläsaren. Inget skickas till oss. Du kan ta bort allt när du vill.</p><button class="btn ghost sm" type="button" id="clearAll" style="margin-top:1rem">Rensa allt sparat</button><p class="small" id="clearNote" role="status" style="margin-top:.6rem"></p></div>
+<main id="view" class="view" tabindex="-1"><section class="wrap lg" aria-labelledby="lgH">
+          <div class="lg-hero">
+            <div class="lg-tx">
+              <span class="eyebrow">Mitt hem</span>
+              <h1 class="lg-h" id="lgH">Ditt hem, sparat. <em>Alltid med dig.</em></h1>
+              <p class="lead">Logga in så sparar vi dina rum, bilder och favoriter, lär oss din stil och visar det som passar just ditt hem. På mobilen och på datorn.</p>
+              <p class="lg-why" role="status">Mitt hem finns när du är inloggad. Det tar några sekunder.</p>
+              
+              <div id="authMain">
+                <div class="lg-sso"><button type="button" class="sso sso-google" data-sso="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.5 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17z"></path><path fill="#FBBC05" d="M10.6 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.6l-7.9-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l8-6.2z"></path><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2.2 1.5-5 2.4-8.7 2.4-6.2 0-11.5-4.2-13.4-9.9l-8 6.2C6.6 42.6 14.6 48 24 48z"></path></svg><span>Fortsätt med Google</span></button><button type="button" class="sso sso-apple" data-sso="apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"></path></svg><span>Fortsätt med Apple</span></button><button class="btn ghost lg-mail" type="button" data-auth-email="" aria-expanded="false" aria-controls="authEmail">Logga in med e-post</button></div>
+                <p class="small lg-new">Ny här? Kontot skapas när du fortsätter. Gratis, och bara du ser det du sparar. Genom att fortsätta godkänner du <a href="juridik-villkor/">villkoren</a> och har läst <a href="juridik-integritet/">integritetspolicyn</a>.</p>
+                <p class="note" style="margin:0 0 1.2rem">Förhandsversion: inloggningen är inte kopplad än. Knapparna skapar ett testkonto som bara finns i den här webbläsaren. Inga uppgifter skickas till Google, Apple eller oss.</p>
+                <div class="lg-mailbox" id="authEmail" hidden="">
+                  <div class="seg" role="tablist"><a role="tab" href="logga-in/" aria-selected="true">Logga in</a><a role="tab" href="skapa-konto/" aria-selected="false">Skapa konto</a></div>
+                  <form id="codeForm" novalidate="">
+                    
+                    <label>E-post<input type="email" name="email" autocomplete="email" required=""></label>
+                    
+                    <button class="btn block" type="submit">Skicka en inloggningskod</button>
+                    <p class="small" style="text-align:center">Vi skickar en kod på sex siffror. Inget lösenord behövs.</p>
+                    <p class="status" id="codeStatus" role="alert"></p>
+                  </form>
+                </div>
+              </div>
+              <div id="authStep" hidden=""></div>
+            </div>
+            <div class="lg-arches" aria-hidden="true"><span class="lg-arch"><img src="assets/img/rum/vardagsrum-600.webp" srcset="assets/img/rum/vardagsrum-600.webp 600w, assets/img/rum/vardagsrum-900.webp 900w" sizes="(max-width: 900px) 30vw, 14rem" alt="" loading="lazy" decoding="async"></span><span class="lg-arch"><img src="assets/img/rum/sovrum-600.webp" srcset="assets/img/rum/sovrum-600.webp 600w, assets/img/rum/sovrum-900.webp 900w" sizes="(max-width: 900px) 30vw, 14rem" alt="" loading="lazy" decoding="async"></span><span class="lg-arch"><img src="assets/img/rum/kok-600.webp" srcset="assets/img/rum/kok-600.webp 600w, assets/img/rum/kok-900.webp 900w" sizes="(max-width: 900px) 30vw, 14rem" alt="" loading="lazy" decoding="async"></span></div>
+          </div>
+          <div class="lg-list"><span class="eyebrow">Det här finns i Mitt hem</span><h2 class="h2">Allt som gör hemmet till ditt.</h2>
+            <ol><li><span class="lg-n" aria-hidden="true">I</span><h3 class="h3">Dina rum</h3><p>Varje rum som ett eget projekt, med budget, det som saknas och en bock när det är klart.</p></li><li><span class="lg-n" aria-hidden="true">II</span><h3 class="h3">Bilderna</h3><p>Alla bilder från Mitt rum, före och efter, och de du har delat.</p></li><li><span class="lg-n" aria-hidden="true">III</span><h3 class="h3">Det du gillar</h3><p>Allt du sparat, från Svep och med hjärtat. Det du älskar ligger överst.</p></li><li><span class="lg-n" aria-hidden="true">IV</span><h3 class="h3">Din stil</h3><p>Svep lär sig vad du gillar, och butiken sorteras efter dig.</p></li><li><span class="lg-n" aria-hidden="true">V</span><h3 class="h3">Tillsammans</h3><p>Skicka korten till den du bor med och se vad ni båda gillar.</p></li><li><span class="lg-n" aria-hidden="true">VI</span><h3 class="h3">Dina köp</h3><p>Beställningar, leverans och ångra med en knapp.</p></li></ol>
+            <p class="small lg-guest">Du kan alltid handla som gäst. Kassan kräver inget konto.</p></div>
         </section></main>
 
 <footer class="site">
@@ -165,8 +170,8 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=2ffff423"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=3688b71e"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=467b1d86"; window.RQ_HEADS_SRC = "assets/heads.json?v=d0831fc7";</script>
-<script src="assets/js/i18n.min.js?v=2bf88f92"></script>
-<script src="assets/js/site.min.js?v=a701045b"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=8fb404c7"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=51a6f225"; window.RQ_HEADS_SRC = "assets/heads.json?v=53aa6a44";</script>
+<script src="assets/js/i18n.min.js?v=9c648730"></script>
+<script src="assets/js/site.min.js?v=66967469"></script>
 </body>
 </html>

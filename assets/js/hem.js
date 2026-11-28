@@ -189,6 +189,7 @@
     if (b.matches("[data-hem-all]")) { s.all = !s.all; repaint(box, "[data-hem-all]"); return; }
     if (b.matches("[data-hem-reroll]")) { s.avoid = [...new Set([...(s.avoid || []), ...s.pr.items.map((it) => it.h)])].slice(-12); repaint(box, "[data-hem-reroll]"); return; }
     if (b.matches("[data-hem-buy]")) { if (s.from === "svep") S.addBundle(s.pr.items.map((it) => it.h), "Svep-paket"); RQ.addMany(s.pr.items.map((it) => it.h + "::" + it.v), b, H.title(s.pr)); return; } /* from Svep: the set is a Svep-paket in the cart */
+    if (b.matches("[data-hem-keep]") && !RQ.needLogin("room")) return;
     if (b.matches("[data-hem-keep]")) { const r = ensureRoom(s); if (s.room === r.id) H.patch(r.id, { items: s.pr.items, style: s.pr.style, budget: s.budget || r.budget }); repaint(box); RQ.toast(`${esc(H.name(r))} är sparat. <a href="#mitt-hem">Visa i Mitt hem</a>`); return; }
     if (b.matches("[data-hem-see]")) { const r = ensureRoom(s), had = H.items(r), other = had.length && !H.sameSet(r.type, s.pr.items);
       // the proposal goes into the room you have; what stood there comes back with Ångra

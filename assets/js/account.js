@@ -16,38 +16,72 @@
     <p class="small" style="margin-top:1.6rem">Du kan alltid handla som gäst. Kassan kräver inget konto.</p></div>`;
   const demoNote = () => (RQ.auth.mode === "demo" ? `<p class="note" style="margin:0 0 1.2rem">Förhandsversion: inloggningen är inte kopplad än. Knapparna skapar ett testkonto som bara finns i den här webbläsaren. Inga uppgifter skickas till Google, Apple eller oss.</p>` : "");
 
-  function authView(tab) {
+  /* The login page (founder 28 nov, after Skål & Co's "Mitt glasskåp"): one place for Mitt hem, signing in with Google first.
+     tab: "in" (logga-in, or a page that needs an account), "logga" (konto), "skapa" (skapa-konto opens the e-mail form).
+     why: what sent you here (mitt-hem, wish, room, group, stylist, look), said in one line; afterwards you are back where you were. */
+  const WHY = {
+    "mitt-hem": "Mitt hem finns när du är inloggad. Det tar några sekunder.",
+    wish: "Logga in för att spara saken. Sedan är du tillbaka här, och den är sparad.",
+    room: "Logga in för att spara rummet. Sedan är du tillbaka här.",
+    group: "Logga in för att skicka korten till dem du bor med. Sedan är du tillbaka här.",
+    stylist: "Logga in för att fråga stylisten. Samtalet sparas i Mitt hem.",
+    look: "Logga in för att spara looken. Sedan är du tillbaka här.",
+    style: "Logga in för att spara din stil och det du gillade.",
+  };
+  const PERKS = [
+    ["Dina rum", "Varje rum som ett eget projekt, med budget, det som saknas och en bock när det är klart."],
+    ["Bilderna", "Alla bilder från Mitt rum, före och efter, och de du har delat."],
+    ["Det du gillar", "Allt du sparat, från Svep och med hjärtat. Det du älskar ligger överst."],
+    ["Din stil", "Svep lär sig vad du gillar, och butiken sorteras efter dig."],
+    ["Tillsammans", "Skicka korten till den du bor med och se vad ni båda gillar."],
+    ["Dina köp", "Beställningar, leverans och ångra med en knapp."],
+  ];
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+  function authView(tab, why) {
     const signup = tab === "skapa";
+    why = why || RQ.ss.get("rumiq-login-why") || "";
     // the auth server did not answer: say so, and do not offer a form that cannot work
     const down = RQ.auth.mode === "down";
+    const arch = (id, alt) => `<span class="lg-arch"><img src="assets/img/rum/${id}-600.webp" srcset="assets/img/rum/${id}-600.webp 600w, assets/img/rum/${id}-900.webp 900w" sizes="(max-width: 900px) 30vw, 14rem" alt="${alt}" loading="lazy" decoding="async"></span>`;
     return {
       title: (signup ? "Skapa konto" : "Logga in") + " · RumIQ",
-      html: `<header class="page-head wrap" style="padding-bottom:1.5rem">${RQ.crumbs([["Hem", "hem"], [signup ? "Skapa konto" : "Logga in"]])}<h1 class="h1">${signup ? "Skapa ditt konto" : "Logga in"}</h1></header>
-        <section class="wrap auth-grid" style="padding-bottom:5rem">
-          <div class="auth-card">
-            <div class="seg" role="tablist"><a role="tab" href="#konto" aria-selected="${!signup}">Logga in</a><a role="tab" href="#skapa-konto" aria-selected="${signup}">Skapa konto</a></div>
-            ${down ? `<div class="auth-down" role="status"><h2 class="h3">Inloggningen går inte att nå just nu</h2><p>Det beror inte på dig. Försök igen om en stund. Du kan handla som gäst under tiden, och det du har sparat i den här webbläsaren ligger kvar.</p><div class="ctrl-row"><button class="btn" type="button" id="authRetry">Försök igen</button><a class="btn ghost" href="#butik">Till butiken</a></div></div>` : ""}
-            <div id="authMain"${down ? " hidden" : ""}>
-              ${demoNote()}
-              ${RQ.ss && RQ.ss.get("rumiq-room-gate") ? `<p class="note" style="margin:0 0 1.2rem">När du har loggat in kommer du tillbaka till ditt rum, med allt du hade valt.</p>` : ""}
-              <div class="sso-list">${RQ.socialButtons(signup ? "Skapa konto" : "Fortsätt")}</div>
-              <div class="or"><span>eller med e-post</span></div>
-              <form id="codeForm" novalidate>
-                ${signup ? `<label>Förnamn<input name="name" autocomplete="given-name"></label>` : ""}
-                <label>E-post<input type="email" name="email" autocomplete="email" required></label>
-                ${signup ? `<label class="check"><input type="checkbox" name="terms"> <span>Jag har läst <a href="#juridik-integritet">integritetspolicyn</a> och godkänner <a href="#juridik-villkor">villkoren</a>.</span></label><label class="check"><input type="checkbox" name="news"> Ja tack, skicka nyheter och inspiration ibland. Du kan avregistrera dig när du vill.</label>` : ""}
-                <button class="btn block" type="submit">${signup ? "Skapa konto med e-post" : "Skicka en inloggningskod"}</button>
-                <p class="small" style="text-align:center">Vi skickar en kod på sex siffror. Inget lösenord behövs.</p>
-                <p class="status" id="codeStatus" role="alert"></p>
-              </form>
+      html: `<section class="wrap lg" aria-labelledby="lgH">
+          <div class="lg-hero">
+            <div class="lg-tx">
+              <span class="eyebrow">Mitt hem</span>
+              <h1 class="lg-h" id="lgH">Ditt hem, sparat. <em>Alltid med dig.</em></h1>
+              <p class="lead">Logga in så sparar vi dina rum, bilder och favoriter, lär oss din stil och visar det som passar just ditt hem. På mobilen och på datorn.</p>
+              ${WHY[why] ? `<p class="lg-why" role="status">${WHY[why]}</p>` : ""}
+              ${down ? `<div class="auth-down" role="status"><h2 class="h3">Inloggningen går inte att nå just nu</h2><p>Det beror inte på dig. Försök igen om en stund. Du kan handla som gäst under tiden, och det du har sparat i den här webbläsaren ligger kvar.</p><div class="ctrl-row"><button class="btn" type="button" id="authRetry">Försök igen</button><a class="btn ghost" href="#butik">Till butiken</a></div></div>` : ""}
+              <div id="authMain"${down ? " hidden" : ""}>
+                <div class="lg-sso">${RQ.socialButtons(signup ? "Skapa konto" : "Fortsätt")}<button class="btn ghost lg-mail" type="button" data-auth-email aria-expanded="${signup}" aria-controls="authEmail">Logga in med e-post</button></div>
+                <p class="small lg-new">Ny här? Kontot skapas när du fortsätter. Gratis, och bara du ser det du sparar. Genom att fortsätta godkänner du <a href="#juridik-villkor">villkoren</a> och har läst <a href="#juridik-integritet">integritetspolicyn</a>.</p>
+                ${demoNote()}
+                <div class="lg-mailbox" id="authEmail"${signup ? "" : " hidden"}>
+                  <div class="seg" role="tablist"><a role="tab" href="#logga-in" aria-selected="${!signup}">Logga in</a><a role="tab" href="#skapa-konto" aria-selected="${signup}">Skapa konto</a></div>
+                  <form id="codeForm" novalidate>
+                    ${signup ? `<label>Förnamn<input name="name" autocomplete="given-name"></label>` : ""}
+                    <label>E-post<input type="email" name="email" autocomplete="email" required></label>
+                    ${signup ? `<label class="check"><input type="checkbox" name="terms"> <span>Jag har läst <a href="#juridik-integritet">integritetspolicyn</a> och godkänner <a href="#juridik-villkor">villkoren</a>.</span></label><label class="check"><input type="checkbox" name="news"> Ja tack, skicka nyheter och inspiration ibland. Avregistrera när du vill.</label>` : ""}
+                    <button class="btn block" type="submit">${signup ? "Skapa konto med e-post" : "Skicka en inloggningskod"}</button>
+                    <p class="small" style="text-align:center">Vi skickar en kod på sex siffror. Inget lösenord behövs.</p>
+                    <p class="status" id="codeStatus" role="alert"></p>
+                  </form>
+                </div>
+              </div>
+              <div id="authStep" hidden></div>
             </div>
-            <div id="authStep" hidden></div>
+            <div class="lg-arches" aria-hidden="true">${arch("vardagsrum", "")}${arch("sovrum", "")}${arch("kok", "")}</div>
           </div>
-          ${BENEFITS}
+          <div class="lg-list"><span class="eyebrow">Det här finns i Mitt hem</span><h2 class="h2">Allt som gör hemmet till ditt.</h2>
+            <ol>${PERKS.map(([t, d], k) => `<li><span class="lg-n" aria-hidden="true">${ROMAN[k]}</span><h3 class="h3">${t}</h3><p>${d}</p></li>`).join("")}</ol>
+            <p class="small lg-guest">Du kan alltid handla som gäst. Kassan kräver inget konto.</p></div>
         </section>`,
       mount(root) {
         const step = $("#authStep", root), main = $("#authMain", root);
-        const done = (msg) => { RQ.toast(msg || "Välkommen! Du är inloggad."); const back = RQ.ss.get("rumiq-after-login"); RQ.ss.set("rumiq-after-login", ""); location.hash = back || "#konto"; RQ.router(); };
+        const done = (msg) => { RQ.toast(msg || "Välkommen! Du är inloggad."); RQ.afterLogin(); };
+        const em = $("[data-auth-email]", root), panel = $("#authEmail", root);
+        if (em) em.addEventListener("click", () => { const open = panel.hidden; panel.hidden = !open; em.setAttribute("aria-expanded", String(open)); if (open) { const f = panel.querySelector("input"); if (f) f.focus(); } });
         const fail = (el, e) => { el.textContent = (e && e.message) || "Något gick fel. Försök igen."; el.classList.add("err"); };
         RQ.auth.start(); // the auth server is asked now, not on every page of the shop; the page redraws itself when it has answered
         const rt = $("#authRetry", root); if (rt) rt.addEventListener("click", async () => { rt.disabled = true; rt.textContent = "Försöker…"; await RQ.auth.retry(); if (document.contains(rt)) RQ.router(); });
@@ -55,7 +89,6 @@
         // Social
         $$("[data-sso]", root).forEach((b) => b.addEventListener("click", async () => {
           const p = b.dataset.sso, name = RQ.auth.providerName(p);
-          if (signup) { const st = $("#codeStatus", root); const f = $("#codeForm", root); if (!f.terms.checked) { st.textContent = "Bekräfta integritetspolicyn och villkoren först."; st.classList.add("err"); f.terms.focus(); return; } }
           b.disabled = true; try { await RQ.auth.start(); } catch (e) {} b.disabled = false;
           if (RQ.auth.mode === "down") { RQ.router(); return; }
           if (RQ.auth.mode === "demo") {
@@ -101,6 +134,17 @@
     };
   }
   V.signup = () => (S.customer() ? V.account() : authView("skapa"));
+  /* logga-in: the page itself; signed in already, it goes on to where you were going (or Mitt hem) */
+  V.login = (why) => { if (S.customer()) { setTimeout(() => RQ.afterLogin(), 0); return { title: "Mitt hem · RumIQ", html: '<section class="wrap" style="min-height:40vh"></section>' }; } return authView("in", why); };
+  /* after signing in: what you were doing (a heart you pressed) is done, then you are back where you were */
+  RQ.afterLogin = () => {
+    let todo = null; try { todo = JSON.parse(RQ.ss.get("rumiq-login-todo") || "null"); } catch (e) {}
+    const back = RQ.ss.get("rumiq-after-login") || "#mitt-hem";
+    RQ.ss.set("rumiq-after-login", ""); RQ.ss.set("rumiq-login-why", ""); RQ.ss.set("rumiq-login-todo", "");
+    if (todo && todo.wish && RQ.byHandle(todo.wish) && !S.isWished(todo.wish)) { S.toggleWish(todo.wish); setTimeout(() => RQ.toast(`Sparad i Mitt hem: ${esc(RQ.byHandle(todo.wish).name)}.`), 400); }
+    const target = back.replace(/^#/, "");
+    if (RQ.currentRoute && RQ.currentRoute() === target) RQ.router(); else RQ.go(target || "mitt-hem");
+  };
 
   /* a jump menu that follows the page: the part you are reading is marked (class on, aria-current), on phones it is
      scrolled into view sideways. Used by Mitt konto and Sparat. Returns a clean-up function. */

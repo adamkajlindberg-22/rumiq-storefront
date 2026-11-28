@@ -144,6 +144,13 @@
   RQ.crumbs = crumbs;
   const head = (kicker, title, lead, extra = "") => `<header class="page-head wrap">${kicker}<h1 class="h1">${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}${extra}</header>`;
   RQ.head = head;
+  /* Login (founder 28 nov): Mitt hem and what is kept there need an account (it follows you between phone and computer);
+     the shop, Svep, the sample rooms in Mitt rum and the checkout stay open to everyone.
+     RQ.needLogin(why, todo): signed in, true; else it remembers where you were and what you were doing, opens the login page,
+     and false. gated(route, why, view): a page that needs an account shows the login page at its own address. */
+  RQ.needLogin = (why, todo) => { if (S.customer()) return true; const here = RQ.currentRoute ? RQ.currentRoute() || "" : "";
+    RQ.ss.set("rumiq-after-login", "#" + here); RQ.ss.set("rumiq-login-why", why || ""); RQ.ss.set("rumiq-login-todo", todo ? JSON.stringify(todo) : ""); RQ.go("logga-in"); return false; };
+  const gated = (route, why, view) => () => { if (S.customer()) return view(); RQ.ss.set("rumiq-after-login", "#" + route); RQ.ss.set("rumiq-login-why", why); RQ.ss.set("rumiq-login-todo", ""); return V.login(why); };
   /* evaluation 27 nov, "Mått som man ser": the product drawn to scale beside something everyone knows. Small things beside an
      A4 sheet, tall things beside a person (170 cm), a rug from above beside a three-seat sofa (200 × 90 cm). */
   RQ.sizeFig = (p) => {
@@ -718,15 +725,15 @@
     [/^butik$/, () => V.butik()], [/^nyheter$/, () => V.nyheter()], [/^favoriter$/, () => V.favoriter()], [/^erbjudanden$/, () => V.erbjudanden()],
     [/^kategori-(.+)$/, (m) => V.kategori(m[1])], [/^rum$/, () => V.rumindex()], [/^rum-(.+)$/, (m) => V.rum(m[1])],
     [/^kollektioner$/, () => V.looks()], [/^kollektion-(.+)$/, (m) => V.kollektion(m[1])],
-    [/^produkt-(.+)$/, (m) => V.produkt(m[1])], [/^onskelista$/, () => V.onskelista()], [/^jamfor$/, () => V.myHome()], // the compare tool is gone: its old address opens Sparat
+    [/^produkt-(.+)$/, (m) => V.produkt(m[1])], [/^onskelista$/, gated("onskelista", "mitt-hem", () => V.onskelista())], [/^jamfor$/, gated("mitt-hem", "mitt-hem", () => V.myHome())], // the compare tool is gone: its old address opens Sparat
     [/^magasin$/, () => V.magasin()], [/^artikel-(.+)$/, (m) => V.artikel(m[1])], [/^inspiration$/, () => V.inspiration()],
     [/^juridik-(.+)$/, (m) => V.juridik(m[1])], [/^ideer$/, () => V.onska()],
     [/^(kontakt|faq|frakt|returer|betalning|om|sa-fungerar-det)$/, (m) => V[m[1]]()],
     [/^studio$/, () => V.studio()], [/^(?:studio|mitt)-rum(?:-(.+))?$/, (m) => V.myRoom(m[1])], [/^studio-stil$/, () => V.studioStyle()], [/^studio-analys$/, () => V.myRoom()],
-    [/^studio-stylist$/, () => V.studioStylist()], [/^studio-sok$/, () => V.findRight("ord")], [/^studio-hemurval$/, () => V.findRight("")], [/^hitta-ratt(?:-(present|ord))?$/, (m) => V.findRight(m[1] || "")], [/^studio-kombinera(?:-(.+))?$/, (m) => V.myRoom(m[1])],
-    [/^upptack$/, () => V.upptack()], [/^svep(?:-rum-(.+))?$/, (m) => V.svep(m[1])], [/^svep-ihop(?:-(.+))?$/, (m) => V.svepIhop(m[1])], [/^delad(?:-(.+))?$/, (m) => V.shared(m[1])], [/^presentkort$/, () => V.giftCard()], [/^for-dig$/, () => V.forDig()], [/^looks$/, () => V.looks()], [/^look-(.+)$/, (m) => V.look(m[1])], [/^(?:rosta|onska)$/, () => V.onska()],
+    [/^studio-stylist$/, gated("studio-stylist", "stylist", () => V.studioStylist())], [/^studio-sok$/, () => V.findRight("ord")], [/^studio-hemurval$/, () => V.findRight("")], [/^hitta-ratt(?:-(present|ord))?$/, (m) => V.findRight(m[1] || "")], [/^studio-kombinera(?:-(.+))?$/, (m) => V.myRoom(m[1])],
+    [/^upptack$/, () => V.upptack()], [/^svep(?:-rum-(.+))?$/, (m) => V.svep(m[1])], [/^svep-ihop(?:-(.+))?$/, (m) => (m[1] ? V.svepIhop(m[1]) : gated("svep-ihop", "group", () => V.svepIhop())())], [/^delad(?:-(.+))?$/, (m) => V.shared(m[1])], [/^presentkort$/, () => V.giftCard()], [/^for-dig$/, () => V.forDig()], [/^looks$/, () => V.looks()], [/^look-(.+)$/, (m) => V.look(m[1])], [/^(?:rosta|onska)$/, () => V.onska()],
     [/^studio-plus$/, () => V.studioPlus(false)], [/^studio-plus-tack$/, () => V.studioPlus(true)],
-    [/^presentguiden$/, () => V.findRight("present")], [/^mitt-hem$/, () => V.myHome()],
+    [/^presentguiden$/, () => V.findRight("present")], [/^mitt-hem$/, gated("mitt-hem", "mitt-hem", () => V.myHome())], [/^logga-in$/, () => V.login()],
     [/^varukorg$/, () => V.cartLink()], [/^konto$/, () => V.account()], [/^skapa-konto$/, () => V.signup()], [/^kassa$/, () => V.checkout()], [/^order-(.+)$/, (m) => V.orderDone(m[1])], [/^spara-order$/, () => V.track()], [/^angra$/, () => V.withdraw()],
   ];
   let current = null, cleanup = null, firstRun = true, drawn = 0;
@@ -1022,7 +1029,7 @@
     $$("[data-count=wish]").forEach((b) => { const n = S._wish.length; b.textContent = n || ""; b.dataset.n = n; });
     const named = (q, base, n, one, many) => $$(q).forEach((el) => el.setAttribute("aria-label", n ? `${base}, ${n} ${n === 1 ? one : many}` : base));
     named(".tools [data-open-cart]", "Varukorg", S.cartCount(), "vara", "varor"); named(".tools .wishlink", "Mitt hem", S._wish.length, "sak", "saker");
-    const c = S.customer(); const acc = $("#accLink"); if (acc) acc.setAttribute("aria-label", c ? "Mitt konto" : "Logga in");
+    const c = S.customer(); const acc = $("#accLink"); if (acc) { acc.title = c ? "Mitt hem" : "Mitt hem: logga in"; acc.classList.toggle("in", !!c); }
   };
   const drawer = $("#cart"), scrimAll = $("#scrimAll");
   // the control that opened a layer gets the focus back when the layer closes
@@ -1231,6 +1238,7 @@
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-wish],[data-add],[data-open-cart],[data-close],[data-open-search],[data-q],[data-rm],[data-undo-rm],[data-line],[data-action],[data-cart-room],#burger,#mnavClose,a[href^='#']");
     if (!t) { if (!e.target.closest(".mega,.nav")) closeMega(); return; }
+    if (t.matches("[data-wish]") && !S.customer() && !S.isWished(t.dataset.wish)) { closeAll(); RQ.needLogin("wish", { wish: t.dataset.wish }); return; } /* saving needs an account; un-saving does not */
     if (t.matches("[data-wish]")) { const on = S.toggleWish(t.dataset.wish); t.setAttribute("aria-pressed", on); if (t.classList.contains("chip")) t.textContent = on ? "Sparad" : "Spara"; if (t.closest(".pactions")) $("span", t).textContent = on ? "Sparad" : "Spara"; if (on && RQ.flyWish) RQ.flyWish(t); RQ.toast(on ? 'Sparad. <a href="#mitt-hem">Se Mitt hem</a>' : "Borttagen ur Mitt hem"); return; }
     if (t.matches("[data-add]")) {
       // a card's + on a product with several colours asks which colour (in the quick view), as Mitt rum does, instead of choosing one

@@ -37,6 +37,7 @@ studio-kombinera
 presentguiden
 mitt-hem
 konto
+logga-in
 skapa-konto
 kassa
 spara-order

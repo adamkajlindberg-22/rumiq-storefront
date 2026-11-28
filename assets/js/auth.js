@@ -94,7 +94,8 @@
     retry() { A._started = null; A.blocked = false; A.mode = CONFIGURED ? "pending" : "demo"; return A.start(); },
     async init() {
       if (!A.configured) return;
-      const onAccount = () => typeof RQ.router === "function" && /^(konto|logga-in|skapa-konto)/.test(RQ.currentRoute ? RQ.currentRoute() || "" : location.hash.slice(1));
+      const onAccount = () => typeof RQ.router === "function" && /^(konto|logga-in|skapa-konto|mitt-hem|onskelista|studio-stylist|svep-ihop$)/.test(RQ.currentRoute ? RQ.currentRoute() || "" : location.hash.slice(1));
+      const fromRedirect = /[?&]code=|access_token=/.test(location.search + location.hash);
       try {
         /* The preview (claude.ai) blocks calls to other sites. Then we stay in demo mode. */
         const r = await withTimeout(fetch(CFG.supabaseUrl.replace(/\/$/, "") + "/auth/v1/settings", { headers: { apikey: CFG.supabaseAnonKey } }), 5000);
@@ -107,7 +108,7 @@
         A.socials = A.socials.filter((p) => A.live[p]);
         const { data } = await sb.auth.getSession();
         const u = data.session && data.session.user;
-        if (u) { const c = fromUser(u); S.signIn(c.email, c.name, c.provider); await pullProfile(u); }
+        if (u) { const c = fromUser(u); S.signIn(c.email, c.name, c.provider); await pullProfile(u); if (fromRedirect && RQ.ss && RQ.ss.get("rumiq-after-login") && RQ.afterLogin) { setTimeout(() => RQ.afterLogin(), 0); return; } } /* back from Google: on to where you were */
         else if (S.customer() && S.customer().provider !== "demo-local") S.signOut();
         sb.auth.onAuthStateChange((ev, session) => {
           const su = session && session.user;
@@ -174,7 +175,7 @@
      picture. It starts at once when someone is coming back from a sign-in or opens a page that needs it. */
   document.addEventListener("DOMContentLoaded", () => {
     const route = (RQ.currentRoute && RQ.currentRoute()) || location.hash.slice(1);
-    const now = /[?&](code|error)=|access_token=/.test(location.search + location.hash) || /^(konto|skapa-konto|logga-in|studio-plus)/.test(route || "");
+    const now = /[?&](code|error)=|access_token=/.test(location.search + location.hash) || /^(konto|skapa-konto|logga-in|studio-plus|mitt-hem)/.test(route || "");
     let known = !!S.customer();
     try { known = known || Object.keys(localStorage).some((k) => /^sb-.*-auth-token/.test(k)); } catch (e) {}
     // Someone who has never signed in costs no call to the auth server and no 220 kB library:

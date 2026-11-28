@@ -50,7 +50,7 @@ ALIAS = {"studio-analys": "mitt-rum", "studio-kombinera": "mitt-rum", "kollektio
          "varukorg": "butik"}
 ALIAS_PREFIX = {"mitt-rum-": "mitt-rum", "svep-rum-": "svep"}  # one near-identical page per product or room
 # pages that stay hidden from search engines for good: personal, part of a purchase, or empty for now
-NOINDEX = {"kassa", "konto", "skapa-konto", "mitt-hem", "onskelista", "delad", "spara-order", "angra", "for-dig",
+NOINDEX = {"kassa", "konto", "logga-in", "skapa-konto", "mitt-hem", "onskelista", "delad", "spara-order", "angra", "for-dig",
            "nyheter", "erbjudanden", "favoriter"}
 # folders in the site root that are never route folders
 KEEP_DIRS = {"assets", "feed", "tools", "test", "node_modules", "docs"}

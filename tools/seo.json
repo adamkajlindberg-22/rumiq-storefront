@@ -171,6 +171,10 @@
   "description": "Logga in på RumIQ med en kod som vi mejlar dig. Inget lösenord behövs, och du kan alltid handla som gäst.",
   "title": "Logga in · RumIQ"
  },
+ "logga-in": {
+  "description": "Logga in på RumIQ med Google och få Mitt hem: dina rum, bilder, favoriter och din stil, på mobilen och datorn.",
+  "title": "Logga in · RumIQ"
+ },
  "look-fokus": {
   "title": "Fokus – färdig look för hemmakontoret · RumIQ"
  },
@@ -332,6 +336,10 @@
   "description": "Spåra min beställning: Ange ordernummer och e-post, så ser du var beställningen är.",
   "title": "Spåra min beställning · RumIQ"
  },
+ "studio": {
+  "title": "Studio – hitta din stil och se den i ditt rum · RumIQ",
+  "description": "Alla RumIQ:s verktyg på ett ställe: svep fram din stil, gör det tillsammans, fråga stylisten och se produkterna i ditt eget rum innan du köper."
+ },
  "studio-plus": {
   "description": "Studio Plus: AI-bilder av ditt eget rum med produkterna på plats, i rätt ljus och med skuggor. Prova väggfärg, golv och stil. Börja gratis med ett konto.",
   "title": "Studio Plus – AI-bilder av ditt rum med inredningen · RumIQ"
@@ -355,9 +363,5 @@
  "upptack": {
   "description": "Upptäck RumIQ: gå in i rummen, svep fram din stil eller välj en färdig look. Allt går att handla direkt och att se i ditt eget rum först.",
   "title": "Upptäck – rum, looks och din egen inredningsstil · RumIQ"
- },
- "studio": {
-  "title": "Studio – hitta din stil och se den i ditt rum · RumIQ",
-  "description": "Alla RumIQ:s verktyg på ett ställe: svep fram din stil, gör det tillsammans, fråga stylisten och se produkterna i ditt eget rum innan du köper."
  }
 }

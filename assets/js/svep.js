@@ -655,6 +655,7 @@
       <h2 class="h2">${top.length ? styleTitle(top) : "Vi lär oss fortfarande"}</h2>
       <p class="lead">${top.length ? esc(RQ.STYLES[top[0].id].text) : "Spara några saker du gillar, så kan butiken sortera efter dig."}</p>
       ${allDone}
+      ${!S.customer() ? `<div class="sv-login"><div><b>Spara din stil och det du gillade.</b><span>Logga in så finns allt i Mitt hem, på mobilen och på datorn.</span></div><a class="btn sm" href="#logga-in" data-after="svep${scope ? "-rum-" + scope : ""}">Logga in</a></div>` : ""}
       ${top.length && RQ.hem ? RQ.hem.slot({ type: scope || "vardagsrum", style: top[0].id, from: "svep", compact: true, prefer: saved.map((p) => p.handle) }) : ""}
       ${prof.mix.length ? `<div class="sp-grid"><div class="sp-mix" role="group" aria-label="Din stil i procent">${prof.mix.map((m) => `<div class="sp-row"><span>${esc(m.name)}</span><span class="sp-bar"><i style="width:${m.pct}%"></i></span><b>${m.pct} %</b></div>`).join("")}</div>
         ${prof.tones.length ? `<div class="sp-tones"><span class="eyebrow">Dina färger</span><div>${prof.tones.map((x) => `<span class="sp-tone"><i style="background:${x.hex}"></i>${esc(x.name)}</span>`).join("")}</div></div>` : ""}</div>` : ""}
@@ -763,7 +764,7 @@
             const sh = $("#svShare", root); sh && sh.addEventListener("click", () => shareStyle(r.top, (r.saved.length ? r.saved : RQ.styleProfile().liked.map(RQ.byHandle)).filter(Boolean)));
             const ans = roundAnswers(st);
             // the form for a name opens only for those who want to send the cards, so the result page stays short
-            const to = $("#svTwoOpen", root); to && to.addEventListener("click", () => { const f = $("#svTwo", root); f.hidden = false; to.hidden = true; to.setAttribute("aria-expanded", "true"); $("#svTwoN", root).focus(); });
+            const to = $("#svTwoOpen", root); to && to.addEventListener("click", () => { if (!RQ.needLogin("group")) return; const f = $("#svTwo", root); f.hidden = false; to.hidden = true; to.setAttribute("aria-expanded", "true"); $("#svTwoN", root).focus(); });
             // the round's cards and your answers start a group: you are its first person, the link carries you
             let mine = null;
             bindLinkForm($("#svTwo", root), (n) => {
