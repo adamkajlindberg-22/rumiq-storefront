@@ -76,7 +76,7 @@ with sync_playwright() as p:
             ok(old not in mnav, f"{tag} phone menu no longer says {old}")
         foot = pg.evaluate("[...document.querySelectorAll('footer.site a, #megaShop a')].map((a) => a.textContent.trim())")
         ok("Looks" in foot and "Färdiga looks" not in foot and "Efter rum" not in foot, f"{tag} footer and shop menu use Looks and Handla efter rum")
-        ok(pg.evaluate("[...document.querySelectorAll('.dock [data-dock]')].map((a) => a.textContent.trim())") == ["Upptäck", "Butik", "Mitt rum"], f"{tag} the dock: one Mitt rum (founder 28 nov: one name, one button)")
+        ok(pg.evaluate("[...document.querySelectorAll('.dock [data-dock]')].map((a) => a.textContent.trim())") == ["Upptäck", "Butik", "Mitt rum", "Studio"], f"{tag} the dock: one Mitt rum (founder 28 nov: one name, one button)")
 
         # 2. the home page: delivery time is a goal, the offer comes from config.js
         why = pg.evaluate(TEXT, "#varfor")

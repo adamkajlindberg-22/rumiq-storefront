@@ -889,7 +889,7 @@
     RQ.markImages(root);
     $$(".menu a").forEach((a) => a.classList.toggle("active", rawOf(a) === raw));
     // the same "you are here" as the top menu and the breadcrumbs: rooms are in Butik, For dig and Looks (also the old Kollektioner) in Upptäck, the tools in Upptäck
-    const DOCK = { butik: /^(butik|kategori|produkt|nyheter|kollektion-|favoriter|erbjudanden|presentkort|rum$|rum-)/, upptack: /^(upptack|svep|looks?|kollektioner|for-dig|rosta|onska|ideer|magasin|artikel|inspiration|hitta-ratt|presentguiden|studio-stylist|studio-sok|studio-hemurval|studio-stil)(-|$)/, mitt: /^(mitt-rum|mitt-hem$|onskelista$|jamfor$|studio(?!-(stylist|sok|hemurval|stil)))/ };
+    const DOCK = { butik: /^(butik|kategori|produkt|nyheter|kollektion-|favoriter|erbjudanden|presentkort|rum$|rum-)/, upptack: /^(upptack|svep|looks?|kollektioner|for-dig|rosta|onska|ideer|magasin|artikel|inspiration|hitta-ratt|presentguiden|studio-stylist|studio-sok|studio-hemurval|studio-stil)(-|$)/, mitt: /^(mitt-hem|onskelista|jamfor)$/, studio: /^(mitt-rum|studio(?!-(stylist|sok|hemurval|stil)))/ };
     $$("[data-dock]").forEach((a) => { const on = !!(DOCK[a.dataset.dock] && DOCK[a.dataset.dock].test(raw)); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     const anchor = /^faq-\d+$/.test(raw) && document.getElementById(raw);
     if (anchor) anchor.scrollIntoView();
