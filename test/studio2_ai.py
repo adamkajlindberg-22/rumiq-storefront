@@ -107,7 +107,7 @@ with sync_playwright() as p:
         ok(pg.evaluate("document.querySelector('#hemFirstF input[name=label]').compareDocumentPosition(document.querySelector('#hemFirstF button[value=own]')) & 4") != 0, f"{tag} the first step is the name and the room type, the photo comes after")
         ok("5 AI-bilder gratis i månaden med konto, när AI-bilderna är igång. Bilderna sparas privat på den här enheten." in pg.evaluate("document.getElementById('hemFirst').innerText") and pg.evaluate("RQ.ai.promise(true)") in pg.evaluate("document.getElementById('hemFirst').innerText"), f"{tag} the free AI pictures are said, honestly as a preview, from config, in the one promise used everywhere before sign-in")
         ok(not pg.evaluate("!!document.getElementById('hrOpen')") and pg.evaluate("document.querySelector('#hemFirstF input[name=label]').placeholder").startswith("Till exempel"), f"{tag} the empty page has one way to start (no second 'Lägg till ditt första rum' under it), and the name field does not look filled in")
-        ok(pg.evaluate("document.querySelectorAll('.hem-bens li').length") == 3 and "när kontot är aktivt" in pg.evaluate("document.querySelector('.hem-bens').innerText").lower(), f"{tag} three benefits for a signed-out customer, only true claims")
+        ok(pg.evaluate("document.querySelectorAll('.hem-bens li').length") == 0, f"{tag} signed in: Mitt hem does not ask you to sign up")
         ok(pg.evaluate("(document.body.innerText.match(/Allt du sparar här är privat/g) || []).length") == 1, f"{tag} the privacy line is said once")
         shot(pg, f"hem-{W}-empty")
         first_room(pg)
@@ -388,6 +388,7 @@ with sync_playwright() as p:
         sty = pg.evaluate("(() => { localStorage.setItem('rumiq-style', JSON.stringify({ style: 'klassisk', at: new Date().toISOString() })); const r = RQ.hem.create({ type: 'sovrum' }), p = RQ.hem.progress(r, 0); RQ.hem.remove(r.id); localStorage.removeItem('rumiq-style'); return [p.parts[0], p.next.act]; })()")
         ok(sty[0] == ["Stil: klassisk", True] and sty[1] != "style", f"{tag} a style found in Svep counts as the room's style in its progress (device2 A5): {sty}")
         # the one promise before sign-in: Mitt rum's card and the sign-in sheet say the same as Skapa ditt första rum
+        pg.evaluate("RQ.shop.signOut()")
         go(pg, "mitt-rum", 900); pg.evaluate("document.querySelector('.sheet.open [data-room-sample]') && document.querySelector('.sheet.open [data-room-sample]').click()"); pg.wait_for_timeout(1500)
         if pg.evaluate("RQ.room.has()") is False:
             pg.evaluate("RQ.room.openWith({ room: 'vardagsrum', items: [{ h: 'glob-bordslampa-opalglas', v: 0 }] })"); pg.wait_for_timeout(2000)

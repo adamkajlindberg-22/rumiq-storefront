@@ -47,7 +47,7 @@ QTY = "RQ.shop.cartLines().reduce((s, l) => s + l.quantity, 0)"
 
 def new(b, mobile, strict=False, w=None, h=None):
     kw = dict(viewport={"width": w or 390, "height": h or 844}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA) if mobile else dict(viewport={"width": w or 1440, "height": h or 900})
-    ctx = b.new_context(locale="sv-SE", **kw)
+    ctx = b.new_context(locale="sv-SE", signed=not strict, **kw)
     ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort())
     if strict:
         ctx.add_init_script(STRICT)

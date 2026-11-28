@@ -8,9 +8,10 @@ SIGNED = ("try { if (!sessionStorage.getItem('__signed') && !localStorage.getIte
 _orig = Browser.new_context
 
 
-def _new_context(self, *a, **k):
+def _new_context(self, *a, signed=True, **k):
     ctx = _orig(self, *a, **k)
-    ctx.add_init_script(SIGNED)
+    if signed:
+        ctx.add_init_script(SIGNED)
     return ctx
 
 

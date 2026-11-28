@@ -125,8 +125,8 @@
           if (RQ.room && RQ.room.clear) RQ.room.clear();
           if (RQ.aiLib) RQ.aiLib.clear();
           ["rumiq-chat-saved", "rumiq-ai-consent", "rumiq-ai-autosave", "rumiq-ai-proj", "rumiq-boards", "rumiq-room-active", "rumiq-sync-at"].forEach((k) => { try { localStorage.removeItem(k); } catch (er) {} });
-          ["rumiq-chat", "rumiq-svep-result", "rumiq-svep-two", "rumiq-svep-carry", "rumiq-guide", "rumiq-gift", "rumiq-ord", "rumiq-list"].forEach((k) => { try { sessionStorage.removeItem(k); } catch (er) {} });
-          RQ.toast("Allt sparat är borttaget."); RQ.router(); scrollTo(0, 0);
+          ["rumiq-chat", "rumiq-svep-result", "rumiq-svep-two", "rumiq-svep-carry", "rumiq-guide", "rumiq-gift", "rumiq-ord", "rumiq-list", "rumiq-after-login", "rumiq-login-why", "rumiq-login-todo"].forEach((k) => { try { sessionStorage.removeItem(k); } catch (er) {} });
+          RQ.toast("Allt sparat är borttaget."); RQ.go("hem"); scrollTo(0, 0);
         });
         const want = RQ.ss.get("rumiq-hem-open"); if (want) { RQ.ss.set("rumiq-hem-open", ""); if (H.room(want)) setTimeout(() => openRoom(want), 60); }
         let ct = 0; const off = () => document.removeEventListener("rq-hem", again); const again = () => { if (!root.isConnected) return off(); clearTimeout(ct); ct = setTimeout(cards, 150); };

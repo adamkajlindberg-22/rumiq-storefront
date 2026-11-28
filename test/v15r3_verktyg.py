@@ -242,8 +242,9 @@ with sync_playwright() as p:
     for mobile in (True, False):
         tag = "phone" if mobile else "desktop"
         ctx, pg, errs = new(b, mobile)
+        pg.goto(BASE); pg.evaluate("RQ.shop.signOut()")
         go(pg, "konto", 900)
-        ok(pg.evaluate("(() => { const n = document.querySelector('.auth-card .note'), s = document.querySelector('.sso-list'); return !!n && !!s && n.getBoundingClientRect().bottom <= s.getBoundingClientRect().top; })()"), f"{tag} konto: 'inloggningen är inte kopplad än' stands above the provider buttons")
+        ok(pg.evaluate("(() => { const n = document.querySelector('#authMain .note'), s = document.querySelector('.lg-sso'); return !!n && !!s && n.getBoundingClientRect().bottom <= s.getBoundingClientRect().top; })()"), f"{tag} konto: 'inloggningen är inte kopplad än' stands above the provider buttons")
         go(pg, "butik", 800); pg.evaluate("RQ.room.openSetup()"); pg.wait_for_timeout(600)
         ok(pg.evaluate("document.querySelector('[data-room-type-h]').hidden && document.querySelector('.sheet [data-room-type]').hidden"), f"{tag} room sheet: 'Vilket rum är det?' waits until there is a photo")
         ok(pg.evaluate("[...document.querySelectorAll('.sheet-samples span')].every((s) => !/ i /.test(s.textContent))"), f"{tag} room sheet: the sample rooms are named the same way")

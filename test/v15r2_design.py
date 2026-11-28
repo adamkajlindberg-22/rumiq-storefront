@@ -165,6 +165,7 @@ with sync_playwright() as p:
         ok(ink in ("rgb(25, 26, 24)",), f"{tag} the evening buy button keeps dark text: {ink}")
         dim = pg.evaluate("() => { const i = [...document.querySelectorAll('#view img')].find((e) => e.offsetParent && e.getBoundingClientRect().width > 150); return i ? getComputedStyle(i).filter : ''; }")
         ok("brightness" in dim, f"{tag} evening photos are dimmed a little: {dim}")
+        pg.evaluate("RQ.shop.signOut()")
         pg.goto(BASE + "konto/", wait_until="load"); pg.wait_for_timeout(300)
         sso = pg.evaluate("() => [...document.querySelectorAll('#view .sso')].filter((e) => e.offsetParent).map((e) => getComputedStyle(e).backgroundColor)")
         ok(sso and all(c == "rgb(19, 19, 20)" for c in sso), f"{tag} the sign-in buttons use the providers' dark style at night: {sso}")
