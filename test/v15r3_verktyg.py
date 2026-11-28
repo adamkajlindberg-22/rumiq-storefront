@@ -6,7 +6,7 @@ Own in-process server; everything outside 127.0.0.1 is blocked, as in the sandbo
 import http.server, json, re, socketserver, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import _signed  # noqa: F401  (Mitt hem and saving need an account since 28 nov; this test is about something else)
+import _signed  # noqa: F401  (Mitt rum and saving need an account since 28 nov; this test is about something else)
 import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _edit_way  # noqa: E402,F401  the editor tests start in Justera själv
 SVYES = "(document.querySelector('#svDeck .sv-card.duel[aria-hidden=false] [data-duel-pick]') || document.getElementById('svYes')).click()"  # Spara, or the first side of a duel (v15.9)
 
@@ -149,7 +149,7 @@ with sync_playwright() as p:
         scene = [x["h"] for x in pg.evaluate("RQ.room.scene()")]
         toast = pg.evaluate("document.getElementById('toast').innerText")
         ok(saved >= 6 and 1 <= len(scene) <= 4 and all("sovrum" in DATA[h]["rooms"] for h in scene), f"{tag} Svep to room: only bedroom things, at most four: {saved} saved, {scene}")
-        ok("/mitt-rum" in pg.evaluate("location.pathname + location.hash") and f"{len(scene)} saker står nu i rummet" in toast and "Mitt hem" in toast, f"{tag} Svep to room: an honest toast in Mitt rum: {toast!r}")
+        ok("/mitt-rum" in pg.evaluate("location.pathname + location.hash") and f"{len(scene)} saker står nu i rummet" in toast and "Mitt rum" in toast, f"{tag} Svep to room: an honest toast in Mitt rum: {toast!r}")
         ok(not errs, f"{tag} Svep to room: no script errors {errs[:2]}")
         ctx.close()
 
@@ -210,19 +210,19 @@ with sync_playwright() as p:
         tag = "phone" if mobile else "desktop"
         ctx, pg, errs = new(b, mobile)
         go(pg, "mitt-hem", 800)
-        ok(pg.evaluate("document.querySelector('#view h1').textContent.trim()") == "Mitt hem" and pg.title().startswith("Mitt hem"), f"{tag} the saved-items page is called Sparat, like the dock: {pg.title()!r}")
+        ok(pg.evaluate("document.querySelector('#view h1').textContent.trim()") == "Mitt rum" and pg.title().startswith("Mitt rum"), f"{tag} the saved-items page is called Mitt rum, like the dock: {pg.title()!r}")
         go(pg, "produkt-lin-kuddfodral", 900)
         pg.evaluate("document.querySelector('[data-wish]').click()"); pg.wait_for_timeout(300)
         t = pg.evaluate("document.getElementById('toast').innerText")
-        ok("Mitt hem" in t and "Sparat" not in t, f"{tag} the save toast names Mitt hem (v15.8): {t!r}")
-        ok("Mitt hem" in pg.evaluate("document.querySelector('.tools .wishlink') ? document.querySelector('.tools .wishlink').getAttribute('aria-label') : ''"), f"{tag} the header heart is called Sparat")
+        ok("Mitt rum" in t and "Sparat" not in t, f"{tag} the save toast names Mitt rum (v15.8): {t!r}")
+        ok("Mitt rum" in pg.evaluate("document.querySelector('.tools .wishlink') ? document.querySelector('.tools .wishlink').getAttribute('aria-label') : ''"), f"{tag} the header heart is called Sparat")
         go(pg, "mitt-hem", 800)
         ok(pg.evaluate("!!document.querySelector('.jump-nav a.on[aria-current]') && !document.querySelector('#view .chips a.chip[href^=\"#mh-\"]')"), f"{tag} Sparat: one jump menu with the current part marked")
         pg.evaluate("RQ.shop.signIn('anna@example.com', '', 'google')"); go(pg, "konto", 1200)
         ok(pg.evaluate("document.querySelector('#view h1').textContent.trim()") == "Mitt konto", f"{tag} Konto: no bare 'Hej' without a name")
         pg.evaluate("document.getElementById('acc-installningar').scrollIntoView()"); pg.wait_for_timeout(500)
         on = pg.evaluate("(document.querySelector('.acct-nav a.on') || {}).textContent")
-        ok(on in ("Inställningar", "Mitt hem"), f"{tag} Konto: the side menu follows the page (scroll-spy): {on!r}")
+        ok(on in ("Inställningar", "Mitt rum"), f"{tag} Konto: the side menu follows the page (scroll-spy): {on!r}")
         go(pg, "onska", 800)
         pg.evaluate("document.querySelector('[data-vote]').click()"); pg.wait_for_timeout(200)
         ok(pg.evaluate("(() => { const b = document.querySelector('[data-vote]'); return b.getAttribute('aria-pressed') === 'true' && getComputedStyle(b.querySelector('em.v-on')).display !== 'none' && !b.querySelector('i').innerHTML.includes('A4 4 0 0 1 7-2.6'); })()"), f"{tag} Önska: a vote shows Röstad, not the save heart")

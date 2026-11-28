@@ -313,7 +313,7 @@ with sync_playwright() as p:
     pg.evaluate("RQ.applyLight('dag', false)")
     ok(pg.evaluate("document.querySelector('meta[name=theme-color]').content") == "#EDEDEA", "[D2] and back to Dag")
     ok(pg.evaluate("document.documentElement.dataset.input") == "pointer", "[D3] a touch screen starts without rings")
-    pg.focus('[data-dock="sparat"]'); pg.keyboard.press("Tab"); pg.wait_for_timeout(150)
+    pg.focus('[data-dock="mitt"]'); pg.keyboard.press("Tab"); pg.wait_for_timeout(150)
     ring = pg.evaluate("(() => { const e = document.activeElement, c = getComputedStyle(e), d = document.querySelector('.dock').getBoundingClientRect(), r = e.getBoundingClientRect(), o = parseFloat(c.outlineOffset) + parseFloat(c.outlineWidth); return [document.documentElement.dataset.input || 'key', c.outlineStyle, r.right + o <= d.right && r.top - o >= d.top && r.bottom + o <= d.bottom]; })()")
     ok(ring[0] == "key" and ring[1] == "solid" and ring[2], f"[D3] with the keyboard the dock's ring shows, inside the dock's edge: {ring}")
     pg.evaluate("document.querySelector('.sv-b.no').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))")

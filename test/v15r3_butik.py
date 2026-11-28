@@ -255,8 +255,8 @@ with sync_playwright() as p:
         ctx = context(b, W, Hh, mobile); pg = page(ctx)
         pg.goto(BASE, wait_until="load"); pg.evaluate(SAMPLE, "vardagsrum"); pg.evaluate("RQ.room.add('sand-keramikvas', true)"); pg.wait_for_timeout(300)
         pg.goto(BASE + "butik/", wait_until="load"); pg.wait_for_timeout(300)
-        got = pg.evaluate("(() => { const p = document.querySelector('.roompill'), n = +p.querySelector('.badge').textContent; return [p.getAttribute('aria-label'), n, p.textContent.replace(/\\s+/g, ' ').trim()]; })()")
-        ok(got[0] == f"Mitt rum, {got[1]} {'sak' if got[1] == 1 else 'saker'} i rummet" and "Mitt rum" in got[2], f"{tag} the header's Mitt rum link is named: {got}")
+        got = pg.evaluate("(() => { const p = document.getElementById('accLink'); return [p.getAttribute('aria-label'), p.textContent.replace(/\\s+/g, ' ').trim(), document.querySelectorAll('.tools a[href*=\"mitt-\"]').length]; })()")
+        ok(got[0] == "Mitt rum" and got[1].startswith("Mitt rum") and got[2] == 1, f"{tag} the header has one Mitt rum link, named (founder 28 nov): {got}")
         ctx.close()
 
     # M19: Back to the shop lands where you were, also when the product was a full page load, and with filters kept

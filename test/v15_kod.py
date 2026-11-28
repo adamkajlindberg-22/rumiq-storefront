@@ -195,7 +195,7 @@ with sync_playwright() as p:
     ok(sorted(left) == ["rumiq-consent", "rumiq-ljus"], f"[rensa allt] only the cookie choice and the light stay: {left}")
     ok(pg.evaluate("!RQ.room.has() && RQ.room.scene().length === 0 && RQ.shop.cartCount() === 0 && RQ.shop._wish.length === 0 && !RQ.shop.customer()"), "[rensa allt] the room, its things, the cart and the account are gone at once")
     pg.reload(); pg.wait_for_timeout(500)
-    ok(pg.evaluate("!RQ.room.has() && !document.querySelector('[data-count=scene]').textContent"), "[rensa allt] and stay gone after a reload")
+    ok(pg.evaluate("!RQ.room.has() && RQ.room.scene().length === 0"), "[rensa allt] and stay gone after a reload")
     ctx.close()
 
     # ------------------------------------------------ links, addresses, Back, focus
