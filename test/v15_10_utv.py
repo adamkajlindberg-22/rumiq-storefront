@@ -6,6 +6,7 @@ the empty parts together, a room marked done, Veckans rum, suggestions spread ov
 import http.server, re, socketserver, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+import _signed  # noqa: F401  (Mitt hem and saving need an account since 28 nov; this test is about something else)
 
 ROOT = Path(__file__).resolve().parent.parent
 fails, n = [], 0

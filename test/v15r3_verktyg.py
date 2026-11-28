@@ -6,6 +6,7 @@ Own in-process server; everything outside 127.0.0.1 is blocked, as in the sandbo
 import http.server, json, re, socketserver, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+import _signed  # noqa: F401  (Mitt hem and saving need an account since 28 nov; this test is about something else)
 import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _edit_way  # noqa: E402,F401  the editor tests start in Justera själv
 SVYES = "(document.querySelector('#svDeck .sv-card.duel[aria-hidden=false] [data-duel-pick]') || document.getElementById('svYes')).click()"  # Spara, or the first side of a duel (v15.9)
 

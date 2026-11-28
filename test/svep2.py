@@ -7,6 +7,7 @@ Phone (390 and 360, touch) and desktop (1440 and 1280), day and evening."""
 import http.server, json, os, re, socketserver, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+import _signed  # noqa: F401  (Mitt hem and saving need an account since 28 nov; this test is about something else)
 
 ROOT = Path(__file__).resolve().parent.parent
 AXE = Path(os.environ.get("AXE", "/home/claude/axe/node_modules/axe-core/axe.min.js"))

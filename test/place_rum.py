@@ -98,6 +98,7 @@ def sign_in_on_page(pg, signup=False):
     pg.wait_for_timeout(600)
     if signup:
         pg.fill("#codeForm input[name=name]", "Anna"); pg.check("#codeForm input[name=terms]")
+    pg.evaluate("(() => { const b = document.querySelector('[data-auth-email]'), p = document.getElementById('authEmail'); if (b && p && p.hidden) b.click(); })()")  # the e-mail form waits behind its button (28 nov)
     pg.fill("#codeForm input[name=email]", "anna@example.com"); pg.click("#codeForm button[type=submit]"); pg.wait_for_timeout(700)
     code = pg.evaluate("document.querySelector('.example-note b[style]').textContent")
     for i, c in enumerate(code):

@@ -7,6 +7,7 @@ import http.server, importlib.util, json, re, socketserver, sys, threading
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
+import _signed  # noqa: F401  (Mitt hem and saving need an account since 28 nov; this test is about something else)
 import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _edit_way  # noqa: E402,F401  the editor tests start in Justera själv
 from PIL import Image
 

@@ -45,7 +45,7 @@ Kör alltid ett fullt bygge före publicering. Bygget kräver Node med esbuild (
 Playwright-tester i `test/*.py` (cirka 27 filer). De startar en egen lokal server.
 
     export AXE=/path/to/axe-core/axe.min.js   # npm i axe-core; behövs för tillgänglighetskontrollerna
-    ls test/*.py | grep -v _edit_way | xargs -P 3 -I{} python3 {}
+    ls test/*.py | grep -v "_edit_way\|_signed" | xargs -P 3 -I{} python3 {}
 
 - Kör om en fil som fallerar **ensam** innan du felsöker. Tidskänsliga kontroller kan svaja under last.
 - `test/_edit_way.py` är en hjälpfil, inget test.

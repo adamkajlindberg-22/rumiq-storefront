@@ -3737,3 +3737,6 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .sv-login{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1rem 0;padding:1rem 1.2rem;border-radius:var(--r);background:#E3E8E1}
 .sv-login div{display:grid;gap:.15rem}.sv-login span{font-size:.9rem;color:#3A3D40}
 .mh-acc{margin-top:.6rem}
+/* a tablet's header: Mitt hem is its icon (the name stays for screen readers), so nothing is squeezed */
+.tools>*{flex-shrink:0}
+@media (max-width:1279px){.homepill{padding:0;border-color:transparent;min-width:2.75rem;justify-content:center}.homepill .hp-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
