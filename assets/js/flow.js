@@ -462,7 +462,7 @@
       <div class="lc-tx"><h3><a href="#look-${l.id}">${esc(l.name)}</a></h3><p>${esc(l.lead)}</p>
         ${lookRow(l)}</div></article>`;
   };
-  // the looks you have saved yourself (from Mitt rum or a ready-made one): the same block in Mitt hem and on Looks
+  // the looks you have saved yourself (from Mitt rum or a ready-made one): the same block in Mitt rum and on Looks
   RQ.savedLooksHtml = () => S.looks().map((l) => {
     const ps = (l.handles || []).map(RQ.byHandle).filter(Boolean), ready = lookOf(ps.map((p) => p.handle));
     const sum = ps.reduce((s, p) => s + p.price, 0), net = ready ? lookNet(ready) : sum;
@@ -476,7 +476,7 @@
     const mb = e.target.closest("[data-look-buy]"); if (mb) { addMissing(mb.dataset.lookBuy.split(",").filter(Boolean), mb, mb.dataset.lookName || "Looken"); return; }
     const s = e.target.closest("[data-look-save]");
     if (s && !RQ.needLogin("look")) return;
-    if (s) { const l = lookById(s.dataset.lookSave); if (!S.looks().some((x) => x.name === l.name)) S.saveLook(l.items, l.name); s.disabled = true; s.textContent = "Sparad"; RQ.toast(`Looken är sparad. <a href="#mitt-hem">Se Mitt hem</a>`); }
+    if (s) { const l = lookById(s.dataset.lookSave); if (!S.looks().some((x) => x.name === l.name)) S.saveLook(l.items, l.name); s.disabled = true; s.textContent = "Sparad"; RQ.toast(`Looken är sparad. <a href="#mitt-hem">Se Mitt rum</a>`); }
   });
   V.looks = () => {
     const mine = S.looks(), pct = Math.round(lookRate() * 100);

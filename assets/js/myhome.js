@@ -1,5 +1,5 @@
 /* RumIQ: your home, remembered.
-   - Mina rum och mått (in Mitt hem): the rooms you have and their measurements, saved in this browser
+   - Mina rum och mått (in Mitt rum): the rooms you have and their measurements, saved in this browser
      (and in the account when signed in). Every product page then says whether the product suits and
      fits each of your rooms ("I ditt hem").
    - Prisbevakning: an e-mail when something you saved becomes cheaper or can be bought. The sign-up
@@ -55,7 +55,7 @@
     },
     mount(root) {
       const f = $("#hrForm", root); if (!f) return;
-      // the form waits behind one button, so an empty Mitt hem is a short page
+      // the form waits behind one button, so an empty Mitt rum is a short page
       const opener = $("#hrOpen", root), show = (on) => { f.hidden = !on; opener.hidden = on; opener.setAttribute("aria-expanded", on); };
       opener.addEventListener("click", () => { show(true); f.type.focus(); });
       const reset = () => { f.reset(); f.id.value = ""; $("#hrTitle", root).textContent = this.list().length ? "Lägg till ett rum" : "Lägg till ditt första rum"; $("#hrStatus", root).textContent = ""; show(false); };
@@ -112,7 +112,7 @@
       if (!rooms.length) {
         if (!size) return "";
         const what = size.kind === "floor" ? "golvet" : size.kind === "window" ? "fönstret" : "väggen";
-        return `<a class="hf hf-ask" href="#mitt-hem"><span class="hf-ic" aria-hidden="true">${RQ.roomIco}</span><span><b>Ryms den hos dig?</b><small>Mät ${what} och spara måttet i Mitt hem, så räknar vi ut det åt dig.</small></span></a>`;
+        return `<a class="hf hf-ask" href="#mitt-hem"><span class="hf-ic" aria-hidden="true">${RQ.roomIco}</span><span><b>Ryms den hos dig?</b><small>Mät ${what} och spara måttet i Mitt rum, så räknar vi ut det åt dig.</small></span></a>`;
       }
       const t = RQ.taste && RQ.taste.get(), top = t && RQ.taste.top(t)[0];
       const rel = rooms.filter((r) => p.rooms.includes(r.type) || (size && fit(size, r)));
@@ -123,7 +123,7 @@
         return `<li class="${f && !f.ok ? "warn" : "ok"}"><i aria-hidden="true">${f && !f.ok ? "!" : "✓"}</i><span><b>${esc(RQ.homeRooms.label(r))}</b> <span>${line}</span></span></li>`;
       }).join("");
       return `<div class="hf" role="group" aria-label="I ditt hem"><p class="hf-h">I ditt hem${top && p.styles.includes(top) ? ` · <span>Matchar din stil</span>` : ""}</p><ul>${rows}</ul>
-        ${size && !rel.some((r) => fit(size, r)) ? `<p class="small">Lägg in måtten i <a href="#mitt-hem">Mitt hem</a>, så ser du om den ryms.</p>` : `<p class="small"><a href="#mitt-hem">Ändra dina rum och mått</a></p>`}</div>`;
+        ${size && !rel.some((r) => fit(size, r)) ? `<p class="small">Lägg in måtten i <a href="#mitt-hem">Mitt rum</a>, så ser du om den ryms.</p>` : `<p class="small"><a href="#mitt-hem">Ändra dina rum och mått</a></p>`}</div>`;
     },
   };
 

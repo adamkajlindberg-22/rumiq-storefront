@@ -137,7 +137,7 @@
  "Bilden hör inte till något rum nu.": "The image no longer belongs to a room.",
  "Säg vad du tycker om var och en, så skickar du svaret tillbaka med en länk. Inget konto behövs.": "Say what you think of each one, and send the answer back with a link. No account needed.",
  "Svaret är sparat i": "The answer is saved in",
- "i Mitt hem.": "in My home.",
+ "i Mitt rum.": "in My room.",
  "har svarat": "has answered",
  "Visa": "Show",
  "Hör till {PA}.": "Belongs to {PA}.",
@@ -282,9 +282,6 @@
  "Här ser du hur det fungerar. Den riktiga AI-bilden kommer snart och kräver ett gratis konto. Inget skickas härifrån.": "Here you can see how it works. The real AI image is coming soon and needs a free account. Nothing is sent from here.",
  "Förslaget står nu i": "The suggestion is now in",
  "är som förut.": "is as it was.",
- "Visa i Mitt hem": "Show in My home",
- "Till Mitt hem": "To My home",
- "rumsfotot raderas efter 30 dagar. AI-bilderna sparas i ditt konto, och i Mitt hem på den här enheten, tills du tar bort dem.": "the room photo is deleted after 30 days. The AI images are kept in your account, and in My home on this device, until you delete them.",
- "Rumsfotot raderas efter 30 dagar. AI-bilderna sparas i ditt konto, och i Mitt hem på den här enheten, tills du tar bort dem.": "The room photo is deleted after 30 days. The AI images are kept in your account, and in My home on this device, until you delete them.",
- "AI-bilderna sparas i Mitt hem på den här enheten tills du tar bort dem. Ett eget rumsfoto raderas efter 30 dagar.": "The AI images are kept in My home on this device until you delete them. A room photo of your own is deleted after 30 days."
+ "rumsfotot raderas efter 30 dagar. AI-bilderna sparas i ditt konto, och i Mitt rum på den här enheten, tills du tar bort dem.": "the room photo is deleted after 30 days. The AI images are kept in your account, and in My room on this device, until you delete them.",
+ "AI-bilderna sparas i Mitt rum på den här enheten tills du tar bort dem. Ett eget rumsfoto raderas efter 30 dagar.": "The AI images are kept in My room on this device until you delete them. A room photo of your own is deleted after 30 days."
 }

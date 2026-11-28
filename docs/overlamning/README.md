@@ -60,7 +60,7 @@ v15.7 (Placera och skapa och Svep 2) och v15.8 är publicerade. v15.8 bygger på
 sidor. Alla 28 testfiler är gröna.
 
 **Ändrat i v15.8:**
-- **Namn:** "Mitt rum" är verktyget och "Mitt hem" det sparade. "Sparat" är borta.
+- **Namn (grundaren 28 nov):** ett namn, "Mitt rum", och en knapp i sidhuvudet och i telefonmenyn. Knappen leder till inloggningen och sedan till din sida (adressen mitt-hem/). Rumsverktyget nås från produktsidan ("Prova i Mitt rum"), Studio och din sida. "Mitt hem" och "Sparat" används inte.
 - **Cookierutan:** på telefon en smal rad under sidhuvudet, utom på förstasidan. Den täcker aldrig knappar.
 - **Placera och skapa på telefon:**
   - Rumsbilden tar ungefär halva skärmen, och man sveper i sidled.

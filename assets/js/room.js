@@ -17,7 +17,7 @@
   // only a picture kept in this browser counts as a room; anything else in the storage is ignored
   if (!room || typeof room !== "object" || typeof room.img !== "string" || !(/^data:image\//.test(room.img) || (room.sample && /^assets\/img\/rum\/[a-z]+-\d+\.webp$/.test(room.img))) || !(+room.w > 0) || !(+room.h > 0)) room = null;
   if (room) { room.w = +room.w; room.h = +room.h; if (!Array.isArray(room.pal)) room.pal = []; room.pal = room.pal.filter((x) => x && /^#[0-9a-f]{6}$/i.test(x.hex)); }
-  const FULL = "Webbläsarens lagring är full. Ta bort ett gammalt projekt i Mitt hem och försök igen.";
+  const FULL = "Webbläsarens lagring är full. Ta bort ett gammalt projekt i Mitt rum och försök igen.";
 
   /* Where things belong. A lamp stands on a table, a throw lies on the sofa, a print hangs on the wall and a
      rug lies on the floor. kind = where it goes, cm = the real width of what the cut-out shows, r = the
@@ -318,7 +318,7 @@
       const next = { img: data, w: W, h: H, pal: a.pal, light: a.light, warm: a.warm, type: meta.type || null, name: meta.name || "", sample: !!meta.sample, map: meta.map || null, at: new Date().toISOString() };
       let ok = ls.set(KEY, next);
       if (!ok && cv) { data = cv.toDataURL("image/jpeg", 0.62); next.img = data; ok = ls.set(KEY, next); }
-      if (!ok) { R.lastError = "Bilden fick inte plats i webbläsarens lagring. Ta bort gamla projekt i Mitt hem och försök igen."; if (!sheet.classList.contains("open")) RQ.toast(R.lastError); return false; }
+      if (!ok) { R.lastError = "Bilden fick inte plats i webbläsarens lagring. Ta bort gamla projekt i Mitt rum och försök igen."; if (!sheet.classList.contains("open")) RQ.toast(R.lastError); return false; }
       room = next; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; // a new photo: the old steps belonged to the old room
       ls.del(LEARN);
       // what stood in the old room is put where it belongs in the new one
@@ -415,7 +415,7 @@
       list[i] = n; R._swapped = { from: h, to: q.handle }; return R.saveScene(list); },
     /* a colour other than the one the picture shows: the cut-out takes the colour's tone (approximate, and said so) */
     tint: (it) => { const p = RQ.byHandle(it.h); return it.v > 0 && p && (p.variants || [])[it.v] ? p.tone[it.v] || null : null; },
-    /* a ready set from the range for this room: style and budget (Inred åt mig). Uses the same proposal as Mitt hem when it is there.
+    /* a ready set from the range for this room: style and budget (Inred åt mig). Uses the same proposal as Mitt rum when it is there.
        Honest by construction (studio2 review M2, M3): the set is first made whole for the room and the style (strictly in the
        style), without what already stands there (not part of a set) and without table things that have no free table here
        (noRoom: never on the open floor). That whole set is "Hela rummet", and its size is the one number "X av N" counts
@@ -728,7 +728,7 @@
   })();
 
 
-  /* ---------------------------------------------------------------- one way in from anywhere (Mitt hem, Svep, the stylist, looks, moodboards)
+  /* ---------------------------------------------------------------- one way in from anywhere (Mitt rum, Svep, the stylist, looks, moodboards)
      RQ.room.openWith({ room: "vardagsrum" | null, own: false, items: [{ h, v }], style, budget, project, swap })
      - own: your own photo (the one in this browser, or the sheet with its sign-in gate when there is none);
      - room: a sample room of that type (free); null keeps the room you have, or the living room;
@@ -774,7 +774,7 @@
     const pr = projOf(project); if (RQ.hem && RQ.hem.setActive && (project || RQ.hem.activeId())) RQ.hem.setActive(project || null); // the room Mitt rum shows is the active one (none when it is not one of yours)
     R._want = { style: RQ.STYLES[style] ? style : null, budget: budget > 0 ? +budget : null }; // Inred åt mig starts from the same style and budget
     document.dispatchEvent(new CustomEvent("rq-hem-go"));
-    // your own photo: the kind of room you said (Mitt hem's "Hall") is used, so the editor does not ask again (studio2 review M5)
+    // your own photo: the kind of room you said (Mitt rum's "Hall") is used, so the editor does not ask again (studio2 review M5)
     const kind = RQ.roomById && RQ.roomById(type || (pr && pr.type)) ? type || pr.type : null, typed = () => { if (kind && room && !room.sample && !room.type) R.setType(kind); };
     if (own) {
       if (room && !room.sample) { typed(); putIn(its, pr, add); goRoom(swap); return true; }
@@ -791,7 +791,7 @@
       const ok = await new Promise((res) => { im.onload = () => res(true); im.onerror = () => res(false); im.src = sm.img; });
       if (!ok || !(await R.saveImage(im, { sample: true, map: sm.id, type: sm.id, name: sm.name, src: sm.img }))) { RQ.toast("Rummet gick inte att öppna. Försök igen."); return false; }
     }
-    // the project gets the key of the photo now open as well (a sample room loaded again has a new key): otherwise Mitt hem does
+    // the project gets the key of the photo now open as well (a sample room loaded again has a new key): otherwise Mitt rum does
     // not recognise its own room at the next change and makes a second one, "Vardagsrum 2" (device review X3)
     putIn(its, pr, add); if (pr && room && RQ.hem.patch) RQ.hem.patch(pr.id, room.sample ? { sceneMap: room.map, pkey: keyNow() } : { pkey: keyNow() }); goRoom(swap); return true;
   };
@@ -825,7 +825,7 @@
   R.openSwap = (h, opt = {}) => { if (!room || !R.inScene(h)) return false; R.setWay("edit"); const c = !!(opt && opt.colour);
     if (R._swapLive && ((RQ.currentRoute && RQ.currentRoute()) || "") === "mitt-rum") { R._swapLive(h, c); return true; }
     goRoom(h + (c ? "|c" : "")); return true; };
-  /* a small picture of one of your rooms with its things (Mitt hem's room cards): the room's own photo when it is the one in
+  /* a small picture of one of your rooms with its things (Mitt rum's room cards): the room's own photo when it is the one in
      this browser, else its sample room; things where they stand (the saved scene) or placed by the editor's rules.
      Resolves a data URL, or null when the room's photo is not in this browser. */
   const snapCache = new Map();
@@ -959,16 +959,16 @@
     /* the JPEG is made off the main thread where the browser can (toBlob), so a slow phone does not freeze while it is encoded (review M12) */
     return new Promise((ok) => { const sync = () => ok(cv.toDataURL("image/jpeg", 0.86)); if (!cv.toBlob || !window.FileReader) return sync();
       cv.toBlob((bl) => { if (!bl) return sync(); const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = sync; fr.readAsDataURL(bl); }, "image/jpeg", 0.86); }); };
-  /* every way in (Mitt hem, the proposal card, Sparat, Svep's "Gör ett rum av det"): Placera och skapa with these things pinned
+  /* every way in (Mitt rum, the proposal card, Sparat, Svep's "Gör ett rum av det"): Placera och skapa with these things pinned
      by the editor's rules; the same arguments as openWith. Resolves true when it is open */
   R.place = (o = {}) => { R.setWay("place"); return R.openWith(o); };
 
-  /* the customer's rooms (Mitt hem): switching is one tap; the active one is marked */
+  /* the customer's rooms (Mitt rum): switching is one tap; the active one is marked */
   const projChips = () => { const H = RQ.hem, rs = H && H.rooms ? H.rooms() : []; if (!rs.length) return "";
     // the room whose photo this is is marked even when nothing set it active (back from Sparat's "Prova igen i Studio"; studio3 review minor 4)
     const k = keyNow(), act = (H.activeId && H.activeId()) || ((rs.find((r) => r.pkey && r.pkey === k) || {}).id) || null;
     return `<nav class="rm-projs" aria-label="Dina rum">${rs.slice(0, 6).map((r) => `<button type="button" class="chip" data-proj="${esc(r.id)}" aria-pressed="${r.id === act}">${esc(H.name(r))}</button>`).join("")}<a class="chip rm-projnew" href="#mitt-hem">${ICO.plus}<span>Nytt rum</span></a></nav>`; };
-  /* "Prova i Mitt rum" from a product page (device review R5): into your active room (Mitt hem), not whatever room this
+  /* "Prova i Mitt rum" from a product page (device review R5): into your active room (Mitt rum), not whatever room this
      browser showed last; and when its table is full, the new thing takes the place of one of the same sort (Ångra brings
      it back) instead of standing on the open floor. Answers true when it is in the room */
   R.tryIn = (h) => { const q = RQ.byHandle(h); if (!q || !room) return false;
@@ -1158,7 +1158,7 @@
                   <button type="button" role="menuitemcheckbox" id="rmNight" aria-checked="false">${ICO.moon}<span>Kvällsljus<small>Se lamporna lysa i rummet</small></span></button>
                   <button type="button" role="menuitemcheckbox" id="rmBefore" aria-checked="false">${ICO.eye}<span>Visa före<small>Rummet utan sakerna</small></span></button>
                   ${mapOf() ? "" : `<button type="button" role="menuitem" data-measure>${ICO.ruler}<span>Känd längd i bilden<small>Rätt skala för produkter med mått</small></span></button>`}
-                  <button type="button" role="menuitem" id="rmLib">${ICO.save}<span>Alla bilder<small>AI-bilder och sparade rum, i Mitt hem</small></span></button>
+                  <button type="button" role="menuitem" id="rmLib">${ICO.save}<span>Alla bilder<small>AI-bilder och sparade rum, i Mitt rum</small></span></button>
                   <button type="button" role="menuitem" data-room-setup>${ICO.swap}<span>Byt rum<small>Ny bild eller ett exempelrum</small></span></button>
                 </div></div>
             </div>
@@ -1673,7 +1673,7 @@
         const escCmp = (e) => { if (e.key === "Escape" && cmpEl.classList.contains("open")) { e.stopImmediatePropagation(); closeCmp(); } else if (e.key === "Escape" && swap.h && !meas) closeSwap(); };
         document.addEventListener("keydown", escCmp, true);
 
-        /* ---- your rooms (Mitt hem): one tap opens another one, with its things */
+        /* ---- your rooms (Mitt rum): one tap opens another one, with its things */
         root.addEventListener("click", (e) => { const b = e.target.closest("[data-proj]"); if (!b || !RQ.hem) return; const r = RQ.hem.room(b.dataset.proj); if (!r || b.getAttribute("aria-pressed") === "true") return;
           $$("[data-proj]", root).forEach((x) => x.setAttribute("aria-pressed", x === b)); R.openWith({ room: r.type, items: RQ.hem.items(r), style: r.style, budget: r.budget, project: r.id }); });
         $("#rmToPlace", root).addEventListener("click", () => { if (history.state && history.state.rqWay === "edit") { history.back(); return; } R.setWay("place"); RQ.router(); scrollTo(0, 0); });
@@ -1681,8 +1681,8 @@
         $("#rmSuggest", root).addEventListener("click", () => suggest()); $("#rmSuggest0", root).addEventListener("click", () => suggest());
         $("#rmAdd", root).addEventListener("click", () => { select(null); if (view.on) scrollTo({ top: Math.max(0, stage.getBoundingClientRect().top + scrollY - ((document.querySelector("header") || {}).offsetHeight || 58) - 8) }); RQ.room.openPicker(); });
         $("#rmLook", root).addEventListener("click", () => { const hs = R.scene().map((it) => it.h); if (hs.length < 2) return;
-          if (S.looks().some((l) => l.handles.join() === hs.join())) { RQ.toast('Den looken är redan sparad. <a href="#mitt-hem">Se Mitt hem</a>'); return; }
-          S.saveLook(hs, "Mitt rum " + new Date().toLocaleDateString("sv-SE")); RQ.toast('Looken är sparad. <a href="#mitt-hem">Se Mitt hem</a>'); });
+          if (S.looks().some((l) => l.handles.join() === hs.join())) { RQ.toast('Den looken är redan sparad. <a href="#mitt-hem">Se dina rum</a>'); return; }
+          S.saveLook(hs, "Mitt rum " + new Date().toLocaleDateString("sv-SE")); RQ.toast('Looken är sparad. <a href="#mitt-hem">Se dina rum</a>'); });
         $("#rmCart", root).addEventListener("click", (e) => R.cartAll(e.currentTarget)); $("#rmCart2", root).addEventListener("click", (e) => R.cartAll(e.currentTarget));
         ["#rmCart", "#rmCart2"].forEach((id) => paintCart.push(RQ.addAllBtn($(id, root), () => R.scene().map((it) => it.h), () => "Lägg allt i varukorgen")));
         // evening: the room dims and every lamp and candle you placed glows, so you see the light at home
@@ -1722,18 +1722,18 @@
         $("#rmSave", root).addEventListener("click", async () => {
           try {
             const key = JSON.stringify(R.scene()) + room.at;
-            if (key === lastSave) { RQ.toast('Det här är redan sparat. <a href="#mitt-hem">Se Mitt hem</a>'); return; }
+            if (key === lastSave) { RQ.toast('Det här är redan sparat. <a href="#mitt-hem">Se dina rum</a>'); return; }
             const cv = await picture(1100), W = cv.width, H = cv.height, bg = $(".rm-bg", root);
             const before = document.createElement("canvas"); before.width = 480; before.height = Math.round(480 * H / W); before.getContext("2d").drawImage(bg, 0, 0, before.width, before.height);
             const handles = R.scene().map((it) => it.h);
             const ok = S.saveProject({ title: "Mitt rum med " + handles.map((h) => RQ.byHandle(h).name.split(" ")[0]).join(", "), img: cv.toDataURL("image/jpeg", 0.74), before: before.toDataURL("image/jpeg", 0.6), handles });
-            if (!ok) { RQ.toast("Webbläsarens lagring är full. Ta bort ett gammalt projekt i Mitt hem."); return; }
+            if (!ok) { RQ.toast("Webbläsarens lagring är full. Ta bort ett gammalt projekt i Mitt rum."); return; }
             lastSave = key; document.dispatchEvent(new CustomEvent("rq-room-saved", { detail: { project: (S.projects()[0] || {}).id || null, active: RQ.hem && RQ.hem.activeId ? RQ.hem.activeId() : null, handles, img: cv.toDataURL("image/jpeg", 0.74) } })); // Spara happened
             if (navigator.canShare && window.isSecureContext) {
               const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.86)); const file = new File([blob], "mitt-rum.jpg", { type: "image/jpeg" });
-              if (navigator.canShare({ files: [file] })) { RQ.toast('Rummet är sparat i Mitt hem. <a href="#" data-share-room>Dela bilden</a>'); R._share = file; return; }
+              if (navigator.canShare({ files: [file] })) { RQ.toast('Rummet är sparat. <a href="#" data-share-room>Dela bilden</a>'); R._share = file; return; }
             }
-            RQ.toast('Rummet är sparat. <a href="#mitt-hem">Se Mitt hem</a>');
+            RQ.toast('Rummet är sparat. <a href="#mitt-hem">Se dina rum</a>');
           } catch (e) { RQ.toast("Bilden gick inte att spara i den här webbläsaren."); }
         });
         const onRoom = (e) => { if (e.detail === "scene" && R._quiet) return; if (e.detail === "scene") { touched = true; const sw = R._swapped; R._swapped = null; if (sw) { if (sel === sw.from) sel = sw.to; if (swap.h === sw.from) swap.h = sw.to; seen.add(sw.to); } if (sel && !R.inScene(sel)) sel = null; if (swap.h && !R.inScene(swap.h)) swap.h = null; draw(); paintSwap(); paintSugg(); }

@@ -92,7 +92,7 @@
 
   const svImgs = (p) => [{ src: RQ.img(p, 900), set: `${RQ.img(p, 600)} 600w, ${RQ.img(p, 900)} 900w`, alt: p.name }, { src: `assets/img/d/${p.handle}-1200.webp`, set: `assets/img/d/${p.handle}-600.webp 600w, assets/img/d/${p.handle}-1200.webp 1200w`, alt: `${p.name}, detalj` }];
   const stamps = (yes, up) => `<span class="sv-stamp yes" aria-hidden="true">${yes}</span><span class="sv-stamp no" aria-hidden="true">Nej tack</span><span class="sv-stamp up" aria-hidden="true">${up}</span><span class="sv-stamp love" aria-hidden="true">Älskar</span>`;
-  /* where a saved thing came from: Svep, or Svep with Älskar (Mitt hem's Favoriter sorts and filters by it) */
+  /* where a saved thing came from: Svep, or Svep with Älskar (Mitt rum's Favoriter sorts and filters by it) */
   const MKEY = "rumiq-wish-src";
   RQ.wishSrc = { get: (h) => (ls.get(MKEY, {}) || {})[h] || "", set(h, v) { const m = ls.get(MKEY, {}) || {}; if (v) m[h] = v; else delete m[h]; ls.set(MKEY, m); }, all: () => ls.get(MKEY, {}) || {} };
   const LOVE_ICO = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 7.6l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg>';
@@ -332,7 +332,7 @@
       if (!odd) st.answers[h] = dir === -1 ? 0 : dir === 3 ? 1 : dir; /* a group link carries yes or no: Älskar counts as yes */
       const said = el("Said"), nm = isSoon || odd ? "" : (RQ.byHandle(h) || {}).name || ""; // read out by the next paint, with the next card
       if (said) said.dataset.msg = isLook ? (dir === -1 ? "Hoppade över looken." : dir === 2 ? `Hela looken ${label} ligger i varukorgen.` : `Sparade hela looken ${label}.`) : isDuel ? (pick ? `Sparad: ${label}.` : "Ingen av dem.")
-        : isSoon ? (dir === -1 ? "Nej tack." : "Tack, vi räknar din röst.") : dir === 1 ? `Sparad: ${nm}.` : dir === 3 ? `Älskar: ${nm}. Den ligger överst i Mitt hem.` : dir === 2 ? `I varukorgen: ${nm}.` : `Hoppade över ${nm}.`;
+        : isSoon ? (dir === -1 ? "Nej tack." : "Tack, vi räknar din röst.") : dir === 1 ? `Sparad: ${nm}.` : dir === 3 ? `Älskar: ${nm}. Den ligger överst i Mitt rum.` : dir === 2 ? `I varukorgen: ${nm}.` : `Hoppade över ${nm}.`;
       const choice = dir === 1 ? "save" : dir === 3 ? "love" : dir === 2 ? "cart" : "skip";
       if (odd) RQ.track && RQ.track(isLook ? "swipe_look" : "swipe_duel", { item_id: pick || h, choice: isDuel ? (pick ? "pick" : "skip") : choice });
       else { RQ.track && RQ.track("swipe", { item_id: h, choice }); stat(h, choice, cfg.ctx); }
@@ -602,7 +602,7 @@
 
   // put things in Mitt rum and go there; without a room the set-up sheet comes first, so nobody lands on an empty page
   // only what belongs in this kind of room goes in, four at a time, so the room does not fill with soap pumps and desk trays;
-  // the rest stays i Mitt hem, and the toast says so
+  // the rest stays i Mitt rum, and the toast says so
   RQ.placeFitting = (hs) => {
     const R = RQ.room, type = R.get() && R.get().type, MAX = 4;
     const fit = hs.filter((h) => { const p = RQ.byHandle(h); return p && (!type || p.rooms.includes(type)); });
@@ -610,13 +610,13 @@
     fit.filter((h) => !already.includes(h)).forEach((h) => { if (placed.length < MAX && R.add(h, true)) placed.push(h); });
     const notFit = hs.length - fit.length, over = fit.length - already.length - placed.length, rest = notFit + over;
     const lead = placed.length ? `${placed.length} ${placed.length === 1 ? "sak står" : "saker står"} nu i rummet.` : already.length ? "De som passar står redan i rummet." : "Inget av det passar i det här rummet.";
-    const tail = !rest ? "" : notFit === hs.length ? " Det ligger kvar i Mitt hem." : notFit && !over ? ` De andra ${notFit} passar bättre i andra rum och ligger kvar i Mitt hem.` : !notFit ? ` ${over} till ligger kvar i Mitt hem, så att rummet inte blir för fullt.` : ` De andra ${rest} ligger kvar i Mitt hem. Några passar bättre i andra rum.`;
+    const tail = !rest ? "" : notFit === hs.length ? " Det ligger kvar i Mitt rum." : notFit && !over ? ` De andra ${notFit} passar bättre i andra rum och ligger kvar i Mitt rum.` : !notFit ? ` ${over} till ligger kvar i Mitt rum, så att rummet inte blir för fullt.` : ` De andra ${rest} ligger kvar i Mitt rum. Några passar bättre i andra rum.`;
     return { placed, already, rest, text: lead + tail };
   };
   // put things in Mitt rum and go there; without a room the set-up sheet comes first, so nobody lands on an empty page
   const toRoom = (hs) => {
     const R = RQ.room; if (!R) return;
-    const put = () => { const r = RQ.placeFitting(hs); if (r.placed.length || r.already.length) { location.hash = "#mitt-rum"; setTimeout(() => RQ.toast(r.text), 400); } else RQ.toast(`${r.text} <a href="#mitt-hem">Se Mitt hem</a>`); };
+    const put = () => { const r = RQ.placeFitting(hs); if (r.placed.length || r.already.length) { location.hash = "#mitt-rum"; setTimeout(() => RQ.toast(r.text), 400); } else RQ.toast(`${r.text} <a href="#mitt-hem">Se Mitt rum</a>`); };
     if (R.has()) put(); else R.openSetup(put, { add: hs, go: "#mitt-rum" });
   };
 
@@ -655,7 +655,7 @@
       <h2 class="h2">${top.length ? styleTitle(top) : "Vi lär oss fortfarande"}</h2>
       <p class="lead">${top.length ? esc(RQ.STYLES[top[0].id].text) : "Spara några saker du gillar, så kan butiken sortera efter dig."}</p>
       ${allDone}
-      ${!S.customer() ? `<div class="sv-login"><div><b>Spara din stil och det du gillade.</b><span>Logga in så finns allt i Mitt hem, på mobilen och på datorn.</span></div><a class="btn sm" href="#logga-in" data-after="svep${scope ? "-rum-" + scope : ""}">Logga in</a></div>` : ""}
+      ${!S.customer() ? `<div class="sv-login"><div><b>Spara din stil och det du gillade.</b><span>Logga in så finns allt i Mitt rum, på mobilen och på datorn.</span></div><a class="btn sm" href="#logga-in" data-after="svep${scope ? "-rum-" + scope : ""}">Logga in</a></div>` : ""}
       ${top.length && RQ.hem ? RQ.hem.slot({ type: scope || "vardagsrum", style: top[0].id, from: "svep", compact: true, prefer: saved.map((p) => p.handle) }) : ""}
       ${prof.mix.length ? `<div class="sp-grid"><div class="sp-mix" role="group" aria-label="Din stil i procent">${prof.mix.map((m) => `<div class="sp-row"><span>${esc(m.name)}</span><span class="sp-bar"><i style="width:${m.pct}%"></i></span><b>${m.pct} %</b></div>`).join("")}</div>
         ${prof.tones.length ? `<div class="sp-tones"><span class="eyebrow">Dina färger</span><div>${prof.tones.map((x) => `<span class="sp-tone"><i style="background:${x.hex}"></i>${esc(x.name)}</span>`).join("")}</div></div>` : ""}</div>` : ""}
@@ -677,8 +677,8 @@
   const scopeNav = (scope) => `<nav class="sv-scope" aria-label="Vad vill du svepa?"><a class="chip" href="#svep"${scope ? "" : ' aria-current="true"'}>Hela butiken</a>${RQ.ROOMS.map((r) => `<a class="chip" href="#svep-rum-${r.id}"${scope === r.id ? ' aria-current="true"' : ""}>${esc(r.name)}</a>`).join("")}</nav>`;
   // keys where there is a keyboard and a mouse; on touch screens the same rows show the gesture and the button's own icon
   const legend = `<ul class="sv-legend">
-      <li><kbd aria-hidden="true">→</kbd><i class="sv-ti" aria-hidden="true">${ICO.heart}</i><div><b>Spara</b><span><em class="sv-tc">Svep åt höger. </em>Hamnar i Mitt hem och lär oss din stil.</span></div></li>
-      <li><kbd aria-hidden="true">L</kbd><i class="sv-ti" aria-hidden="true">${LOVE_ICO}</i><div><b>Älskar</b><span><em class="sv-tc">Dubbeltryck på kortet. </em>Sparas överst i Mitt hem och väger tyngre för din stil.</span></div></li>
+      <li><kbd aria-hidden="true">→</kbd><i class="sv-ti" aria-hidden="true">${ICO.heart}</i><div><b>Spara</b><span><em class="sv-tc">Svep åt höger. </em>Hamnar i Mitt rum och lär oss din stil.</span></div></li>
+      <li><kbd aria-hidden="true">L</kbd><i class="sv-ti" aria-hidden="true">${LOVE_ICO}</i><div><b>Älskar</b><span><em class="sv-tc">Dubbeltryck på kortet. </em>Sparas överst i Mitt rum och väger tyngre för din stil.</span></div></li>
       <li><kbd aria-hidden="true">←</kbd><i class="sv-ti" aria-hidden="true">${ICO.x}</i><div><b>Hoppa över</b><span><em class="sv-tc">Svep åt vänster. </em>Du får se mindre av sådant framöver.</span></div></li>
       <li><kbd aria-hidden="true">↑</kbd><i class="sv-ti" aria-hidden="true">${SV.bag}</i><div><b>Lägg i varukorgen</b><span><em class="sv-tc">Svep uppåt. </em>Direkt, utan att lämna svepet. Väskan under kortet gör samma sak.</span></div></li>
       <li><kbd aria-hidden="true">⌫</kbd><i class="sv-ti" aria-hidden="true">${SV.undo}</i><div><b>Ångra</b><span>Ändrade du dig? Backa ett steg.</span></div></li>
@@ -810,11 +810,11 @@
   const roomPanel = (g) => {
     const H = RQ.hem, r = H && g.room && H.room(g.room); if (!r) return "";
     const its = H.items(r), gr = r.group || {}, w = gr.words || "";
-    return `<div class="gr-room" data-gr-r="${esc(r.id)}"><span class="eyebrow">I Mitt hem</span><h3 class="h3" tabindex="-1">${esc(H.name(r))}</h3>
+    return `<div class="gr-room" data-gr-r="${esc(r.id)}"><span class="eyebrow">I Mitt rum</span><h3 class="h3" tabindex="-1">${esc(H.name(r))}</h3>
         ${w ? `<p class="small">${esc(w.charAt(0).toLocaleUpperCase("sv") + w.slice(1))}, er gemensamma stil.</p>` : ""}
         <span class="gr-room-ims" aria-hidden="true">${its.slice(0, 5).map((it) => `<img src="${RQ.cut(RQ.byHandle(it.h))}" alt="">`).join("")}</span>
         <div class="ai-row"><button class="btn" type="button" data-gr-see>${RQ.roomIco}<span>Se det i ditt rum</span></button><button class="btn ghost" type="button" data-gr-buy>Köp allt · ${kr(H.money(r).total - S.bundleSave(H.items(r).map((it) => it.h)))}</button></div>${S.bundleSave(H.items(r).map((it) => it.h)) ? `<p class="small hem-bundle">Gruppris: ${Math.round(S.bundleRule().rate * 100)} % lägre pris när ni köper allt ni gillar, ${kr(H.money(r).total)} utan gruppris.</p>` : ""}
-        <div class="ai-row small-row"><button class="tlink" type="button" data-gr-ask>Vad tycker du?</button><a class="tlink" href="#mitt-hem" data-hem-open="${esc(r.id)}">Öppna i Mitt hem</a></div></div>`;
+        <div class="ai-row small-row"><button class="tlink" type="button" data-gr-ask>Vad tycker du?</button><a class="tlink" href="#mitt-hem" data-hem-open="${esc(r.id)}">Öppna i Mitt rum</a></div></div>`;
   };
   const groupResult = (g) => {
     const c = G.calc(g), n = c.n, P = (l) => l.map(RQ.byHandle).filter(Boolean), sum = (l) => P(l).reduce((s, p) => s + p.price, 0);
@@ -823,7 +823,7 @@
     // the one list shown open (what you all, or most of you, like), with one way to more like it; the rest folds away
     const block = (label, list, cls = "", more = false) => (list.length ? `<div class="sp-saved ${cls}"><span class="eyebrow">${label} · ${list.length}</span>${savedTiles(P(list), more ? "Mer som det här" : false)}</div>` : "");
     const fold = (cls, summary, body) => `<details class="gr-fold ${cls}"><summary>${summary}</summary><div class="gr-fold-in">${body}</div></details>`;
-    const acts = !alone && c.mix.length ? `<div class="gr-acts">${g.room && RQ.hem && RQ.hem.room(g.room) ? roomPanel(g) : `<div class="ctrl-row sp-acts"><button class="btn" type="button" data-gr-room>${RQ.roomIco}<span>Gör ett rum av det</span></button>${keep.length ? `<button class="btn ghost" type="button" data-gr-cart>Lägg i varukorgen · ${kr(sum(keep))}</button>` : ""}</div><p class="small gr-note">Rummet hamnar i Mitt hem, med er stil och det ni gillar.</p>`}</div>` : "";
+    const acts = !alone && c.mix.length ? `<div class="gr-acts">${g.room && RQ.hem && RQ.hem.room(g.room) ? roomPanel(g) : `<div class="ctrl-row sp-acts"><button class="btn" type="button" data-gr-room>${RQ.roomIco}<span>Gör ett rum av det</span></button>${keep.length ? `<button class="btn ghost" type="button" data-gr-cart>Lägg i varukorgen · ${kr(sum(keep))}</button>` : ""}</div><p class="small gr-note">Rummet hamnar i Mitt rum, med er stil och det ni gillar.</p>`}</div>` : "";
     const title = alone ? "Dina svar är klara." : c.all.length ? (n === 2 ? `Ni gillar båda ${nSaker(c.all.length)}` : `Ni gillar alla ${nSaker(c.all.length)}`) : c.most.length ? `De flesta av er gillar ${nSaker(c.most.length)}` : "Ni gillade olika saker den här gången";
     // the result goes back to the others first: right under the meter, named ("Skicka tillbaka till Anna"), for a full group too
     const sendT = alone ? "Skicka korten" : full ? "Skicka resultatet till gruppen" : n === 2 ? (named.length ? `Skicka tillbaka till <b class="sv-name">${esc(named[0].n)}</b>` : "Skicka tillbaka") : "Skicka till gruppen";
@@ -998,7 +998,7 @@
           ss.set("rumiq-svep-carry", { done: st.done, answers: st.answers, saved: st.saved, bagged: st.bagged });
           const left = ROUND - st.done.length;
           deckEl.outerHTML = `<div class="svh-done" tabindex="-1"><span class="eyebrow">${st.done.length} av ${ROUND} klara</span><h3>Snyggt. ${left} kort kvar till din stilprofil.</h3>
-            ${st.saved.length ? `<p>${st.saved.length} ${st.saved.length === 1 ? "sak har" : "saker har"} hamnat i Mitt hem.</p>` : `<p>Ju fler kort, desto bättre förstår vi vad du gillar.</p>`}
+            ${st.saved.length ? `<p>${st.saved.length} ${st.saved.length === 1 ? "sak har" : "saker har"} hamnat i Mitt rum.</p>` : `<p>Ju fler kort, desto bättre förstår vi vad du gillar.</p>`}
             <a class="btn" href="#svep">Fortsätt svepa</a></div>`;
         },
       });

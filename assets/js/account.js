@@ -16,15 +16,15 @@
     <p class="small" style="margin-top:1.6rem">Du kan alltid handla som gäst. Kassan kräver inget konto.</p></div>`;
   const demoNote = () => (RQ.auth.mode === "demo" ? `<p class="note" style="margin:0 0 1.2rem">Förhandsversion: inloggningen är inte kopplad än. Knapparna skapar ett testkonto som bara finns i den här webbläsaren. Inga uppgifter skickas till Google, Apple eller oss.</p>` : "");
 
-  /* The login page (founder 28 nov, after Skål & Co's "Mitt glasskåp"): one place for Mitt hem, signing in with Google first.
+  /* The login page (founder 28 nov, after Skål & Co's "Mitt glasskåp"): one place for Mitt rum, signing in with Google first.
      tab: "in" (logga-in, or a page that needs an account), "logga" (konto), "skapa" (skapa-konto opens the e-mail form).
      why: what sent you here (mitt-hem, wish, room, group, stylist, look), said in one line; afterwards you are back where you were. */
   const WHY = {
-    "mitt-hem": "Mitt hem finns när du är inloggad. Det tar några sekunder.",
+    "mitt-hem": "Mitt rum finns när du är inloggad. Det tar några sekunder.",
     wish: "Logga in för att spara saken. Sedan är du tillbaka här, och den är sparad.",
     room: "Logga in för att spara rummet. Sedan är du tillbaka här.",
     group: "Logga in för att skicka korten till dem du bor med. Sedan är du tillbaka här.",
-    stylist: "Logga in för att fråga stylisten. Samtalet sparas i Mitt hem.",
+    stylist: "Logga in för att fråga stylisten. Samtalet sparas i Mitt rum.",
     look: "Logga in för att spara looken. Sedan är du tillbaka här.",
     style: "Logga in för att spara din stil och det du gillade.",
   };
@@ -49,7 +49,7 @@
       html: `<section class="wrap lg" aria-labelledby="lgH">
           <div class="lg-hero">
             <div class="lg-tx">
-              <span class="eyebrow">Mitt hem</span>
+              <span class="eyebrow">Mitt rum</span>
               <h1 class="lg-h" id="lgH">Ditt hem, sparat. <em>Alltid med dig.</em></h1>
               <p class="lead">Logga in så sparar vi dina rum, bilder och favoriter, lär oss din stil och visar det som passar just ditt hem. På mobilen och på datorn.</p>
               ${whyText ? `<p class="lg-why" role="status">${whyText}</p>` : ""}
@@ -82,7 +82,7 @@
             </div>
             <div class="lg-arches" aria-hidden="true">${arch("vardagsrum", "")}${arch("sovrum", "")}${arch("kok", "")}</div>
           </div>
-          <div class="lg-list"><span class="eyebrow">Det här finns i Mitt hem</span><h2 class="h2">Allt som gör hemmet till ditt.</h2>
+          <div class="lg-list"><span class="eyebrow">Det här finns i Mitt rum</span><h2 class="h2">Allt som gör hemmet till ditt.</h2>
             <ol>${PERKS.map(([t, d], k) => `<li><span class="lg-n" aria-hidden="true">${ROMAN[k]}</span><h3 class="h3">${t}</h3><p>${d}</p></li>`).join("")}</ol>
             <p class="small lg-guest">Du kan alltid handla som gäst. Kassan kräver inget konto.</p></div>
         </section>`,
@@ -157,14 +157,14 @@
     };
   }
   V.signup = () => (S.customer() ? V.account() : authView("skapa"));
-  /* logga-in: the page itself; signed in already, it goes on to where you were going (or Mitt hem) */
-  V.login = (why) => { if (S.customer()) { setTimeout(() => RQ.afterLogin(), 0); return { title: "Mitt hem · RumIQ", html: '<section class="wrap" style="min-height:40vh"></section>' }; } return authView("in", why); };
+  /* logga-in: the page itself; signed in already, it goes on to where you were going (or Mitt rum) */
+  V.login = (why) => { if (S.customer()) { setTimeout(() => RQ.afterLogin(), 0); return { title: "Mitt rum · RumIQ", html: '<section class="wrap" style="min-height:40vh"></section>' }; } return authView("in", why); };
   /* after signing in: what you were doing (a heart you pressed) is done, then you are back where you were */
   RQ.afterLogin = () => {
     let todo = null; try { todo = JSON.parse(RQ.ss.get("rumiq-login-todo") || "null"); } catch (e) {}
     const back = RQ.ss.get("rumiq-after-login") || "#mitt-hem";
     RQ.ss.set("rumiq-after-login", ""); RQ.ss.set("rumiq-login-why", ""); RQ.ss.set("rumiq-login-todo", "");
-    if (todo && todo.wish && RQ.byHandle(todo.wish) && !S.isWished(todo.wish)) { S.toggleWish(todo.wish); setTimeout(() => RQ.toast(`Sparad i Mitt hem: ${esc(RQ.byHandle(todo.wish).name)}.`), 400); }
+    if (todo && todo.wish && RQ.byHandle(todo.wish) && !S.isWished(todo.wish)) { S.toggleWish(todo.wish); setTimeout(() => RQ.toast(`Sparad i Mitt rum: ${esc(RQ.byHandle(todo.wish).name)}.`), 400); }
     const target = back.replace(/^#/, "");
     if (RQ.currentRoute && RQ.currentRoute() === target) RQ.router(); else RQ.go(target || "mitt-hem");
   };
@@ -202,7 +202,7 @@
       html: `<header class="page-head wrap" style="padding-bottom:1.5rem">${RQ.crumbs([["Hem", "hem"], ["Mitt konto"]])}<h1 class="h1">${c.name ? "Hej " + esc(c.name) : "Mitt konto"}</h1>
           <p class="lead">${prov ? `<span class="provider">${RQ.providerLogo(c.provider)} Inloggad med ${prov}</span> · ` : ""}${esc(c.email)}</p></header>
         <section class="wrap acct" style="padding-bottom:5rem">
-          <nav class="acct-nav" aria-label="Konto"><a href="#acc-oversikt" class="on" aria-current="true">Översikt</a><a href="#acc-studio">Mitt rum</a><a href="#acc-order">Beställningar</a><a href="#acc-listor">Mina listor</a><a href="#acc-profil">Profil och adress</a><a href="#acc-installningar">Inställningar</a><a href="#mitt-hem">Mitt hem</a></nav>
+          <nav class="acct-nav" aria-label="Konto"><a href="#acc-oversikt" class="on" aria-current="true">Översikt</a><a href="#acc-studio">Mitt rum</a><a href="#acc-order">Beställningar</a><a href="#acc-listor">Mina listor</a><a href="#acc-profil">Profil och adress</a><a href="#acc-installningar">Inställningar</a><a href="#mitt-hem">Mitt rum</a></nav>
           <div style="display:grid;gap:3.2rem;min-width:0">
             <section id="acc-oversikt"><div class="stat-grid">
               <a class="stat" href="#acc-order"><b>${orders.length}</b><span>Beställningar</span></a>

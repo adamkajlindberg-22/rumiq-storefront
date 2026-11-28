@@ -93,8 +93,8 @@
     const order = other ? [...parts.filter((x) => x[0] === "bilder" && x[1]), ...parts.filter((x) => x[0] !== "rum" && x[0] !== "bilder" && x[1]), ...parts.filter((x) => x[0] === "rum"), ...parts.filter((x) => x[0] !== "rum" && !x[1])]
       : [...parts.filter((x) => x[0] === "rum"), ...parts.filter((x) => x[0] === "bilder" && x[1]), ...parts.filter((x) => x[0] !== "rum" && x[0] !== "bilder" && x[1]), ...parts.filter((x) => x[0] !== "rum" && !x[1])];
     return {
-      title: "Mitt hem · RumIQ",
-      html: `<header class="page-head wrap">${RQ.crumbs([["Hem", "hem"], ["Mitt hem"]])}<span class="eyebrow">Ditt hem</span><h1 class="h1">Mitt hem</h1><p class="lead">Dina rum, bilderna, det du gillar och din stil, samlat så att du kan fortsätta där du slutade. Allt du sparar här är privat.</p>${S.customer() ? `<p class="small mh-acc"><a class="link" href="#konto">Mitt konto, beställningar och profil</a></p>` : ""}
+      title: "Mitt rum · RumIQ",
+      html: `<header class="page-head wrap">${RQ.crumbs([["Hem", "hem"], ["Mitt rum"]])}<span class="eyebrow">Ditt hem</span><h1 class="h1">Mitt rum</h1><p class="lead">Dina rum, bilderna, det du gillar och din stil, samlat så att du kan fortsätta där du slutade. Allt du sparar här är privat.</p>${S.customer() ? `<p class="small mh-acc"><a class="link" href="#konto">Mitt konto, beställningar och profil</a></p>` : ""}
           <nav class="jump-nav" aria-label="På sidan">${order.filter((x) => x[0] === "rum" || x[1]).map((x) => x[2]).join("")}</nav></header>
         <section class="wrap mh" style="padding-bottom:5rem;display:grid;gap:3.2rem">
           ${order.filter((x) => x[0] === "rum" || x[1]).map((x) => x[3]).join("\n          ")}
@@ -333,7 +333,7 @@
     if (it && act === "front") { it.z = Math.max(...B.items.map((x) => x.z || 0)) + 1; persist(); mpaint('[data-mb-do="front"]'); return; }
     if (it && act === "back") { it.z = Math.min(...B.items.map((x) => x.z || 0)) - 1; persist(); mpaint('[data-mb-do="back"]'); return; }
     if (it && act === "remove") { B.items.splice(sel, 1); sel = null; persist(); mpaint('[data-mb-do="add"]'); return; }
-    if (act === "save") { S.saveLook(B.items.map((x) => x.h), B.name || "Min moodboard"); persist(); $("#mbMsg", mbody).innerHTML = `Sparad som look i Mitt hem. <a href="#mitt-hem" data-mb-close>Visa</a>`; return; }
+    if (act === "save") { S.saveLook(B.items.map((x) => x.h), B.name || "Min moodboard"); persist(); $("#mbMsg", mbody).innerHTML = `Sparad som look i Mitt rum. <a href="#mitt-hem" data-mb-close>Visa</a>`; return; }
     if (act === "share") { shareBoard(d); return; }
     if (act === "try") { tryOpen = !tryOpen; mpaint(tryOpen ? ".mb-try .chip" : '[data-mb-do="try"]'); if (tryOpen) { const t = $(".mb-try", mbody); if (t) t.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" }); } }
   });

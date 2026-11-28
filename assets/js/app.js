@@ -144,7 +144,7 @@
   RQ.crumbs = crumbs;
   const head = (kicker, title, lead, extra = "") => `<header class="page-head wrap">${kicker}<h1 class="h1">${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}${extra}</header>`;
   RQ.head = head;
-  /* Login (founder 28 nov): Mitt hem and what is kept there need an account (it follows you between phone and computer);
+  /* Login (founder 28 nov): Mitt rum and what is kept there need an account (it follows you between phone and computer);
      the shop, Svep, the sample rooms in Mitt rum and the checkout stay open to everyone.
      RQ.needLogin(why, todo): signed in, true; else it remembers where you were and what you were doing, opens the login page,
      and false. gated(route, why, view): a page that needs an account shows the login page at its own address. */
@@ -370,7 +370,7 @@
   const listPanel = (p) => {
     const lists = S.lists();
     const suggest = p.rooms.map((r) => RQ.roomById(r).name).filter((n) => !lists.some((l) => l.name === n));
-    return `<p class="small" style="margin-bottom:.7rem">Samla produkter per rum eller projekt. Listorna finns i Mitt hem och i ditt konto.</p>
+    return `<p class="small" style="margin-bottom:.7rem">Samla produkter per rum eller projekt. Listorna finns i Mitt rum och i ditt konto.</p>
       <div style="display:grid;gap:.45rem">${lists.map((l) => `<label class="check"><input type="checkbox" data-list="${l.id}" ${l.handles.includes(p.handle) ? "checked" : ""}> ${esc(l.name)} <span class="small">(${l.handles.length})</span></label>`).join("")}</div>
       ${suggest.length ? `<div class="chips" style="margin-top:.8rem">${suggest.map((n) => `<button type="button" class="chip" data-newlist="${esc(n)}">+ ${esc(n)}</button>`).join("")}</div>` : ""}
       <form id="newList" style="display:flex;gap:.5rem;margin-top:.8rem"><label class="sr" for="nl">Ny lista</label><input id="nl" placeholder="Ny lista, till exempel Sommarstugan" maxlength="40"><button class="btn sm" type="submit">Skapa</button></form>`;
@@ -581,7 +581,7 @@
     const items = cur.handles.map(RQ.byHandle).filter(Boolean);
     const total = items.reduce((s, p) => s + p.price, 0);
     return { title: "Mina listor · RumIQ",
-      html: `${head(crumbs([["Hem", "hem"], ["Mitt hem", "mitt-hem"], ["Mina listor"]]), "Mina listor", "Det du har sparat och dina egna listor, till exempel en per rum. Allt finns kvar i den här webbläsaren.")}
+      html: `${head(crumbs([["Hem", "hem"], ["Mitt rum", "mitt-hem"], ["Mina listor"]]), "Mina listor", "Det du har sparat och dina egna listor, till exempel en per rum. Allt finns kvar i den här webbläsaren.")}
       <section class="wrap" style="padding-bottom:6rem">
         <div class="listtabs" role="group" aria-label="Dina listor"><button class="chip" type="button" data-tab="fav" aria-pressed="${active === "fav"}">Allt sparat (${S._wish.length})</button>${lists.map((l) => `<button class="chip" type="button" data-tab="${l.id}" aria-pressed="${active === l.id}">${esc(l.name)} (${l.handles.length})</button>`).join("")}
           <form id="mkList" style="display:flex;gap:.4rem"><label class="sr" for="mkl">Ny lista</label><input id="mkl" placeholder="Ny lista" maxlength="40" style="min-height:var(--field-h-s);padding-block:0;width:11rem"><button class="chip" type="submit">Skapa</button></form></div>
@@ -610,12 +610,12 @@
     const saved = S.savedArticles().includes(slug);
     return { title: `${a.title} · RumIQ Magasin`,
       html: `<header class="page-head wrap" style="padding-bottom:0">${crumbs([["Hem", "hem"], ["Magasin", "magasin"], ["Artikel"]])}<h1 class="h1" style="max-width:22ch">${esc(a.title)}</h1><p class="lead">${esc(a.lead)}</p>
-        <div class="ctrl-row"><span class="eyebrow" style="align-self:center">${readMin(a)} min läsning</span><button class="chip" type="button" id="saveArt" aria-pressed="${saved}">${saved ? "Sparad i Mitt hem" : "Spara artikeln"}</button></div></header>
+        <div class="ctrl-row"><span class="eyebrow" style="align-self:center">${readMin(a)} min läsning</span><button class="chip" type="button" id="saveArt" aria-pressed="${saved}">${saved ? "Sparad i Mitt rum" : "Spara artikeln"}</button></div></header>
         <div class="wrap"><div class="article-hero reveal"><img src="${a.img.replace("-1200", "-1600")}" srcset="${RQ.srcset(a.img)}" sizes="(min-width: 1400px) 1320px, 94vw" onerror="this.removeAttribute('srcset');this.src='${a.img}'" alt=""></div></div>
         <div class="wrap"><article class="prose" style="padding-bottom:4rem">${a.body}</article></div>
         <section class="sec tight kalk"><div class="wrap"><div class="sec-head"><span class="eyebrow">Från artikeln</span><h2 class="h2">Saker som passar</h2></div>${RQ.grid(a.picks.map(RQ.byHandle).filter(Boolean))}</div></section>
         <section class="sec tight"><div class="wrap"><div class="sec-head"><span class="eyebrow">Läs mer</span></div><div class="mag-grid">${RQ.ARTICLES.filter((x) => x.slug !== slug).slice(0, 3).map(RQ.magCard).join("")}</div></div></section>`,
-      mount(root) { $("#saveArt", root).addEventListener("click", (e) => { const on = S.toggleArticle(slug); e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.textContent = on ? "Sparad i Mitt hem" : "Spara artikeln"; }); },
+      mount(root) { $("#saveArt", root).addEventListener("click", (e) => { const on = S.toggleArticle(slug); e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.textContent = on ? "Sparad i Mitt rum" : "Spara artikeln"; }); },
     };
   };
   V.inspiration = () => ({ html: `${head(crumbs([["Hem", "hem"], ["Rumsinspiration"]]), "Rumsinspiration", "Rum att drömma sig bort i, och idéer att ta med hem. Bilderna är illustrationer.")}
@@ -680,7 +680,7 @@
   };
 
   /* ---------------------------------------------------------------- tools on demand
-     studio.js (Snabbval, Hitta rätt, Mitt hem, Bygg din egen look, Färger ur ditt rum, the stylist) is its own
+     studio.js (Snabbval, Hitta rätt, Mitt rum, Bygg din egen look, Färger ur ditt rum, the stylist) is its own
      file on the live site. Until it has loaded, its views are stubs that ask the router to fetch it first.
      In the unbundled shell the real views replace the stubs straight away. */
   const TOOL_VIEWS = ["findRight", "giftFinder", "myHome", "studioGuide", "studioSearch", "studioStyle", "studioStylist"];
@@ -714,7 +714,6 @@
             ${more("svep-ihop", "Svep tillsammans", "Skicka korten till den du bor med och se vad ni båda gillar.")}
             ${more("looks", "Looks", +(window.RQ_CONFIG || {}).lookDiscount ? `Färdiga uppställningar som hör ihop, ${Math.round(window.RQ_CONFIG.lookDiscount * 100)} % lägre när du tar hela looken.` : "Färdiga uppställningar som hör ihop.")}
             ${more("studio-stylist", "Stylisten", "Beskriv rummet med egna ord och få förslag.")}
-            ${more("mitt-hem", "Mitt hem", "Det du har sparat, dina rum och din stil på ett ställe.")}
           </div></section>`,
     };
   };
@@ -890,7 +889,7 @@
     RQ.markImages(root);
     $$(".menu a").forEach((a) => a.classList.toggle("active", rawOf(a) === raw));
     // the same "you are here" as the top menu and the breadcrumbs: rooms are in Butik, For dig and Looks (also the old Kollektioner) in Upptäck, the tools in Upptäck
-    const DOCK = { butik: /^(butik|kategori|produkt|nyheter|kollektion-|favoriter|erbjudanden|presentkort|rum$|rum-)/, upptack: /^(upptack|svep|looks?|kollektioner|for-dig|rosta|onska|ideer|magasin|artikel|inspiration|hitta-ratt|presentguiden|studio-stylist|studio-sok|studio-hemurval|studio-stil)(-|$)/, mitt: /^(mitt-rum|studio(?!-(stylist|sok|hemurval|stil)))/, sparat: /^(mitt-hem|onskelista|jamfor)$/ };
+    const DOCK = { butik: /^(butik|kategori|produkt|nyheter|kollektion-|favoriter|erbjudanden|presentkort|rum$|rum-)/, upptack: /^(upptack|svep|looks?|kollektioner|for-dig|rosta|onska|ideer|magasin|artikel|inspiration|hitta-ratt|presentguiden|studio-stylist|studio-sok|studio-hemurval|studio-stil)(-|$)/, mitt: /^(mitt-rum|mitt-hem$|onskelista$|jamfor$|studio(?!-(stylist|sok|hemurval|stil)))/ };
     $$("[data-dock]").forEach((a) => { const on = !!(DOCK[a.dataset.dock] && DOCK[a.dataset.dock].test(raw)); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     const anchor = /^faq-\d+$/.test(raw) && document.getElementById(raw);
     if (anchor) anchor.scrollIntoView();
@@ -1028,8 +1027,8 @@
     $$("[data-count=cartline]").forEach((b) => { const n = S.cartCount(); b.textContent = n ? `${n} ${n === 1 ? "produkt" : "produkter"}` : ""; });
     $$("[data-count=wish]").forEach((b) => { const n = S._wish.length; b.textContent = n || ""; b.dataset.n = n; });
     const named = (q, base, n, one, many) => $$(q).forEach((el) => el.setAttribute("aria-label", n ? `${base}, ${n} ${n === 1 ? one : many}` : base));
-    named(".tools [data-open-cart]", "Varukorg", S.cartCount(), "vara", "varor"); named(".tools .wishlink", "Mitt hem", S._wish.length, "sak", "saker");
-    const c = S.customer(); const acc = $("#accLink"); if (acc) { acc.title = c ? "Mitt hem" : "Mitt hem: logga in"; acc.classList.toggle("in", !!c); }
+    named(".tools [data-open-cart]", "Varukorg", S.cartCount(), "vara", "varor"); named(".tools .wishlink", "Mitt rum", S._wish.length, "sak", "saker");
+    const c = S.customer(); const acc = $("#accLink"); if (acc) { acc.title = c ? "Mitt rum" : "Mitt rum: logga in"; acc.classList.toggle("in", !!c); }
   };
   const drawer = $("#cart"), scrimAll = $("#scrimAll");
   // the control that opened a layer gets the focus back when the layer closes
@@ -1239,7 +1238,7 @@
     const t = e.target.closest("[data-wish],[data-add],[data-open-cart],[data-close],[data-open-search],[data-q],[data-rm],[data-undo-rm],[data-line],[data-action],[data-cart-room],#burger,#mnavClose,a[href^='#']");
     if (!t) { if (!e.target.closest(".mega,.nav")) closeMega(); return; }
     if (t.matches("[data-wish]") && !S.customer() && !S.isWished(t.dataset.wish)) { closeAll(); RQ.needLogin("wish", { wish: t.dataset.wish }); return; } /* saving needs an account; un-saving does not */
-    if (t.matches("[data-wish]")) { const on = S.toggleWish(t.dataset.wish); t.setAttribute("aria-pressed", on); if (t.classList.contains("chip")) t.textContent = on ? "Sparad" : "Spara"; if (t.closest(".pactions")) $("span", t).textContent = on ? "Sparad" : "Spara"; if (on && RQ.flyWish) RQ.flyWish(t); RQ.toast(on ? 'Sparad. <a href="#mitt-hem">Se Mitt hem</a>' : "Borttagen ur Mitt hem"); return; }
+    if (t.matches("[data-wish]")) { const on = S.toggleWish(t.dataset.wish); t.setAttribute("aria-pressed", on); if (t.classList.contains("chip")) t.textContent = on ? "Sparad" : "Spara"; if (t.closest(".pactions")) $("span", t).textContent = on ? "Sparad" : "Spara"; if (on && RQ.flyWish) RQ.flyWish(t); RQ.toast(on ? 'Sparad. <a href="#mitt-hem">Se Mitt rum</a>' : "Borttagen ur Mitt rum"); return; }
     if (t.matches("[data-add]")) {
       // a card's + on a product with several colours asks which colour (in the quick view), as Mitt rum does, instead of choosing one
       const qp = t.classList.contains("qadd") && RQ.byHandle(t.dataset.add.split("::")[0]);
@@ -1318,7 +1317,7 @@
       watched.forEach((el) => layerMo.observe(el, { attributes: true, attributeFilter: ["class"] }));
       if (RQ.p3d && RQ.p3d.open) { const open3d = RQ.p3d.open; RQ.p3d.open = function (...a) { const r = open3d.apply(this, a), d = dlg(); if (d) { sync(); d.addEventListener("close", () => setTimeout(sync, 0)); } return r; }; }
     });
-    /* a sheet made later (Mitt hem's room sheet, the moodboard) joins the layers, so Back closes it too (QA) */
+    /* a sheet made later (Mitt rum's room sheet, the moodboard) joins the layers, so Back closes it too (QA) */
     const watch = (el) => { if (!el || watched.includes(el)) return; watched.push(el); layerMo.observe(el, { attributes: true, attributeFilter: ["class"] }); };
     return { sync, anyOpen, watch };
   })();

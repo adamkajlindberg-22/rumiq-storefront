@@ -278,7 +278,7 @@
     setProfile(patch) { const c = S.customer(); if (!c) return; store.set("rumiq-customer", { ...c, ...patch }); emit("customer"); },
     signOut() { store.set("rumiq-customer", null); emit("customer"); },
 
-    /* ---------------- Mitt hem: style, room projects, saved articles */
+    /* ---------------- Mitt rum: style, room projects, saved articles */
     style: () => { const s = store.get("rumiq-style", null); return s && RQ.STYLES[s.style] ? s : null; },
     saveStyle(s) { store.set("rumiq-style", { ...s, at: new Date().toISOString() }); emit("style"); },
     projects: () => rows("rumiq-projects", (p) => isObj(p) && p.id),

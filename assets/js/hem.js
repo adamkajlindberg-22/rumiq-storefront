@@ -1,4 +1,4 @@
-/* RumIQ: Mitt hem, the customer's home on the site (data, room proposals and the way into Mitt rum).
+/* RumIQ: Mitt rum, the customer's home on the site (data, room proposals and the way into Mitt rum).
    - RQ.vault: one storage layer. Local (this browser) today; with RQ_CONFIG.studio.serverSync and a real account
      the same keys are pushed to and pulled from the account (table "home_store", see studio-server.md).
    - RQ.hem: room projects (name, type, style, colours, budget, material, measurements, notes, chosen products,
@@ -88,7 +88,7 @@
     return { parts, next };
   };
 
-  /* Rumsprojekt and Mitt hem are one: "Spara" in Mitt rum saves into the room it belongs to (the active one when it is
+  /* Rumsprojekt and Mitt rum are one: "Spara" in Mitt rum saves into the room it belongs to (the active one when it is
      this photo, else a new room named after the room type), and older Rumsprojekt become rooms once */
   const baseSaveProject = S.saveProject;
   S.saveProject = (p) => {
@@ -190,7 +190,7 @@
     if (b.matches("[data-hem-reroll]")) { s.avoid = [...new Set([...(s.avoid || []), ...s.pr.items.map((it) => it.h)])].slice(-12); repaint(box, "[data-hem-reroll]"); return; }
     if (b.matches("[data-hem-buy]")) { if (s.from === "svep") S.addBundle(s.pr.items.map((it) => it.h), "Svep-paket"); RQ.addMany(s.pr.items.map((it) => it.h + "::" + it.v), b, H.title(s.pr)); return; } /* from Svep: the set is a Svep-paket in the cart */
     if (b.matches("[data-hem-keep]") && !RQ.needLogin("room")) return;
-    if (b.matches("[data-hem-keep]")) { const r = ensureRoom(s); if (s.room === r.id) H.patch(r.id, { items: s.pr.items, style: s.pr.style, budget: s.budget || r.budget }); repaint(box); RQ.toast(`${esc(H.name(r))} är sparat. <a href="#mitt-hem">Visa i Mitt hem</a>`); return; }
+    if (b.matches("[data-hem-keep]")) { const r = ensureRoom(s); if (s.room === r.id) H.patch(r.id, { items: s.pr.items, style: s.pr.style, budget: s.budget || r.budget }); repaint(box); RQ.toast(`${esc(H.name(r))} är sparat. <a href="#mitt-hem">Visa i Mitt rum</a>`); return; }
     if (b.matches("[data-hem-see]")) { const r = ensureRoom(s), had = H.items(r), other = had.length && !H.sameSet(r.type, s.pr.items);
       // the proposal goes into the room you have; what stood there comes back with Ångra
       if (other) propUndo = { id: r.id, items: r.items, scene: r.scene, pkey: r.pkey, sceneMap: r.sceneMap, style: r.style, budget: r.budget };
@@ -344,7 +344,7 @@
     if (r) { const same = (f) => f.name === A.name && JSON.stringify(f.answers) === JSON.stringify(A.answers) && JSON.stringify(f.alts || {}) === JSON.stringify(A.alts); const fb = (r.feedback || []).filter((f) => !same(f)); H.patch(r.id, { feedback: [{ name: A.name, answers: A.answers, alts: A.alts, at: now() }, ...fb].slice(0, 10) }); }
     return { title: "Svar på ditt rum · RumIQ",
       html: `<header class="page-head wrap">${crumbs()}<span class="eyebrow">Svar på ditt rum</span><h1 class="h1">${A.name ? `${esc(A.name)} har svarat` : "Du har fått ett svar"}</h1>
-          <p class="lead">${r ? `Svaret är sparat i ${esc(H.name(r))}, i Mitt hem.` : "Rummet finns inte i den här webbläsaren, så svaret visas bara här."}</p></header>
-        <section class="wrap hem-ask" style="padding-bottom:5rem"><ul class="hem-ask-list">${rows}</ul><div class="ctrl-row">${r ? `<a class="btn" href="#mitt-hem" data-hem-open="${esc(r.id)}">Öppna rummet</a>` : `<a class="btn" href="#mitt-hem">Till Mitt hem</a>`}</div></section>` };
+          <p class="lead">${r ? `Svaret är sparat i ${esc(H.name(r))}, i Mitt rum.` : "Rummet finns inte i den här webbläsaren, så svaret visas bara här."}</p></header>
+        <section class="wrap hem-ask" style="padding-bottom:5rem"><ul class="hem-ask-list">${rows}</ul><div class="ctrl-row">${r ? `<a class="btn" href="#mitt-hem" data-hem-open="${esc(r.id)}">Öppna rummet</a>` : `<a class="btn" href="#mitt-hem">Till Mitt rum</a>`}</div></section>` };
   };
 })();

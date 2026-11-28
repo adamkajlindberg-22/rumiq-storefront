@@ -68,7 +68,7 @@
   async function fbPull(uid) {
     const r = fbRef(uid); if (!r) return;
     try { const s = await fb.dbm.get(r); const v = s.exists() ? s.val() : null; const d = v && v.json ? JSON.parse(v.json) : null; if (d) mergeIn(d); }
-    catch (e) { console.warn("RumIQ: Mitt hem kunde inte hämtas från kontot.", e && e.message); }
+    catch (e) { console.warn("RumIQ: Mitt rum kunde inte hämtas från kontot.", e && e.message); }
     pushProfile(true);
   }
   async function fbPush() {
@@ -104,7 +104,7 @@
   const FB_ERR = { "auth/operation-not-allowed": "Det här sättet att logga in är inte påslaget än. Fortsätt med Google.", "auth/invalid-credential": "Fel e-post eller lösenord.", "auth/wrong-password": "Fel e-post eller lösenord.", "auth/user-not-found": "Det finns inget konto med den e-posten.", "auth/email-already-in-use": "Det finns redan ett konto med den e-posten. Logga in i stället.", "auth/weak-password": "Lösenordet behöver minst 6 tecken.", "auth/invalid-email": "E-postadressen ser inte rätt ut.", "auth/popup-closed-by-user": "Inloggningen avbröts.", "auth/cancelled-popup-request": "Inloggningen avbröts.", "auth/too-many-requests": "För många försök. Vänta en stund och prova igen.", "auth/network-request-failed": "Ingen kontakt. Kontrollera uppkopplingen.", "auth/requires-recent-login": "Logga in igen först, sedan kan du radera kontot.", "auth/unauthorized-domain": "Inloggningen är inte påslagen för den här adressen än." };
   const fbErr = (e) => new Error(FB_ERR[e && e.code] || "Något gick fel. Prova igen.");
   const provOf = (u) => { const p = (u && u.providerData && u.providerData[0] && u.providerData[0].providerId) || "password"; return p === "google.com" ? "google" : p === "apple.com" ? "apple" : "email"; };
-  /* a Firebase user signed in (or out): the shop's customer follows, and Mitt hem comes from the account */
+  /* a Firebase user signed in (or out): the shop's customer follows, and Mitt rum comes from the account */
   async function fbUser(u) {
     if (u) { if (userId === u.uid && S.customer()) return; userId = u.uid; S.signIn(u.email || "", u.displayName || "", provOf(u)); await fbPull(u.uid); }
     else { userId = null; if (S.customer() && S.customer().provider !== "demo-local") S.signOut(); }

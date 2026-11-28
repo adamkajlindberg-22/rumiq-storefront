@@ -82,7 +82,7 @@ Committa aldrig hemligheter. Ta bort skräp som `gc.log` och skärmbildsmappar i
 - `assets/js/ai.js`: AI-bilder.
   - `RQ_CONFIG.studio.aiLive` är `false` tills servern finns; då visas en ärlig förhandsvisning.
   - Lyssnar på `rq-place-create`.
-- `assets/js/hem.js` / `hemsida.js` / `myhome.js`: Mitt hem, rum per projekt, moodboard.
+- `assets/js/hem.js` / `hemsida.js` / `myhome.js`: din sida "Mitt rum" (adressen mitt-hem/, kräver inloggning), rum per projekt, moodboard. Grundaren 28 nov: ett namn, "Mitt rum", och en knapp i sidhuvudet; "Mitt hem" används inte längre.
   - `RQ.vault` för lagring; synk bakom `RQ_CONFIG.studio.serverSync`.
 - `assets/js/svep.js`: Svep (hitta min stil, även tillsammans 2–6 personer).
 - `assets/js/studio.js`: Studio-verktygen.
