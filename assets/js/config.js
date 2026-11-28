@@ -50,7 +50,7 @@
 window.RQ_CONFIG = {
   auth: {
     provider: "firebase",
-    firebase: { apiKey: "", authDomain: "", projectId: "", appId: "", databaseURL: "", apple: false }, // founder fills in (public web config)
+    firebase: { apiKey: "AIzaSyAjgql9V5FmvR4XnNrOaikY5L8MZV7e1to", authDomain: "rumiq-42876.firebaseapp.com", projectId: "rumiq-42876", appId: "1:1095318893056:web:56e9ec872e7185dc07dee5", databaseURL: "https://rumiq-42876-default-rtdb.europe-west1.firebasedatabase.app", apple: false }, // founder fills in (public web config)
     supabaseUrl: "https://viiqzkuwmhnnhtlcwlpi.supabase.co",
     supabaseAnonKey: "sb_publishable_Wq2AVOAvXSXt9-U90ytpMA_n9Tri6Td", // public key, safe in the browser
 
