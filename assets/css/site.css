@@ -3777,3 +3777,4 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
   .sheet.rmpick .pg-sw{padding:0 .1rem}
   .sheet.rmpick .pg-sw button{width:1.55rem;height:1.55rem}
 }
+@media (max-width:640px) and (max-height:760px){.rm-starts{margin-top:.8rem;gap:.55rem}.rm-start{padding:.75rem .85rem}.rm-start .rm-empty-acts{margin-top:.6rem}} /* a shorter phone: the first way in above the dock (D5) */

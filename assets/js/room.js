@@ -636,14 +636,15 @@
     if (!im) throw new Error("decode");
     const o = !isHeic(f) && !turnsByItself() ? await exifTurn(f) : 1;
     const cv = upright(im, o), long = Math.max(im.naturalWidth, im.naturalHeight), a = analyse(cv), q = sharpness(cv), r = Math.max(cv.width, cv.height) / Math.max(1, Math.min(cv.width, cv.height));
-    return { cv, small: long < 800, dark: a.light < 0.3, bright: q.clip > 0.3, blurry: q.edge < 5.5, wide: r > 2.2 };
+    return { cv, small: long < 800, dark: a.light < 0.3, bright: q.clip > 0.3, blurry: q.edge < 5.5 && q.edge > 0.8 && q.sd > 25 && a.light >= 0.3, wide: r > 2.2 };
   };
   /* founder 29 nov (Lovable's checks): a blurry photo (little fine detail: the mean difference between neighbouring points of a
      small grey copy) and a washed-out one (a third of it pure white). Friendly words, never a stop: the photo can still be used */
   const sharpness = (cv) => { try { const W = 240, H = Math.max(1, Math.round(W * cv.height / cv.width)), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(cv, 0, 0, W, H);
       const d = x.getImageData(0, 0, W, H).data, g = new Float32Array(W * H); let clip = 0; for (let i = 0, k = 0; i < d.length; i += 4, k++) { g[k] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; if (g[k] > 250) clip++; }
       let e = 0, n = 0; for (let y = 1; y < H - 1; y++) for (let xx = 1; xx < W - 1; xx++) { const k = y * W + xx; e += Math.abs(4 * g[k] - g[k - 1] - g[k + 1] - g[k - W] - g[k + W]); n++; }
-      return { edge: n ? e / n : 99, clip: clip / (W * H) }; } catch (er) { return { edge: 99, clip: 0 }; } };
+      let m = 0; for (let k = 0; k < g.length; k++) m += g[k]; m /= g.length; let va = 0; for (let k = 0; k < g.length; k++) va += (g[k] - m) * (g[k] - m);
+      return { edge: n ? e / n : 99, clip: clip / (W * H), sd: Math.sqrt(va / g.length) }; } catch (er) { return { edge: 99, clip: 0, sd: 0 }; } }; /* sd: a blurred room keeps its light and dark areas; a plain, even picture (or a flat drawing, almost no detail at all) is not called blurry */
   const shot = (cv) => { const k = Math.min(1, 640 / Math.max(cv.width, cv.height)), c = document.createElement("canvas"); c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k); c.getContext("2d").drawImage(cv, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.8); };
   /* a picture is in: a dark or small one gets a friendly word first, then you sign in (if you have not), then it becomes the room */
   const takeFile = async (f) => {

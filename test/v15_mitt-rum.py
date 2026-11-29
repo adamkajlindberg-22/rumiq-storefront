@@ -228,6 +228,9 @@ with sync_playwright() as p:
         pg.evaluate("""(b64) => { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); const dt = new DataTransfer(); dt.items.add(new File([u8], 'p.jpg', { type: 'image/jpeg' }));
           document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }""", base64.b64encode(picture(4000, 1000)).decode())
         pg.wait_for_timeout(1800)
+        # founder 29 nov: a very wide photo first gets a word (the edges are left out); Använd ändå takes it in
+        ok("väldigt bred" in pg.evaluate("document.querySelector('.roomsheet').innerText"), f"{tag} a panorama: the sheet says it is very wide")
+        pg.evaluate("document.querySelector('.roomsheet.open [data-check-use]').click()"); pg.wait_for_timeout(1500)
         r = pg.evaluate("[RQ.room.get().w, RQ.room.get().h]")
         ok(r[0] == 1600 and abs(r[0] / r[1] - 2.2) < 0.02, f"{tag} a pasted panorama is taken in and trimmed to 2.2:1: {r}")
         # sample from the sheet, on the Mitt rum page
