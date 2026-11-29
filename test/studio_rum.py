@@ -369,7 +369,7 @@ with sync_playwright() as p:
         c = ctx_for(b, W, Hh, mob); pg = new_page(c)
         # M3: signed out, the empty Mitt rum's main button is the free sample room, high and above the dock; no way out of Studio in its picture
         pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(1300)
-        btns = pg.evaluate("[...document.querySelectorAll('.rm-empty-acts .btn')].map((b) => [b.textContent.trim(), b.classList.contains('ghost'), b.getBoundingClientRect().bottom])")
+        btns = pg.evaluate("[...document.querySelectorAll('.rm-start:first-child .rm-empty-acts .btn')].map((b) => [b.textContent.trim(), b.classList.contains('ghost'), b.getBoundingClientRect().bottom])")
         dock = pg.evaluate("(() => { const d = document.querySelector('.dock'); const r = d && d.getBoundingClientRect(); return r && r.height && getComputedStyle(d).visibility !== 'hidden' ? r.top : innerHeight; })()")
         ok(btns[0][0] == "Prova med ett exempelrum" and not btns[0][1] and btns[1][0] == "Lägg in ditt rum" and btns[1][1], f"{tag} signed out: Prova med ett exempelrum is the main button, Lägg in ditt rum the second: {btns}")
         ok(btns[0][2] <= dock, f"{tag} and it is on the first screen, above the dock: {round(btns[0][2])} <= {round(dock)}")

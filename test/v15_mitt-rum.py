@@ -184,8 +184,8 @@ with sync_playwright() as p:
             ok(want in pg.evaluate("[...document.querySelectorAll('#pickGrid button b')].map((b) => b.textContent)"), f"{tag} picker search '{q}' finds {want}")
         pg.fill("#pickQ", "xyzq"); pg.wait_for_timeout(150)
         ok(pg.evaluate("!!document.querySelector('.pick-none')"), f"{tag} picker says so when nothing is found")
-        pg.fill("#pickQ", ""); pg.tap("#pickGroups [data-g=vagg]"); pg.wait_for_timeout(150)
-        ok(pg.evaluate("document.querySelectorAll('#pickGrid button').length") == 2, f"{tag} picker groups: 'På väggen' shows the two prints")
+        pg.fill("#pickQ", ""); pg.tap("#pickGroups [data-g=tavlor-vaggar]"); pg.wait_for_timeout(150)
+        ok(pg.evaluate("document.querySelectorAll('#pickGrid .pg-b').length") == 2, f"{tag} picker categories (founder 29 nov: the shop's own): 'Tavlor & väggar' shows the two prints")
         pg.tap(".sheet.rmpick .sheet-x"); pg.wait_for_timeout(700)
         ok(pg.evaluate(VIEW)["sh"] >= Hh * 0.55, f"{tag} the room takes its height back when the picker closes")
         # "Spara som look" exists on a phone

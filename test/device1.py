@@ -268,7 +268,7 @@ with sync_playwright() as p:
         see = pg.evaluate(R, ".svep-result [data-hem-see]"); dt = pg.evaluate(DOCK_TOP)
         ok(see and see[3] <= dt - 2 and see[1] >= 0, f"[D4 {W}x{Hh}] after ten cards Se det i ditt rum is above the dock: {see} dock {dt}")
         go(pg, BASE + "mitt-rum/"); pg.wait_for_timeout(800)
-        acts = pg.evaluate("() => [...document.querySelectorAll('.rm-empty-acts .btn')].map(e => e.getBoundingClientRect().bottom)"); dt = pg.evaluate(DOCK_TOP)
+        acts = pg.evaluate("() => [...document.querySelectorAll('.rm-start:first-child .rm-empty-acts .btn')].map(e => e.getBoundingClientRect().bottom)"); dt = pg.evaluate(DOCK_TOP)
         ok(acts and acts[0] <= dt - 2 and (Hh < 600 or acts[-1] <= dt - 2), f"[D5 {W}x{Hh}] Mitt rum's way in is above the dock: {acts} dock {dt}")
         c.close()
     for W, Hh in ((375, 548), (800, 600), (1280, 720)):

@@ -60,6 +60,12 @@
       [/^, under (.+), på den här enheten\.$/, (m) => `, under ${one(m[1]) || m[1]}, on this device.`],
       [/^Fick inte plats: (.+)\. Det finns ingen ledig bordsyta för (den|dem) i rummet\.$/, (m) => `No room for: ${list(m[1])}. There is no free table top for ${m[2] === "den" ? "it" : "them"} in the room.`],
       [/^Väntar: (.+)\.$/, (m) => `Waiting: ${list(m[1])}.`],
+      /* Mitt rum, founder 29 nov: the photo checks put together, a version with its own name */
+      [/^Bilden är ganska (.+)\.$/, (m) => { const t = m[1].replace("ljus, med vita partier", "bright, with white patches").replace("mörk", "dark").replace("suddig", "blurry").replace("liten", "small").replace(/ och /g, " and "); return /[åäö]|ganska|mörk/.test(t) ? null : `The photo is quite ${t}.`; }],
+      [/^Döp om (.+)$/, (m) => `Rename ${m[1]}`],
+      [/^Valen från (.+) är tillbaka\. Ändra det du vill och skapa en ny bild\.$/, (m) => `The choices from ${m[1]} are back. Change what you like and make a new picture.`],
+      [/^(.+) · version (\d+) av (\d+)$/, (m) => `${m[1]} · version ${m[2]} of ${m[3]}`],
+      [/^Färg på (.+)$/, (m) => `Colour of ${one(m[1]) || m[1]}`],
       [/^Filter: (.+)$/, (m) => `Filter: ${m[1].split(" · ").map((x) => one(x) || x.replace(/^under /, "under ")).join(" · ")}`],
       [/^(.+) är med nu\.$/, (m) => `${list(m[1])} ${m[1].includes(", ") ? "are" : "is"} in now.`],
       [/^(.+) är borttagen\.$/, (m) => `${list(m[1])} is removed.`],

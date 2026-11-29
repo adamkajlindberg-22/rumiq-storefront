@@ -635,9 +635,15 @@
     if (!im && isHeic(f) && new TextDecoder().decode(await f.slice(4, 8).arrayBuffer()) === "ftyp") { const dec = await loadHeic(); const out = await dec({ blob: f, toType: "image/jpeg", quality: 0.92 }); im = await loadImg(Array.isArray(out) ? out[0] : out); }
     if (!im) throw new Error("decode");
     const o = !isHeic(f) && !turnsByItself() ? await exifTurn(f) : 1;
-    const cv = upright(im, o), long = Math.max(im.naturalWidth, im.naturalHeight), a = analyse(cv);
-    return { cv, small: long < 800, dark: a.light < 0.3 };
+    const cv = upright(im, o), long = Math.max(im.naturalWidth, im.naturalHeight), a = analyse(cv), q = sharpness(cv), r = Math.max(cv.width, cv.height) / Math.max(1, Math.min(cv.width, cv.height));
+    return { cv, small: long < 800, dark: a.light < 0.3, bright: q.clip > 0.3, blurry: q.edge < 5.5, wide: r > 2.2 };
   };
+  /* founder 29 nov (Lovable's checks): a blurry photo (little fine detail: the mean difference between neighbouring points of a
+     small grey copy) and a washed-out one (a third of it pure white). Friendly words, never a stop: the photo can still be used */
+  const sharpness = (cv) => { try { const W = 240, H = Math.max(1, Math.round(W * cv.height / cv.width)), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(cv, 0, 0, W, H);
+      const d = x.getImageData(0, 0, W, H).data, g = new Float32Array(W * H); let clip = 0; for (let i = 0, k = 0; i < d.length; i += 4, k++) { g[k] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; if (g[k] > 250) clip++; }
+      let e = 0, n = 0; for (let y = 1; y < H - 1; y++) for (let xx = 1; xx < W - 1; xx++) { const k = y * W + xx; e += Math.abs(4 * g[k] - g[k - 1] - g[k + 1] - g[k - W] - g[k + W]); n++; }
+      return { edge: n ? e / n : 99, clip: clip / (W * H) }; } catch (er) { return { edge: 99, clip: 0 }; } };
   const shot = (cv) => { const k = Math.min(1, 640 / Math.max(cv.width, cv.height)), c = document.createElement("canvas"); c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k); c.getContext("2d").drawImage(cv, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.8); };
   /* a picture is in: a dark or small one gets a friendly word first, then you sign in (if you have not), then it becomes the room */
   const takeFile = async (f) => {
@@ -647,8 +653,11 @@
     try { ph = await readPhoto(f); }
     catch (e) { busy(false); fail(isHeic(f) ? "Den här HEIC-bilden gick inte att läsa. Spara den som JPG eller ta en ny bild här." : "Bilden gick inte att läsa. Prova en JPG eller PNG."); return; }
     busy(false);
-    if (ph.dark || ph.small) { held = ph; $(".sheet-check .sheet-shot", sheet).src = shot(ph.cv);
-      mode("check", ph.dark && ph.small ? ["Bilden är ganska mörk och liten.", "Ett ljusare och större foto ger en mer verklighetstrogen bild."] : ph.dark ? ["Bilden är ganska mörk.", "Ett ljusare foto ger en mer verklighetstrogen bild."] : ["Bilden är ganska liten.", "En större bild ger ett skarpare rum."]);
+    if (ph.dark || ph.small || ph.bright || ph.blurry || ph.wide) { held = ph; $(".sheet-check .sheet-shot", sheet).src = shot(ph.cv);
+      const ws = [ph.dark && "mörk", ph.bright && "ljus, med vita partier", ph.blurry && "suddig", ph.small && "liten"].filter(Boolean);
+      const say = ws.length ? [`Bilden är ganska ${ws.length > 1 ? ws.slice(0, -1).join(", ") + " och " + ws[ws.length - 1] : ws[0]}.`, ph.blurry ? "Håll telefonen stilla och ta bilden i dagsljus, så blir rummet skarpare." : ph.bright ? "Ta bilden med ryggen mot fönstret, så syns rummet bättre." : ph.dark ? "Ett ljusare foto ger en mer verklighetstrogen bild." : "En större bild ger ett skarpare rum."] : [];
+      if (ph.wide) { if (say.length) say[1] += " Den är också väldigt bred, så kanterna kommer inte med."; else say.push("Bilden är väldigt bred.", "Kanterna kommer inte med. Ta bilden på bredden utan panoramaläge, så får hela rummet plats."); }
+      mode("check", say);
       setTimeout(() => $("#roomSheetTitle", sheet).focus({ preventScroll: true }), 60); return; }
     use(ph);
   };
@@ -885,16 +894,25 @@
     swapx: '<svg viewBox="0 0 24 24"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg>',
     ruler: '<svg viewBox="0 0 24 24"><path d="M3.5 15.5l12-12 5 5-12 12z"/><path d="M7.5 11.5l1.8 1.8M10.5 8.5l1.3 1.3M13.5 5.5l1.8 1.8"/></svg>',
   };
-  const setupBlock = (want) => `<div class="rm-empty">
+  /* founder 29 nov (Lovable's flow): before there is a room, three clear ways to begin. Your room first (a photo, or one of
+     the seven sample rooms, free and without an account), the things first (chosen in the picker, the room after), or let us
+     suggest things that fit the room. The steps below say what comes next. */
+  const setupBlock = (want) => { const pre = preList(), acts = S.customer() ? `<button class="btn" type="button" data-room-setup>Lägg in ditt rum</button><button class="btn ghost" type="button" data-room-sample-now="#mitt-rum">Prova med ett exempelrum</button>` /* signed in: your own room first; signed out: the free sample room is the main way in */
+      : `<button class="btn" type="button" data-room-sample-now="#mitt-rum">Prova med ett exempelrum</button><button class="btn ghost" type="button" data-room-setup>Lägg in ditt rum</button>`;
+    return `<div class="rm-empty">
       <div class="rm-empty-in">
         ${want ? `<p class="rm-want"><img src="${RQ.cut(want)}" alt=""><span><b>${esc(want.name)}</b> kommer in i rummet så fort bilden är inne.</span></p>` : ""}
-        <h2 class="h2">Börja med en bild av ditt rum.</h2>
-        <p class="lead">Sedan pekar du ut var sakerna ska stå och får en bild av rummet med dem på plats, i rätt storlek.</p>
-        <div class="ctrl-row rm-empty-acts" style="margin-top:1.6rem">${S.customer() ? `<button class="btn" type="button" data-room-setup>Lägg in ditt rum</button><button class="btn ghost" type="button" data-room-sample-now="#mitt-rum">Prova med ett exempelrum</button>` // signed in: your own room first; signed out: the free sample room is the main way in
-          : `<button class="btn" type="button" data-room-sample-now="#mitt-rum">Prova med ett exempelrum</button><button class="btn ghost" type="button" data-room-setup>Lägg in ditt rum</button>`}</div>
-        <ol class="rm-steps"><li><b>Välj rum</b><span>Ta en bild med telefonen, eller börja i ett exempelrum.</span></li><li><b>Peka ut</b><span>Välj upp till fem saker och visa var de ska stå.</span></li><li><b>Skapa bilden</b><span>Se rummet med sakerna på plats och handla allt med en knapp.</span></li></ol>
+        ${pre.length ? `<p class="rm-want rm-prewant"><span class="rm-preims">${pre.slice(0, 3).map((it) => `<img src="${RQ.cut(RQ.byHandle(it.h))}" alt="">`).join("")}</span><span><b>${pre.length} ${pre.length === 1 ? "sak vald" : "saker valda"}</b> <span>· ${kr(preTotal(pre))}</span> <span>De kommer in i rummet så fort bilden är inne.</span> <button type="button" class="tlink" data-room-prepick>Ändra</button></span></p>` : ""}
+        <h2 class="h2">Hur vill du börja?</h2>
+        <p class="lead">Se sakerna i ditt eget rum, i rätt storlek, innan du köper.</p>
+        <div class="rm-starts">
+          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">1</span><div><h3 class="h3">Börja med ditt rum</h3><p class="small">Ta en bild med telefonen, eller välj ett av sju exempelrum. Exempelrummen är fria, utan konto.</p><div class="ctrl-row rm-empty-acts">${acts}</div></div></div>
+          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">2</span><div><h3 class="h3">Börja med sakerna</h3><p class="small">Välj upp till fem saker först, i den färg du vill ha. Sedan väljer du rummet.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-prepick>${pre.length ? "Ändra sakerna" : "Välj saker"}</button>${pre.length ? `<button class="btn" type="button" data-room-pregp>Välj rum</button>` : ""}</div></div></div>
+          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">3</span><div><h3 class="h3">Låt oss föreslå</h3><p class="small">Välj ett rum, så föreslår vi saker ur sortimentet som passar dess färger. Allt i förslaget går att köpa.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-suggestgo>Föreslå åt mig</button></div></div></div>
+        </div>
+        <ol class="rm-steps"><li><b>Välj rum</b><span>Ditt eget foto eller ett exempelrum.</span></li><li><b>Välj saker och peka ut</b><span>Upp till fem saker, och var de ska stå.</span></li><li><b>Skapa bilden</b><span>Se rummet med sakerna på plats och handla allt med en knapp.</span></li></ol>
         <p class="small" style="margin-top:1.2rem">Bilden sparas bara i din webbläsare. Den skickas till oss först om du själv väljer att skapa en AI-bild.</p>
-      </div>${RQ.demoFig ? RQ.demoFig({ bare: true }) : ""}</div>`; // the picture shows what it does; no way out of Studio in it
+      </div>${RQ.demoFig ? RQ.demoFig({ bare: true }) : ""}</div>`; }; /* the picture shows what it does; no way out of Studio in it */
 
   /* v15.8 review ("which tool do I start with?"): before there is a room, Mitt rum is where you choose how to begin. The room
      comes first (above); when you are not sure of the style yet, three clear ways in, each saying when it is the one */
@@ -997,7 +1015,7 @@
             <div class="pl-hintrow"><p class="pl-hint" id="plHint" role="status"></p><button type="button" class="tlink pl-undo" id="plUndo" hidden>Ångra</button></div>
           </div><div class="pl-right">
             <div class="pl-pin" id="plPin" role="group" aria-labelledby="plPinT" hidden></div>
-            <div class="pl-list"><div class="pl-list-h"><h2 class="h3" id="plListT">Dina saker</h2><span class="small" id="plCount"></span></div><ol id="plList" aria-labelledby="plListT"></ol><p class="small pl-out" id="plOut" hidden></p><button type="button" class="btn ghost sm" id="plAdd">${ICO.plus}<span>Lägg till en sak</span></button></div>
+            <div class="pl-list"><div class="pl-list-h"><h2 class="h3" id="plListT">Dina saker</h2><span class="small" id="plCount"></span></div><ol id="plList" aria-labelledby="plListT"></ol><p class="pl-sum" id="plSum" hidden></p><p class="small pl-out" id="plOut" hidden></p><button type="button" class="btn ghost sm" id="plAdd">${ICO.plus}<span>Lägg till en sak</span></button></div>
             <div class="pl-go" data-toast-above><button type="button" class="btn block pl-create" id="plCreate">${ICO.spark}<span>Skapa bilden</span></button><p class="small" id="plGoNote"></p></div>
             <p class="pl-self"><button type="button" class="tlink" id="plSelf">Justera själv</button><span class="small"> Flytta och ändra storlek för hand.</span></p>
           </div></div>
@@ -1029,7 +1047,8 @@
               <button type="button" class="pl-pinb${sel === it.h ? " on" : ""}" data-pin="${it.h}" style="left:clamp(1.45rem, ${it.x}%, calc(100% - 1.45rem));top:clamp(1.45rem, ${it.y}%, calc(100% - 1.45rem))" aria-label="${esc(pinLabel(it, i))}" aria-pressed="${sel === it.h}">${i + 1}</button>`; }).join("");
           spread(pins);
           if (focusH) { const f = $(`[data-pin="${focusH}"]`, marks); if (f) f.focus({ preventScroll: true }); }
-          $("#plCount", root).textContent = list.length > PLACE_MAX ? `${PLACE_MAX} i bilden · ${list.length} i rummet` : `${list.length} av ${PLACE_MAX}`; /* the room bar and the badge count the whole room (review P8) */
+          $("#plCount", root).textContent = list.length > PLACE_MAX ? `${PLACE_MAX} i bilden · ${list.length} i rummet` : `${list.length} av ${PLACE_MAX} valda`;
+          { const sm = $("#plSum", root), tot = pins.reduce((t, it) => t + (RQ.byHandle(it.h).price || 0), 0); sm.hidden = !pins.length; sm.innerHTML = pins.length ? `<span>${pins.length === 1 ? "1 sak" : pins.length + " saker"} i bilden</span><b>${kr(tot)}</b>` : ""; } /* the sum of what the picture will show (founder 29 nov) */ /* the room bar and the badge count the whole room (review P8) */
           $("#plList", root).innerHTML = list.map((it, i) => { const p = RQ.byHandle(it.h), z = measures(p);
             return `<li class="${i >= PLACE_MAX ? "out" : ""}${sel === it.h ? " on" : ""}"><button type="button" class="pl-li" data-pick="${it.h}" aria-pressed="${sel === it.h}"><span class="pl-n">${i < PLACE_MAX ? i + 1 : "–"}</span><img src="${RQ.cut(p)}" alt=""><span class="pl-li-t"><b>${esc(p.name)}</b><span class="small">${i < PLACE_MAX ? `${onSurf(it)} · ` : "Väntar, tryck för att ta med · "}${z ? esc(z) : "Mått kommer"}</span></span></button></li>`; }).join("") || `<li class="pl-empty"><span class="small">Inga saker än. Lägg till en, eller låt oss föreslå några som passar rummet.</span><button type="button" class="btn ghost sm" id="plSuggest">${ICO.wand}<span>Föreslå saker</span></button></li>`;
           const over = list.length - PLACE_MAX; $("#plGoNote", root).textContent = !pins.length ? "Lägg till minst en sak först." : over > 0 ? `Bilden tar fem saker åt gången, de fem första. ${over === 1 ? "En till" : over + " till"} väntar.` : live ? "Det tar en liten stund." : "AI-bilden slås på snart. Nu ser du en förhandsvisning.";
@@ -1084,6 +1103,8 @@
         undoB.addEventListener("click", () => { if (!R.undo()) return; say("Klart, den är tillbaka."); const f = $("[data-pin]", marks); if (f) f.focus({ preventScroll: true }); });
         $("#plOut", root).addEventListener("click", (e) => { if (!e.target.closest("#plLater")) return; const lt = (R._later || []).filter((h) => RQ.byHandle(h) && !R.inScene(h)); R._later = [];
           R.group(() => lt.forEach((h) => R.add(h, true))); say(`${lt.map(name).join(", ")} är med nu.`); const f = $("[data-pin]", marks); if (f) f.focus({ preventScroll: true }); });
+        /* "Låt oss föreslå" on the empty Mitt rum: the room is chosen, so the suggestion comes by itself */
+        if (RQ.ss && RQ.ss.get("rumiq-room-suggest")) { RQ.ss.set("rumiq-room-suggest", ""); setTimeout(() => { if (!root.isConnected || R.scene().length) return; const s2 = $("#plSuggest", root); if (s2) s2.click(); }, 450); }
         $("#plEmpty", root).addEventListener("click", (e) => { if (e.target.closest("[data-pl-add]")) R.openPicker(); else if (e.target.closest("[data-pl-suggest]")) { const s2 = $("#plSuggest", root); if (s2) s2.click(); } });
         $("#plList", root).addEventListener("click", (e) => { if (!e.target.closest("#plSuggest")) return; const set = R.suggestSet(); const hs = set.items.slice(0, PLACE_MAX).map((x) => x.h);
           if (!hs.length) { say("Vi hittade inget som passar just det här rummet. Lägg till en sak själv."); return; }
@@ -1765,7 +1786,14 @@
   /* ---------------------------------------------------------------- product picker
      A drawer that leaves the room in view (under it on a phone, beside it on a computer), so you see each
      thing land when you choose it. */
-  const GROUPS = [["", "Allt"], ["ljus", "Lampor och ljus"], ["textil", "Textil"], ["vagg", "På väggen"], ["golv", "På golvet"], ["bord", "På bordet"]];
+  /* founder 29 nov: the shop's own categories (the names from Butik), each with how many things it has; twelve at a time */
+  const PAGE = 12;
+  /* things first (founder 29 nov): chosen before there is a room, kept for this visit, put in once the room is there */
+  const PRE = "rumiq-room-prelist";
+  const preList = () => { try { return (JSON.parse((RQ.ss && RQ.ss.get(PRE)) || "[]") || []).filter((it) => it && RQ.byHandle(it.h)).slice(0, PLACE_MAX); } catch (e) { return []; } };
+  const setPre = (l) => { if (RQ.ss) RQ.ss.set(PRE, l.length ? JSON.stringify(l.slice(0, PLACE_MAX)) : ""); };
+  const preTotal = (l) => l.reduce((t, it) => t + (RQ.byHandle(it.h).price || 0), 0);
+  R.preList = preList;
   const groupOf = (p) => { const k = kindOf(p); return p.cat === "belysning-atmosfar" ? "ljus" : k === "wall" ? "vagg" : k === "floor" || k === "rug" ? "golv" : k === "surface" && !/handduk/.test(p.handle) ? "bord" : "textil"; };
   /* search that forgives: word stems ("kudde" finds kuddfodral), one wrong or missing letter ("lmpa"), everyday words */
   const ALSO = { gron: "salvia", gront: "salvia", beige: "havre sand", tavla: "affisch", tavlor: "affisch", poster: "affisch", filt: "plad", ljus: "doftljus ljusstake lampa", gardiner: "gardin", kruka: "kruka", vaxt: "kruka", sang: "paslakan", sangklader: "paslakan", burk: "burkar", korg: "korg", lada: "lada", spegel: "" };
@@ -1778,25 +1806,49 @@
   picker.className = "sheet rmpick"; picker.setAttribute("role", "dialog"); picker.setAttribute("aria-labelledby", "pickTitle");
   picker.innerHTML = `<div class="sheet-scrim" data-pick-close></div><div class="sheet-card wide"><span class="sheet-grip" aria-hidden="true"></span>
     <button class="iconbtn sheet-x" type="button" data-pick-close aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <h2 id="pickTitle">Ställ in i rummet</h2>
-    <div class="pickbar"><div class="chips" id="pickGroups" role="group" aria-label="Visa">${GROUPS.map(([id, n]) => `<button type="button" class="chip" data-g="${id}" aria-pressed="${id === ""}">${n}</button>`).join("")}</div>
+    <div class="pick-h"><h2 id="pickTitle">Ställ in i rummet</h2><p class="small pick-count" id="pickCount" role="status"></p></div>
+    <div class="pickbar"><div class="chips" id="pickGroups" role="group" aria-label="Kategori"></div>
       <label class="sr" for="pickQ">Sök</label><input type="search" id="pickQ" placeholder="Sök, till exempel lampa" autocomplete="off" enterkeyhint="search"></div>
     <div class="pickgrid" id="pickGrid"></div>
-    <div class="pickfoot"><button class="btn block" type="button" data-pick-close>Klar</button></div></div>`;
+    <div class="pickfoot"><p class="small pick-sum" id="pickSum" hidden></p><button class="btn block" type="button" data-pick-close id="pickDone">Klar</button><button class="btn block" type="button" id="pickRoom" hidden>Välj rum</button></div></div>`;
   document.body.appendChild(picker);
-  let pickG = "", pickBack = null;
+  let pickG = "", pickBack = null, pickN = PAGE, preMode = false; const pickV = {};
+  const chosenIn = (h) => (preMode ? preList().some((it) => it.h === h) : R.inScene(h));
+  const vOf = (h) => { if (preMode) { const it = preList().find((x) => x.h === h); return it ? it.v || 0 : pickV[h] || 0; } const it = R.scene().find((x) => x.h === h); return it ? it.v || 0 : pickV[h] || 0; };
+  const pickCount = () => { const n = preMode ? preList().length : Math.min(R.scene().length, PLACE_MAX), c = $("#pickCount", picker), sum = $("#pickSum", picker);
+    c.textContent = preMode || R.way() === "place" ? `${n} av ${PLACE_MAX} valda` : ""; const l = preMode ? preList() : [];
+    sum.hidden = !preMode || !l.length; if (l.length) sum.textContent = `${l.map((it) => RQ.byHandle(it.h).name).join(", ")} · ${kr(preTotal(l))}`;
+    $("#pickRoom", picker).hidden = !preMode; $("#pickDone", picker).hidden = preMode; $("#pickRoom", picker).disabled = preMode && !l.length;
+    $("#pickRoom", picker).textContent = l.length ? `Välj rum · ${l.length} ${l.length === 1 ? "sak" : "saker"}` : "Välj rum"; };
   const renderPicker = () => {
     const q = $("#pickQ", picker).value.trim(), t = room && room.type;
-    const inG = RQ.PRODUCTS.filter((p) => !pickG || groupOf(p) === pickG); let found = inG.filter((p) => !q || hit(p, q)); if (!found.length) found = inG.filter((p) => hit(p, q, true)); // exact words first; only when nothing is found do stems and one wrong letter count
+    const cats = RQ.CATEGORIES.map((c) => ({ c, n: RQ.PRODUCTS.filter((p) => p.cat === c.id).length })).filter((x) => x.n);
+    $("#pickGroups", picker).innerHTML = `<button type="button" class="chip" data-g="" aria-pressed="${!pickG}">Allt <span>${RQ.PRODUCTS.length}</span></button>` + cats.map(({ c, n }) => `<button type="button" class="chip" data-g="${c.id}" aria-pressed="${pickG === c.id}">${esc(c.name)} <span>${n}</span></button>`).join("");
+    const inG = RQ.PRODUCTS.filter((p) => !pickG || p.cat === pickG); let found = inG.filter((p) => !q || hit(p, q)); if (!found.length) found = inG.filter((p) => hit(p, q, true)); // exact words first; only when nothing is found do stems and one wrong letter count
     const list = found.map((p) => ({ p, m: match(p) })).sort((a, b) => (t ? p2(b.p, t) - p2(a.p, t) : 0) || (b.m || 0) - (a.m || 0));
-    $("#pickGrid", picker).innerHTML = list.length ? list.map(({ p, m }) => `<button type="button" data-room-btn="${p.handle}" aria-pressed="${R.inScene(p.handle)}"><span class="pg-cut"><img src="${RQ.cut(p)}" alt="" loading="lazy"></span><b>${esc(p.name)}</b><span>${kr(p.price)}${m >= 60 ? `<em> · ${m} % färgmatch</em>` : ""}</span><i aria-hidden="true"></i></button>`).join("")
-      : `<p class="pick-none">Inget i sortimentet heter så. Prova ett annat ord eller välj en grupp här ovanför.</p>`;
+    const shown = list.slice(0, pickN), left = list.length - shown.length;
+    $("#pickGrid", picker).innerHTML = list.length ? shown.map(({ p, m }) => { const on = chosenIn(p.handle), cv = vOf(p.handle), vs = p.variants || [];
+      return `<div class="pg-it"><button type="button" class="pg-b" data-room-btn="${p.handle}" aria-pressed="${on}"><span class="pg-cut"><img src="${RQ.cut(p)}" alt="" loading="lazy"></span><b>${esc(p.name)}</b><span>${kr(p.price)}${m >= 60 ? `<em> · ${m} % färgmatch</em>` : ""}</span><i aria-hidden="true"></i></button>${vs.length > 1 ? `<div class="pg-sw" role="group" aria-label="Färg på ${esc(p.name)}">${vs.slice(0, 6).map((v, i) => `<button type="button" data-pick-v="${i}" data-h="${p.handle}" aria-pressed="${i === cv}" aria-label="${esc(v)}" title="${esc(v)}"><i style="background:${esc(p.tone[i] || p.tone[0])}"></i></button>`).join("")}</div>` : ""}</div>`; }).join("")
+      + (left > 0 ? `<button type="button" class="btn ghost sm pick-more" id="pickMore">Visa fler (${left} till)</button>` : "")
+      : `<p class="pick-none">Inget i sortimentet heter så. Prova ett annat ord eller välj en kategori här ovanför.</p>`;
+    pickCount();
   };
   const p2 = (p, t) => (p.rooms.includes(t) ? 1 : 0);
-  R.openPicker = () => { pickBack = document.activeElement; $("#pickTitle", picker).textContent = room && R.way() === "place" ? "Lägg till en sak" : "Ställ in i rummet"; $("#pickQ", picker).value = ""; pickG = ""; $$("[data-g]", picker).forEach((b) => b.setAttribute("aria-pressed", b.dataset.g === "")); renderPicker(); picker.classList.add("open"); document.body.classList.add("picking-room"); emit("picker"); if (matchMedia("(pointer:fine)").matches) setTimeout(() => $("#pickQ", picker).focus({ preventScroll: true }), 80); else setTimeout(() => $(".sheet-x", picker).focus({ preventScroll: true }), 80); };
-  const closePicker = () => { picker.classList.remove("open"); document.body.classList.remove("picking-room"); emit("picker"); if (pickBack && pickBack.focus && document.contains(pickBack)) pickBack.focus({ preventScroll: true }); pickBack = null; };
-  picker.addEventListener("click", (e) => { if (e.target.closest("[data-pick-close]")) return closePicker(); const g = e.target.closest("[data-g]"); if (g) { pickG = g.dataset.g; $$("[data-g]", picker).forEach((b) => b.setAttribute("aria-pressed", b === g)); renderPicker(); $("#pickGrid", picker).scrollTo(0, 0); } });
-  $("#pickQ", picker).addEventListener("input", renderPicker);
+  R.openPicker = (o) => { pickBack = document.activeElement; preMode = !!(o && o.pre) && !room; picker.classList.toggle("pre", preMode); pickN = PAGE;
+    $("#pickTitle", picker).textContent = preMode ? "Välj saker" : room && R.way() === "place" ? "Lägg till en sak" : "Ställ in i rummet"; $("#pickQ", picker).value = ""; pickG = ""; $$("[data-g]", picker).forEach((b) => b.setAttribute("aria-pressed", b.dataset.g === "")); renderPicker(); picker.classList.add("open"); document.body.classList.add("picking-room"); emit("picker"); if (matchMedia("(pointer:fine)").matches) setTimeout(() => $("#pickQ", picker).focus({ preventScroll: true }), 80); else setTimeout(() => $(".sheet-x", picker).focus({ preventScroll: true }), 80); };
+  const closePicker = () => { const wasPre = preMode; preMode = false; picker.classList.remove("open", "pre"); if (wasPre && RQ.currentRoute && RQ.currentRoute() === "mitt-rum" && !room) RQ.router(); document.body.classList.remove("picking-room"); emit("picker"); if (pickBack && pickBack.focus && document.contains(pickBack)) pickBack.focus({ preventScroll: true }); pickBack = null; };
+  picker.addEventListener("click", (e) => { if (e.target.closest("[data-pick-close]")) return closePicker(); const g = e.target.closest("[data-g]"); if (g) { pickG = g.dataset.g; pickN = PAGE; renderPicker(); $("#pickGrid", picker).scrollTo(0, 0); return; }
+    if (e.target.closest("#pickMore")) { pickN += PAGE; renderPicker(); return; }
+    if (e.target.closest("#pickRoom")) { const its = preList(); if (!its.length) return; closePicker(); R.goPre(); return; }
+    /* a colour on the card: the thing in that colour (chosen, or in the room already: its colour changes) */
+    const sw = e.target.closest("[data-pick-v]"); if (sw) { const h = sw.dataset.h, v = +sw.dataset.pickV; pickV[h] = v;
+      if (preMode) { const l = preList(), it = l.find((x) => x.h === h); if (it) { it.v = v; setPre(l); } else if (l.length < PLACE_MAX) { l.push({ h, v }); setPre(l); } else RQ.toast(`Du kan välja ${PLACE_MAX} saker. Ta bort en först.`); renderPicker(); return; }
+      if (R.inScene(h)) { const l = R.scene(), it = l.find((x) => x.h === h); if (v > 0) it.v = v; else delete it.v; R.saveScene(l); renderPicker(); return; }
+      const b = $(`[data-room-btn="${h}"]`, picker); if (b) b.click(); return; } });
+  /* searching looks in every category (founder 29 nov, Lovable's flow): a word finds the thing wherever it is */
+  $("#pickQ", picker).addEventListener("input", () => { if ($("#pickQ", picker).value.trim()) pickG = ""; pickN = PAGE; renderPicker(); });
+  /* the things chosen first go into the room once there is one: a sample room or your own photo (signing in on the way) */
+  R.goPre = () => { const its = preList(); R.setWay("place"); R.openSetup(() => { const l = preList(); setPre([]); R._resume({ items: l }); }, { items: its, go: "#mitt-rum" }); };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && picker.classList.contains("open")) { e.stopImmediatePropagation(); closePicker(); } }, true);
   R.closePicker = () => { if (picker.classList.contains("open")) closePicker(); };
   R.pickerHeight = () => $(".sheet-card", picker).offsetHeight;
@@ -1826,7 +1878,7 @@
     const n = R.scene().length;
     $$("[data-count=scene]").forEach((b) => { if (+b.dataset.n < n) { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); } b.textContent = n || ""; b.dataset.n = n; });
     $$("[data-room-thumb]").forEach((el) => { el.innerHTML = room ? `<img src="${R.url()}" alt="">` : el.dataset.empty || ""; el.classList.toggle("has", !!room); });
-    $$("[data-room-btn]").forEach((b) => { const on = R.inScene(b.dataset.roomBtn); b.setAttribute("aria-pressed", on); });
+    $$("[data-room-btn]").forEach((b) => { if (preMode && b.closest(".rmpick")) return; const on = R.inScene(b.dataset.roomBtn); b.setAttribute("aria-pressed", on); });
   };
   R.paint = paint;
   document.addEventListener("rq-room", (e) => {
@@ -1839,8 +1891,12 @@
 
   /* global clicks: put a product in the room, open the setup */
   document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-room-btn],[data-room-setup],[data-room-sample-now],[data-room-all]"); if (!b) return;
+    const b = e.target.closest("[data-room-btn],[data-room-setup],[data-room-sample-now],[data-room-all],[data-room-prepick],[data-room-pregp],[data-room-suggestgo]"); if (!b) return;
     e.preventDefault();
+    if (b.matches("[data-room-prepick]")) { R.openPicker({ pre: true }); return; }
+    if (b.matches("[data-room-pregp]")) { R.goPre(); return; }
+    /* Låt oss föreslå: a room first (the free sample room or your own photo), then the suggestion opens by itself */
+    if (b.matches("[data-room-suggestgo]")) { if (RQ.ss) RQ.ss.set("rumiq-room-suggest", "1"); R.setWay("place"); R.openSetup(() => { if (RQ.currentRoute && RQ.currentRoute() === "mitt-rum") RQ.router(); else location.hash = "#mitt-rum"; }, { go: "#mitt-rum" }); return; }
     if (b.matches("[data-room-all]")) { // several things at once (a saved look, a wish list): into the room, then open it
       const hs = b.dataset.roomAll.split(",").filter((h) => RQ.byHandle(h)); if (!hs.length) return;
       const put = () => { hs.forEach((h) => R.add(h, true)); if (RQ.currentRoute && /^mitt-rum/.test(RQ.currentRoute())) RQ.router(); else location.hash = "#mitt-rum"; };
@@ -1856,10 +1912,11 @@
     const h = b.dataset.roomBtn;
     const inPick = !!b.closest(".sheet.rmpick");
     const go = () => { if (R.inScene(h)) { R.remove(h); b.setAttribute("aria-pressed", false); RQ.toast(document.getElementById("rmUndo") ? "Borttagen ur rummet." : 'Borttagen ur rummet. <a href="#" data-room-undo>Ångra</a>'); return; } // in Mitt rum the Ångra button is on the room
-      const ok = R.add(h, inPick); b.setAttribute("aria-pressed", ok);
+      const ok = R.add(h, inPick, inPick ? pickV[h] || 0 : 0); b.setAttribute("aria-pressed", ok); if (inPick) pickCount();
       if (ok && inPick && R.way() === "place") { const l = R.scene(), i = l.findIndex((x) => x.h === h); if (i >= PLACE_MAX) { const out = l[PLACE_MAX - 1]; const [it] = l.splice(i, 1); l.splice(PLACE_MAX - 1, 0, it); R.saveScene(l, true);
         RQ.toast(`${esc(RQ.byHandle(h).name)} är med i bilden. ${esc(RQ.byHandle(out.h).name)} väntar, bilden tar fem saker åt gången.`); return; } } /* review P2: never "dra den" about a thing that has no pin */
       if (ok && inPick && R.lastMoved === h) RQ.toast(R.way() === "place" ? "Det fanns ingen ledig plats, så den står på golvet. Peka ut var den ska stå." : "Där var det fullt, så den står på golvet. Dra den dit du vill."); };
+    if (!room && inPick && preMode) { const l = preList(), i = l.findIndex((it) => it.h === h); if (i >= 0) l.splice(i, 1); else if (l.length >= PLACE_MAX) { RQ.toast(`Du kan välja ${PLACE_MAX} saker. Ta bort en först.`); return; } else l.push({ h, v: pickV[h] || 0 }); setPre(l); b.setAttribute("aria-pressed", i < 0); pickCount(); return; }
     if (!room) R.openSetup(() => { R.add(h); }, { add: [h] }); else go();
   });
 })();

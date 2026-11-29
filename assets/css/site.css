@@ -1208,15 +1208,16 @@ label.btn:has(> input.sr:focus-visible){outline:2px solid var(--accent);outline-
 @keyframes spin{to{transform:rotate(360deg)}}
 #pickQ{margin:1rem 0}
 .pickgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
-.pickgrid button{position:relative;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--bg);padding:.5rem .5rem .7rem;text-align:left;display:grid;gap:.25rem;font-size:.82rem;line-height:1.3;color:var(--ink);transition:border-color .25s,box-shadow .25s}
+.pickgrid .pg-it{display:grid;align-content:start;gap:.35rem;min-width:0}
+.pickgrid .pg-b{width:100%;position:relative;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--bg);padding:.5rem .5rem .7rem;text-align:left;display:grid;gap:.25rem;font-size:.82rem;line-height:1.3;color:var(--ink);transition:border-color .25s,box-shadow .25s}
 .pickgrid .pg-cut{display:block;aspect-ratio:1;border-radius:5px;background:radial-gradient(circle at 50% 60%,var(--paper),var(--sunk));margin-bottom:.3rem}
 .pickgrid .pg-cut img{width:100%;height:100%;object-fit:contain;padding:10%}
-.pickgrid b{font-weight:600}
-.pickgrid span:not(.pg-cut){color:var(--muted);font-size:.78rem}
+.pickgrid .pg-b b{font-weight:600}
+.pickgrid .pg-b span:not(.pg-cut){color:var(--muted);font-size:.78rem}
 .pickgrid em{font-style:normal}
-.pickgrid i{position:absolute;top:.5rem;right:.5rem;width:1.5rem;height:1.5rem;border-radius:50%;border:1.5px solid var(--line);background:var(--paper)}
-.pickgrid [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.pickgrid [aria-pressed=true] i{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E") center/80% no-repeat;border-color:var(--ink)}
+.pickgrid .pg-b>i{position:absolute;top:.5rem;right:.5rem;width:1.5rem;height:1.5rem;border-radius:50%;border:1.5px solid var(--line);background:var(--paper)}
+.pickgrid .pg-b[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pickgrid .pg-b[aria-pressed=true]>i{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E") center/80% no-repeat;border-color:var(--ink)}
 .pickfoot{position:sticky;bottom:-1.6rem;margin:1.2rem -1.6rem -1.6rem;padding:1rem 1.6rem 1.6rem;background:linear-gradient(transparent,var(--paper) 30%)}
 
 /* the editor */
@@ -2953,11 +2954,13 @@ footer.site .news .field .btn{flex:none;padding-inline:1rem;white-space:nowrap}
   .pickbar input{height:2.6rem;min-height:0;padding-top:0;padding-bottom:0}
   .sheet.rmpick .pickgrid{display:flex;gap:.5rem;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter);margin:0 calc(-1*var(--gutter));padding:0 var(--gutter) .3rem;scrollbar-width:none;flex:none}
   .sheet.rmpick .pickgrid::-webkit-scrollbar{display:none}
-  .sheet.rmpick .pickgrid button{flex:0 0 7.6rem;scroll-snap-align:start;padding:.4rem .4rem .5rem;display:flex;flex-direction:column;gap:.15rem}
+  .sheet.rmpick .pickgrid .pg-it{flex:0 0 7.6rem;scroll-snap-align:start}
+  .sheet.rmpick .pickgrid .pg-b{padding:.4rem .4rem .5rem;display:flex;flex-direction:column;gap:.15rem}
   .sheet.rmpick .pickgrid .pg-cut{aspect-ratio:auto;height:4.6rem;margin-bottom:.15rem;flex:none}
-  .sheet.rmpick .pickgrid b{font-size:.8rem;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  .sheet.rmpick .pickgrid .pg-b b{font-size:.8rem;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
   .sheet.rmpick .pickgrid em{display:none}
   .sheet.rmpick .pickfoot{display:none}
+  .sheet.rmpick.pre .pickfoot{display:grid;gap:.4rem;margin-top:.6rem}
   .pick-none{flex:1}
 }
 /* colours before the room goes into the cart */
@@ -3740,3 +3743,37 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 /* a tablet's header: Mitt hem is its icon (the name stays for screen readers), so nothing is squeezed */
 .tools>*{flex-shrink:0}
 @media (max-width:1279px){.homepill{padding:0;border-color:transparent;min-width:2.75rem;justify-content:center}.homepill .hp-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+
+/* founder 29 nov (Lovable's flow): three ways to begin in Mitt rum, a counter and a sum in the picker, colours on the card,
+   the sum of the picture in Placera och skapa, a name for a version */
+.rm-starts{display:grid;gap:.7rem;margin-top:1.4rem}
+.rm-start{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.2rem .7rem;padding:1rem 1.1rem;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--bg)}
+.rm-start-n{width:1.7rem;height:1.7rem;border-radius:50%;background:var(--fill);color:var(--on-fill);display:grid;place-items:center;font-size:.85rem;font-weight:600;margin-top:.15rem}
+.rm-start .h3{font-size:1.08rem;margin:0}
+.rm-start .small{margin:.25rem 0 0;color:var(--muted)}
+.rm-start .rm-empty-acts{margin-top:.8rem;gap:.5rem}
+.rm-start .btn{min-height:2.75rem}
+.rm-prewant{align-items:center}
+.rm-preims{display:flex;flex:none}
+.rm-preims img{width:2.4rem;height:2.4rem;object-fit:contain;border-radius:50%;background:var(--paper);border:2px solid var(--bg);margin-left:-.7rem}
+.rm-preims img:first-child{margin-left:0}
+.pick-h{display:flex;align-items:baseline;justify-content:space-between;gap:.8rem;padding-right:2.6rem}
+.pick-count{color:var(--muted);margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pickbar .chip span{opacity:.6;font-variant-numeric:tabular-nums;margin-left:.15rem}
+.pick-sum{margin:0 0 .2rem;color:var(--muted)}
+.pick-more{grid-column:1/-1;justify-self:center;margin-top:.4rem}
+.pg-sw{display:flex;flex-wrap:wrap;gap:.3rem;padding:0 .2rem}
+.pg-sw button{width:1.75rem;height:1.75rem;border-radius:50%;border:1.5px solid transparent;background:none;padding:2px;display:grid;place-items:center;cursor:pointer}
+.pg-sw button i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.pg-sw button[aria-pressed=true]{border-color:var(--ink)}
+.pg-sw button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--accent)}
+.pl-sum{display:flex;justify-content:space-between;gap:.8rem;margin:.2rem 0 .9rem;padding-top:.7rem;border-top:1px solid var(--line2);font-size:.94rem}
+.pl-sum span{color:var(--muted)}
+.ai-verrow{margin-top:.2rem}
+.ai-nameform{display:flex;gap:.5rem;margin:.4rem 0 .6rem}
+.ai-nameform input{flex:1;min-width:0;height:2.6rem;min-height:0}
+@media (max-width:900px){
+  .sheet.rmpick .pick-more{flex:0 0 7.6rem;align-self:center}
+  .sheet.rmpick .pg-sw{padding:0 .1rem}
+  .sheet.rmpick .pg-sw button{width:1.55rem;height:1.55rem}
+}

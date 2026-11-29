@@ -220,17 +220,22 @@
   /* ------------------------------------------------------------------ before/after viewer (the sheet and Sparat) */
   const KNOB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>';
   // other: null = compare with the before picture (the room photo), or another version of the same room
+  /* a version can have its own name (founder 29 nov, Lovable's flow): "Ljus soffa", "Med mattan". Kept in this browser by the picture's id */
+  const VN = "rumiq-ver-names";
+  const vNames = () => { try { return JSON.parse(localStorage.getItem(VN) || "{}") || {}; } catch (e) { return {}; } };
+  const vName = (v) => (v && vNames()[v.id]) || `Version ${v.n}`;
+  const setVName = (v, t) => { const m = vNames(); t = String(t || "").trim().slice(0, 30); if (t) m[v.id] = t; else Reflect.deleteProperty(m, v.id); try { localStorage.setItem(VN, JSON.stringify(m)); } catch (e) {} };
   const baHtml = (v, other, x, many) => {
-    const left = other ? `Version ${other.n}` : "Före";
-    const right = other ? `Version ${v.n} · ${v.demo ? "Förhandsvisning" : "AI-bild"}` : (v.demo ? "Förhandsvisning" : "RumIQ · AI-bild");
+    const left = other ? esc(vName(other)) : "Före";
+    const right = other ? `${esc(vName(v))} · ${v.demo ? "Förhandsvisning" : "AI-bild"}` : (v.demo ? "Förhandsvisning" : "RumIQ · AI-bild");
     const src2 = other ? other.url : v.before;
     return `<figure class="ai-ba${x <= 22 ? " lo" : ""}${x >= 78 ? " hi" : ""}" data-ba style="--x:${x}%;--ar:${v.w} / ${v.h}">
       <img class="after" src="${esc(v.url)}" alt="${v.demo ? "Din uppställning i rummet" : `AI-bild av ditt rum med produkterna${many ? `, version ${v.n}` : ""}`}" width="${v.w}" height="${v.h}">
       ${src2 ? `<img class="before" src="${esc(src2)}" alt="${other ? `Version ${other.n}` : "Rummet före"}">` : ""}
       <span class="ai-tag ai-tag-b" aria-hidden="true">${left}</span><span class="ai-tag ai-tag-a">${right}</span>
-      ${src2 ? `<input type="range" min="0" max="100" value="${x}" aria-label="${other ? `Jämför version ${other.n} och ${v.n}` : "Jämför före och efter"}" aria-valuetext="${esc(baText(x, other))}"><span class="ai-knob" aria-hidden="true">${KNOB}</span><span class="ai-ba-hint" aria-hidden="true">Dra för att jämföra</span>` : ""}</figure>`;
+      ${src2 ? `<input type="range" min="0" max="100" value="${x}" aria-label="${other ? `Jämför ${esc(vName(other))} och ${esc(vName(v))}` : "Jämför före och efter"}" aria-valuetext="${esc(baText(x, other))}"><span class="ai-knob" aria-hidden="true">${KNOB}</span><span class="ai-ba-hint" aria-hidden="true">Dra för att jämföra</span>` : ""}</figure>`;
   };
-  const baText = (x, other) => `${other ? `Version ${other.n}` : "Före"} ${Math.round(x)} %`;
+  const baText = (x, other) => `${other ? vName(other) : "Före"} ${Math.round(x)} %`;
   const baWire = (fig, other, onTouch) => {
     const range = $("input", fig); if (!range) return { set() {} };
     const set = (x) => { x = Math.max(0, Math.min(100, x)); fig.style.setProperty("--x", x + "%"); fig.classList.toggle("lo", x <= 22); fig.classList.toggle("hi", x >= 78); range.value = String(Math.round(x)); range.setAttribute("aria-valuetext", baText(x, other)); };
@@ -247,8 +252,8 @@
     const im = $("img.after", fig), go = () => setTimeout(() => requestAnimationFrame(step), 160);
     if (im && !im.complete) im.addEventListener("load", go, { once: true }); else go();
   };
-  const versHtml = (list, cur, cmp) => list.length < 2 ? "" : `<div class="ai-vers" role="group" aria-label="Versioner">${list.map((v, i) => `<button type="button" class="ai-ver" data-ver="${i}" aria-pressed="${i === cur}" aria-label="Version ${v.n}"><img src="${esc(v.url)}" alt=""><span aria-hidden="true">${v.n}</span></button>`).join("")}</div>
-    <div class="ai-cmp" role="group" aria-label="Jämför med"><span>Jämför med</span><button type="button" class="chip" data-cmp="-1" aria-pressed="${cmp < 0}">Före</button>${list.map((v, i) => (i === cur ? "" : `<button type="button" class="chip" data-cmp="${i}" aria-pressed="${cmp === i}">Version ${v.n}</button>`)).join("")}</div>`;
+  const versHtml = (list, cur, cmp) => list.length < 2 ? "" : `<div class="ai-vers" role="group" aria-label="Versioner">${list.map((v, i) => `<button type="button" class="ai-ver" data-ver="${i}" aria-pressed="${i === cur}" aria-label="${esc(vName(v))}"><img src="${esc(v.url)}" alt=""><span aria-hidden="true">${v.n}</span></button>`).join("")}</div>
+    <div class="ai-cmp" role="group" aria-label="Jämför med"><span>Jämför med</span><button type="button" class="chip" data-cmp="-1" aria-pressed="${cmp < 0}">Före</button>${list.map((v, i) => (i === cur ? "" : `<button type="button" class="chip" data-cmp="${i}" aria-pressed="${cmp === i}">${esc(vName(v))}</button>`)).join("")}</div>`;
 
   /* ------------------------------------------------------------------ download and share, with the label burned in */
   const T = (t) => (window.RQ_LANG === "en" && window.RQ_t && window.RQ_t(t)) || t; // words drawn into a picture are not in the page, so they are translated here
@@ -465,19 +470,28 @@
     const items = liveItems(v.items), fresh = view.fresh; view.fresh = false;
     const pl = !!(view.place || v.place), sure = pl && (v.pins || []).length && v.pins.every((x) => x.scale && x.scale.sure), buyT = pl ? `Köp allt i bilden · ${kr(itemsTotal(items))}` : "Köp allt";
     const head = pl ? (v.demo ? ["Förhandsvisning", "Så här blir bilden när AI:n är på.", `<p class="ai-lead">Sakerna står där du pekade, i ${sure ? "rätt" : "ungefärlig"} storlek. Ingenting har skickats.</p><p class="small">När AI:n är på blir det en verklighetstrogen bild av rummet, med ljus och skuggor.</p>`]
-      : [many ? `Version ${v.n} av ${list.length}` : "Klar", "Ditt rum, med sakerna där du pekade.", `<p class="small">Ett förslag skapat med AI, i ${sure ? "rätt" : "ungefärlig"} storlek. Färg och storlek kan skilja sig något från verkligheten.${v.retried ? " Vi gjorde ett nytt försök, utan att det kostade en extra bild." : ""}</p>`]) : null;
+      : [many ? (vNames()[v.id] ? `${esc(vName(v))} · version ${v.n} av ${list.length}` : `Version ${v.n} av ${list.length}`) : "Klar", "Ditt rum, med sakerna där du pekade.", `<p class="small">Ett förslag skapat med AI, i ${sure ? "rätt" : "ungefärlig"} storlek. Färg och storlek kan skilja sig något från verkligheten.${v.retried ? " Vi gjorde ett nytt försök, utan att det kostade en extra bild." : ""}</p>`]) : null;
     show(`<div class="ai-grid ai-result">
       <div class="ai-stage">${baHtml(v, other, fresh ? 100 : 30, many).replace("<figure ", '<figure id="aiBa" ')}${versHtml(list, view.cur, view.cmp)}</div>
       <div class="ai-pad"><span class="eyebrow">${head ? head[0] : v.demo ? "Förhandsvisning" : many ? `Version ${v.n} av ${list.length}` : "Klar"}</span><h2 id="aiTitle" class="ai-h">${head ? head[1] : v.demo ? "Så här fungerar det." : "Ditt rum, med sakerna på plats."}</h2>
         ${head ? head[2] : v.demo ? `<p class="ai-lead">När AI-bilderna är igång blir din uppställning en verklighetstrogen bild med ljus och skuggor. Här visar vi uppställningen som den är.</p><p class="small">När AI:n är igång kan du skapa nya versioner av samma rum och jämföra dem.</p>` : `<p class="small">Ett förslag skapat med AI. Färg och storlek kan skilja sig något från verkligheten.${v.retried ? " Vi gjorde ett nytt försök, utan att det kostade en extra bild." : ""}</p>`}
         <div class="ai-row ai-buybar${pl ? " pl" : ""}"><span class="ai-buysum"><small>${items.length} ${items.length === 1 ? "produkt" : "produkter"}</small><b>${kr(itemsTotal(items))}</b></span><button class="btn" type="button" id="aiBuy">${buyT}</button><button class="btn ghost" type="button" id="aiShare">${ICON_SHARE}<span class="ai-share-t">Vad tycker du?</span></button></div>
         <div class="ai-row small-row">${v.demo ? "" : `<button class="tlink" type="button" id="aiAgain">Skapa igen · 1 bild</button>`}<button class="tlink" type="button" id="aiDown">Ladda ner</button>${!v.demo && v.gid && st.quality_left > 0 && !v.refunded ? `<button class="tlink" type="button" id="aiBad">Produkten blev fel</button>` : ""}${pl ? `<button class="tlink" type="button" id="aiPins" data-ai-close>Ändra nålarna</button>` : v.demo ? `<a class="tlink" href="#studio-plus" data-ai-close>Om Studio Plus</a>` : ""}</div>
+        ${many ? `<div class="ai-row small-row ai-verrow"><button class="tlink" type="button" id="aiName" aria-expanded="false">Döp om ${esc(vName(v)).replace(/^Version/, "version")}</button>${liveItems(v.items).length ? `<button class="tlink" type="button" id="aiRestore">Gå tillbaka till de här valen</button>` : ""}</div>
+        <form class="ai-nameform" id="aiNameF" hidden><label class="sr" for="aiNameI">Namn på versionen</label><input id="aiNameI" maxlength="30" autocomplete="off" placeholder="Till exempel Med mattan" value="${esc(vNames()[v.id] || "")}"><button class="btn sm" type="submit">Spara</button></form>` : ""}
         ${productsList(items, swapOk())}
         ${savedLine(v)}</div></div>`, false, true);
     const fig = $("[data-ba]", body), ctl = baWire(fig, other);
     if (fresh) reveal(fig, ctl, 30);
     $$("[data-ver]", body).forEach((b) => b.addEventListener("click", () => { view.cur = +b.dataset.ver; if (view.cmp === view.cur) view.cmp = -1; viewResult(); focusBack(`[data-ver="${view.cur}"]`); }));
     $$("[data-cmp]", body).forEach((b) => b.addEventListener("click", () => { view.cmp = +b.dataset.cmp; viewResult(); focusBack(`[data-cmp="${view.cmp}"]`); }));
+    { const nb = $("#aiName", body), nf = $("#aiNameF", body);
+      if (nb) nb.addEventListener("click", () => { nf.hidden = !nf.hidden; nb.setAttribute("aria-expanded", String(!nf.hidden)); if (!nf.hidden) $("#aiNameI", nf).focus(); });
+      if (nf) nf.addEventListener("submit", (e) => { e.preventDefault(); setVName(v, $("#aiNameI", nf).value); viewResult(); focusBack("#aiName"); RQ.toast("Namnet är sparat."); });
+      /* the products, colours and places of this version back in Mitt rum, to change and make a new version from (founder 29 nov) */
+      const rb = $("#aiRestore", body); if (rb) rb.addEventListener("click", () => { const its = liveItems(v.items); if (!its.length) return;
+        RQ.room.saveScene(its.map((it) => (v.place ? { ...it } : (({ v: _v, ...x }) => x)(it)))); close(); if (RQ.currentRoute && /^mitt-rum/.test(RQ.currentRoute())) RQ.router(); else RQ.go("mitt-rum");
+        RQ.toast(`Valen från ${esc(vName(v)).replace(/^Version/, "version")} är tillbaka. Ändra det du vill och skapa en ny bild.`); }); }
     /* Köp allt adds what the picture shows that is not in the cart yet, in the colour the picture shows (the list says which);
        once all of it lies there the button shows the cart */
     const buy = $("#aiBuy", body), have = () => items.filter((it) => S.cartLines().some((l) => l.product.handle === it.h)).length;
