@@ -743,6 +743,62 @@ Jämförelsen med Lovable-studion visade två saker som kräver en server. Allt 
 Placera och skapa med fem saker, Köp allt i bilden, Byt produkt och färg i resultatet, rum per projekt i Mitt hem,
 "Vad tycker du?", och kärnflödet Svep → rumsförslag → Se det i ditt rum.
 
+## 12.6 How each product lies or stands, and which way it faces (founder 29 nov)
+
+The founder wants the picture to understand each product: whether it stands, lies, is draped over an edge, and which
+way it faces. The site already sends it. Each pin in `pins` has three more fields (`room.js`, `R.pins()`):
+
+- `kind`: what sort of thing it is. One of `surface`, `floor`, `cushion`, `throw`, `bedding`, `wall`, `rug`, `window`.
+- `pose`: how it lies or stands, or `null` (the AI chooses, as before).
+  - `throw`: `vikt` (folded), `kant` (draped over the edge) or `utbredd` (spread out).
+  - `cushion`: `lutad` (leaning against the back) or `liggande` (lying flat).
+  - `bedding`: `baddad` (made up) or `vikt` (folded at the foot end).
+  - `rug`: `lang` (long side parallel to the back wall) or `kort` (running into the room).
+- `face`: which way it faces, or `null`. One of `vanster`, `fram` or `hoger`. It is only sent for things that look
+  different from different sides. A round lamp or a vase is not asked.
+
+Proposal for `generate`. It is not deployed; the founder decides.
+
+```ts
+const POSE = new Set(["vikt", "kant", "utbredd", "lutad", "liggande", "baddad", "lang", "kort"]), FACE = new Set(["vanster", "fram", "hoger"]);
+const KINDS = new Set(["surface", "floor", "cushion", "throw", "bedding", "wall", "rug", "window"]);
+// in parsePins, beside the other fields:
+//   kind: KINDS.has(p.kind) ? p.kind : null, pose: POSE.has(p.pose) ? p.pose : null, face: FACE.has(p.face) ? p.face : null
+function how(p: any) {
+  switch (p.pose) {
+    case "vikt": return p.kind === "bedding" ? "folded neatly at the foot of the bed" : "folded neatly into a soft rectangle, lying flat";
+    case "kant": return "draped loosely over the edge (the armrest or the back), part of it hanging down the side in natural soft folds";
+    case "utbredd": return p.surface === "sang" ? "spread out loosely across the bed" : "spread out loosely over the seat";
+    case "lutad": return "standing upright, leaning against the backrest";
+    case "liggande": return "lying flat";
+    case "baddad": return "made up neatly on the bed, the duvet over the mattress and the cases on the pillows";
+    case "lang": return "lying flat, its long side parallel to the back wall";
+    case "kort": return "lying flat, its long side running from the camera into the room";
+    default: return "";
+  }
+}
+const facing = (f: string | null) => f === "vanster" ? "turned so its front points towards the left side of the picture"
+  : f === "hoger" ? "turned so its front points towards the right side of the picture" : f === "fram" ? "turned with its front towards the camera" : "";
+```
+
+In `where(p, map)` the words for the surface no longer decide the pose when the customer has chosen one:
+- `soffa`: `${p.pose ? "on" : "draped over"} ${a ? a.name : "the sofa"}`.
+- `sang`: `${p.pose ? "on" : "lying on"} ${a ? a.name : "the bed"}`, and "made up neatly" only without a pose.
+- A rug with `lang` or `kort` takes `how(p)` instead of "long side parallel to the back wall".
+
+Then each line in `placePrompt` ends with what was chosen:
+
+```ts
+const extra = [how(p), facing(p.face)].filter(Boolean).join(", ");
+// `${i + 1}) Image ${i + 2}, ${p.name}...: ${where(p, map)}${extra ? ", " + extra : ""}.`
+```
+
+Add one line after the list of products, so that the model keeps each thing's physical form:
+`"Each product keeps its real physical form: textiles drape and fold softly with gravity, rigid objects stand on their base, nothing floats or bends unnaturally."`
+
+The colour check in 12.4 is unchanged. Test it with the same rooms as in `place-test` before switching it on: a throw
+`kant` on the sofa in the living room, a cushion `lutad`, a rug `kort`, and the chopping board `vanster` and `hoger`.
+
 ## 13.1 AI-stylisten (`supabase/functions/stylist`)
 - Idag svarar stylisten med fasta regler och sortimentet. Sidan säger det ärligt ("inte med en AI-tjänst än").
 - Förslag: en funktion som tar frågan, rummet och stilen och svarar med råd plus högst fyra produkter.

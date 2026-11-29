@@ -41,6 +41,7 @@
                  .replace(/\{(\d+)\}/g, (_, i) => fmtNum(nums[+i] || ""))
                  .replace(/\{E\}/g, () => mails.shift() || "");
     }
+    const POSE_EN = { "vikt": "folded", "över kanten": "over the edge", "utbredd": "spread out", "lutad mot ryggen": "leaning against the back", "liggande": "lying flat", "bäddad": "made up", "vikt vid fotänden": "folded at the foot end", "långsidan mot väggen": "long side to the wall", "kortsidan mot väggen": "short side to the wall", "åt vänster": "to the left", "rakt fram": "straight ahead", "åt höger": "to the right", "ai:n väljer": "the AI chooses" };
     const RULES = [
       [/^Matchar: (.+)$/, (m) => { const p = m[1].split(", ").map(one); return p.every(Boolean) ? "Matches: " + p.join(", ") : null; }],
       [/^Hej (.+)$/, (m) => "Hi " + m[1]],
@@ -54,7 +55,9 @@
       /* Placera och skapa (v15.7): a room's name, and lists of things */
       [/^(\d+) (.+), (står|ligger|hänger) (på|i|vid) (golvet|bordet|väggen|sängen|soffan), flytta med piltangenterna$/, (m) => `${m[1]} ${one(m[2]) || m[2]}, ${{ "står": "stands", "ligger": "lies", "hänger": "hangs" }[m[3]]} ${m[4] === "vid" ? "by" : m[4] === "i" ? "in" : "on"} the ${PLC[m[5]]}, move with the arrow keys`],
       [/^Öppna (.+)$/, (m) => { const a = one(m[1]); return a ? `Open ${a}` : null; }],
-      [/^(står|ligger|hänger) (på|i|vid) (golvet|bordet|väggen|sängen|soffan)( · .+)?$/, (m) => `${{ "står": "stands", "ligger": "lies", "hänger": "hangs" }[m[1]]} ${m[2] === "vid" ? "by" : m[2] === "i" ? "in" : "on"} the ${PLC[m[3]]}${m[4] ? " · " + (one(m[4].slice(3)) || m[4].slice(3)) : ""}`],
+      [/^(står|ligger|hänger) (på|i|vid) (golvet|bordet|väggen|sängen|soffan)((?:, [^·]+)?)( · .+)?$/, (m) => `${{ "står": "stands", "ligger": "lies", "hänger": "hangs" }[m[1]]} ${m[2] === "vid" ? "by" : m[2] === "i" ? "in" : "on"} the ${PLC[m[3]]}${m[4] ? ", " + m[4].slice(2).split(", ").map((w) => POSE_EN[w] || w).join(", ") : ""}${m[5] ? " · " + (one(m[5].slice(3)) || m[5].slice(3)) : ""}`],
+      /* how a thing lies and which way it faces (founder 29 nov), said when it is chosen */
+      [/^(.+): (vikt|över kanten|utbredd|lutad mot ryggen|liggande|bäddad|vikt vid fotänden|långsidan mot väggen|kortsidan mot väggen|åt vänster|rakt fram|åt höger|ai:n väljer)\.$/, (m) => `${one(m[1]) || m[1]}: ${POSE_EN[m[2]] || m[2]}.`],
       [/^(.+) (står|ligger|hänger) (på|i|vid) (golvet|bordet|väggen|sängen|soffan)\.$/, (m) => `${list(m[1])} ${{ "står": "stands", "ligger": "lies", "hänger": "hangs" }[m[2]]} ${m[3] === "vid" ? "by" : m[3] === "i" ? "in" : "on"} the ${PLC[m[4]]}.`],
       [/^Bilden finns nu i (.+) under$/, (m) => `The image is now in ${one(m[1]) || m[1]} under`],
       [/^, under (.+), på den här enheten\.$/, (m) => `, under ${one(m[1]) || m[1]}, on this device.`],
