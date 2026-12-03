@@ -230,7 +230,7 @@
   const scaleAt = (it) => { const M = mapOf(); return M ? mapScale(it, M) : k0() ? kAt(it) : 0; };
   /* the width (in % of the photo) a measured thing has at its place, or null */
   const trueW = (it) => { const p = RQ.byHandle(it.h), z = sizeOf(p), k = z && room ? scaleAt(it) : 0; if (!k) return null; const kind = kindOf(p);
-    const w = kind === "rug" ? Math.max(z.w, z.d || 0) * k // a rug lies with its long side across the room
+    const w = kind === "rug" ? (Math.max(z.w, z.d || 0) * k > 62 && z.d ? Math.min(z.w, z.d) * k : Math.max(z.w, z.d || 0) * k) /* a rug lies with its long side across the room; close to the camera, where that would fill the whole floor, it lies the other way (review 3 dec) */
       : z.h && (kind === "wall" || kind === "window") ? z.h * k / (meta(p)[2] * (it.sy || 1)) // a print and a curtain by their height: a hung curtain is gathered
       : z.w * k;
     return clamp(+w.toFixed(1), 1, 96); };
@@ -1037,7 +1037,9 @@
       mount(root) {
         const stage = $("#plStage", root), marks = $("#plMarks", root), hint = $("#plHint", root), narrow = matchMedia("(max-width: 900px)"); let sel = null, drag = null;
         let lastN = -1, sugKey = ""; const panTo = (pins) => { if (!pins.length || stage.scrollWidth <= stage.clientWidth + 2) return; const mid = pins.reduce((t, x) => t + x.x, 0) / pins.length; stage.scrollTo({ left: Math.max(0, inner.offsetWidth * mid / 100 - stage.clientWidth / 2), behavior: calmNow() ? "auto" : "smooth" }); };
-        const undoB = $("#plUndo", root), say = (t, undo) => { hint.textContent = ""; undoB.hidden = !undo; setTimeout(() => { hint.textContent = t; }, 30); };
+        let undoKey = null; /* the things as they were right after the removal: Ångra is only offered while nothing else has changed (review 3 dec) */
+        const pinKey = () => R.pins().map((x) => x.h + ":" + (x.v || "")).join();
+        const undoB = $("#plUndo", root), say = (t, undo) => { hint.textContent = ""; undoB.hidden = !undo; undoKey = undo ? pinKey() : null; setTimeout(() => { hint.textContent = t; }, 30); };
         const stepNow = (n) => root.querySelectorAll("[data-step]").forEach((li) => { const on = +li.dataset.step === n; li.classList.toggle("now", on); li.classList.toggle("done", +li.dataset.step < n); if (on) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
         const name = (h) => RQ.byHandle(h).name;
         const pinLabel = (it, i) => `Punkt ${i + 1}, ${name(it.h)}, flytta med piltangenterna`;
@@ -1076,6 +1078,7 @@
           out.hidden = !lo.length && !lt.length;
           out.innerHTML = (lo.length ? `<span>Fick inte plats: ${esc(lo.map(name).join(", "))}. Det finns ingen ledig bordsyta för ${lo.length === 1 ? "den" : "dem"} i rummet.</span>` : "")
             + (lt.length ? `<span>Väntar: ${esc(lt.map(name).join(", "))}.</span> <button type="button" class="tlink" id="plLater">Lägg till ${lt.length === 1 ? "den" : "dem"}</button>` : ""); /* your own photo starts calm; what waits is one tap away here too */
+          if (undoKey != null && !undoB.hidden && undoKey !== pinKey()) { undoKey = null; undoB.hidden = true; hint.textContent = ""; }
           if (sugKey && sugKey !== pins.map((x) => x.h).join()) { sugKey = ""; hint.textContent = ""; undoB.hidden = true; } /* the suggestion's sum no longer tells the truth once the things change (QA) */
           stepNow(pins.length ? 3 : 2); $("#plZoom", root).hidden = !pins.length;
           $("#plCreate", root).disabled = !pins.length; $("#plAdd", root).disabled = false; $(".pl-go", root).classList.toggle("none", !pins.length);

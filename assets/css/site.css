@@ -3877,3 +3877,5 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 @media (max-width:820px){footer.site .news input{font-size:1rem}}
 /* touch: small buttons and chips are still easy to hit */
 @media (pointer:coarse){.btn.sm,.chip{min-height:2.75rem}}
+/* stylist on a wide screen: the three suggestions stay small enough for the whole answer to fit in the box */
+@media (min-width:901px){.msg.ai .mini{max-width:27rem}}

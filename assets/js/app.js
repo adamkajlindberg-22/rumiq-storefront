@@ -712,7 +712,7 @@
     const more = (href, name, text) => `<a class="st-more" href="#${href}"><b>${name}</b><span>${text}</span></a>`;
     return {
       title: "Studio · RumIQ",
-      html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Studio"]]), "Studio", "Verktygen som hjälper dig att välja, se det hemma och bestämma tillsammans. Gratis och utan konto.")}
+      html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Studio"]]), "Studio", "Verktygen som hjälper dig att välja, se det hemma och bestämma tillsammans. Gratis, och det mesta fungerar utan konto.")}
         <section class="wrap st"><h2 class="h3 st-h">Var ska jag börja?</h2>
           <div class="st-steps">
             ${step(1, "Vet du inte riktigt vad du gillar?", "Svep tio kort så ser du din stil, dina färger och vad som passar.", "svep", "Svep", I.heart, "d/dagsljus-linnegardin-2-pack", 1200)}

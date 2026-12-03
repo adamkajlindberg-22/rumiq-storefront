@@ -688,7 +688,11 @@
   const roomLeft = (scope) => { if (!scope) return 0; const t = RQ.taste.get(), n = RQ.PRODUCTS.filter((p) => inScope(p, scope) && !(p.handle in t.seen)).length; return n && n < ROUND ? n : 0; };
   const KEEP = "rumiq-svep-result"; // the finished round, kept for this tab so that Back and reload show the profile again
   /* the filter: one quiet line that says what you sweep and how much of it you have seen; it opens to three rows of chips */
-  const filterHtml = (scope) => { const f = filt(), t = RQ.taste.get(), pool = RQ.PRODUCTS.filter((p) => inDeck(p, scope)), seen = pool.filter((p) => p.handle in t.seen).length;
+  /* "Sett 3 av 21" follows every card you answer (review 3 dec: it stood at 0) */
+  let seenPool = [], seenHooked = false;
+  const paintSeen = () => { const el = document.getElementById("svSeen"); if (!el || !seenPool.length) return; const t = RQ.taste.get(); el.textContent = `Sett ${seenPool.filter((h) => h in t.seen).length} av ${seenPool.length}`; };
+  const hookSeen = () => { if (seenHooked || !RQ.taste) return; seenHooked = true; const add = RQ.taste.add; RQ.taste.add = function () { const r = add.apply(this, arguments); try { paintSeen(); } catch (e) {} return r; }; };
+  const filterHtml = (scope) => { const f = filt(), t = RQ.taste.get(), pool = RQ.PRODUCTS.filter((p) => inDeck(p, scope)), seen = pool.filter((p) => p.handle in t.seen).length; seenPool = pool.map((p) => p.handle); hookSeen();
     const words = [f.type ? FTYPES.find((x) => x[0] === f.type)[1] : "", f.style ? RQ.STYLES[f.style].name : "", f.max ? `under ${kr(f.max)}` : ""].filter(Boolean);
     const chip = (k, v, label) => `<button type="button" class="chip" data-svf="${k}:${v}" aria-pressed="${String(f[k]) === String(v) || (!v && !f[k])}">${esc(label)}</button>`;
     return `<details class="sv-filter"${(words.length && !phoneF()) || !pool.length ? " open" : ""}><summary><span class="sv-f-short">${words.length ? `Filter (${words.length})` : "Filter"}</span><span class="sv-f-what">${words.length ? `Filter: ${esc(words.join(" · "))}` : "Filtrera: typ, stil, budget"}</span><span class="sv-f-n" id="svSeen">${pool.length ? `Sett ${seen} av ${pool.length}` : "Inget passar"}</span></summary>
@@ -714,8 +718,9 @@
           ${legend}
           <p class="small sv-after">Tryck på bildens kanter för fler bilder, eller mitt på bilden för att läsa mer. ${roomLeft(scope) ? `<span>${roomLeft(scope)}</span> <span>kort för</span> <span>${esc(room.name.toLowerCase())}</span>, <span>sedan får du din stilprofil.</span>` : "Efter tio kort får du din stilprofil."}</p>
           <a class="sv-two-link" href="#svep-ihop">${SV.two}<span>Inreder ni tillsammans? <b>Svep tillsammans</b></span></a></div>
-        ${deckHtml("sv", false)}</section>`,
+        ${RQ.PRODUCTS.some((p) => inDeck(p, scope)) ? deckHtml("sv", false) : `<div class="empty sv-none"><h2 class="h3">Inget passar filtren just nu</h2><p>Prova ett annat pris eller en annan sort, så kommer korten tillbaka.</p><button type="button" class="btn" data-svf="clear:">Rensa filtren</button></div>`}</section>`,
       mount(root) {
+        if (!RQ.PRODUCTS.some((p) => inDeck(p, scope))) return; /* nothing to swipe: the page says so instead of showing an empty style profile (review 3 dec) */
         const kept = ss.get(KEEP, null), keep = kept && kept.scope === (scope || "") && Array.isArray(kept.done) && kept.done.length ? kept : null;
         // "Svep fler som den" (Mer som det här): the round opens with things like it that you have not swiped yet
         const seedH = !keep && !scope && ss.get("rumiq-svep-seed", ""), t0 = RQ.taste.get(); ss.del("rumiq-svep-seed");
