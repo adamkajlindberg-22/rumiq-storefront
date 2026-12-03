@@ -307,7 +307,7 @@
   const el = document.createElement("div");
   el.className = "sheet ai-sheet"; el.id = "aiSheet"; el.setAttribute("aria-hidden", "true"); el.inert = true;
   el.innerHTML = `<div class="sheet-scrim" data-ai-close></div><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="aiTitle" tabindex="-1"><div class="sheet-grab" aria-hidden="true"><span></span></div><button class="iconbtn sheet-x" type="button" data-ai-close aria-label="Stäng">${RQ.ICO5 ? RQ.ICO5.x : "×"}</button><div class="ai-body"></div></div>`;
-  document.body.appendChild(el);
+  document.body.appendChild(el); if (RQ.layers && RQ.layers.watch) RQ.layers.watch(el); /* Back closes the sheet and the room stays (review 3 dec) */
   const body = $(".ai-body", el), box = $(".sheet-in", el);
   let isOpen = false, ret = null, busy = false, last = null, pick = {}, chosen = null, pending = null;
   const open = () => { if (!isOpen) { ret = document.activeElement; RQ.closeAll && RQ.closeAll(); } isOpen = true; el.inert = false; el.classList.add("open"); el.setAttribute("aria-hidden", "false"); document.documentElement.classList.add("sheet-lock"); setTimeout(() => { const f = document.activeElement; if (!f || f === document.body || !box.contains(f)) box.focus({ preventScroll: true }); }, 30); }; // a control that was given focus on purpose keeps it (a version, a compare chip)

@@ -3879,3 +3879,5 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 @media (pointer:coarse){.btn.sm,.chip{min-height:2.75rem}}
 /* stylist on a wide screen: the three suggestions stay small enough for the whole answer to fit in the box */
 @media (min-width:901px){.msg.ai .mini{max-width:27rem}}
+.pl-edit{display:block;margin-top:.9rem;min-height:2.75rem;text-align:left}
+.sheet-needs{margin:0 0 .9rem;color:var(--ink2)}

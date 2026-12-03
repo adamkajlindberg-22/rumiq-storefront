@@ -117,7 +117,7 @@
      put in mid-air. Things go in a tidy row on the floor near the front (a second row a little further back when it is
      full), "Står på: golv", and the room says "Dra sakerna dit du vill ha dem". A curtain hangs at the side, a rug lies at
      the front, as before. Once you have moved one thing of a kind, the next follows it (LEARN). */
-  const ROWK = { surface: 1, floor: 1, cushion: 1, throw: 1, bedding: 1, wall: 1 }, ROWS = [82, 73];
+  const ROWK = { surface: 1, floor: 1, cushion: 1, throw: 1, bedding: 1 }, ROWS = [82, 73]; /* a print hangs on the wall from the start, it never stands on the floor (review 3 dec) */
   /* the room type is known: things for a table go on a likely table or counter at mid-height ("Står på: bord", one tap to
      change); a kitchen's jars, candlesticks and towel are never put on the floor */
   // studio3 review N1: nothing may float. Your own photo has no table the site knows of until you have put a thing on one
@@ -542,6 +542,7 @@
     <h2 id="roomSheetTitle" tabindex="-1">Lägg in ditt rum</h2>
     <p class="lead" id="roomSheetLead">${LEAD}</p>
     <div class="sheet-main">
+      <p class="small sheet-needs" data-needs hidden>Din egen bild kräver ett gratis konto. Välj bilden först, så väntar den här medan du loggar in.</p>
       <div class="sheet-acts">
         <label class="btn cam" data-pick-in><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Ta en bild<input type="file" accept="image/*" capture="environment" class="sr" data-room-file></label>
         <label class="btn ghost" data-pick-in><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>Välj en bild<input type="file" accept="image/*,.heic,.heif" class="sr" data-room-file></label>
@@ -582,7 +583,7 @@
   /* signed out, "Ta en bild" and "Välj en bild" are plain buttons that open the sign-in gate: no picker opens before it
      (a label around a file input opens the phone's picker before any script can stop it; device review R1). Signed in,
      they are the labels that open the picker */
-  const syncPick = () => { const inn = !!S.customer(), touch = matchMedia("(pointer:coarse)").matches;
+  const syncPick = () => { const inn = !!S.customer(), touch = matchMedia("(pointer:coarse)").matches; const nd = $("[data-needs]", sheet); if (nd) nd.hidden = inn;
     $$("[data-pick-in]", sheet).forEach((l) => { l.hidden = !inn || (l.classList.contains("cam") && !touch); $("input", l).disabled = !inn; });
     $$("[data-pick-out]", sheet).forEach((b) => { b.hidden = inn || (b.classList.contains("cam") && !touch); });
     $("[data-tip-touch]", sheet).hidden = !touch; $("[data-tip-desk]", sheet).hidden = touch;
@@ -1029,7 +1030,7 @@
             <button type="button" class="tlink pl-zoom" id="plZoom" aria-pressed="false">Förstora bilden</button>
             <div class="pl-hintrow"><p class="pl-hint" id="plHint" role="status"></p><button type="button" class="tlink pl-undo" id="plUndo" hidden>Ångra</button></div>
           </div><div class="pl-right">
-            <div class="pl-list"><div class="pl-list-h"><h2 class="h3" id="plListT">Dina saker</h2><span class="small" id="plCount"></span></div><ol id="plList" aria-labelledby="plListT"></ol><p class="pl-sum" id="plSum" hidden></p><p class="small pl-out" id="plOut" hidden></p><button type="button" class="btn ghost sm" id="plAdd">${ICO.plus}<span>Lägg till en sak</span></button></div>
+            <div class="pl-list"><div class="pl-list-h"><h2 class="h3" id="plListT">Dina saker</h2><span class="small" id="plCount"></span></div><ol id="plList" aria-labelledby="plListT"></ol><p class="pl-sum" id="plSum" hidden></p><p class="small pl-out" id="plOut" hidden></p><button type="button" class="btn ghost sm" id="plAdd">${ICO.plus}<span>Lägg till en sak</span></button><button type="button" class="tlink pl-edit" id="plEdit" hidden>Justera storlek och läge själv</button></div>
             <div class="pl-go" data-toast-above><button type="button" class="btn block pl-create" id="plCreate">${ICO.spark}<span>Skapa bilden</span></button><p class="small" id="plGoNote"></p></div>
           </div></div>
           <div class="pl-result" id="plResult" role="region" aria-label="Bilden" hidden></div>
@@ -1080,7 +1081,7 @@
             + (lt.length ? `<span>Väntar: ${esc(lt.map(name).join(", "))}.</span> <button type="button" class="tlink" id="plLater">Lägg till ${lt.length === 1 ? "den" : "dem"}</button>` : ""); /* your own photo starts calm; what waits is one tap away here too */
           if (undoKey != null && !undoB.hidden && undoKey !== pinKey()) { undoKey = null; undoB.hidden = true; hint.textContent = ""; }
           if (sugKey && sugKey !== pins.map((x) => x.h).join()) { sugKey = ""; hint.textContent = ""; undoB.hidden = true; } /* the suggestion's sum no longer tells the truth once the things change (QA) */
-          stepNow(pins.length ? 3 : 2); $("#plZoom", root).hidden = !pins.length;
+          stepNow(pins.length ? 3 : 2); $("#plZoom", root).hidden = !pins.length; $("#plEdit", root).hidden = !pins.length;
           $("#plCreate", root).disabled = !pins.length; $("#plAdd", root).disabled = false; $(".pl-go", root).classList.toggle("none", !pins.length);
           $("#plEmpty", root).hidden = !!pins.length;
           if (pins.length !== lastN) { const was = lastN; lastN = pins.length; if (was >= 0 || pins.length) requestAnimationFrame(() => panTo(pins)); } /* new things: the picture pans to them (review N3) */
@@ -1122,7 +1123,14 @@
         stage.addEventListener("scroll", () => requestAnimationFrame(edges), { passive: true });
         // a phone: the picture twice as wide (swipe sideways), so pins close together are easy to tell apart and to place
         const zoomTo = (h, now) => { const it = h && R.scene().find((x) => x.h === h); if (!it || stage.scrollWidth <= stage.clientWidth + 2) return; stage.scrollTo({ left: Math.max(0, inner.offsetWidth * it.x / 100 - stage.clientWidth / 2), behavior: now || calmNow() ? "auto" : "smooth" }); }; /* a phone shows the room tall and wider than the screen: it follows the chosen pin */
-        $("#plZoom", root).addEventListener("click", (e) => { const on = !stage.classList.contains("big"); stage.classList.toggle("big", on); e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.textContent = on ? "Visa hela bilden" : "Förstora bilden"; zoomTo(sel || (R.scene()[0] || {}).h); });
+        /* Justera själv: the editor (size, turn, order, save as a look). Back comes here again (the popstate handler below) */
+        $("#plEdit", root).addEventListener("click", () => { try { history.pushState({ rqWay: "edit" }, "", location.href); R._wayPushed = true; } catch (x) {} R.setWay("edit"); RQ.router(); scrollTo(0, 0); });
+        const zoomB = $("#plZoom", root), setZoom = (on, fromBack) => { const was = stage.classList.contains("big"); stage.classList.toggle("big", on); zoomB.setAttribute("aria-pressed", on); zoomB.textContent = on ? "Visa hela bilden" : "Förstora bilden";
+          /* Back takes the enlarged picture away instead of leaving the room (review 3 dec) */
+          try { if (on && !was) history.pushState({ rqZoom: 1 }, "", location.href); else if (!on && was && !fromBack && history.state && history.state.rqZoom) history.back(); } catch (x) {} };
+        zoomB.addEventListener("click", () => { setZoom(!stage.classList.contains("big")); zoomTo(sel || (R.scene()[0] || {}).h); });
+        const zoomBack = (e) => { if (!stage.isConnected) { window.removeEventListener("popstate", zoomBack); return; } if (stage.classList.contains("big") && !(e.state && e.state.rqZoom)) setZoom(false, true); };
+        window.addEventListener("popstate", zoomBack);
         $("#plCreate", root).addEventListener("click", async () => {
           const detail = { pins: R.pins(), room: { src: R.url(), w: room.w, h: room.h, type: room.type || null, sample: !!room.sample, map: room.map || null, known: room.known || null } };
           const ev = new CustomEvent("rq-place-create", { detail, cancelable: true }); document.dispatchEvent(ev); if (ev.defaultPrevented) return; // the AI side makes the picture

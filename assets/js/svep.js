@@ -642,7 +642,7 @@
   const matOf = (p) => { const m = String(p.material || "").toLowerCase(); return MATS.find((w) => new RegExp(`(^|[^a-zåäö])${w}`).test(m)) || ""; };
   const perKind = (t) => { const g = {}; likedOf(t).forEach((p) => { const k = kindOf(p); (g[k] = g[k] || []).push(p); });
     return Object.entries(g).sort((a, b) => b[1].length - a[1].length).slice(0, 4).map(([k, ps]) => { const mats = [...new Set(ps.map(matOf).filter(Boolean))].slice(0, 2), tone = nearestTone(ps[0].tone[0]).name;
-      return { k, name: KIND_NAME[k] || "Annat", words: [mats.join(" och "), mats.includes(tone.toLocaleLowerCase("sv")) ? "" : tone.toLocaleLowerCase("sv")].filter(Boolean).join(" · ") }; }).filter((x) => x.words); };
+      return { k, name: KIND_NAME[k] || "Annat", words: [mats.map(tr).join(` ${tr("och")} `), mats.includes(tone.toLocaleLowerCase("sv")) ? "" : tr(tone).toLocaleLowerCase(window.RQ_LANG === "en" ? "en" : "sv")].filter(Boolean).join(" · ") }; }).filter((x) => x.words); };
   const resultHtml = (st, scope) => {
     const t = RQ.taste.get(), prof = RQ.styleProfile(t), top = prof.mix.filter((m) => m.pct >= 25).slice(0, 2);
     const more = RQ.PRODUCTS.some((p) => inScope(p, scope) && !(p.handle in t.seen));

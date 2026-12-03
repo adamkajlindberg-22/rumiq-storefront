@@ -208,6 +208,11 @@
     /* what the visitor chose on this list is kept for the visit, so Back from a product shows the same list */
     const key = "rumiq-shop:" + (cat ? "k-" + cat : room ? "r-" + room : col ? "c-" + col : title);
     let saved = {}; try { const v = RQ.ss.get(key); saved = (typeof v === "string" ? JSON.parse(v) : v) || {}; } catch (e) {}
+    /* on a real address the filters live in the address itself (?cat=..&price=..&sort=..): a filtered list can be shared, Back and reload
+       show it again, and a plain link to the shop shows everything (review 3 dec) */
+    const inUrl = !location.hash;
+    if (inUrl) { saved = {}; try { const q = new URLSearchParams(location.search); FKEYS.forEach((k) => { if (q.get(k)) saved[k] = q.get(k).split(",").filter(Boolean).slice(0, 12); }); if (/^[a-z-]{2,12}$/.test(q.get("sort") || "")) saved.sort = q.get("sort"); } catch (e) {} }
+    const toUrl = () => { if (!inUrl || location.hash) return; try { const q = []; FKEYS.forEach((k) => { if (st[k].length) q.push(k + "=" + st[k].map(encodeURIComponent).join(",")); }); if (!noSort && st.sort !== sort) q.push("sort=" + encodeURIComponent(st.sort)); const u = location.pathname + (q.length ? "?" + q.join("&") : ""); if (u !== location.pathname + location.search) history.replaceState(history.state, "", u); } catch (e) {} };
     const st = { sort: noSort ? sort : saved.sort || sort }; FKEYS.forEach((k) => (st[k] = Array.isArray(saved[k]) ? saved[k].slice() : []));
     const base = (srt = "rel") => { const l = S.list({ cat, room, col, sort: srt }); return only ? l.filter(only) : l; };
     const all = base();
@@ -274,7 +279,7 @@
         if (sel) { if (![...sel.options].some((o) => o.value === st.sort)) st.sort = sort; sel.value = st.sort; }
         /* the room switch was just turned on: every card shows its room picture for a moment, so the switch is seen to do something */
         const paint = () => {
-          const list = listFor(st.sort), n = nActive();
+          const list = listFor(st.sort), n = nActive(); toUrl();
           $("#results", root).innerHTML = results(list); $("#count", root).textContent = nProd(list.length);
           const fa = $("#fActive", root); fa.innerHTML = chips(); fa.hidden = !n;
           if (aside) { $("#fShow", root).textContent = `Visa ${nProd(list.length)}`; const b = $("#fN", root); b.textContent = n; b.hidden = !n;
