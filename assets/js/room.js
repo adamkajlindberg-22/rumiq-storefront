@@ -907,13 +907,14 @@
         <h2 class="h3 rm-q">Hur vill du börja?</h2>
         <p class="lead">Se sakerna i ditt eget rum, i rätt storlek, innan du köper.</p>
         <div class="rm-starts">
-          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">1</span><div><h3 class="h3" data-n="1">Börja med ditt rum</h3><p class="small">Ta en bild med telefonen, eller välj ett av sju exempelrum. Exempelrummen är fria, utan konto.</p><div class="ctrl-row rm-empty-acts">${acts}</div></div></div>
-          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">2</span><div><h3 class="h3" data-n="2">Börja med sakerna</h3><p class="small">Välj upp till fem saker först, i den färg du vill ha. Sedan väljer du rummet.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-prepick>${pre.length ? "Ändra sakerna" : "Välj saker"}</button>${pre.length ? `<button class="btn" type="button" data-room-pregp>Välj rum</button>` : ""}</div></div></div>
-          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">3</span><div><h3 class="h3" data-n="3">Låt oss föreslå</h3><p class="small">Välj ett rum, så föreslår vi saker ur sortimentet som passar dess färger. Allt i förslaget går att köpa.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-suggestgo>Föreslå åt mig</button></div></div></div>
+          <div class="rm-start"><div><h3 class="h3">Börja med ditt rum</h3><p class="small">Ta en bild med telefonen, eller välj ett av sju exempelrum. Exempelrummen är fria, utan konto.</p><div class="ctrl-row rm-empty-acts">${acts}</div></div></div>
+          <div class="rm-start"><div><h3 class="h3">Börja med sakerna</h3><p class="small">Välj upp till fem saker först, i den färg du vill ha. Sedan väljer du rummet.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-prepick>${pre.length ? "Ändra sakerna" : "Välj saker"}</button>${pre.length ? `<button class="btn" type="button" data-room-pregp>Välj rum</button>` : ""}</div></div></div>
+          <div class="rm-start"><div><h3 class="h3">Låt oss föreslå</h3><p class="small">Välj ett rum, så föreslår vi saker ur sortimentet som passar dess färger. Allt i förslaget går att köpa.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-suggestgo>Föreslå åt mig</button></div></div></div>
         </div>
+      </div>${RQ.demoFig ? RQ.demoFig({ bare: true }) : ""}
+      <div class="rm-how"><p class="rm-how-h">Så går det till</p>
         <ol class="rm-steps"><li><b>Välj rum</b><span>Ditt eget foto eller ett exempelrum.</span></li><li><b>Välj saker och peka ut</b><span>Upp till fem saker, och var de ska stå.</span></li><li><b>Skapa bilden</b><span>Se rummet med sakerna på plats och handla allt med en knapp.</span></li></ol>
-        <p class="small" style="margin-top:1.2rem">Bilden sparas bara i din webbläsare. Den skickas till oss först om du själv väljer att skapa en AI-bild.</p>
-      </div>${RQ.demoFig ? RQ.demoFig({ bare: true }) : ""}</div>`; }; /* the picture shows what it does; no way out of Studio in it */
+        <p class="small">Bilden sparas bara i din webbläsare. Den skickas till oss först om du själv väljer att skapa en AI-bild.</p></div></div>`; }; /* the picture shows what it does; no way out of Studio in it */
 
   /* v15.8 review ("which tool do I start with?"): before there is a room, Mitt rum is where you choose how to begin. The room
      comes first (above); when you are not sure of the style yet, three clear ways in, each saying when it is the one */

@@ -895,6 +895,7 @@ details.pw[open] summary::after{content:" −"}
 .band.settle h1{font-weight:520;font-size:clamp(3rem,7.2vw,7.4rem);line-height:.9;letter-spacing:-.055em}
 @media (min-width:821px){.band.settle{width:auto;max-width:min(60rem,62vw)}.band.settle h1{white-space:nowrap}}
 .band.settle .sub{margin:1.5rem 0 2rem;font-size:clamp(1.05rem,1.4vw,1.22rem);line-height:1.5;max-width:30rem;opacity:.85}
+@media (min-width:821px){.band.settle .sub{max-width:26rem;max-width:max(18rem,min(30rem,calc(32.5vw - max(var(--gutter),(100vw - 1360px)/2))))}} /* the lede ends before the basket in the picture, at every desktop width */
 .band.settle .row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 @media (max-width:560px){.band.settle .row{display:inline-grid;grid-template-columns:1fr}} /* stacked on a phone: two buttons of one width, not a ragged pair */
 .band.settle .btn.ghost{border-color:currentColor;color:inherit}
@@ -3631,19 +3632,26 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 /* evaluation 27 nov: Studio, the page that gathers the tools */
 .st{display:grid;gap:1.2rem;padding-bottom:3rem}
 .st-h{margin-top:.6rem}
-.st-steps{display:grid;gap:.8rem;grid-template-columns:repeat(3,minmax(0,1fr))}
-.st-step{position:relative;display:grid;gap:.5rem;align-content:start;padding:1.3rem 1.2rem 1.2rem;border:1px solid var(--line2);border-radius:var(--r);background:var(--paper);color:var(--ink);text-decoration:none;transition:border-color .2s,transform .3s var(--ease)}
+.st-steps{display:grid;gap:1.2rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.st-pic{display:block;margin:-1.3rem -1.2rem .5rem;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r) var(--r) 0 0;background:var(--bg2)}
+.st-pic img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.st-step .st-n{top:auto;right:auto;left:1rem;margin-top:-3.6rem;position:relative;justify-self:start;left:0;box-shadow:0 0 0 3px var(--paper)}
+.st-step{align-content:stretch;grid-template-rows:auto auto auto auto 1fr auto}
+.st-go{justify-self:end;align-self:end;display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid var(--line2);margin-top:.3rem;transition:background .25s,color .25s,border-color .25s}
+.st-go svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){.st-step:hover .st-pic img{transform:scale(1.04)}.st-step:hover .st-go{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}}
+.st-step{position:relative;overflow:hidden;display:grid;gap:.5rem;align-content:start;padding:1.3rem 1.2rem 1.2rem;border:1px solid var(--line2);border-radius:var(--r);background:var(--paper);color:var(--ink);text-decoration:none;transition:border-color .2s,transform .3s var(--ease)}
 .st-step b{display:inline-flex;align-items:center;gap:.5rem;font-size:1.25rem}
 .st-step b svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:1.7}
 .st-n{position:absolute;right:1rem;top:1rem;width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--on-fill);font-size:.85rem;font-weight:600}
-.st-q{color:var(--muted);font-size:.92rem;padding-right:2.4rem}
+.st-q{color:var(--muted);font-size:.92rem}
 .st-a{font-size:.92rem;line-height:1.45}
 .st-mores{display:grid;gap:.6rem;grid-template-columns:repeat(3,minmax(0,1fr))}
 .st-more{display:grid;gap:.25rem;padding:1rem 1.1rem;border-radius:var(--r);background:var(--bg2);background:var(--paper);border:1px solid var(--line);color:var(--ink);text-decoration:none}
 .st-more span{font-size:.88rem;color:var(--muted);line-height:1.4}
 @media (hover:hover){.st-step:hover,.st-more:hover{border-color:var(--ink)}}
 .st-step:focus-visible,.st-more:focus-visible{outline:none;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
-@media (max-width:900px){.st-steps{grid-template-columns:1fr}.st-mores{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.st-steps{grid-template-columns:1fr;gap:.9rem}.st-pic{aspect-ratio:2/1}.st-go{display:none}.st-mores{grid-template-columns:1fr 1fr}}
 @media (max-width:420px){.st-mores{grid-template-columns:1fr}}
 /* evaluation 27 nov: on the home page of a phone the cookie bar (after the first screen) is slimmer, about a tenth of the screen */
 @media (max-width:700px){
@@ -3760,7 +3768,7 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 /* founder 29 nov (Lovable's flow): three ways to begin in Mitt rum, a counter and a sum in the picker, colours on the card,
    the sum of the picture in Placera och skapa, a name for a version */
 .rm-starts{display:grid;gap:.7rem;margin-top:1.4rem}
-.rm-start{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.2rem .7rem;padding:1rem 1.1rem;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--bg)}
+.rm-start{display:grid;grid-template-columns:minmax(0,1fr);gap:.2rem .7rem;padding:1rem 1.1rem;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--bg)}
 .rm-start-n{width:1.7rem;height:1.7rem;border-radius:50%;background:var(--fill);color:var(--on-fill);display:grid;place-items:center;font-size:.85rem;font-weight:600;margin-top:.15rem}
 .rm-start .h3{font-size:1.08rem;margin:0}
 .rm-start .small{margin:.25rem 0 0;color:var(--muted)}
@@ -3805,7 +3813,7 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
   .h2{font-size:clamp(1.9rem,9vw,2.4rem)} /* one size for section headings on a small phone, a step under the page title */
   .rm-start{grid-template-columns:1fr}
   .rm-start-n{display:none}
-  .rm-start .h3::before{content:attr(data-n);display:inline-grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--fill);color:var(--on-fill);font-size:.78rem;font-weight:600;margin-right:.5rem;vertical-align:.1em}
+  .rm-start .h3[data-n]::before{content:attr(data-n);display:inline-grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--fill);color:var(--on-fill);font-size:.78rem;font-weight:600;margin-right:.5rem;vertical-align:.1em}
 }
 .cform,.layout-side form{max-width:40rem}
 /* audit 3 dec (tools) */
@@ -3839,3 +3847,14 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .pl-x{flex:none;width:2.75rem;height:2.75rem;color:var(--muted)}
 .pl-x:hover{color:var(--ink)}
 .pl-x svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+
+/* Mitt rum before there is a room (review 3 dec): the three ways in are choices, not steps, so they carry no numbers;
+   the steps sit once, under the picture */
+.rm-how{display:grid;gap:.9rem;align-content:start}
+.rm-how-h{font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+.rm-how .rm-steps{margin-top:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem}
+.rm-how .rm-steps li{grid-template-columns:1fr;row-gap:.2rem;padding-top:.8rem;border-top:1px solid var(--line2)}
+.rm-how .rm-steps li::before{grid-row:auto;font-size:.85rem}
+.rm-how .small{color:var(--muted);margin:0}
+@media (min-width:1101px){.rm-empty-in{grid-row:span 2}.rm-how{grid-column:2}}
+@media (max-width:640px){.rm-how .rm-steps{grid-template-columns:1fr;gap:.7rem}.rm-how .rm-steps li{grid-template-columns:1.6rem 1fr;padding-top:.7rem}.rm-how .rm-steps li::before{grid-row:span 2}}

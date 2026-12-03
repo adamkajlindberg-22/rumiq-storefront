@@ -703,16 +703,16 @@
   V.cartLink = () => { const v = V.butik(); return { ...v, mount(root) { const un = v.mount ? v.mount(root) : null, t = setTimeout(() => { if (current === "varukorg") { current = "butik"; try { history.replaceState(history.state, "", pathFor("butik")); } catch (e) {} } RQ.openCart(); }, 80); return () => { clearTimeout(t); if (typeof un === "function") un(); }; } }; };
   /* Studio: one page that gathers the tools and says which one to start with (evaluation 27 nov: /studio/ showed Mitt rum) */
   V.studio = () => {
-    const step = (n, q, a, href, name, ico) => `<a class="st-step" href="#${href}"><span class="st-n" aria-hidden="true">${n}</span><span class="st-q">${q}</span><b>${ico}<span>${name}</span></b><span class="st-a">${a}</span></a>`;
+    const step = (n, q, a, href, name, ico, img, big) => `<a class="st-step" href="#${href}"><span class="st-pic"><img src="assets/img/${img}-600.webp" srcset="assets/img/${img}-600.webp 600w, assets/img/${img}-${big}.webp ${big}w" sizes="(max-width:900px) 92vw, 30vw" alt="" width="600" height="450" loading="lazy" decoding="async"></span><span class="st-n" aria-hidden="true">${n}</span><span class="st-q">${q}</span><b>${ico}<span>${name}</span></b><span class="st-a">${a}</span><span class="st-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>`; /* a picture per tool: the page is the way into the tools, so it shows them (review 3 dec) */
     const more = (href, name, text) => `<a class="st-more" href="#${href}"><b>${name}</b><span>${text}</span></a>`;
     return {
       title: "Studio · RumIQ",
       html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Studio"]]), "Studio", "Verktygen som hjälper dig att välja, se det hemma och bestämma tillsammans. Gratis och utan konto.")}
         <section class="wrap st"><h2 class="h3 st-h">Var ska jag börja?</h2>
           <div class="st-steps">
-            ${step(1, "Vet du inte riktigt vad du gillar?", "Svep tio kort så ser du din stil, dina färger och vad som passar.", "svep", "Svep", I.heart)}
-            ${step(2, "Vet du vad du behöver?", "Säg vilket rum, vad det ska vara och budget, så får du förslag.", "hitta-ratt", "Hitta rätt", I.search)}
-            ${step(3, "Har du hittat något?", "Ställ det i ett exempelrum eller i ett foto av ditt eget rum och se storleken.", "mitt-rum", "Mitt rum", RQ.roomIco)}
+            ${step(1, "Vet du inte riktigt vad du gillar?", "Svep tio kort så ser du din stil, dina färger och vad som passar.", "svep", "Svep", I.heart, "d/dagsljus-linnegardin-2-pack", 1200)}
+            ${step(2, "Vet du vad du behöver?", "Säg vilket rum, vad det ska vara och budget, så får du förslag.", "hitta-ratt", "Hitta rätt", I.search, "rum/kok", 900)}
+            ${step(3, "Har du hittat något?", "Ställ det i ett exempelrum eller i ett foto av ditt eget rum och se storleken.", "mitt-rum", "Mitt rum", RQ.roomIco, "rum/sovrum-efter", 900)}
           </div>
           <h2 class="h3 st-h">Mer i Studio</h2>
           <div class="st-mores">
