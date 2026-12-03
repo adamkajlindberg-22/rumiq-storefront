@@ -872,11 +872,11 @@ details.pw[open] summary::after{content:" −"}
 .listhead{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.4rem}
 
 /* ---------------------------------------------------------------- home */
-.hero{position:relative;height:200vh}
+.hero{position:relative;height:300vh} /* founder 3 dec: two screens of scroll furnish the room */
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#D9D6CF}
 :root[data-light=kvall] .stage{background:var(--img-bg)} /* no light grey band under the start picture at night (X8) */
 .stage img.still,.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.stage .first{z-index:1}.stage .wide{z-index:0}.stage .wide.over{z-index:1}
+.stage .first{z-index:1;transition:opacity .35s var(--ease)}.stage .wide{z-index:0}.stage .wide.over{z-index:1}
 .stage video{z-index:2;opacity:0;transition:opacity .9s var(--ease)}
 .stage video.ready{opacity:1}
 #dust{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
@@ -904,7 +904,7 @@ details.pw[open] summary::after{content:" −"}
 @keyframes cue{0%{transform:scaleY(0);opacity:1}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
 .static .hero{height:auto}
 .static .stage{height:100svh;min-height:38rem}
-.static .stage video,.static #dust,.static .cue{display:none}
+.static .stage video,.static #dust,.static .cue,.static .stage .rest,.static .hero-add{display:none}
 .static .band.settle{opacity:1;visibility:visible;animation:rise 1.2s var(--ease) both .15s}
 @keyframes rise{from{opacity:0;transform:translateY(calc(-50% + 16px))}to{opacity:1;transform:translateY(-50%)}}
 .thread{display:none}
@@ -1061,10 +1061,10 @@ details.pw[open] summary::after{content:" −"}
   :root[data-light=kvall] .scrim{background:linear-gradient(180deg,rgba(25,26,24,0) 0%,rgba(25,26,24,0) 30%,rgba(25,26,24,.82) 60%,rgba(25,26,24,.97) 100%)}
   .static .stage .wide{object-position:72% 50%}
   @media (prefers-reduced-motion:reduce){.static .stage .first{object-position:72% 50%}}
-  .static .band.settle{top:auto;bottom:calc(2rem + var(--dock-h));transform:none;animation:fadeUp 1.2s var(--ease) both .15s}
+  .static .band.settle,.filmm .band.settle{top:auto;bottom:calc(2rem + var(--dock-h));transform:none;animation:fadeUp 1.2s var(--ease) both .15s}
 }
 /* a short phone (iPhone SE: 548 px between Safari's bars): the start picture is the screen, not taller, so both buttons are above the dock */
-@media (max-width:820px) and (max-height:640px) and (orientation:portrait){.static .stage{min-height:28rem}.band.settle h1{font-size:2.6rem}.band.settle .sub{margin:1rem 0 1.3rem;font-size:1rem}}
+@media (max-width:820px) and (max-height:640px) and (orientation:portrait){.static .stage,.filmm .stage{min-height:28rem}.band.settle h1{font-size:2.6rem}.band.settle .sub{margin:1rem 0 1.3rem;font-size:1rem}}
 @media (max-width:640px){
   .grid,.cols3,.mag-grid,.grid.three{grid-template-columns:1fr 1fr;gap:2rem .7rem}
   .mag-grid{grid-template-columns:1fr}
@@ -2563,9 +2563,21 @@ body.on-checkout .tools{grid-column:3}
 .tr-eta small{color:var(--ink2)}
 @media (prefers-reduced-motion:reduce){.svh-done{animation:none}}
 
-/* phones: the standing cut of the hero film (assets/video/hero-m.mp4) */
-.stage .mloop{display:none}
-@media (max-width:820px){.static .stage .mloop.on{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;z-index:1}}
+/* the room that is furnished as you scroll (founder 3 dec): a sharp still at each rest, and a card with what came in */
+.stage img.rest{z-index:2;opacity:0;transition:opacity .35s var(--ease)}
+.stage img.rest.on{opacity:1}
+.filmm .hero{height:300vh;height:300svh}
+.filmm .cue,.filmm #dust{display:none}
+.stage .bands,.scrim{transition:opacity .3s var(--ease)}
+.hero-add{position:absolute;right:max(var(--gutter), calc((100vw - 1360px)/2));bottom:2rem;z-index:6;display:grid;gap:.15rem;max-width:min(24rem,36vw);padding:.75rem 1.05rem .85rem;border-radius:var(--r);background:#F7F7F4;background:rgba(247,247,244,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#22252A;font-size:.92rem;line-height:1.35;box-shadow:0 10px 30px -18px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .35s var(--ease),transform .35s var(--ease),visibility 0s .35s}
+.hero-add.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.hero-add small{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin-bottom:.1rem}
+.hero-add a{color:inherit;font-weight:560;text-decoration:none}
+.hero-add a:hover{text-decoration:underline;text-underline-offset:3px}
+.hero-add a:focus-visible{outline:none;border-radius:4px;box-shadow:0 0 0 2px #F7F7F4,0 0 0 4px var(--accent)}
+:root[data-light=kvall] .hero-add{background:#22231F;background:rgba(25,26,24,.82);color:#F2F0EA}
+@media (max-width:820px){.hero-add{left:var(--gutter);right:var(--gutter);max-width:none;bottom:calc(1rem + var(--dock-h))}}
+@media (prefers-reduced-motion:reduce){.stage img.rest,.hero-add,.stage .first{transition:none}}
 
 /* ---------------------------------------------------------------- v9: one clear way to each thing */
 html[data-no-offers] [data-show=offers],html[data-no-news] [data-show=news]{display:none!important}
@@ -2790,7 +2802,7 @@ a,button,input,select,textarea,label,[role=button]{touch-action:manipulation}
   :root:not([data-light=kvall]) .on-home .nav:not(.solid):not(.open) .logo-night{display:block!important}
   :root:not([data-light=kvall]) .band.settle .btn:not(.ghost){background:#F7F5F0;color:#1C1D1F;border-color:#F7F5F0}
   :root:not([data-light=kvall]) .band.settle .sub{opacity:.92}
-  .static .band.settle{animation-duration:.5s;animation-delay:0s}
+  .static .band.settle,.filmm .band.settle{animation-duration:.5s;animation-delay:0s}
 }
 .static .band.settle{animation-duration:.6s;animation-delay:.05s}
 /* 2. Kontakt: the form gets the room it needs on wide screens */

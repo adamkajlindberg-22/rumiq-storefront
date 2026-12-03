@@ -1,22 +1,38 @@
-/* Home: the offer on the first screen, a short scroll film behind it, then the real shop front.
-   The headline, the text and both buttons are there from the first frame. On a desktop the film is
-   scrubbed by one screen of scroll behind them (fetched on the first scroll or when the browser is
-   idle, as one Blob; the shown time is lerped toward the scroll target in a rAF loop that rests when
-   it arrives). Phones play a short loop once; reduced motion, Save-Data and slow lines get a still.
-   One <picture> picks the right first image for each of those, so nothing is fetched twice. */
+/* Home: the offer on the first screen and, behind it, a room that is furnished as you scroll; then the shop front.
+   The headline, the text and both buttons are there from the first frame. The film (founder 3 dec) goes
+   through six rests: the empty room, then the curtains, the rug, the lamp and the vase, the textiles and
+   the basket, and the prints at dusk. At each rest a sharp still (made from a 4K frame) lies over the film
+   and a small card names what came into the room. A desktop scrubs the film with the scroll (the shown
+   time is lerped toward the target in a rAF loop that rests when it arrives); a phone plays forward to the
+   next rest as you scroll there and jumps back when you scroll up (seeking on phones is slow). The film is
+   fetched once as a Blob, on the first scroll or when the browser is idle. Reduced motion, Save-Data, slow
+   lines and tablets get the finished room as a still. One <picture> picks the first image for each. */
 (function () {
   const RQ = window.RQ, S = RQ.shop, V = RQ.views, $ = RQ.$, $$ = RQ.$$, esc = RQ.esc;
-  /* a big or sharp screen gets the 1440p cut of the film, everything else 1080p */
-  const VIDEO_SRC = (innerWidth || 0) * (devicePixelRatio || 1) > 2000 ? "assets/video/hero-1440.mp4" : "assets/video/hero.mp4";
-  const HOLD = 0.9;
-  /* the wide still: the box is cropped with object-fit cover, so on a tall screen the picture is wider than the window */
-  const WIDE_SET = "assets/img/rum-900.webp 900w, assets/img/rum-1600.webp 1600w, assets/img/rum-2400.webp 2400w, assets/img/rum-3200.webp 3200w", WIDE_SIZES = "max(100vw, 180vh)";
+  const VIDEO_SRC = "assets/video/film.mp4", VIDEO_SRC_M = "assets/video/film-m.mp4";
+  /* five steps of 2.6 s; the scroll spends a little at the top, then each step is 70 % motion and 30 % rest, and the last rest is longer */
+  const SEG = 2.6, STEPS = 5, TOP = 0.05, END = 0.1, PART = (1 - TOP - END) / STEPS, MOVE = 0.7;
+  const filmU = (p) => { if (p <= TOP) return 0; if (p >= 1 - END) return STEPS; const q = (p - TOP) / PART, i = Math.floor(q); return Math.min(STEPS, i + Math.min(1, (q - i) / MOVE)); };
+  /* what comes into the room at each rest (real products in the shop) */
+  const ADDED = [[], ["dagsljus-linnegardin-2-pack"], ["strand-jutematta"], ["lysa-keramiklampa", "sand-keramikvas"], ["plad-ullblandning-havre", "lin-kuddfodral", "flatad-forvaringskorg"], ["affisch-linje-ekram", "affisch-horisont-ekram"]];
+  /* the still of rest i, wide enough for the screen (the box is cropped with object-fit cover) */
+  const restSrc = (i, phone) => {
+    const d = devicePixelRatio || 1;
+    if (phone) return `assets/img/film/m${i + 1}-${Math.max(innerWidth, innerHeight * 9 / 16) * d > 620 ? 1080 : 540}.webp`;
+    const px = Math.max(innerWidth, innerHeight * 16 / 9) * d;
+    return `assets/img/film/r${i + 1}-${px <= 1000 ? 960 : px <= 1950 ? 1920 : px <= 2900 ? 2880 : 3840}.webp`;
+  };
+  /* the finished room, as the still hero */
+  const WIDE_SET = "assets/img/film/r6-960.webp 960w, assets/img/film/r6-1920.webp 1920w, assets/img/film/r6-2880.webp 2880w, assets/img/film/r6-3840.webp 3840w", WIDE_SIZES = "max(100vw, 178vh)";
+  const WIDE_SET_M = "assets/img/film/m6-540.webp 540w, assets/img/film/m6-1080.webp 1080w";
   const WIDE_FIRST = "(prefers-reduced-motion: reduce), (pointer: coarse) and (min-width: 821px) and (max-width: 1100px)";
   let videoBlobUrl = null, videoFailed = false;
 
   const mq = (s) => matchMedia(s).matches;
   const conn = navigator.connection || {};
-  const staticHero = () => videoFailed || mq("(prefers-reduced-motion: reduce)") || mq("(max-width: 820px)") || mq("(pointer: coarse) and (max-width: 1100px)") || conn.saveData === true || /(^|-)[23]g$/.test(conn.effectiveType || "") || location.protocol === "file:";
+  /* phones get the film too (founder 3 dec), played step by step; a touch tablet keeps the still */
+  const staticHero = () => mq("(prefers-reduced-motion: reduce)") || mq("(pointer: coarse) and (min-width: 821px) and (max-width: 1100px)") || conn.saveData === true || /(^|-)[23]g$/.test(conn.effectiveType || "") || location.protocol === "file:";
+  const phoneNow = () => mq("(max-width: 820px)");
 
   /* a sideways row gets two arrows on a desktop (a mouse wheel does not scroll sideways); phones swipe */
   RQ.rowNav = (id, what) => `<span class="row-nav" data-row-nav="${id}"><button type="button" class="iconbtn" data-dir="-1" aria-label="Föregående ${what}" title="Föregående" disabled><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button><button type="button" class="iconbtn" data-dir="1" aria-label="Nästa ${what}" title="Nästa"><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button></span>`;
@@ -41,16 +57,17 @@
       html: `
       <section class="hero" id="hero" aria-label="Välkommen till RumIQ">
         <div class="stage">
-          <picture><source media="(prefers-reduced-motion: reduce), (pointer: coarse) and (min-width: 821px) and (max-width: 1100px)" srcset="${WIDE_SET}" sizes="${WIDE_SIZES}"><source media="(max-width: 820px)" srcset="assets/img/hero-m-start.webp 540w, assets/img/hero-m-start-1080.webp 1080w" sizes="100vw"><img class="still first" src="assets/img/hero-start-1600.webp" srcset="assets/img/hero-start-1600.webp 1600w, assets/img/hero-start-2560.webp 2560w" sizes="100vw" alt="Ett ljust skandinaviskt vardagsrum i morgonsol, med linnesoffa, ekbord och en stengodsmugg." width="1600" height="900" fetchpriority="high" decoding="async"></picture>
-          <img class="still wide" alt="" aria-hidden="true" width="2400" height="1340" decoding="async" hidden>
+          <picture><source media="(prefers-reduced-motion: reduce) and (max-width: 820px)" srcset="${WIDE_SET_M}" sizes="100vw"><source media="(prefers-reduced-motion: reduce), (pointer: coarse) and (min-width: 821px) and (max-width: 1100px)" srcset="${WIDE_SET}" sizes="${WIDE_SIZES}"><source media="(max-width: 820px)" srcset="assets/img/hero-m-start.webp 540w, assets/img/hero-m-start-1080.webp 1080w" sizes="100vw"><img class="still first" src="assets/img/hero-start-1600.webp" srcset="assets/img/hero-start-1600.webp 1600w, assets/img/hero-start-2560.webp 2560w" sizes="100vw" alt="Ett ljust vardagsrum i morgonsol med en linnesoffa och ett sidobord i ek. När du scrollar fylls rummet med gardiner, matta, lampa, textil och tavlor från butiken." width="1600" height="900" fetchpriority="high" decoding="async"></picture>
+          <img class="still wide" alt="" aria-hidden="true" width="2400" height="1350" decoding="async" hidden>
           <video id="heroVideo" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-          <video class="mloop" id="heroLoop" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          <img class="still rest" alt="" aria-hidden="true" decoding="async"><img class="still rest" alt="" aria-hidden="true" decoding="async">
           <canvas id="dust" aria-hidden="true"></canvas>
           <div class="scrim" aria-hidden="true"></div>
           <div class="bands">
             <div class="band settle"><h1>Ditt hem.<br>Din vision.<br>Din stil.</h1><p class="sub"><b>Se ditt hem innan du köper.</b> Noga utvald belysning, textil och förvaring, och verktyg som visar allt i ditt eget rum.</p>
               <div class="row">${RQ.room.has() ? `<a class="btn" href="#mitt-rum">Öppna Mitt rum</a>` : `<a class="btn" href="#mitt-rum">Prova i Mitt rum</a>`}<a class="btn ghost" href="#butik">Upptäck butiken</a></div></div>
           </div>
+          <div class="hero-add" id="heroAdd"></div>
           <div class="cue" id="cue" aria-hidden="true"><span>Scrolla</span><i></i></div>
         </div>
       </section>
@@ -163,24 +180,63 @@
     const off = [];
     const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); off.push(() => t.removeEventListener(ev, fn, o)); };
     const hero = $("#hero", root), video = $("#heroVideo", root), first = $(".stage .first", root), wide = $(".stage .wide", root), cue = $("#cue", root);
+    const rests = $$(".stage .rest", root), add = $("#heroAdd", root), band = $(".stage .bands", root), scrim = $(".stage .scrim", root);
     let isStatic = staticHero(); const html = document.documentElement;
-    html.classList.toggle("static", isStatic);
-    let duration = 0, ready = false, shown = 0, running = false, cueHidden = false, alive = true, asked = false, top = 0, span = 1;
-    /* the wide still is fetched only when it will be seen: under the film if the film is not there yet, or as the still hero */
-    const showWide = (over) => { if (!wide.getAttribute("src")) { wide.sizes = WIDE_SIZES; wide.srcset = WIDE_SET; wide.src = "assets/img/rum-1600.webp"; } if (over) wide.classList.add("over"); };
-    const goStatic = () => { isStatic = true; html.classList.add("static"); if (!mq(WIDE_FIRST)) showWide(true); };
+    let phone = !isStatic && phoneNow();
+    html.classList.toggle("static", isStatic); html.classList.toggle("filmm", phone);
+    let duration = 0, ready = false, shown = 0, running = false, cueHidden = false, alive = true, asked = false, top = 0, span = 1, restAt = -1, addAt = -1, bandOp = 1;
+    /* the finished room is fetched only when it will be seen: as the still hero */
+    const showWide = (over) => { if (!wide.getAttribute("src")) { const n = phoneNow(); wide.sizes = n ? "100vw" : WIDE_SIZES; wide.srcset = n ? WIDE_SET_M : WIDE_SET; wide.src = n ? "assets/img/film/m6-540.webp" : "assets/img/film/r6-1920.webp"; } if (over) wide.classList.add("over"); };
+    /* rest i: the sharp still over the film (two images, so one fades into the next); rest 0 is the first picture itself */
+    const restShow = (i) => {
+      if (i === 0) first.style.opacity = 1;
+      if (i === restAt) return; restAt = i;
+      const [a, b] = rests[0].classList.contains("on") ? [rests[1], rests[0]] : [rests[0], rests[1]];
+      if (i === 0) { a.classList.remove("on"); b.classList.remove("on"); return; }
+      const src = restSrc(i, phone);
+      const done = () => { if (restAt !== i || !alive) return; a.classList.add("on"); b.classList.remove("on"); first.style.opacity = 0; };
+      if (a.getAttribute("src") === src && a.complete) done(); else { a.onload = done; a.src = src; }
+      if (i < STEPS) { const nx = new Image(); nx.src = restSrc(i + 1, phone); } };
+    const restHide = () => { if (restAt === -1) return; restAt = -1; rests.forEach((r) => r.classList.remove("on")); if (ready) first.style.opacity = 0; };
+    /* the card that names what came into the room */
+    const addShow = (i) => {
+      if (i === addAt) return; addAt = i;
+      const list = (ADDED[i] || []).map((h) => RQ.byHandle(h)).filter(Boolean);
+      if (!list.length) { add.classList.remove("on"); return; }
+      add.innerHTML = `<small>Nytt i rummet</small>${list.map((p) => `<a href="#produkt-${p.handle}">${esc(p.name)}</a>`).join("")}`;
+      add.classList.add("on"); };
+    /* a phone: the words lie over the lower half, so they make way for the room as soon as it starts to fill */
+    const bandFade = (p) => { const o = phone ? Math.max(0, Math.min(1, 1 - (p - 0.02) / 0.06)) : 1; if (o === bandOp) return; bandOp = o;
+      band.style.opacity = o; band.style.visibility = o ? "" : "hidden"; scrim.style.opacity = phone ? 0.35 + 0.65 * o : ""; };
+    const goStatic = () => { isStatic = true; phone = false; html.classList.add("static"); html.classList.remove("filmm"); restHide(); first.style.opacity = 1; add.classList.remove("on"); band.style.opacity = band.style.visibility = scrim.style.opacity = ""; if (!mq(WIDE_FIRST)) showWide(true); };
     /* where the hero starts and how far it scrolls, measured once and after a resize (not every frame) */
     const measure = () => { top = hero.getBoundingClientRect().top + scrollY; span = Math.max(1, hero.offsetHeight - innerHeight); };
     const prog = () => Math.min(1, Math.max(0, (scrollY - top) / span));
     const tick = () => {
       if (!alive || isStatic) { running = false; return; }
-      const p = prog();
+      const p = prog(), u = filmU(p);
       if (!cueHidden && p > 0.03) { cue.style.opacity = 0; cueHidden = true; }
-      if (!ready) { if (p > 0.15) showWide(); first.style.opacity = p < 0.3 ? 1 : Math.max(0, 1 - (p - 0.3) / 0.45); running = false; return; }
-      const target = Math.min(1, p / HOLD) * duration;
+      bandFade(p); addShow(Math.min(STEPS, Math.floor(u + 0.5)));
+      if (phone) {
+        /* a phone plays forward to the next rest once you are a little way into a step, and jumps back when you scroll up */
+        const goal = Math.min(STEPS, Math.floor(u + 0.6));
+        if (!ready) { restShow(goal); running = false; return; }
+        const end = Math.min(duration - 0.05, goal * SEG), cur = video.currentTime;
+        if (cur < end - 0.04) {
+          restHide(); video.playbackRate = end - cur > SEG * 1.2 ? 2.5 : 1.3;
+          if (video.paused && !video.seeking) { const pl = video.play(); if (pl && pl.catch) pl.catch(() => { video.currentTime = end; }); }
+          requestAnimationFrame(tick); return; }
+        if (cur > end + 0.04) { restHide(); if (!video.paused) video.pause(); if (!video.seeking) video.currentTime = end; requestAnimationFrame(tick); return; }
+        if (!video.paused) video.pause();
+        restShow(goal); running = false; return;
+      }
+      const rest = Math.abs(u - Math.round(u)) < 1e-6 ? Math.round(u) : -1;
+      if (!ready) { restShow(Math.round(u)); running = false; return; }
+      const target = Math.min(duration - 0.04, u * SEG);
       shown += (target - shown) * 0.14; if (Math.abs(target - shown) < 0.002) shown = target;
+      if (shown !== target) restHide();
       if (!video.seeking && Math.abs(video.currentTime - shown) > 0.008) video.currentTime = shown;
-      if (shown === target && !video.seeking) { running = false; return; }
+      if (shown === target && !video.seeking) { if (rest >= 0) restShow(rest); running = false; return; }
       requestAnimationFrame(tick);
     };
     const wake = () => { if (!running && !isStatic && alive) { running = true; requestAnimationFrame(tick); } };
@@ -188,23 +244,24 @@
     const attach = async (url) => {
       video.src = url;
       await new Promise((ok, bad) => { video.addEventListener("loadeddata", ok, { once: true }); video.addEventListener("error", bad, { once: true }); video.load(); });
-      duration = video.duration || 6; shown = Math.min(1, prog() / HOLD) * duration; video.currentTime = shown;
+      duration = video.duration || SEG * STEPS; const u = filmU(prog());
+      shown = Math.min(duration - 0.05, (phone ? Math.min(STEPS, Math.floor(u + 0.6)) : u) * SEG); video.currentTime = shown;
       await new Promise((ok) => video.addEventListener("seeked", ok, { once: true }));
       if (!alive || isStatic) return;
-      ready = true; video.classList.add("ready"); first.style.opacity = 0; wake();
+      ready = true; video.classList.add("ready"); restAt = -2; wake();
     };
     const load = async () => {
-      if (videoBlobUrl) return attach(videoBlobUrl).catch(() => {});
-      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 25000);
+      if (videoBlobUrl && videoBlobUrl.phone === phone) return attach(videoBlobUrl.url).catch(() => {});
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 30000);
       try {
-        const res = await fetch(VIDEO_SRC, { signal: ctrl.signal }); if (!res.ok) throw new Error("video " + res.status);
+        const res = await fetch(phone ? VIDEO_SRC_M : VIDEO_SRC, { signal: ctrl.signal }); if (!res.ok) throw new Error("video " + res.status);
         const blob = await res.blob();
-        clearTimeout(t); videoBlobUrl = URL.createObjectURL(blob);
-        if (alive) await attach(videoBlobUrl);
-      } catch (e) { clearTimeout(t); videoFailed = true; if (alive && !isStatic) { showWide(); wake(); } } // no film: the still fades in as you scroll, nothing jumps
+        clearTimeout(t); videoBlobUrl = { url: URL.createObjectURL(blob), phone };
+        if (alive && !isStatic) await attach(videoBlobUrl.url);
+      } catch (e) { clearTimeout(t); videoFailed = true; } /* no film: the sharp stills of each rest take its place as you scroll, nothing jumps */
     };
-    /* the film is 1.4 MB: it waits for the first sign of scrolling or for the browser to be idle after load */
-    const ask = () => { if (asked || isStatic || !alive) return; asked = true; load(); };
+    /* the film is 4-5 MB: it waits for the first sign of scrolling or for the browser to be idle after load */
+    const ask = () => { if (asked || isStatic || !alive || videoFailed) return; asked = true; load(); };
 
     // dust and motes, whisper level
     const dust = (canvas, opts) => {
@@ -245,23 +302,15 @@
     const onScroll = () => { ask(); wake(); RQ.navCheck(); };
     on(window, "scroll", onScroll, { passive: true });
     on(window, "wheel", ask, { passive: true }); on(window, "keydown", ask);
-    /* a window dragged narrow gets the still hero, like a phone opened that way */
-    on(window, "resize", () => { if (!isStatic && staticHero()) goStatic(); measure(); wake(); RQ.navCheck(); }, { passive: true });
-    // phones: the standing cut of the film plays once behind the headline and rests on its last frame
-    const loop = $("#heroLoop", root);
-    if (isStatic) {
-      if (loop && mq("(max-width: 820px)") && !mq("(prefers-reduced-motion: reduce)") && conn.saveData !== true && !/(^|-)[23]g$/.test(conn.effectiveType || "")) {
-        const noLoop = () => { loop.classList.remove("on"); showWide(true); };
-        loop.src = "assets/video/hero-m.mp4"; loop.classList.add("on"); loop.defaultPlaybackRate = loop.playbackRate = 1.25; // once, in under five seconds (2.2.2)
-        const pl = loop.play(); if (pl && pl.catch) pl.catch(noLoop);
-        on(loop, "error", noLoop);
-      } else if (!mq(WIDE_FIRST)) showWide(true);
-    } else {
-      measure(); dust($("#dust", root), { count: 60, rgb: "255,244,222", alpha: (x, y) => Math.max(0, 1 - Math.abs(x - (0.7 - y * 0.35)) * 3.2) * 0.55 }); wake();
+    /* a window dragged from a desktop to a phone width (or back) gets the still hero: the film was made for the other shape */
+    on(window, "resize", () => { if (!isStatic && (staticHero() || phoneNow() !== phone)) goStatic(); measure(); wake(); RQ.navCheck(); }, { passive: true });
+    if (isStatic) { if (!mq(WIDE_FIRST)) showWide(true); }
+    else {
+      measure(); if (!phone) dust($("#dust", root), { count: 60, rgb: "255,244,222", alpha: (x, y) => Math.max(0, 1 - Math.abs(x - (0.7 - y * 0.35)) * 3.2) * 0.55 }); wake();
       if (videoBlobUrl || scrollY > 0) ask();
       else { const idle = () => (window.requestIdleCallback ? requestIdleCallback(ask, { timeout: 4000 }) : setTimeout(ask, 2000)); if (document.readyState === "complete") idle(); else on(window, "load", idle); }
     }
 
-    return () => { alive = false; off.forEach((f) => f()); html.classList.remove("static"); };
+    return () => { alive = false; off.forEach((f) => f()); html.classList.remove("static", "filmm"); };
   }
 })();
