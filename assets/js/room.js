@@ -1054,10 +1054,10 @@
             const len = Math.hypot(q.x - q.x0, q.y - q.y0), ang = Math.atan2(q.y - q.y0, q.x - q.x0) * 180 / Math.PI;
             b.insertAdjacentHTML("beforebegin", `<span class="pl-lead" aria-hidden="true" style="left:${q.x0}px;top:${q.y0}px;width:${len}px;transform:rotate(${ang}deg)"></span><span class="pl-dot" aria-hidden="true" style="left:${q.x0}px;top:${q.y0}px"></span>`); }); };
         /* a phone shows part of the room at a time: pins out of view are counted at the edge, a tap pans there (audit 3 dec) */
-        const edges = () => { if (!root.isConnected) return; const W = inner.offsetWidth, sw = stage.clientWidth; let l = 0, r = 0;
+        const edges = () => { if (!root.isConnected || !stage.isConnected) return; const W = inner.offsetWidth, sw = stage.clientWidth; let l = 0, r = 0;
           if (W > sw + 4) R.scene().slice(0, PLACE_MAX).forEach((it) => { const px = W * it.x / 100; if (px < stage.scrollLeft + 14) l++; else if (px > stage.scrollLeft + sw - 14) r++; });
-          let el = $("#plEdges", root);
-          if (!el) { stage.insertAdjacentHTML("afterend", '<div class="pl-edges" id="plEdges"><button type="button" class="pl-edge l" tabindex="-1"></button><button type="button" class="pl-edge r" tabindex="-1"></button></div>'); el = $("#plEdges", root);
+          let el = stage.parentElement.querySelector(".pl-edges");
+          if (!el) { stage.insertAdjacentHTML("afterend", '<div class="pl-edges"><button type="button" class="pl-edge l" tabindex="-1"></button><button type="button" class="pl-edge r" tabindex="-1"></button></div>'); el = stage.nextElementSibling; if (!el) return;
             el.addEventListener("click", (e) => { const b = e.target.closest(".pl-edge"); if (b) stage.scrollBy({ left: (b.classList.contains("l") ? -1 : 1) * stage.clientWidth * 0.7, behavior: calmNow() ? "auto" : "smooth" }); }); }
           const [bl, br] = el.children, word = (n) => (n === 1 ? "1 nål" : n + " nålar");
           bl.hidden = !l; br.hidden = !r; bl.textContent = "← " + word(l); br.textContent = word(r) + " →"; el.style.top = Math.round(stage.offsetTop + stage.clientHeight / 2) + "px"; };

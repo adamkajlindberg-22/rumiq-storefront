@@ -3805,7 +3805,7 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .hr-room{justify-content:center;margin-top:1.6rem}
 .ssy-starts .chip,.sty-chips .chip{min-height:2.75rem}
 .sheet-x{transition:none}
-.pl-left{position:relative}
+@media (max-width:900px){.pl-left{position:relative}} /* the edge counters need a frame; on a computer the picture stays sticky (that is a frame too) */
 .pl-edges{position:absolute;left:0;right:0;height:0;pointer-events:none;z-index:3}
 .pl-edge{position:absolute;transform:translateY(-50%);pointer-events:auto;border:0;border-radius:999px;background:#22252A;background:rgba(34,37,42,.86);color:#F7F7F4;font-size:.78rem;font-weight:600;padding:.45rem .7rem;min-height:2.5rem;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
 .pl-edge.l{left:.4rem}.pl-edge.r{right:.4rem}

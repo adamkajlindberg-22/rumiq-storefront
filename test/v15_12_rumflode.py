@@ -57,7 +57,7 @@ def new(b, mobile, signed=False):
     ctx.add_init_script("localStorage.setItem('rumiq-consent', JSON.stringify({ stats: true, at: '2026-11-29' }));" + (SIGNED if signed else ""))
     pg = ctx.new_page()
     errs = []
-    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.on("pageerror", lambda e: errs.append(str(e) + " @ " + (e.stack or "")[:300]))
     return ctx, pg, errs
 
 
