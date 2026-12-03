@@ -59,5 +59,13 @@
  "Åt höger": "To the right",
  "Så blir den i AI-bilden. Förhandsvisningen visar var den står.": "This is how it will be in the AI picture. The preview shows where it stands.",
  "Allt att upptäcka": "Everything to discover",
- "Rea": "Sale"
+ "Rea": "Sale",
+ "Bilden tar {0} saker. Ta bort en först.": "The picture takes {0} things. Remove one first.",
+ "Välj rummet du vill ha förslag till": "Choose the room you want suggestions for",
+ "Ett exempelrum eller ett foto av ditt eget. Sedan föreslår vi saker som passar dess färger.": "A sample room or a photo of your own. Then we suggest things that suit its colours.",
+ "Se dem i ditt rum": "See them in your room",
+ "← {0} nål": "← {0} pin",
+ "← {0} nålar": "← {0} pins",
+ "{0} nål →": "{0} pin →",
+ "{0} nålar →": "{0} pins →"
 }

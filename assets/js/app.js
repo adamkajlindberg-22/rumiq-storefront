@@ -68,6 +68,9 @@
   const FIELD = "input:not([type=hidden]),select,textarea,form button";
   const NEED = "a,button,input,select,textarea,label,summary,[role=button],[role=radio],h1,h2,h3,h4,figcaption,.ct,.price,.sh-price";
   const KEEP = ".lk, .lp-buy, .pinfo .priceline"; // read right after adding (the product page's Leveranskoll and its price with Prova i Mitt rum, a look's buy block with Visa varukorgen): never under the toast
+  /* a long sheet keeps its close button in reach while it scrolls (audit 3 dec) */
+  document.addEventListener("scroll", (e) => { const el = e.target; if (!el || !el.classList || !(el.classList.contains("sheet-in") || el.classList.contains("sheet-card"))) return;
+    const x = [...el.querySelectorAll(".sheet-x")].find((b) => b.parentElement === el || b.parentElement.parentElement === el); if (x) x.style.transform = el.scrollTop > 0 ? `translateY(${el.scrollTop}px)` : ""; }, true);
   const toastPlace = (t) => {
     ["top", "bottom", "left", "right"].forEach((k) => t.style.removeProperty(k));
     if (document.getElementById("rmStage")) return;
