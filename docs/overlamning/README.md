@@ -114,7 +114,7 @@ Grundarens beslut, "viktigt!":
   - Mitt hem
   - kärnflödet: Hitta min stil → rumsförslag → Se det i ditt rum → Mitt hem → Köp allt i bilden, plus "Vad tycker du?"
 - Svep 2 är en satsning för delning, trafik och köp.
-- Placera och skapa är huvudvägen i Studio, och Justera själv är andrahandsval. Testbilderna är godkända (`testbilder/`).
+- Placera och skapa är huvudvägen i Studio. Grundaren 3 dec: bara numrerade punkter, inga val för yta, läge eller riktning och ingen länk till Justera själv; AI:n bestämmer storlek och läge (se studio-server.md 12.6). Testbilderna är godkända (`testbilder/`).
 - Inloggning: bara Google och Apple. Microsoft är borttaget.
 - Ribban är medvetet hög: "vår hemsida ska ha en helt egen höjd i funktioner, kvalitet och användarvänlighet".
 

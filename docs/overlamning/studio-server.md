@@ -743,7 +743,21 @@ Jämförelsen med Lovable-studion visade två saker som kräver en server. Allt 
 Placera och skapa med fem saker, Köp allt i bilden, Byt produkt och färg i resultatet, rum per projekt i Mitt hem,
 "Vad tycker du?", och kärnflödet Svep → rumsförslag → Se det i ditt rum.
 
-## 12.6 How each product lies or stands, and which way it faces (founder 29 nov)
+## 12.6 How each product lies or stands, and which way it faces (founder 29 nov, changed 3 dec)
+
+> **Changed 3 dec (founder):** the customer no longer chooses pose, direction or surface. The view shows only numbered
+> points. `pose` and `face` are always `null` and each pin carries `fit: "auto"` and `surfaceSure` (true in a sample room
+> with a map, false in the customer's own photo, where `surface` is only a guess from the height of the point). The AI
+> decides everything from the product's kind, its real size (`size`, `w`, `scale.cmPerPct`) and where the point is. Use
+> the `how()` text below as the AI's own default per kind (a throw draped over a sofa edge, a cushion leaning against the
+> back, a rug lying flat with its long side parallel to the back wall, a print hung on the wall at eye height), and add
+> this line to `placePrompt`, after the list of products:
+> `"For each numbered point: decide yourself how the product is best placed there (standing on its base, lying flat,
+> folded, draped over an edge or hung on the wall), from what the product is, its real size against the room's scale and
+> what is at that point in the photo. Keep the size true to the given measurements."`
+> When `surfaceSure` is false, write the surface as "probably" (for example "probably on the table") so the model looks
+> at the photo instead of trusting the guess. The rest of this section is kept as the reference for the defaults.
+
 
 The founder wants the picture to understand each product: whether it stands, lies, is draped over an edge, and which
 way it faces. The site already sends it. Each pin in `pins` has three more fields (`room.js`, `R.pins()`):

@@ -1,0 +1,22 @@
+{
+ "Sätt ut en punkt för varje sak där du vill ha den. AI:n ställer, lägger eller hänger upp den i rätt storlek i rummet.": "Put a point for each thing where you want it. The AI stands, lays or hangs it at the right size in the room.",
+ "Sätt ut en punkt för varje sak där du vill ha den. AI:n ställer, lägger eller hänger upp den i rätt storlek i ditt rum.": "Put a point for each thing where you want it. The AI stands, lays or hangs it at the right size in your room.",
+ "Sätt ut": "Place",
+ "Punkt {0} är vald. Tryck i bilden där saken ska vara.": "Point {0} is chosen. Tap the picture where the thing should go.",
+ "Punkt {0} är flyttad.": "Point {0} has moved.",
+ "Dra en punkt dit du vill ha saken, eller tryck på punkten och sedan i bilden. Svep för att se hela rummet.": "Drag a point to where you want the thing, or tap the point and then the picture. Swipe to see the whole room.",
+ "Dra en punkt dit du vill ha saken, eller tryck på punkten och sedan i bilden.": "Drag a point to where you want the thing, or tap the point and then the picture.",
+ "Välj först en punkt, i bilden eller i listan.": "First choose a point, in the picture or in the list.",
+ "Ändra punkterna": "Change the points",
+ "Ta bort": "Remove",
+ "{0} punkt": "{0} point",
+ "{0} punkter": "{0} points",
+ "← {0} punkt": "← {0} point",
+ "← {0} punkter": "← {0} points",
+ "{0} punkt →": "{0} point →",
+ "{0} punkter →": "{0} points →",
+ "Sakerna är där du satte punkterna, i rätt storlek. AI:n ställer, lägger eller hänger upp dem så att de passar rummet. Ingenting har skickats.": "The things are where you put the points, at the right size. The AI stands, lays or hangs them so they suit the room. Nothing has been sent.",
+ "Sakerna är där du satte punkterna, i ungefärlig storlek. AI:n ställer, lägger eller hänger upp dem så att de passar rummet. Ingenting har skickats.": "The things are where you put the points, at an approximate size. The AI stands, lays or hangs them so they suit the room. Nothing has been sent.",
+ "{0} saker föreslagna, {1} kr. Flytta punkterna dit du vill ha dem.": "{0} things suggested, {1} kr. Move the points to where you want them.",
+ "Det gick inte att byta här. Ta bort den och lägg till den nya i stället.": "It could not be swapped here. Remove it and add the new one instead."
+}

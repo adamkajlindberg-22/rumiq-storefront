@@ -146,19 +146,16 @@ with sync_playwright() as p:
         rug = next(x for x in pins if x["h"] == "strand-jutematta"); glob = next(x for x in pins if x["h"] == "glob-bordslampa-opalglas")
         ok(rug["size"] == {"w": 160, "d": 230} and rug["scale"]["sure"] and glob["size"] is None and not glob["scale"]["sure"], f"{tag} measurements and an honest scale (sure for the rug, ungefär for the lamp)")
         labels = pg.evaluate("[...document.querySelectorAll('[data-pin]')].map((b) => b.getAttribute('aria-label'))")
-        ok(labels[0] == "1 Glob bordslampa opalglas, står på bordet, flytta med piltangenterna" and len(labels) == 4, f"{tag} each pin is a button with its number, name and surface: {labels[0]}")
-        sizes = pg.evaluate("[...document.querySelectorAll('[data-pin], #plPin button, #pl .pl-li, #plAdd, #plCreate, #plSelf, .pl-steps .tlink')].filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })")
+        ok(labels[0] == "Punkt 1, Glob bordslampa opalglas, flytta med piltangenterna" and len(labels) == 4, f"{tag} each point is a button with its number and name: {labels[0]}")
+        sizes = pg.evaluate("[...document.querySelectorAll('[data-pin], #pl .pl-li, #pl .pl-x, #plAdd, #plCreate, .pl-steps .tlink')].filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })")
         ok(all(w >= 44 and h >= 44 for w, h in sizes), f"{tag} every tap target is at least 44 px: {[s for s in sizes if min(s) < 44][:3]}")
-        fw = pg.evaluate("(() => { const st = document.getElementById('plIn').getBoundingClientRect(); return [...document.querySelectorAll('.pl-foot')].map((f) => +(f.getBoundingClientRect().width / st.width * 100).toFixed(1)); })()")
-        ok(all(abs(a - x["w"]) < 1.2 for a, x in zip(fw, pins)) and "ungefär" in pg.evaluate("document.querySelectorAll('.pl-foot')[0].textContent"), f"{tag} the dashed footprints are drawn at the things' widths, the estimated one says ungefär: {fw}")
+        # founder 3 dec: numbered points only; no footprints, no surface, pose or direction to choose, no editor link
+        ok(pg.evaluate("[...document.querySelectorAll('#plMarks [data-pin]')].map((b) => b.textContent)") == ["1", "2", "3", "4"] and not pg.evaluate("!!document.querySelector('.pl-foot, #plPin, #plSelf, [data-surf], [data-pose], [data-face], [data-ord]')"), f"{tag} only numbered points in the picture, nothing else to set")
         st = pg.evaluate(STAGE); ok(st[1] + st[3] <= Hh + 2 or mob and st[3] > 120, f"{tag} the picture is on the first screen: {st}")
         # choose a pin, change its surface, move it with a tap
         x0, y0, bw, bh = pg.evaluate(BTN, "glob-bordslampa-opalglas")
         (pg.tap if mob else pg.click)(f"[data-pin='glob-bordslampa-opalglas']"); pg.wait_for_timeout(300)
-        ok(not pg.evaluate("document.getElementById('plPin').hidden") and pg.evaluate("[...document.querySelectorAll('#plPin [data-surf]')].map((b) => b.textContent)") == ["bord", "golv"], f"{tag} a chosen pin shows its surfaces, one tap to change")
-        pg.evaluate("document.querySelector('#plPin [data-surf=golv]').click()"); pg.wait_for_timeout(300)
-        g = next(x for x in pg.evaluate(PINS) if x["h"] == "glob-bordslampa-opalglas")
-        ok(g["surface"] == "golv", f"{tag} the lamp now stands on the floor: {g['surface']}")
+        ok(pg.evaluate("document.querySelector(\"[data-pin='glob-bordslampa-opalglas']\").getAttribute('aria-pressed')") == "true" and "Punkt 1 är vald" in pg.evaluate("document.getElementById('plHint').textContent"), f"{tag} a tap on a point chooses it and says so")
         st = pg.evaluate(STAGE)
         pg.evaluate("(h) => document.querySelector(`[data-pin='${h}']`).scrollIntoView({ block: 'center' })", "glob-bordslampa-opalglas"); pg.wait_for_timeout(200); st = pg.evaluate(STAGE)
         # the side table's right end: far enough from the other pins that a finger's touch is not drawn to one of them
@@ -178,9 +175,11 @@ with sync_playwright() as p:
         a = next(x for x in pg.evaluate(PINS) if x["h"] == "affisch-linje-ekram")
         ok(abs(a["x"] - (x1 + 1)) < 0.11 and pg.evaluate("document.activeElement.dataset.pin") == "affisch-linje-ekram", f"{tag} an arrow key moves the pin and keeps the focus: {x1} -> {a['x']}")
         ok("% från vänster" in pg.evaluate("document.getElementById('plHint').textContent"), f"{tag} and says where it is")
-        # order
-        pg.evaluate("document.querySelector('[data-pick=strand-jutematta]').click()"); pg.wait_for_timeout(200); pg.evaluate("document.querySelector('#plPin [data-ord=\"1\"]').click()"); pg.wait_for_timeout(300)
-        ok([x["h"] for x in pg.evaluate(PINS)][2] == "strand-jutematta" and pg.evaluate("document.querySelector(\"[data-pin='strand-jutematta']\").textContent") == "3", f"{tag} Senare makes the rug number 3")
+        # the cross in the list takes a thing out, Ångra brings it back
+        pg.evaluate("document.querySelector('#plList [data-del=strand-jutematta]').click()"); pg.wait_for_timeout(300)
+        ok("strand-jutematta" not in [x["h"] for x in pg.evaluate(PINS)], f"{tag} the cross in the list removes the rug")
+        pg.evaluate("document.getElementById('plUndo').click()"); pg.wait_for_timeout(300)
+        ok("strand-jutematta" in [x["h"] for x in pg.evaluate(PINS)], f"{tag} and Ångra brings it back")
         if not mob:
             # drag a pin with the mouse
             x0, y0, _, _ = pg.evaluate(BTN, "plad-ullblandning-havre"); st = pg.evaluate(STAGE)
@@ -206,12 +205,8 @@ with sync_playwright() as p:
         if AXE.exists():
             # (.roompill, the nav's Mitt rum pill, is app.js: its label lacks the count it shows; told to the coordinator)
             pg.add_script_tag(content=AXE.read_text()); v = [x for x in pg.evaluate(RUN_AXE) if not x.startswith("label-content-name-mismatch: .roompill")]; ok(not v, f"{tag} axe: {v[:3]}")
-        # Justera själv: the editor on the same things; and back
-        hs = [x["h"] for x in pg.evaluate(PINS)]
-        pg.evaluate("document.getElementById('plSelf').click()"); pg.wait_for_timeout(1200)
-        ok(pg.evaluate("!!document.getElementById('rmStage')") and pg.evaluate("RQ.room.scene().map((i) => i.h)")[:3] == hs, f"{tag} Justera själv opens the editor with the same things where the pins are")
-        pg.evaluate("document.getElementById('rmToPlace').click()"); pg.wait_for_timeout(900)
-        ok(pg.evaluate("!!document.getElementById('plStage')"), f"{tag} and Tillbaka till Placera och skapa comes back")
+        pf = pg.evaluate("RQ.room.pins()[0]")
+        ok(pf["fit"] == "auto" and pf["pose"] is None and pf["face"] is None, f"{tag} the AI is told to fit each thing itself (standing, lying, hung) by size and place: {pf.get('fit')}")
         ok(not pg.errs, f"{tag} no script errors: {pg.errs[:2]}")
         c.close()
 
@@ -301,16 +296,15 @@ with sync_playwright() as p:
     put(pg, "rum.jpg", picture(1400, 900)); pg.wait_for_timeout(2500)
     ok(pg.evaluate("!!document.getElementById('plStage')"), "[own] your own photo goes straight to Placera och skapa")
     pg.evaluate("document.querySelector('[data-pin]').click()"); pg.wait_for_timeout(300)
-    ok(pg.evaluate("document.querySelector('#plPin .pl-ask').textContent") == "Var står den?" and not pg.evaluate("document.querySelector('#plPin [data-surf][aria-pressed=true]')"), "[own] a pin in your own photo asks once where it stands")
-    pg.evaluate("document.querySelector('#plPin [data-surf=golv]').click()"); pg.wait_for_timeout(300)
-    ok(pg.evaluate("document.querySelector('#plPin .pl-ask').textContent") != "Var står den?" and "Ange en känd längd" in pg.evaluate("document.getElementById('plPin').innerText"), "[own] answered, it is not asked again; a known length is offered for the right scale")
+    ok(not pg.evaluate("!!document.querySelector('#plPin, [data-surf], .pl-ask')"), "[own] nothing is asked: a point is enough")
+    ok(all(x["fit"] == "auto" and x["surfaceSure"] is False for x in pg.evaluate("RQ.room.pins()")), "[own] the AI is told the surface is only a guess in your own photo, and fits the things itself")
     ok(not pg.errs, f"[own] no script errors: {pg.errs[:2]}")
     c.close()
 
     # English
     c = ctx_for(b, 1440, 900, False); pg = new_page(c); pg.goto(BASE); pg.wait_for_timeout(300); pg.evaluate("localStorage.setItem('rumiq-lang', JSON.stringify('en'))")
     place(pg); txt = pg.evaluate("document.getElementById('pl').innerText + document.querySelector('h1').textContent")
-    ok("Create the picture" in txt and "Place and create" in txt and "Adjust it yourself" in txt and not re.search(r"Skapa bilden|Justera själv|Dina saker", txt), f"[en] Placera och skapa is in English: {txt[:120]}")
+    ok("Create the picture" in txt and "Place and create" in txt and not re.search(r"Skapa bilden|Sätt ut|Dina saker", txt), f"[en] Placera och skapa is in English: {txt[:120]}")
     c.close()
     b.close()
 
