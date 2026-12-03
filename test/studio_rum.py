@@ -385,7 +385,8 @@ with sync_playwright() as p:
         put(pg, "kok.jpg", KOK.getvalue()); pg.wait_for_timeout(2600)
         sc = {it["h"]: it for it in pg.evaluate("RQ.room.scene()")}
         rows = [sc[h] for h in ("lysa-keramiklampa", "flatad-forvaringskorg", "affisch-horisont-ekram")]
-        ok(all(r.get("row") and r.get("on") == "golv" and r["y"] >= 80 for r in rows), f"{tag} own photo: the things stand in a row on the floor, said to stand on golv: {[(r['x'], r['y']) for r in rows]}")
+        # review 3 dec (founder: do the list): a print hangs on the wall from the start, it no longer stands on the floor in the row
+        ok(all(r.get("row") and r.get("on") == "golv" and r["y"] >= 80 for r in rows[:2]) and 25 <= rows[2]["y"] <= 55 and not rows[2].get("row"), f"{tag} own photo: the things stand in a row on the floor, said to stand on golv, and the print hangs on the wall: {[(r['x'], r['y']) for r in rows]}")
         ys = sorted(r["y"] for r in rows if r["y"] == 93); xs = sorted((r["x"] - r["w"] / 2, r["x"] + r["w"] / 2) for r in rows if r["y"] == 93)
         ok(all(a[1] <= b[0] for a, b in zip(xs, xs[1:])), f"{tag} a tidy row: none in front of another: {xs}")
         ok(sc["dagsljus-linnegardin-2-pack"]["x"] >= 80, f"{tag} the curtain hangs at the side: {sc['dagsljus-linnegardin-2-pack']['x']}")

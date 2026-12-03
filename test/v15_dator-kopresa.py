@@ -127,8 +127,12 @@ with sync_playwright() as p:
     ok(0 < pg.evaluate("document.querySelectorAll('#results > .grid .card').length") < 5, "[shop] category and room can be combined")
     pg.select_option("#sort", "desc"); pg.wait_for_timeout(200)
     pg.evaluate("location.hash = '#produkt-lysa-keramiklampa'"); pg.wait_for_timeout(700)
+    # review 3 dec: the filters live in the list's address, so Back shows the same list and a plain link to the shop shows everything
+    pg.go_back(); pg.wait_for_timeout(900)
+    ok(pg.evaluate("document.getElementById('sort').value") == "desc" and pg.evaluate("document.querySelectorAll('#fForm input:checked').length") == 2 and "sort=desc" in pg.evaluate("location.search"), "[shop] sort and filters are kept when you come back")
+    pg.evaluate("location.hash = '#produkt-lysa-keramiklampa'"); pg.wait_for_timeout(700)
     pg.evaluate("location.hash = '#butik'"); pg.wait_for_timeout(700)
-    ok(pg.evaluate("document.getElementById('sort').value") == "desc" and pg.evaluate("document.querySelectorAll('#fForm input:checked').length") == 2, "[shop] sort and filters are kept when you come back")
+    ok(pg.evaluate("document.querySelectorAll('#fForm input:checked').length") == 0 and pg.evaluate("location.search") == "", "[shop] a plain link to the shop shows everything")
     pg.evaluate("sessionStorage.clear()")
     pg.evaluate("location.hash = '#kategori-uteliv'"); pg.wait_for_timeout(700)
     ok(pg.evaluate("document.getElementById('count').textContent") == "1 produkt" and pg.evaluate("!!document.querySelector('.list-more .card')") and pg.evaluate("!document.querySelector('#fForm [data-f=cat]')"), "[shop] '1 produkt', more that fits under a short list, no category filter on a category page")

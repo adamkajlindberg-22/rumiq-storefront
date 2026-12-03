@@ -295,7 +295,7 @@
         const open = (on, fromBack) => { if (!aside) return; const was = aside.classList.contains("show"); aside.classList.toggle("show", on); tf.setAttribute("aria-expanded", on); document.documentElement.classList.toggle("f-open", on); if (on) setTimeout(() => $("[data-f-close]", aside).focus({ preventScroll: true }), 60); else tf.focus({ preventScroll: true });
           /* Back on the phone closes the sheet instead of leaving the shop (review 3 dec) */
           try { if (on && !was) history.pushState({ rqFilter: 1 }, "", location.href); else if (!on && was && !fromBack && history.state && history.state.rqFilter) history.back(); } catch (x) {} };
-        const onBack = () => { if (!aside || !aside.isConnected) { window.removeEventListener("popstate", onBack); return; } if (aside.classList.contains("show")) open(false, true); };
+        const onBack = () => { if (!aside || !aside.isConnected) { window.removeEventListener("popstate", onBack); return; } if (aside.classList.contains("show")) open(false, true); toUrl(); /* the sheet's own step in the history is gone: the filters go on the address that is left */ };
         window.addEventListener("popstate", onBack);
         const onClick = (e) => {
           const t = e.target.closest("#toggleFilters,[data-f-close],[data-f-clear],[data-f-off]"); if (!t) return;
@@ -1009,7 +1009,7 @@
     // a toast about the page you leave does not follow you to the next one (one said on the way there, just now, stays)
     if (current != null && raw !== current) { const t = $("#toast"); if (t && t.classList.contains("show") && Date.now() - (t._at || 0) > 700) t.classList.remove("show"); }
     // "#butik" is an alias: the address bar gets the real path (what follows "?" stays, a sign-in answer after "#" is left alone)
-    if (location.hash && !location.hash.includes("=") && isRoute(raw) && pathable(raw)) { try { history.replaceState(history.state && history.state.rqSheet ? null : history.state, "", pathFor(raw) + location.search); } catch (e) {} }
+    if (location.hash && !location.hash.includes("=") && isRoute(raw) && pathable(raw)) { try { history.replaceState(history.state && history.state.rqSheet ? null : history.state, "", pathFor(raw) + location.search.replace(/([?&])(?:cat|room|price|tone|sort)=[^&]*/g, "$1").replace(/[?&]+$/, "").replace(/\?&+/, "?").replace(/&&+/g, "&")); } catch (e) {} } /* a list's filters belong to that list's address only */
     // phones and tablets: no view transition. Taking a picture of the whole page before every change costs more
     // than the fade is worth there; the new view gets a short fade instead.
     if (firstRun || !document.startViewTransition || reduced() || raw === current || COARSE) {
