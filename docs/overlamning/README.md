@@ -81,6 +81,26 @@ sidor. Alla 28 testfiler är gröna.
 - Allt som kräver Shopify, servern eller grundarens beslut: produkter, mått, omdömen, betalning, AI-bilden,
   att ta bort det som står i rummet, synk, klubb och prisgaranti.
 
+## 2c. Genomgången 3 december (commit e43e582, publicerad)
+
+Hela sajten granskades (konto/innehåll, butik/köpresa, rumsverktyg/Svep). Rättat: delad lista, ångra borttaget rum,
+bakåtknapp efter inloggning, flikrubriker, mobilmenyn när man är inloggad, ärliga texter om vad som sparas var,
+Leveranskollen säger att tiderna är ett mål, varukorgen visar egna varor först, Butik-menyn stängs inte vid klick,
+filter stängs med Bakåt, "/" öppnar sök överallt, utskrift, större tryckytor, Ångra i Mitt rum erbjuds bara medan inget
+annat ändrats, Svep-räknaren följer med, tomt Svep-filter säger det, textsöket (ordning/ullblandning), mattans storlek i
+förhandsvisningen. Engelska texter i `tools/i18n-add/genomgang.json`. Alla 34 testfiler gröna.
+
+Kvar från granskningen (inte gjort):
+- "Justera själv" (redigeraren i Mitt rum) nås inte från någon knapp; `R.setWay("edit")` fungerar men saknar ingång.
+- Eget foto + "Föreslå saker": sakerna hamnar på en rad längst ner (rum utan karta).
+- Bakåt i webbläsaren stänger inte resultatbladet (#aiSheet) eller förstoringen i Mitt rum.
+- Inloggningskravet för eget rum visas först efter att man valt bild.
+- Filter i butiken ligger inte i adressen och minns sig mellan besök.
+- Stylisten och Svep tillsammans kräver konto (Studio-sidan säger nu "det mesta fungerar utan konto").
+- Engelska: nålarnas aria-etiketter och "stil per typ" i Svep-resultatet är på svenska.
+- 404.html har fast `<base href="/rumiq-storefront/">`; ändras när sajten får egen domän.
+- Tryckytor under 44 px finns kvar på några textlänkar (.tlink, .link).
+
 ## 3. Efter v15.7
 
 Grundarens beslut, "viktigt!":
