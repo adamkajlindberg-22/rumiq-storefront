@@ -559,7 +559,7 @@
     </div>
     <p class="sheet-err" role="alert" hidden></p>
     <h3 data-samples-h>Eller prova med ett exempelrum</h3>
-    <div class="sheet-samples">${RQ.SAMPLE_ROOMS.map((r) => `<button type="button" data-room-sample="${r.img}" data-type="${r.id}"><img src="${r.img.replace("-1600", "-600")}" alt="" loading="lazy"><span>${esc(r.name)}</span></button>`).join("")}</div>
+    <div class="sheet-samples">${RQ.SAMPLE_ROOMS.map((r) => `<button type="button" data-room-sample="${r.img}" data-type="${r.id}"><img data-src="${r.img.replace("-1600", "-600")}" alt="" loading="lazy" width="600" height="335"><span>${esc(r.name)}</span></button>`).join("")}</div>
     <h3 data-room-type-h>Vilket rum är det?</h3>
     <div class="chips" data-room-type>${TYPES.map(([id, n]) => `<button type="button" class="chip" data-v="${id}" aria-pressed="false">${n}</button>`).join("")}</div>
     <p class="small sheet-priv"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Bilden sparas bara i din webbläsare. Den skickas till oss först om du själv väljer att skapa en AI-bild.</p>
@@ -593,7 +593,7 @@
     chosenType = room && !room.sample ? room.type : null; // a sample room's type does not follow to your own photo
     $$("[data-room-type] [data-v]", sheet).forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === chosenType));
     const own = !!(room && !room.sample); $("[data-room-type-h]", sheet).hidden = !own; $("[data-room-type]", sheet).hidden = !own; // the room type is asked about a photo you have, not before (a new photo is asked in the editor)
-    syncPick();
+    syncPick(); $$("img[data-src]", sheet).forEach((im) => { im.src = im.dataset.src; im.removeAttribute("data-src"); }); /* the sample rooms load now (audit 3 dec: not on every page) */
     fail(""); hello(""); busy(false); mode("main"); sheet.classList.add("open"); document.documentElement.style.overflow = "hidden";
     setTimeout(() => $(".sheet-x", sheet).focus(), 60);
   };
@@ -904,12 +904,12 @@
       <div class="rm-empty-in">
         ${want ? `<p class="rm-want"><img src="${RQ.cut(want)}" alt=""><span><b>${esc(want.name)}</b> kommer in i rummet så fort bilden är inne.</span></p>` : ""}
         ${pre.length ? `<p class="rm-want rm-prewant"><span class="rm-preims">${pre.slice(0, 3).map((it) => `<img src="${RQ.cut(RQ.byHandle(it.h))}" alt="">`).join("")}</span><span><b>${pre.length} ${pre.length === 1 ? "sak vald" : "saker valda"}</b> <span>· ${kr(preTotal(pre))}</span> <span>De kommer in i rummet så fort bilden är inne.</span> <button type="button" class="tlink" data-room-prepick>Ändra</button></span></p>` : ""}
-        <h2 class="h2">Hur vill du börja?</h2>
+        <h2 class="h3 rm-q">Hur vill du börja?</h2>
         <p class="lead">Se sakerna i ditt eget rum, i rätt storlek, innan du köper.</p>
         <div class="rm-starts">
-          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">1</span><div><h3 class="h3">Börja med ditt rum</h3><p class="small">Ta en bild med telefonen, eller välj ett av sju exempelrum. Exempelrummen är fria, utan konto.</p><div class="ctrl-row rm-empty-acts">${acts}</div></div></div>
-          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">2</span><div><h3 class="h3">Börja med sakerna</h3><p class="small">Välj upp till fem saker först, i den färg du vill ha. Sedan väljer du rummet.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-prepick>${pre.length ? "Ändra sakerna" : "Välj saker"}</button>${pre.length ? `<button class="btn" type="button" data-room-pregp>Välj rum</button>` : ""}</div></div></div>
-          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">3</span><div><h3 class="h3">Låt oss föreslå</h3><p class="small">Välj ett rum, så föreslår vi saker ur sortimentet som passar dess färger. Allt i förslaget går att köpa.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-suggestgo>Föreslå åt mig</button></div></div></div>
+          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">1</span><div><h3 class="h3" data-n="1">Börja med ditt rum</h3><p class="small">Ta en bild med telefonen, eller välj ett av sju exempelrum. Exempelrummen är fria, utan konto.</p><div class="ctrl-row rm-empty-acts">${acts}</div></div></div>
+          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">2</span><div><h3 class="h3" data-n="2">Börja med sakerna</h3><p class="small">Välj upp till fem saker först, i den färg du vill ha. Sedan väljer du rummet.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-prepick>${pre.length ? "Ändra sakerna" : "Välj saker"}</button>${pre.length ? `<button class="btn" type="button" data-room-pregp>Välj rum</button>` : ""}</div></div></div>
+          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">3</span><div><h3 class="h3" data-n="3">Låt oss föreslå</h3><p class="small">Välj ett rum, så föreslår vi saker ur sortimentet som passar dess färger. Allt i förslaget går att köpa.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-suggestgo>Föreslå åt mig</button></div></div></div>
         </div>
         <ol class="rm-steps"><li><b>Välj rum</b><span>Ditt eget foto eller ett exempelrum.</span></li><li><b>Välj saker och peka ut</b><span>Upp till fem saker, och var de ska stå.</span></li><li><b>Skapa bilden</b><span>Se rummet med sakerna på plats och handla allt med en knapp.</span></li></ol>
         <p class="small" style="margin-top:1.2rem">Bilden sparas bara i din webbläsare. Den skickas till oss först om du själv väljer att skapa en AI-bild.</p>

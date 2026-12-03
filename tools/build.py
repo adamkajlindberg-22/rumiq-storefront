@@ -639,7 +639,10 @@ def prerender(v):
     metas, pages = {}, {}
     for r, got in got_all.items():
         metas[r] = build_meta(r, got, data, seo)
-        pages[r] = render_head(r, metas[r], shell_head) + shell_body.replace(empty_main, got["main"])
+        body = shell_body.replace(empty_main, got["main"])
+        if r.startswith("produkt-") or r == "kassa":  # the right header and bottom bar before the script runs (audit 3 dec)
+            body = body.replace("<body>", '<body class="%s">' % ("on-product" if r != "kassa" else "on-checkout"), 1)
+        pages[r] = render_head(r, metas[r], shell_head) + body
     heads_v = {"assets/heads.json": write_heads(metas)}
     for r, text in pages.items():
         path = page_path(r)

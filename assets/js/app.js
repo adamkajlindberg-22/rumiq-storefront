@@ -45,7 +45,7 @@
     // the dock counts while it is slid away on scrolling: it comes back while the toast is still up
     const d = $("#dock"); if (d && d.offsetHeight && getComputedStyle(d).visibility !== "hidden" && !$("#cart.open")) top = Math.min(top, d.offsetTop);
     /* bars that float above the dock (Skapa bilden in Placera och skapa): the toast goes above them too (QA) */
-    document.querySelectorAll("[data-toast-above]").forEach((b) => { if (!b.offsetHeight || getComputedStyle(b).position !== "fixed") return; const r = b.getBoundingClientRect(); if (r.top > H * 0.5) top = Math.min(top, r.top); });
+    document.querySelectorAll("[data-toast-above]").forEach((b) => { if (!b.offsetHeight || getComputedStyle(b).position !== "fixed" || getComputedStyle(b).visibility === "hidden" || (b.id === "cookie" && !b.classList.contains("show"))) return; const r = b.getBoundingClientRect(); if (r.top > H * 0.5) top = Math.min(top, r.top); });
     return Math.max(0, Math.round(H - top));
   };
   /* where the toast goes: above the bars at the bottom, unless that covers what the customer needs next: the control just used
@@ -77,6 +77,7 @@
     const trig = toastBy && Date.now() - toastByAt < 4000 && document.contains(toastBy) ? toastBy : null;
     const zone = panelEl || (trig && [".card", ".sh-act", "form", ".look", "li"].map((q) => trig.closest(q)).find((z) => z && z.getBoundingClientRect().height < H * 0.7)) || null;
     const tr = trig && trig.getBoundingClientRect(), band = tr ? [tr.top - 40, tr.bottom + 170] : null; // the control just used and what comes right after it
+    if (panelEl && panelEl.id === "cart" && panel.width >= W * 0.95 && !S.cartLines().length) { t.style.top = Math.round(panel.top + 72) + "px"; t.style.bottom = "auto"; return; }
     const nav = $("#nav"), navB = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
     const cx = (side - tw) / 2, bottomY = H - toastLift() - m - 2 - th;
     const spots = [[cx, bottomY]];
@@ -131,7 +132,7 @@
     const ph = `${photo}<img class="hov fade" data-src="${print ? RQ.img(p, 600) : `assets/img/d/${p.handle}-600.webp`}" alt="" decoding="async" width="600" height="750" onerror="this.remove()">`;
     return `
     <article class="card" style="--tone:${p.tone[0]}22">
-      <a class="ph" href="#produkt-${p.handle}" tabindex="-1" aria-hidden="true">${ph}</a>
+      <a class="ph" href="#produkt-${p.handle}" tabindex="-1" aria-hidden="true">${ph}${p.was > p.price ? '<span class="tag-sale">Rea</span>' : ""}</a>
       <button class="iconbtn fav" type="button" data-wish="${p.handle}" aria-pressed="${S.isWished(p.handle)}" aria-label="Spara ${esc(p.name)}">${I.heart}</button>
       <button class="qv" type="button" data-sheet="${p.handle}" tabindex="-1" aria-label="Snabbtitt på ${esc(p.name)}"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span>Snabbtitt</span></button>
       <button class="qadd" type="button" data-add="${p.handle}::0" aria-label="Lägg till ${esc(p.name)} i varukorgen">${plus}<span>Lägg till</span></button>
@@ -305,7 +306,8 @@
   V.favoriter = () => shopView({ title: "Våra favoriter", lead: "Det vi själva tycker extra mycket om.", only: (p) => p.featured, noSort: true, trail: [["Hem", "hem"], ["Butik", "butik"], ["Våra favoriter"]] });
   V.erbjudanden = () => ({
     html: `${head(crumbs([["Hem", "hem"], ["Butik", "butik"], ["Erbjudanden"]]), "Erbjudanden", "Här samlar vi kampanjer och erbjudanden när de finns.")}
-      <section class="wrap" style="padding-bottom:6rem"><div class="empty"><h3>Inga erbjudanden just nu</h3><p>Vi sätter hellre rätt pris från början än hittar på rabatter. När det finns ett riktigt erbjudande syns det här, med tydligt vad det gäller och hur länge.</p><a class="btn ghost" href="#butik">Se alla produkter</a></div></section>`,
+      <section class="wrap" style="padding-bottom:6rem"><div class="empty"><h3>Inga erbjudanden just nu</h3><p>Vi sätter hellre rätt pris från början än hittar på rabatter. När det finns ett riktigt erbjudande syns det här, med tydligt vad det gäller och hur länge.</p><a class="btn ghost" href="#butik">Se alla produkter</a></div></section>
+      <section class="wrap sec" style="padding-top:0"><div class="sec-row"><h2 class="h2">Våra favoriter</h2><a class="link arrow" href="#favoriter">Se alla</a></div><div class="grid">${RQ.PRODUCTS.filter((p) => p.featured).slice(0, 4).map((p, i) => RQ.card(p, i < 2 ? "eager" : false)).join("")}</div></section>`,
   });
   V.kategori = (id) => {
     const c = RQ.catById(id); if (!c) return null;
@@ -349,11 +351,11 @@
   /* the picture that stands for the product in small places (buy bar, lists) */
   RQ.thumb = (p) => (PRINT(p) ? RQ.cut(p) : RQ.img(p, 600));
   RQ.gallery = (p) => {
-    const main = { k: "main", src: RQ.img(p, 1400), thumb: RQ.img(p, 600), alt: `${p.name}, miljöbild` };
+    const main = { k: "main", src: RQ.img(p, 1400), set: `${RQ.img(p, 600)} 600w, ${RQ.img(p, 900)} 900w, ${RQ.img(p, 1400)} 1400w`, thumb: RQ.img(p, 600), alt: `${p.name}, miljöbild` };
     const cut = { k: "cut", src: RQ.cut(p), thumb: RQ.cut(p), alt: PRINT(p) ? `${p.name}, inramad` : `${p.name}, frilagd`, cut: true };
     const g = PRINT(p) ? [cut, main] : [main];
-    g.push({ k: "detail", src: `assets/img/d/${p.handle}-1200.webp`, thumb: `assets/img/d/${p.handle}-600.webp`, alt: `${p.name}, detalj` });
-    if (LAMPS.includes(p.handle)) g.push({ k: "off", src: `assets/img/p/${p.handle}-off-1400.webp`, thumb: `assets/img/p/${p.handle}-off-600.webp`, alt: `${p.name}, släckt` });
+    g.push({ k: "detail", src: `assets/img/d/${p.handle}-1200.webp`, set: `assets/img/d/${p.handle}-600.webp 600w, assets/img/d/${p.handle}-1200.webp 1200w`, thumb: `assets/img/d/${p.handle}-600.webp`, alt: `${p.name}, detalj` });
+    if (LAMPS.includes(p.handle)) g.push({ k: "off", src: `assets/img/p/${p.handle}-off-1400.webp`, set: `assets/img/p/${p.handle}-off-600.webp 600w, assets/img/p/${p.handle}-off-1400.webp 1400w`, thumb: `assets/img/p/${p.handle}-off-600.webp`, alt: `${p.name}, släckt` });
     if (!PRINT(p) && !NO_CUT.includes(p.handle)) g.push(cut);
     return g;
   };
@@ -403,7 +405,7 @@
       html: `<section class="wrap pcr">${crumbs([["Hem", "hem"], ["Butik", "butik"], [c.name, "kategori-" + c.id], [p.name]])}</section>
         <section class="wrap pdp">
           <div class="pg">
-            <div class="pg-grid" id="pgGrid" style="--tone:${p.tone[0]}22">${shown.map((g, i) => `<button type="button" class="pg-item${g.cut ? " cut" : ""}" data-gi="${gal.indexOf(g)}"><img class="fade" src="${g.src}" alt="${esc(g.alt)}" ${i === 0 ? 'style="view-transition-name:pimg" fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${g.cut ? "" : g.k === "detail" ? 'width="1200" height="1200"' : 'width="1400" height="1750"'} onerror="this.closest('.pg-item').remove()">${i === 0 && LAMPS.includes(p.handle) ? `<img class="pg-off" src="assets/img/p/${p.handle}-off-1400.webp" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : ""}${i === 0 ? '<span class="tag">Exempel</span>' : ""}<span class="zhint">${ic.zoom}Zooma</span></button>${i === 0 && part("film", () => RQ.film(p)) ? `<div class="pg-item pg-film"><video src="${RQ.film(p)}" poster="${RQ.img(p, 900)}" muted playsinline loop autoplay preload="metadata" aria-label="${esc(p.name)} i rörelse"></video><span class="tag">Film</span></div>` : ""}`).join("")}</div>
+            <div class="pg-grid" id="pgGrid" style="--tone:${p.tone[0]}22">${shown.map((g, i) => `<button type="button" class="pg-item${g.cut ? " cut" : ""}" data-gi="${gal.indexOf(g)}"><img class="fade" src="${g.src}"${g.set ? ` srcset="${g.set}" sizes="(max-width:900px) 100vw, 56vw"` : ""} alt="${esc(g.alt)}" ${i === 0 ? 'style="view-transition-name:pimg" fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${g.cut ? "" : g.k === "detail" ? 'width="1200" height="1200"' : 'width="1400" height="1750"'} onerror="this.closest('.pg-item').remove()">${i === 0 && LAMPS.includes(p.handle) ? `<img class="pg-off" src="assets/img/p/${p.handle}-off-1400.webp" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : ""}${i === 0 ? '<span class="tag">Exempel</span>' : ""}<span class="zhint">${ic.zoom}Zooma</span></button>${i === 0 && part("film", () => RQ.film(p)) ? `<div class="pg-item pg-film"><video src="${RQ.film(p)}" poster="${RQ.img(p, 900)}" muted playsinline loop autoplay preload="metadata" aria-label="${esc(p.name)} i rörelse"></video><span class="tag">Film</span></div>` : ""}`).join("")}</div>
             ${isLamp ? `<button type="button" class="lightswitch" id="lightSw" aria-pressed="true" hidden><i></i><span>Lampan är tänd</span></button>` : ""}
             <div class="pg-dots" id="pgDots" aria-hidden="true"></div>
           </div>
@@ -562,7 +564,7 @@
         // sticky buy bar once the buy button scrolls away (desktop); always on phones
         const bar = $("#buybar", root), buy = $(".buy", root);
         /* on a phone it comes once the customer has started to scroll: on a short screen, at first load it would lie over the name and the price (D9) */
-        let lastE = null; const showBar = () => { const e = lastE; if (e) bar.classList.toggle("show", e.intersectionRatio < 0.9 && (e.boundingClientRect.top < 0 || (matchMedia("(max-width:900px)").matches && (scrollY > 40 || (innerHeight >= 700 && e.boundingClientRect.top > innerHeight - 8))))); /* a phone where the buy button starts below the first screen: the bar from the start (review); not on a short screen, where it would lie over the name (D9) */ };
+        let lastE = null; const showBar = () => { const e = lastE; if (e) bar.classList.toggle("show", e.intersectionRatio < 0.9 && (e.boundingClientRect.top < 0 || (matchMedia("(max-width:900px)").matches && (scrollY > 40 || (innerHeight >= 700 && e.boundingClientRect.bottom > innerHeight - 4))))); /* a phone where the buy button starts below the first screen: the bar from the start (review); not on a short screen, where it would lie over the name (D9) */ };
         io2 = new IntersectionObserver(([e]) => { lastE = e; showBar(); }, { threshold: [0, 0.9] });
         const onSc = () => { if (scrollY > 40) { removeEventListener("scroll", onSc); showBar(); } }; addEventListener("scroll", onSc, { passive: true }); offScroll = () => removeEventListener("scroll", onSc);
         io2.observe($("#add", root));
@@ -612,7 +614,7 @@
       html: `<header class="page-head wrap" style="padding-bottom:0">${crumbs([["Hem", "hem"], ["Magasin", "magasin"], ["Artikel"]])}<h1 class="h1" style="max-width:22ch">${esc(a.title)}</h1><p class="lead">${esc(a.lead)}</p>
         <div class="ctrl-row"><span class="eyebrow" style="align-self:center">${readMin(a)} min läsning</span><button class="chip" type="button" id="saveArt" aria-pressed="${saved}">${saved ? "Sparad i Mitt rum" : "Spara artikeln"}</button></div></header>
         <div class="wrap"><div class="article-hero reveal"><img src="${a.img.replace("-1200", "-1600")}" srcset="${RQ.srcset(a.img)}" sizes="(min-width: 1400px) 1320px, 94vw" onerror="this.removeAttribute('srcset');this.src='${a.img}'" alt=""></div></div>
-        <div class="wrap"><article class="prose" style="padding-bottom:4rem">${a.body}</article></div>
+        <div class="wrap"><article class="prose art-prose" style="padding-bottom:4rem">${a.body}</article></div>
         <section class="sec tight kalk"><div class="wrap"><div class="sec-head"><span class="eyebrow">Från artikeln</span><h2 class="h2">Saker som passar</h2></div>${RQ.grid(a.picks.map(RQ.byHandle).filter(Boolean))}</div></section>
         <section class="sec tight"><div class="wrap"><div class="sec-head"><span class="eyebrow">Läs mer</span></div><div class="mag-grid">${RQ.ARTICLES.filter((x) => x.slug !== slug).slice(0, 3).map(RQ.magCard).join("")}</div></div></section>`,
       mount(root) { $("#saveArt", root).addEventListener("click", (e) => { const on = S.toggleArticle(slug); e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.textContent = on ? "Sparad i Mitt rum" : "Spara artikeln"; }); },
@@ -1111,7 +1113,8 @@
     const cls = kind === "pdp" ? "pprice" : "price";
     if (!p.was || p.was <= p.price) return `<span class="${cls}">${kr(p.price)}</span>`;
     const low = p.low30 || p.was;
-    return `<span class="${cls} sale">${kr(p.price)}</span><span class="low30">Tidigare lägsta pris (30 dagar): ${kr(low)}</span>`;
+    const two = `<span class="${cls} sale">${kr(p.price)}</span><span class="low30">Tidigare lägsta pris (30 dagar): ${kr(low)}</span>`;
+    return kind === "pdp" ? two : `<span class="pblock">${two}</span>`; /* one block in the card's row (audit 3 dec): the name keeps its width */
   };
   // two things that close the gap to free shipping, picked from the rooms already in the cart
   RQ.fillGapHtml = (lines, net) => {
@@ -1218,7 +1221,7 @@
     li.addEventListener("focusout", (e) => { if (b.getAttribute("aria-expanded") === "true" && e.relatedTarget && !li.contains(e.relatedTarget)) closeMega(); });
   });
   /* the menu shows where you are, and every icon in the bar says what it is when the mouse rests on it */
-  const NAV_AT = [[/^(upptack|svep|magasin|artikel-|inspiration|hitta-ratt|onska|rosta|ideer|for-dig|presentguiden|studio-(?:stylist|sok|hemurval|stil)$)/, 0], [/^(butik|kategori-|produkt-|rum$|rum-|nyheter|favoriter|erbjudanden|kollektion-|presentkort)/, 1], [/^(looks$|look-|kollektioner)/, 2]];
+  const NAV_AT = [[/^(upptack|svep|magasin|artikel-|inspiration|hitta-ratt|onska|rosta|ideer|for-dig|presentguiden|studio-(?:stylist|sok|hemurval|stil)$)/, 0], [/^(butik|kategori-|produkt-|rum$|rum-|nyheter|favoriter|erbjudanden|kollektion-|presentkort)/, 1], [/^(looks$|look-|kollektioner)/, 2], [/^(studio$|mitt-rum)/, 3]];
   const navMark = () => {
     const r = location.hash.slice(1) || location.pathname.replace(/\/$/, "").split("/").pop() || "", hit = NAV_AT.find(([re]) => re.test(r));
     $$(".menu > li > a, .menu > li > button").forEach((el, i) => { const on = !!hit && hit[1] === i; el.classList.toggle("active", on); if (el.tagName === "A") { if (on) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); } });
