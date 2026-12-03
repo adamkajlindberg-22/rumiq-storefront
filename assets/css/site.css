@@ -3803,7 +3803,6 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .pg-sw button{width:2.5rem;height:2.5rem;padding:.45rem}
 @media (max-width:900px){.sheet.rmpick .pg-sw button{width:2.5rem;height:2.5rem;padding:.5rem}}
 .hr-room{justify-content:center;margin-top:1.6rem}
-.ss-got .chip{background:var(--sunk);border-color:transparent}
 .ssy-starts .chip,.sty-chips .chip{min-height:2.75rem}
 .sheet-x{transition:none}
 .pl-left{position:relative}
