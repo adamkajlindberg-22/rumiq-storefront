@@ -22,7 +22,19 @@ export async function getUser(req: Request) {
   if (!auth.startsWith("Bearer ")) return null;
   const c = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
   const { data, error } = await c.auth.getUser();
-  return error ? null : data.user;
+  if (error || !data.user) return null;
+  /* signed in on the site with Firebase (firebase-login): the account's own e-mail is an internal address; receipts go
+     to the customer's real one, kept by the server in app_metadata */
+  const u = data.user;
+  return u.email && u.email.endsWith("@" + BRIDGE_DOMAIN) ? { ...u, email: (u.app_metadata?.real_email as string) || undefined } : u;
+}
+
+/* one sign-in (founder 3 dec): a customer who signs in with Firebase gets an account on this server with an internal
+   address made from the Firebase user id. Never shown to anyone, never e-mailed. */
+export const BRIDGE_DOMAIN = "konto.rumiq.invalid";
+export async function bridgeEmail(uid: string) {
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("rumiq-firebase:" + uid)));
+  return "fb-" + [...h].slice(0, 20).map((x) => x.toString(16).padStart(2, "0")).join("") + "@" + BRIDGE_DOMAIN;
 }
 
 /** Postgres raises plain codes (no_credits, daily_cap ...); turn them into HTTP answers. */

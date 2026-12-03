@@ -123,7 +123,7 @@ Grundarens beslut, "viktigt!":
 - `granskningar/`:
   - de senaste granskningarna: Placera och skapa, Svep 2 och riktiga enheter 4
   - fullständiga skärmbilder finns inte kvar; granska på nytt vid behov
-- `studio-server.md`: serverförslagen (ingenting är deployat).
+- `studio-server.md`: serverförslagen (ingenting nytt är deployat). Grundaren 3 dec: en inloggning (avsnitt 15) och AI-funktionen version 3 med punkter (12.6). Koden ligger i `supabase/functions/`; den väntar på att Supabase-projektet väcks (det var pausat 3 dec).
 - `testbilder/`: godkända före/efter-bilder och den testade AI-prompten.
 
 ## 7. Förslag på nästa instruktion i Claude Code

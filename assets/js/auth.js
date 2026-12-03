@@ -16,6 +16,9 @@
   const CFG = (window.RQ_CONFIG && window.RQ_CONFIG.auth) || { provider: "demo", social: ["google", "apple"] };
   const NAMES = { google: "Google", apple: "Apple", azure: "Microsoft", facebook: "Facebook" };
   let sb = null, pendingCode = null, fb = null;
+  /* one sign-in (founder 3 dec): a customer signed in with Firebase also has a session on the AI server, made invisibly by
+     the function firebase-login. Kept apart from everything else (its own storage key), signed out with the customer. */
+  let sbAi = null, sbAiWait = null;
   const FB = CFG.firebase || {}, FB_VER = "10.14.1";
   const FB_ON = !!(FB.apiKey && FB.authDomain && FB.projectId); /* the web config from the Firebase console: public values, no secret */
 
@@ -107,7 +110,30 @@
   /* a Firebase user signed in (or out): the shop's customer follows, and Mitt rum comes from the account */
   async function fbUser(u) {
     if (u) { if (userId === u.uid && S.customer()) return; userId = u.uid; S.signIn(u.email || "", u.displayName || "", provOf(u)); await fbPull(u.uid); }
-    else { userId = null; if (S.customer() && S.customer().provider !== "demo-local") S.signOut(); }
+    else { userId = null; if (S.customer() && S.customer().provider !== "demo-local") S.signOut(); aiOut(); }
+  }
+  const aiOut = () => { if (sbAi) sbAi.auth.signOut({ scope: "local" }).catch(() => {}); try { localStorage.removeItem("rumiq-ai-session"); } catch (e) {} };
+  /* the AI server's client for the signed-in customer, or null when no one is signed in.
+     Supabase sign-in: the same client. Firebase sign-in: the Firebase login is turned into a session there once, then kept
+     and refreshed by itself; a different customer on the same device gets a new one. */
+  async function aiServer() {
+    if (A.mode === "supabase") return sb;
+    const u = A.mode === "firebase" && fb && fb.au.currentUser;
+    if (!u || !CFG.supabaseUrl) return null;
+    if (!sbAi) { const lib = await withTimeout(loadSupabase(), 8000); sbAi = lib.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, storageKey: "rumiq-ai-session", autoRefreshToken: true, detectSessionInUrl: false } }); }
+    const { data } = await sbAi.auth.getSession(), s = data && data.session;
+    if (s && s.user && s.user.app_metadata && s.user.app_metadata.firebase_uid === u.uid) return sbAi;
+    if (sbAiWait) return sbAiWait;
+    sbAiWait = (async () => {
+      let r;
+      try { r = await withTimeout(fetch(CFG.supabaseUrl.replace(/\/$/, "") + "/functions/v1/firebase-login", { method: "POST", headers: { apikey: CFG.supabaseAnonKey, "Content-Type": "application/json" }, body: JSON.stringify({ id_token: await u.getIdToken() }) }), 15000); }
+      catch (e) { throw new Error("network"); }
+      if (!r.ok) throw new Error(r.status === 401 ? "not_signed_in" : "server_error");
+      const t = await r.json(), { error } = await sbAi.auth.setSession({ access_token: t.access_token, refresh_token: t.refresh_token });
+      if (error) throw new Error("server_error");
+      return sbAi;
+    })();
+    try { return await sbAiWait; } finally { sbAiWait = null; }
   }
 
   const A = (RQ.auth = {
@@ -121,6 +147,7 @@
     redirect: () => CFG.redirect || new URL("konto/", document.baseURI).href,
     ready: null,
     client: () => (A.mode === "supabase" ? sb : null),
+    server: () => aiServer(),
     async token() { if (A.mode === "firebase" && fb && fb.au.currentUser) return fb.au.currentUser.getIdToken(); if (A.mode !== "supabase" || !sb) return null; const { data } = await sb.auth.getSession(); return (data.session && data.session.access_token) || null; },
 
     // anything that needs the real account state (AI pictures, checkout) calls start() and waits
@@ -194,6 +221,7 @@
     async resetPassword(email) { await need(); if (A.mode !== "firebase") return; try { await fb.auth.sendPasswordResetEmail(fb.au, email); } catch (e) { throw fbErr(e); } },
     async deleteAccount() {
       if (A.mode === "supabase" && sb) { const { error } = await sb.rpc("delete_my_account"); if (error) throw error; await sb.auth.signOut(); }
+      if (A.mode === "firebase" && fb && fb.au.currentUser && ((window.RQ_CONFIG || {}).studio || {}).aiLive) { const c = await aiServer(); if (c) { const { error } = await c.rpc("delete_my_account"); if (error) throw error; aiOut(); } } /* the AI pictures and credits on the AI server go first, as with a Supabase account */
       if (A.mode === "firebase" && fb && fb.au.currentUser) { try { const r = fbRef(fb.au.currentUser.uid); if (r) await fb.dbm.remove(r); await fb.auth.deleteUser(fb.au.currentUser); } catch (e) { throw fbErr(e); } userId = null; }
     },
 
@@ -233,7 +261,7 @@
       S.signIn(email, pendingCode.name, "email"); if (pendingCode.marketing) S.setProfile({ marketing: true }); pendingCode = null; return { ok: true };
     },
 
-    async signOut() { if (A.mode === "supabase" && sb) { await pushProfile(true); await sb.auth.signOut(); } if (A.mode === "firebase" && fb) { await pushProfile(true); await fb.auth.signOut(fb.au); } userId = null; S.signOut(); },
+    async signOut() { if (A.mode === "supabase" && sb) { await pushProfile(true); await sb.auth.signOut(); } if (A.mode === "firebase" && fb) { await pushProfile(true); aiOut(); await fb.auth.signOut(fb.au); } userId = null; S.signOut(); },
   });
 
   /* Official-style sign-in buttons (brand marks per each provider's button guidelines). */

@@ -752,8 +752,8 @@ Placera och skapa med fem saker, Köp allt i bilden, Byt produkt och färg i res
 > version 2. Not in it: aspect ratio (3.1), the quality check and retry (3.2–3.3, 12.4) and keeping the before picture
 > (3.4, needs the privacy text). The running version 2 is saved in `supabase/functions/_backup/generate-v2/`.
 > **Not deployed yet:** the Supabase project was paused (status INACTIVE) on 3 dec, so the deploy was refused.
-> Also note: sign-in is Firebase (`auth.provider: "firebase"`), and `generate` checks a Supabase login, so customers
-> cannot reach it until the function accepts Firebase logins or sign-in moves to Supabase.
+> Sign-in is Firebase; see "One sign-in" below for how the AI server accepts it.
+
 
 > **Changed 3 dec (founder):** the customer no longer chooses pose, direction or surface. The view shows only numbered
 > points. `pose` and `face` are always `null` and each pin carries `fit: "auto"` and `surfaceSure` (true in a sample room
@@ -861,3 +861,31 @@ Resultatsidan i Svep visar därför bara den egna rösten ("Du röstade på …"
 Innan lansering måste samma regel finnas i Shopify som en automatisk rabatt, annars betalar kunden fullt pris i kassan.
 Förslag: en Shopify Function (Discount) som läser ett line-item-attribut `_bundle=<id>` som sajten sätter på varorna i paketet,
 och ger `RQ_CONFIG.svepBundle.rate` på de raderna när minst `svepBundle.min` av dem finns i varukorgen.
+
+## 15. One sign-in (founder 3 dec: "kunderna ska endast behöva logga in hos oss, på sin profil, för att börja redigera")
+
+The customer signs in once, on the site, with Firebase (Google, Apple or e-mail). The AI server (Supabase: credits,
+AI pictures, Studio Plus) is reached with that same sign-in, invisibly:
+
+1. The site sends the Firebase ID token to the new function `firebase-login` (`supabase/functions/firebase-login/`,
+   deploy with **verify_jwt false**: it checks the Firebase token itself against Google's public keys, issuer and
+   audience `rumiq-42876`).
+2. The function finds or creates the customer's account on the AI server, keyed on the Firebase user id (an internal
+   address `fb-<hash>@konto.rumiq.invalid`, never e-mailed; the real e-mail is kept in `app_metadata.real_email`, which
+   only the server can write). It makes a session there (admin `generateLink` + `verifyOtp`; nothing is sent) and hands
+   it back.
+3. The site keeps that session apart (`localStorage` key `rumiq-ai-session`), refreshes it by itself, and ends it when
+   the customer signs out. A different customer on the same device gets their own.
+4. Everything else is unchanged: `generate`, `stripe-checkout`, `stripe-portal`, `ai-withdraw` and the RPCs
+   (`ai_status`, `ai_give_consent`, `ai_quality_refund`, `delete_my_account`) see a normal signed-in user, so the
+   database needs **no change**. `shared.ts` gives those functions the real e-mail (Stripe receipts).
+5. Radera konto: with the AI on, `delete_my_account` runs on the AI server first, then the Firebase account goes.
+
+Code on the site: `RQ.auth.server()` in `assets/js/auth.js`, used by `assets/js/ai.js`. Test: `test/v15_14_eninloggning.py`.
+
+**To switch on (in this order, once the Supabase project is awake):**
+1. Deploy `firebase-login` (verify_jwt false) and `generate` v3, each with the new `shared.ts`.
+2. Redeploy `stripe-checkout`, `stripe-portal` and `ai-withdraw` unchanged but with the new `shared.ts` (real e-mail).
+3. Check once: sign in on the site, call `firebase-login`, see the account appear under Authentication > Users. The session is
+   made with an e-mail link that is never sent, so Authentication > Providers > Email must stay on (it is by default).
+4. Then `aiLive: true` in `assets/js/config.js` (founder's decision; from then on each picture costs fal money).

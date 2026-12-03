@@ -42,17 +42,17 @@
   // the account server (sign-in, saved data) and the AI server are two things: the AI picture is live only when the founder
   // has switched it on (RQ_CONFIG.studio.aiLive, once the generate function has its keys). Until then everyone gets the
   // honest preview demo and nothing is sent (device3 X1).
-  const backend = () => !!(RQ.auth && RQ.auth.mode === "supabase" && RQ.auth.client && RQ.auth.client());
+  const backend = () => !!(RQ.auth && ((RQ.auth.mode === "supabase" && RQ.auth.client && RQ.auth.client()) || (RQ.auth.mode === "firebase" && RQ.auth.server && CFG.supabaseUrl)));
   const aiOn = () => !!((window.RQ_CONFIG && window.RQ_CONFIG.studio) || {}).aiLive;
   const live = () => backend() && aiOn();
   /* Preview = the copy inside claude.ai or on your own machine, where other sites are blocked on purpose.
      On the real site a server that does not answer is said to be exactly that. */
-  const preview = () => { const c = (window.RQ_CONFIG && window.RQ_CONFIG.auth) || {}; if (c.preview != null) return !!c.preview; return c.provider !== "supabase" || location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$|claude\.ai$|claudeusercontent\.com$/.test(location.hostname); };
+  const preview = () => { const c = (window.RQ_CONFIG && window.RQ_CONFIG.auth) || {}; if (c.preview != null) return !!c.preview; return (c.provider !== "supabase" && c.provider !== "firebase") || location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$|claude\.ai$|claudeusercontent\.com$/.test(location.hostname); };
   /* onStage: the server may answer as a stream of lines (application/x-ndjson), each {stage} a step it has reached
      ("retry" = the first picture failed the quality check and it is making one more, without charging twice) and the
      last line the answer. A server that answers with plain JSON works the same, only without the steps. */
   const fn = async (name, body, onStage) => {
-    const token = RQ.auth.token ? await RQ.auth.token() : null;
+    const c0 = RQ.auth.server ? await RQ.auth.server() : null, token = c0 ? ((await c0.auth.getSession()).data.session || {}).access_token : null; /* one sign-in: the AI server's session for whoever is signed in on the site */
     if (!token) { const e = new Error("not_signed_in"); throw e; }
     const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 150000); if (name === "generate") gen = ctrl;
     const fail = () => new Error(ctrl.stopped ? "cancelled" : "network");
@@ -74,7 +74,7 @@
       return data;
     } finally { clearTimeout(t); if (gen === ctrl) gen = null; }
   };
-  const rpc = async (name, args) => { const { data, error } = await RQ.auth.client().rpc(name, args || {}); if (error) throw new Error((error.message || "").trim() || "server_error"); return data; };
+  const rpc = async (name, args) => { const c = RQ.auth.server ? await RQ.auth.server() : null; if (!c) throw new Error("not_signed_in"); const { data, error } = await c.rpc(name, args || {}); if (error) throw new Error((error.message || "").trim() || "server_error"); return data; };
 
   const demoStatus = () => ({ signed_in: !!S.customer(), consent: !!ls.get("rumiq-ai-consent", null), plan: "free", plan_name: "Gratis", free_play: false, balance: FREE_IMAGES, daily_used: 0, daily_cap: LIM.dailyFree, quality_left: 3, demo: true });
   let cache = null, gen = null;

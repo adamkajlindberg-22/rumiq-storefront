@@ -15,7 +15,7 @@
   const SYNC = ["rumiq-home", "rumiq-wish", "rumiq-looks", "rumiq-boards", "rumiq-chat-saved", "rumiq-style", "rumiq-room-active", "rumiq-taste", "rumiq-style-log", "rumiq-groups"];
   const vault = (RQ.vault = {
     keys: SYNC,
-    account: () => !!conf().serverSync && !!(RQ.ai && (RQ.ai.account || RQ.ai.live)()) && !!S.customer(),
+    account: () => !!conf().serverSync && !!(RQ.ai && (RQ.ai.account || RQ.ai.live)()) && !!S.customer() && !!(RQ.auth && RQ.auth.client && RQ.auth.client()), /* Supabase sign-in only: with Firebase, Mitt rum already follows the account through Firebase */
     where: () => (vault.account() ? "account" : "local"),
     get: (k, d) => S.store.get(k, d),
     set(k, v) { const ok = S.store.set(k, v); if (ok) vault.queue(k); return ok; },
