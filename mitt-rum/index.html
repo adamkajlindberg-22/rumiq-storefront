@@ -31,7 +31,7 @@ var d=new Date(),h=d.getHours()+d.getMinutes()/60,S=[[8.7,15],[7.6,16.3],[6.3,17
 var eve=h<S[0]||h>=Math.max(S[1],17),t=m==="dag"?"dag":m==="kvall"?"kvall":(eve?"kvall":"dag"),r=document.documentElement;
 r.setAttribute("data-light",t);r.setAttribute("data-light-mode",m);
 var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kvall"?"#191A18":"#EDEDEA";})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=40d10836">
+<link rel="stylesheet" href="assets/css/site.min.css?v=4215e52d">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -90,7 +90,7 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
   <h4>Upptäck</h4><a href="upptack/">Allt att upptäcka</a><a href="studio/">Studio</a><a href="looks/">Looks</a><a href="for-dig/">För dig</a><a href="svep/">Svep</a><a href="hitta-ratt/">Hitta rätt</a><a href="onska/">Önska</a><a href="magasin/">Magasin</a>
   <h4>Ditt hem</h4><a href="mitt-rum/">Mitt rum</a><a href="mitt-hem/">Min profil</a><a href="varukorg/" data-open-cart>Varukorg<span class="badge" data-count="cart"></span></a><a href="studio-plus/">Studio Plus</a>
   <h4>Konto och hjälp</h4>
-  <div class="mnav-grid"><a href="konto/">Logga in</a><a href="skapa-konto/">Skapa konto</a><a href="spara-order/">Spåra min beställning</a><a href="frakt/">Frakt & leverans</a><a href="returer/">Returer</a><a href="faq/">Vanliga frågor</a><a href="kontakt/">Kontakt</a></div>
+  <div class="mnav-grid"><a href="konto/" data-acct="in">Logga in</a><a href="skapa-konto/" data-acct="up">Skapa konto</a><a href="spara-order/">Spåra min beställning</a><a href="frakt/">Frakt & leverans</a><a href="returer/">Returer</a><a href="faq/">Vanliga frågor</a><a href="kontakt/">Kontakt</a></div>
 </nav>
 
 
@@ -105,16 +105,17 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
         <h2 class="h3 rm-q">Hur vill du börja?</h2>
         <p class="lead">Se sakerna i ditt eget rum, i rätt storlek, innan du köper.</p>
         <div class="rm-starts">
-          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">1</span><div><h3 class="h3" data-n="1">Börja med ditt rum</h3><p class="small">Ta en bild med telefonen, eller välj ett av sju exempelrum. Exempelrummen är fria, utan konto.</p><div class="ctrl-row rm-empty-acts"><button class="btn" type="button" data-room-sample-now="#mitt-rum">Prova med ett exempelrum</button><button class="btn ghost" type="button" data-room-setup="">Lägg in ditt rum</button></div></div></div>
-          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">2</span><div><h3 class="h3" data-n="2">Börja med sakerna</h3><p class="small">Välj upp till fem saker först, i den färg du vill ha. Sedan väljer du rummet.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-prepick="">Välj saker</button></div></div></div>
-          <div class="rm-start"><span class="rm-start-n" aria-hidden="true">3</span><div><h3 class="h3" data-n="3">Låt oss föreslå</h3><p class="small">Välj ett rum, så föreslår vi saker ur sortimentet som passar dess färger. Allt i förslaget går att köpa.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-suggestgo="">Föreslå åt mig</button></div></div></div>
+          <div class="rm-start"><div><h3 class="h3">Börja med ditt rum</h3><p class="small">Ta en bild med telefonen, eller välj ett av sju exempelrum. Exempelrummen är fria, utan konto.</p><div class="ctrl-row rm-empty-acts"><button class="btn" type="button" data-room-sample-now="#mitt-rum">Prova med ett exempelrum</button><button class="btn ghost" type="button" data-room-setup="">Lägg in ditt rum</button></div></div></div>
+          <div class="rm-start"><div><h3 class="h3">Börja med sakerna</h3><p class="small">Välj upp till fem saker först, i den färg du vill ha. Sedan väljer du rummet.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-prepick="">Välj saker</button></div></div></div>
+          <div class="rm-start"><div><h3 class="h3">Låt oss föreslå</h3><p class="small">Välj ett rum, så föreslår vi saker ur sortimentet som passar dess färger. Allt i förslaget går att köpa.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-suggestgo="">Föreslå åt mig</button></div></div></div>
         </div>
-        <ol class="rm-steps"><li><b>Välj rum</b><span>Ditt eget foto eller ett exempelrum.</span></li><li><b>Välj saker och peka ut</b><span>Upp till fem saker, och var de ska stå.</span></li><li><b>Skapa bilden</b><span>Se rummet med sakerna på plats och handla allt med en knapp.</span></li></ol>
-        <p class="small" style="margin-top:1.2rem">Bilden sparas bara i din webbläsare. Den skickas till oss först om du själv väljer att skapa en AI-bild.</p>
       </div><figure class="rh-fig bav" style="--ba:31%"><div class="rh-stage rh-photo" style="aspect-ratio:1344 / 752"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-fore-900.webp" srcset="assets/img/rum/sovrum-fore-600.webp 600w, assets/img/rum/sovrum-fore-900.webp 900w, assets/img/rum/sovrum-fore-1344.webp 1344w, assets/img/rum/sovrum-fore-2016.webp 2016w, assets/img/rum/sovrum-fore-2688.webp 2688w" sizes="(max-width: 900px) 100vw, 60vw" alt="Ett ljust sovrum innan, med tomt nattduksbord och bar säng" loading="lazy" decoding="async" width="1344" height="752"><div class="ba-after"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-efter-900.webp" srcset="assets/img/rum/sovrum-efter-600.webp 600w, assets/img/rum/sovrum-efter-900.webp 900w, assets/img/rum/sovrum-efter-1344.webp 1344w, assets/img/rum/sovrum-efter-2016.webp 2016w, assets/img/rum/sovrum-efter-2688.webp 2688w" sizes="(max-width: 900px) 100vw, 60vw" alt="Samma sovrum med Lysa keramiklampa, Pläd ullblandning havre och Flätad förvaringskorg" loading="lazy" decoding="async" width="1344" height="752"><span class="rh-tag l" style="left:86%;top:47%"><i></i><span><b>Lysa keramiklampa</b> 1&nbsp;290 kr</span></span><span class="rh-tag" style="left:44%;top:57%"><i></i><span><b>Pläd ullblandning havre</b> 799 kr</span></span><span class="rh-tag l" style="left:75%;top:74%"><i></i><span><b>Flätad förvaringskorg</b> 379 kr</span></span></div><i class="bav-pin" aria-hidden="true" style="left:86%;top:41%;--k:0"></i><i class="bav-pin" aria-hidden="true" style="left:44%;top:51%;--k:1"></i><i class="bav-pin" aria-hidden="true" style="left:75%;top:68%;--k:2"></i>
       <span class="ba-tag ba-before" aria-hidden="true">Före</span><span class="ba-tag ba-now" aria-hidden="true">Med RumIQ</span><span class="ba-line" aria-hidden="true"><i></i></span>
       <input class="ba-range" type="range" min="0" max="100" value="31" aria-label="Jämför rummet före och efter. Dra åt vänster för att visa fler produkter."></div>
-      <figcaption class="rh-card"><span><b>Hela rummet</b><span>3 produkter · 2&nbsp;468&nbsp;kr</span></span></figcaption></figure></div></section><section class="wrap rm-ways" aria-labelledby="rmWaysT"><h2 class="h3" id="rmWaysT">Inte säker på stilen än?</h2>
+      <figcaption class="rh-card"><span><b>Hela rummet</b><span>3 produkter · 2&nbsp;468&nbsp;kr</span></span></figcaption></figure>
+      <div class="rm-how"><p class="rm-how-h">Så går det till</p>
+        <ol class="rm-steps"><li><b>Välj rum</b><span>Ditt eget foto eller ett exempelrum.</span></li><li><b>Välj saker och peka ut</b><span>Upp till fem saker, och var de ska stå.</span></li><li><b>Skapa bilden</b><span>Se rummet med sakerna på plats och handla allt med en knapp.</span></li></ol>
+        <p class="small">Bilden sparas bara i din webbläsare. Den skickas till oss först om du själv väljer att skapa en AI-bild.</p></div></div></section><section class="wrap rm-ways" aria-labelledby="rmWaysT"><h2 class="h3" id="rmWaysT">Inte säker på stilen än?</h2>
       <div class="rm-ways-g">
         <a class="rm-way" href="svep/"><span class="rm-way-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="11" height="15" rx="2"></rect><path d="M19 7.5v10a2.5 2.5 0 0 1-2.5 2.5H9"></path></svg></span><span><b>Svep fram din stil</b><small>Svep tio kort. Du får din stil, dina färger och ett färdigt rumsförslag att se i ditt rum.</small><em>En minut</em></span></a>
         <a class="rm-way" href="svep-ihop/"><span class="rm-way-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"></circle><circle cx="16.5" cy="9.5" r="2.5"></circle><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8M14.5 14.6c.6-.2 1.3-.3 2-.3 2.3 0 4 1.5 4.5 4.2"></path></svg></span><span><b>Svep tillsammans</b><small>Inreder ni ihop? Skicka samma kort till 1–5 personer och se vad ni alla gillar.</small><em>Utan konto</em></span></a>
@@ -163,8 +164,8 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=4296d250"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=288ec003"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=e9086e43"; window.RQ_HEADS_SRC = "assets/heads.json?v=b9d6f209";</script>
-<script src="assets/js/i18n.min.js?v=be6dd884"></script>
-<script src="assets/js/site.min.js?v=2e1ff190"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=187e3270"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=0105ee39"; window.RQ_HEADS_SRC = "assets/heads.json?v=b9d6f209";</script>
+<script src="assets/js/i18n.min.js?v=c925c815"></script>
+<script src="assets/js/site.min.js?v=4286d872"></script>
 </body>
 </html>

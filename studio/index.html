@@ -31,7 +31,7 @@ var d=new Date(),h=d.getHours()+d.getMinutes()/60,S=[[8.7,15],[7.6,16.3],[6.3,17
 var eve=h<S[0]||h>=Math.max(S[1],17),t=m==="dag"?"dag":m==="kvall"?"kvall":(eve?"kvall":"dag"),r=document.documentElement;
 r.setAttribute("data-light",t);r.setAttribute("data-light-mode",m);
 var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kvall"?"#191A18":"#EDEDEA";})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=40d10836">
+<link rel="stylesheet" href="assets/css/site.min.css?v=4215e52d">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -90,18 +90,18 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
   <h4>Upptäck</h4><a href="upptack/">Allt att upptäcka</a><a href="studio/">Studio</a><a href="looks/">Looks</a><a href="for-dig/">För dig</a><a href="svep/">Svep</a><a href="hitta-ratt/">Hitta rätt</a><a href="onska/">Önska</a><a href="magasin/">Magasin</a>
   <h4>Ditt hem</h4><a href="mitt-rum/">Mitt rum</a><a href="mitt-hem/">Min profil</a><a href="varukorg/" data-open-cart>Varukorg<span class="badge" data-count="cart"></span></a><a href="studio-plus/">Studio Plus</a>
   <h4>Konto och hjälp</h4>
-  <div class="mnav-grid"><a href="konto/">Logga in</a><a href="skapa-konto/">Skapa konto</a><a href="spara-order/">Spåra min beställning</a><a href="frakt/">Frakt & leverans</a><a href="returer/">Returer</a><a href="faq/">Vanliga frågor</a><a href="kontakt/">Kontakt</a></div>
+  <div class="mnav-grid"><a href="konto/" data-acct="in">Logga in</a><a href="skapa-konto/" data-acct="up">Skapa konto</a><a href="spara-order/">Spåra min beställning</a><a href="frakt/">Frakt & leverans</a><a href="returer/">Returer</a><a href="faq/">Vanliga frågor</a><a href="kontakt/">Kontakt</a></div>
 </nav>
 
 
 
 <noscript><p class="noscript">Butiken behöver JavaScript för varukorg, sök och Mitt rum. Slå på det i webbläsaren, så fungerar allt.</p></noscript>
-<main id="view" class="view first" tabindex="-1"><header class="page-head wrap"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><span aria-current="page">Studio</span></li></ol></nav><h1 class="h1">Studio</h1><p class="lead">Verktygen som hjälper dig att välja, se det hemma och bestämma tillsammans. Gratis och utan konto.</p></header>
+<main id="view" class="view first" tabindex="-1"><header class="page-head wrap"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><span aria-current="page">Studio</span></li></ol></nav><h1 class="h1">Studio</h1><p class="lead">Verktygen som hjälper dig att välja, se det hemma och bestämma tillsammans. Gratis, och det mesta fungerar utan konto.</p></header>
         <section class="wrap st"><h2 class="h3 st-h">Var ska jag börja?</h2>
           <div class="st-steps">
-            <a class="st-step" href="svep/"><span class="st-n" aria-hidden="true">1</span><span class="st-q">Vet du inte riktigt vad du gillar?</span><b><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg><span>Svep</span></b><span class="st-a">Svep tio kort så ser du din stil, dina färger och vad som passar.</span></a>
-            <a class="st-step" href="hitta-ratt/"><span class="st-n" aria-hidden="true">2</span><span class="st-q">Vet du vad du behöver?</span><b><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2"></path></svg><span>Hitta rätt</span></b><span class="st-a">Säg vilket rum, vad det ska vara och budget, så får du förslag.</span></a>
-            <a class="st-step" href="mitt-rum/"><span class="st-n" aria-hidden="true">3</span><span class="st-q">Har du hittat något?</span><b><svg viewBox="0 0 24 24"><path d="M3.5 20V10l8.5-6 8.5 6v10"></path><path d="M9 20v-5.5h6V20"></path></svg><span>Mitt rum</span></b><span class="st-a">Ställ det i ett exempelrum eller i ett foto av ditt eget rum och se storleken.</span></a>
+            <a class="st-step" href="svep/"><span class="st-pic"><img src="assets/img/d/dagsljus-linnegardin-2-pack-600.webp" srcset="assets/img/d/dagsljus-linnegardin-2-pack-600.webp 600w, assets/img/d/dagsljus-linnegardin-2-pack-1200.webp 1200w" sizes="(max-width:900px) 92vw, 30vw" alt="" width="600" height="450" loading="lazy" decoding="async"></span><span class="st-n" aria-hidden="true">1</span><span class="st-q">Vet du inte riktigt vad du gillar?</span><b><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg><span>Svep</span></b><span class="st-a">Svep tio kort så ser du din stil, dina färger och vad som passar.</span><span class="st-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+            <a class="st-step" href="hitta-ratt/"><span class="st-pic"><img src="assets/img/rum/kok-600.webp" srcset="assets/img/rum/kok-600.webp 600w, assets/img/rum/kok-900.webp 900w" sizes="(max-width:900px) 92vw, 30vw" alt="" width="600" height="450" loading="lazy" decoding="async"></span><span class="st-n" aria-hidden="true">2</span><span class="st-q">Vet du vad du behöver?</span><b><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2"></path></svg><span>Hitta rätt</span></b><span class="st-a">Säg vilket rum, vad det ska vara och budget, så får du förslag.</span><span class="st-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+            <a class="st-step" href="mitt-rum/"><span class="st-pic"><img src="assets/img/rum/sovrum-efter-600.webp" srcset="assets/img/rum/sovrum-efter-600.webp 600w, assets/img/rum/sovrum-efter-900.webp 900w" sizes="(max-width:900px) 92vw, 30vw" alt="" width="600" height="450" loading="lazy" decoding="async"></span><span class="st-n" aria-hidden="true">3</span><span class="st-q">Har du hittat något?</span><b><svg viewBox="0 0 24 24"><path d="M3.5 20V10l8.5-6 8.5 6v10"></path><path d="M9 20v-5.5h6V20"></path></svg><span>Mitt rum</span></b><span class="st-a">Ställ det i ett exempelrum eller i ett foto av ditt eget rum och se storleken.</span><span class="st-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
           </div>
           <h2 class="h3 st-h">Mer i Studio</h2>
           <div class="st-mores">
@@ -152,8 +152,8 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=4296d250"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=288ec003"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=e9086e43"; window.RQ_HEADS_SRC = "assets/heads.json?v=b9d6f209";</script>
-<script src="assets/js/i18n.min.js?v=be6dd884"></script>
-<script src="assets/js/site.min.js?v=2e1ff190"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=187e3270"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=0105ee39"; window.RQ_HEADS_SRC = "assets/heads.json?v=b9d6f209";</script>
+<script src="assets/js/i18n.min.js?v=c925c815"></script>
+<script src="assets/js/site.min.js?v=4286d872"></script>
 </body>
 </html>

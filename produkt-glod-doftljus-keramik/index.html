@@ -34,7 +34,7 @@ var d=new Date(),h=d.getHours()+d.getMinutes()/60,S=[[8.7,15],[7.6,16.3],[6.3,17
 var eve=h<S[0]||h>=Math.max(S[1],17),t=m==="dag"?"dag":m==="kvall"?"kvall":(eve?"kvall":"dag"),r=document.documentElement;
 r.setAttribute("data-light",t);r.setAttribute("data-light-mode",m);
 var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kvall"?"#191A18":"#EDEDEA";})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=40d10836">
+<link rel="stylesheet" href="assets/css/site.min.css?v=4215e52d">
 </head>
 <body class="on-product">
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -93,7 +93,7 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
   <h4>Upptäck</h4><a href="upptack/">Allt att upptäcka</a><a href="studio/">Studio</a><a href="looks/">Looks</a><a href="for-dig/">För dig</a><a href="svep/">Svep</a><a href="hitta-ratt/">Hitta rätt</a><a href="onska/">Önska</a><a href="magasin/">Magasin</a>
   <h4>Ditt hem</h4><a href="mitt-rum/">Mitt rum</a><a href="mitt-hem/">Min profil</a><a href="varukorg/" data-open-cart>Varukorg<span class="badge" data-count="cart"></span></a><a href="studio-plus/">Studio Plus</a>
   <h4>Konto och hjälp</h4>
-  <div class="mnav-grid"><a href="konto/">Logga in</a><a href="skapa-konto/">Skapa konto</a><a href="spara-order/">Spåra min beställning</a><a href="frakt/">Frakt & leverans</a><a href="returer/">Returer</a><a href="faq/">Vanliga frågor</a><a href="kontakt/">Kontakt</a></div>
+  <div class="mnav-grid"><a href="konto/" data-acct="in">Logga in</a><a href="skapa-konto/" data-acct="up">Skapa konto</a><a href="spara-order/">Spåra min beställning</a><a href="frakt/">Frakt & leverans</a><a href="returer/">Returer</a><a href="faq/">Vanliga frågor</a><a href="kontakt/">Kontakt</a></div>
 </nav>
 
 
@@ -127,8 +127,9 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
       <div class="chips" style="margin-top:.8rem"><button type="button" class="chip" data-newlist="Vardagsrum">+ Vardagsrum</button><button type="button" class="chip" data-newlist="Sovrum">+ Sovrum</button><button type="button" class="chip" data-newlist="Badrum">+ Badrum</button></div>
       <form id="newList" style="display:flex;gap:.5rem;margin-top:.8rem"><label class="sr" for="nl">Ny lista</label><input id="nl" placeholder="Ny lista, till exempel Sommarstugan" maxlength="40"><button class="btn sm" type="submit">Skapa</button></form></div>
             <div class="lk" role="group" aria-label="Leveranskoll"><p class="lk-h">Leveranskoll</p>
-        <ol><li class="on"><i></i><b>Beställ</b><span>Idag</span></li><li class="on"><i></i><b>Skickas från</b><span>Lager i EU</span></li><li class="on"><i></i><b>Målet: hos dig</b><span>mån 7 dec. – tors 10 dec.</span></li></ol>
+        <ol><li class="on"><i></i><b>Beställ</b><span>Idag</span></li><li class="on"><i></i><b>Skickas från</b><span>Lager i EU</span></li><li class="on"><i></i><b>Målet: hos dig</b><span>tis 8 dec. – fre 11 dec.</span></li></ol>
         <p class="lk-x">Målet: hemma före jul om du beställer senast onsdag 16 december.</p>
+        <p class="lk-note">Tiderna är vårt mål och bekräftas med leverantören innan vi öppnar.</p>
         <p class="lk-g">Som present: inga priser på följesedeln och en hälsning på ett kort. Du väljer det i kassan.</p>
         <p class="lk-f">30 dagars öppet köp. Returen skickas till en adress i Sverige. Fri frakt till ombud och paketskåp från 799 kr.</p></div>
             
@@ -148,8 +149,8 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
                 <li><span>Passar i</span><span><a href="rum-vardagsrum/">Vardagsrum</a>, <a href="rum-sovrum/">Sovrum</a>, <a href="rum-badrum/">Badrum</a></span></li>
                 <li><span>Stil</span><span>Skandinavisk, Mjuk och ombonad, Klassisk</span></li>
                 <li><span>Tillverkare</span><span class="pending">Anges innan försäljning</span></li>
-                <li><span>Skickas från</span><span class="pending">Anges innan försäljning</span></li>
-                <li><span>Leveranstid</span><span class="pending">Visas när leverantören bekräftat</span></li>
+                <li><span>Skickas från</span><span>Lager i EU <small>(vårt mål)</small></span></li>
+                <li><span>Leveranstid</span><span>2–5 vardagar <small>(vårt mål)</small></span></li>
               </ul></div>
               <div class="ptab" role="tabpanel" id="pt-frakt" aria-labelledby="ptb-frakt" hidden=""><ul class="pfacts">
               <li><svg viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"></path><circle cx="7" cy="17.5" r="1.6"></circle><circle cx="17" cy="17.5" r="1.6"></circle></svg><span>Fri frakt till ombud och paketskåp från 799 kr, annars från 49 kr. <a href="frakt/">Om frakt</a></span></li>
@@ -242,8 +243,8 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=4296d250"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=288ec003"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=e9086e43"; window.RQ_HEADS_SRC = "assets/heads.json?v=b9d6f209";</script>
-<script src="assets/js/i18n.min.js?v=be6dd884"></script>
-<script src="assets/js/site.min.js?v=2e1ff190"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=187e3270"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=0105ee39"; window.RQ_HEADS_SRC = "assets/heads.json?v=b9d6f209";</script>
+<script src="assets/js/i18n.min.js?v=c925c815"></script>
+<script src="assets/js/site.min.js?v=4286d872"></script>
 </body>
 </html>
