@@ -90,14 +90,19 @@ filter stängs med Bakåt, "/" öppnar sök överallt, utskrift, större tryckyt
 annat ändrats, Svep-räknaren följer med, tomt Svep-filter säger det, textsöket (ordning/ullblandning), mattans storlek i
 förhandsvisningen. Engelska texter i `tools/i18n-add/genomgang.json`. Alla 34 testfiler gröna.
 
-Kvar från granskningen (inte gjort):
-- "Justera själv" (redigeraren i Mitt rum) nås inte från någon knapp; `R.setWay("edit")` fungerar men saknar ingång.
-- Eget foto + "Föreslå saker": sakerna hamnar på en rad längst ner (rum utan karta).
-- Bakåt i webbläsaren stänger inte resultatbladet (#aiSheet) eller förstoringen i Mitt rum.
-- Inloggningskravet för eget rum visas först efter att man valt bild.
-- Filter i butiken ligger inte i adressen och minns sig mellan besök.
-- Stylisten och Svep tillsammans kräver konto (Studio-sidan säger nu "det mesta fungerar utan konto").
-- Engelska: nålarnas aria-etiketter och "stil per typ" i Svep-resultatet är på svenska.
+Kvar-listan gjord samma dag (grundaren: "gör kvar att göra listan och publicera sen"):
+- Placera har länken "Justera storlek och läge själv" till redigeraren; Bakåt går tillbaka till Placera.
+- Eget foto: en tavla hänger på väggen från början (ROWK utan wall); övriga saker står kvar i raden på golvet.
+- Bakåt stänger resultatbladet (#aiSheet är ett lager i RQ.layers) och förstoringen på telefon.
+- Bladet "Lägg in ditt rum" säger före bildvalet att egen bild kräver konto.
+- Butikens filter och sortering ligger i adressen (?cat=..&room=..&price=..&tone=..&sort=..). Bakåt och omladdning visar
+  samma lista, en vanlig länk till butiken visar allt. Med #-adresser används sessionslagringen som förut.
+- Engelska: nålarnas etiketter och "stil per typ".
+
+Inte gjort:
+- 3D-visningen: modellerna i `assets/3d` är enkla. Bättre modeller kräver riktiga produkter eller att nya modeller
+  skapas (kostar krediter); grundaren bestämmer.
+- Stylisten och Svep tillsammans kräver konto (medvetet).
 - 404.html har fast `<base href="/rumiq-storefront/">`; ändras när sajten får egen domän.
 - Tryckytor under 44 px finns kvar på några textlänkar (.tlink, .link).
 
