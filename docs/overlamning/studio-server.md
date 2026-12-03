@@ -883,9 +883,16 @@ AI pictures, Studio Plus) is reached with that same sign-in, invisibly:
 
 Code on the site: `RQ.auth.server()` in `assets/js/auth.js`, used by `assets/js/ai.js`. Test: `test/v15_14_eninloggning.py`.
 
+**Status 3 Dec (founder: "Gör det och publicera sen"):** the Supabase project was woken up (it had been paused) and
+- `firebase-login` is deployed (server version 1, verify_jwt false; a GET answers 405 `{"error":"method"}`, so it boots),
+- `generate` v3 is deployed (server version 4, verify_jwt true; the previous one is kept in `supabase/functions/_backup/generate-v2/`),
+- `stripe-checkout` is redeployed with the new `shared.ts` (server version 4; source in `supabase/functions/stripe-checkout/`).
+  `stripe-portal` and `ai-withdraw` use only the account id, not the e-mail, so they were left as they were.
+- The site code is published. `aiLive` is still `false`: nothing is sent to fal until the founder decides.
+
 **To switch on (in this order, once the Supabase project is awake):**
-1. Deploy `firebase-login` (verify_jwt false) and `generate` v3, each with the new `shared.ts`.
-2. Redeploy `stripe-checkout`, `stripe-portal` and `ai-withdraw` unchanged but with the new `shared.ts` (real e-mail).
+1. Deploy `firebase-login` (verify_jwt false) and `generate` v3, each with the new `shared.ts`. (Done 3 Dec.)
+2. Redeploy `stripe-checkout` with the new `shared.ts` (real e-mail for receipts). (Done 3 Dec.)
 3. Check once: sign in on the site, call `firebase-login`, see the account appear under Authentication > Users. The session is
    made with an e-mail link that is never sent, so Authentication > Providers > Email must stay on (it is by default).
 4. Then `aiLive: true` in `assets/js/config.js` (founder's decision; from then on each picture costs fal money).

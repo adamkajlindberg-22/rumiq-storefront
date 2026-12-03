@@ -58,6 +58,7 @@ LIVE = r"""(o) => {
   const A = RQ.auth; RQ_CONFIG.studio.aiLive = true; A.mode = 'supabase'; A.start = async () => {}; A.token = async () => 'tok';
   window.__st = { signed_in: true, consent: true, plan: 'free', plan_name: 'Gratis', free_play: false, balance: 4, daily_used: 0, daily_cap: 5, quality_left: 3, period_end: '2026-12-01T00:00:00Z' };
   A.client = () => ({ rpc: async (name) => name === 'ai_status' ? { data: window.__st } : name === 'ai_quality_refund' ? { data: 2 } : { data: null } });
+  A.server = async () => ({ ...A.client(), auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) } }); /* one sign-in (3 dec): the AI side asks RQ.auth.server() */
   RQ_CONFIG.auth.preview = false;
   const c = document.createElement('canvas'); c.width = 900; c.height = 900; const g = c.getContext('2d');
   g.fillStyle = '#5a7a5c'; g.fillRect(0, 0, 900, 900); g.fillStyle = '#e8d9c4'; g.fillRect(300, 300, 300, 300);
