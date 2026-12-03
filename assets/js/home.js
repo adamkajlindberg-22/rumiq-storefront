@@ -9,7 +9,9 @@
    lines and tablets get the finished room as a still. One <picture> picks the first image for each. */
 (function () {
   const RQ = window.RQ, S = RQ.shop, V = RQ.views, $ = RQ.$, $$ = RQ.$$, esc = RQ.esc;
-  const VIDEO_SRC = "assets/video/film.mp4", VIDEO_SRC_M = "assets/video/film-m.mp4";
+  const VIDEO_SRC = "assets/video/film.mp4", VIDEO_SRC_HD = "assets/video/film-hd.mp4", VIDEO_SRC_M = "assets/video/film-m.mp4";
+  /* a big or dense screen gets the 1440p cut (the clips were remade in 4K, founder 3 dec); the rest the 1080p one */
+  const deskSrc = () => (Math.max(innerWidth, innerHeight * 16 / 9) * (devicePixelRatio || 1) > 1950 ? VIDEO_SRC_HD : VIDEO_SRC);
   /* five steps of 2.6 s; the scroll spends a little at the top, then each step is 70 % motion and 30 % rest, and the last rest is longer */
   const SEG = 2.6, STEPS = 5, TOP = 0.05, END = 0.1, PART = (1 - TOP - END) / STEPS, MOVE = 0.7;
   const filmU = (p) => { if (p <= TOP) return 0; if (p >= 1 - END) return STEPS; const q = (p - TOP) / PART, i = Math.floor(q); return Math.min(STEPS, i + Math.min(1, (q - i) / MOVE)); };
@@ -252,15 +254,15 @@
     };
     const load = async () => {
       if (videoBlobUrl && videoBlobUrl.phone === phone) return attach(videoBlobUrl.url).catch(() => {});
-      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 30000);
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 45000);
       try {
-        const res = await fetch(phone ? VIDEO_SRC_M : VIDEO_SRC, { signal: ctrl.signal }); if (!res.ok) throw new Error("video " + res.status);
+        const res = await fetch(phone ? VIDEO_SRC_M : deskSrc(), { signal: ctrl.signal }); if (!res.ok) throw new Error("video " + res.status);
         const blob = await res.blob();
         clearTimeout(t); videoBlobUrl = { url: URL.createObjectURL(blob), phone };
         if (alive && !isStatic) await attach(videoBlobUrl.url);
       } catch (e) { clearTimeout(t); videoFailed = true; } /* no film: the sharp stills of each rest take its place as you scroll, nothing jumps */
     };
-    /* the film is 4-5 MB: it waits for the first sign of scrolling or for the browser to be idle after load */
+    /* the film is 4-11 MB: it waits for the first sign of scrolling or for the browser to be idle after load */
     const ask = () => { if (asked || isStatic || !alive || videoFailed) return; asked = true; load(); };
 
     // dust and motes, whisper level
