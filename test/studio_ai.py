@@ -149,7 +149,7 @@ with sync_playwright() as p:
         ok(pg.evaluate("document.querySelector('.ai-tag-a').innerText") == "Förhandsvisning" and pg.evaluate("document.querySelector('.ai-tag-b').innerText") == "Före", f"{tag} labelled Demo, the before side Före")
         ok(pg.evaluate("!!document.querySelector('.ai-result img.before') && !!document.querySelector('.ai-result [data-ba] input')"), f"{tag} the before picture (the room photo) is under a slider")
         ok(mid < 100 and pg.evaluate("+document.querySelector('.ai-result [data-ba] input').value") == 30, f"{tag} the made room sweeps in over the photo and settles at 30 %: {mid}")
-        sv = pg.evaluate("document.querySelector('.ai-saved').innerText"); ok("Bilden finns nu" in sv and "i Mitt rum" in sv, f"{tag} the picture is saved by itself, and the sheet says where (in which room, since M8): {sv}")
+        sv = pg.evaluate("document.querySelector('.ai-saved').innerText"); ok("Bilden finns nu" in sv and "i din profil" in sv, f"{tag} the picture is saved by itself, and the sheet says where (in which room, since M8): {sv}")
         pics = pg.evaluate(PICS)
         ok(len(pics) == 1 and pics[0]["items"] == ",".join(h + "::0" for h in FOUR) and pics[0]["after"] and pg.evaluate(ROOMS) == 1, f"{tag} IndexedDB holds the picture, its products and colours, and the before photo once: {pics}")
         ok(pg.evaluate("document.getElementById('aiBuy').getBoundingClientRect().top < document.querySelector('.ai-prods').getBoundingClientRect().top"), f"{tag} Köp allt comes before the list")

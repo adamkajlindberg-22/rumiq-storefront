@@ -149,7 +149,7 @@ with sync_playwright() as p:
         scene = [x["h"] for x in pg.evaluate("RQ.room.scene()")]
         toast = pg.evaluate("document.getElementById('toast').innerText")
         ok(saved >= 6 and 1 <= len(scene) <= 4 and all("sovrum" in DATA[h]["rooms"] for h in scene), f"{tag} Svep to room: only bedroom things, at most four: {saved} saved, {scene}")
-        ok("/mitt-rum" in pg.evaluate("location.pathname + location.hash") and f"{len(scene)} saker står nu i rummet" in toast and "Mitt rum" in toast, f"{tag} Svep to room: an honest toast in Mitt rum: {toast!r}")
+        ok("/mitt-rum" in pg.evaluate("location.pathname + location.hash") and f"{len(scene)} saker står nu i rummet" in toast and "din profil" in toast, f"{tag} Svep to room: an honest toast (what waits is in your profile): {toast!r}")
         ok(not errs, f"{tag} Svep to room: no script errors {errs[:2]}")
         ctx.close()
 
@@ -210,11 +210,11 @@ with sync_playwright() as p:
         tag = "phone" if mobile else "desktop"
         ctx, pg, errs = new(b, mobile)
         go(pg, "mitt-hem", 800)
-        ok(pg.evaluate("document.querySelector('#view h1').textContent.trim()") == "Mitt rum" and pg.title().startswith("Mitt rum"), f"{tag} the saved-items page is called Mitt rum, like the dock: {pg.title()!r}")
+        ok(pg.evaluate("document.querySelector('.page-head .eyebrow').textContent.trim()") == "Min profil" and pg.title().startswith("Min profil"), f"{tag} the saved-items page is the profile (founder 3 dec), the header's Mitt rum button leads there: {pg.title()!r}")
         go(pg, "produkt-lin-kuddfodral", 900)
         pg.evaluate("document.querySelector('[data-wish]').click()"); pg.wait_for_timeout(300)
         t = pg.evaluate("document.getElementById('toast').innerText")
-        ok("Mitt rum" in t and "Sparat" not in t, f"{tag} the save toast names Mitt rum (v15.8): {t!r}")
+        ok("din profil" in t and "Sparat" not in t, f"{tag} the save toast names your profile (founder 3 dec): {t!r}")
         ok("Mitt rum" in pg.evaluate("document.querySelector('.tools .wishlink') ? document.querySelector('.tools .wishlink').getAttribute('aria-label') : ''"), f"{tag} the header heart is called Sparat")
         go(pg, "mitt-hem", 800)
         ok(pg.evaluate("!!document.querySelector('.jump-nav a.on[aria-current]') && !document.querySelector('#view .chips a.chip[href^=\"#mh-\"]')"), f"{tag} Sparat: one jump menu with the current part marked")
