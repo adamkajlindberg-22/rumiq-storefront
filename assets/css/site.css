@@ -3788,7 +3788,6 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 @media (max-width:640px){.card .pblock{justify-items:start;text-align:left;max-width:none}}
 /* audit 3 dec (layout) */
 .rm-q{font-size:clamp(1.5rem,2.2vw,2rem);font-weight:560;letter-spacing:-.02em;margin:0}
-.art-prose{margin-inline:auto}
 @media (min-width:641px) and (max-width:1100px){.dock{max-width:34rem;margin-inline:auto}} /* a tablet: the bottom menu keeps a phone's proportions */
 @media (max-width:420px){
   .h2{font-size:clamp(1.9rem,9vw,2.4rem)} /* one size for section headings on a small phone, a step under the page title */

@@ -528,7 +528,7 @@
     ranked.forEach((x) => { if (mix.length < 3 && x.s >= top * 0.7 && !mix.some((m) => m.p.cat === x.p.cat)) mix.push(x); });
     ranked.forEach((x) => { if (mix.length < 3 && !mix.includes(x)) mix.push(x); });
     if (parts.some((x) => /Börja med ljuset/.test(x)) && !mix.some((m) => (RQ.LAMPS || []).includes(m.p.handle))) { /* the advice says lamps: a lamp first (audit 3 dec) */
-      const lamp = ranked.find((x) => (RQ.LAMPS || []).includes(x.p.handle)) || ((RQ.LAMPS || []).map((h) => RQ.byHandle(h)).filter(Boolean).map((p) => ({ p, s: 0 }))[1]);
+      const lamp = ranked.find((x) => (RQ.LAMPS || []).includes(x.p.handle));
       if (lamp) { mix.unshift(lamp); mix.length = Math.min(mix.length, 3); } }
     const picks = mix.map((x) => x.p);
     // a small home and a child's room: the things that say it best, unless you named something
