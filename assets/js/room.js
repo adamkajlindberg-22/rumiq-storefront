@@ -17,7 +17,7 @@
   // only a picture kept in this browser counts as a room; anything else in the storage is ignored
   if (!room || typeof room !== "object" || typeof room.img !== "string" || !(/^data:image\//.test(room.img) || (room.sample && /^assets\/img\/rum\/[a-z]+-\d+\.webp$/.test(room.img))) || !(+room.w > 0) || !(+room.h > 0)) room = null;
   if (room) { room.w = +room.w; room.h = +room.h; if (!Array.isArray(room.pal)) room.pal = []; room.pal = room.pal.filter((x) => x && /^#[0-9a-f]{6}$/i.test(x.hex)); }
-  const FULL = "Webbläsarens lagring är full. Ta bort ett gammalt projekt i Mitt rum och försök igen.";
+  const FULL = "Webbläsarens lagring är full. Ta bort ett gammalt projekt i din profil och försök igen.";
 
   /* Where things belong. A lamp stands on a table, a throw lies on the sofa, a print hangs on the wall and a
      rug lies on the floor. kind = where it goes, cm = the real width of what the cut-out shows, r = the
@@ -318,7 +318,7 @@
       const next = { img: data, w: W, h: H, pal: a.pal, light: a.light, warm: a.warm, type: meta.type || null, name: meta.name || "", sample: !!meta.sample, map: meta.map || null, at: new Date().toISOString() };
       let ok = ls.set(KEY, next);
       if (!ok && cv) { data = cv.toDataURL("image/jpeg", 0.62); next.img = data; ok = ls.set(KEY, next); }
-      if (!ok) { R.lastError = "Bilden fick inte plats i webbläsarens lagring. Ta bort gamla projekt i Mitt rum och försök igen."; if (!sheet.classList.contains("open")) RQ.toast(R.lastError); return false; }
+      if (!ok) { R.lastError = "Bilden fick inte plats i webbläsarens lagring. Ta bort gamla projekt i din profil och försök igen."; if (!sheet.classList.contains("open")) RQ.toast(R.lastError); return false; }
       room = next; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; // a new photo: the old steps belonged to the old room
       ls.del(LEARN);
       // what stood in the old room is put where it belongs in the new one
@@ -1207,7 +1207,7 @@
                   <button type="button" role="menuitemcheckbox" id="rmNight" aria-checked="false">${ICO.moon}<span>Kvällsljus<small>Se lamporna lysa i rummet</small></span></button>
                   <button type="button" role="menuitemcheckbox" id="rmBefore" aria-checked="false">${ICO.eye}<span>Visa före<small>Rummet utan sakerna</small></span></button>
                   ${mapOf() ? "" : `<button type="button" role="menuitem" data-measure>${ICO.ruler}<span>Känd längd i bilden<small>Rätt skala för produkter med mått</small></span></button>`}
-                  <button type="button" role="menuitem" id="rmLib">${ICO.save}<span>Alla bilder<small>AI-bilder och sparade rum, i Mitt rum</small></span></button>
+                  <button type="button" role="menuitem" id="rmLib">${ICO.save}<span>Alla bilder<small>AI-bilder och sparade rum, i din profil</small></span></button>
                   <button type="button" role="menuitem" data-room-setup>${ICO.swap}<span>Byt rum<small>Ny bild eller ett exempelrum</small></span></button>
                 </div></div>
             </div>
@@ -1776,7 +1776,7 @@
             const before = document.createElement("canvas"); before.width = 480; before.height = Math.round(480 * H / W); before.getContext("2d").drawImage(bg, 0, 0, before.width, before.height);
             const handles = R.scene().map((it) => it.h);
             const ok = S.saveProject({ title: "Mitt rum med " + handles.map((h) => RQ.byHandle(h).name.split(" ")[0]).join(", "), img: cv.toDataURL("image/jpeg", 0.74), before: before.toDataURL("image/jpeg", 0.6), handles });
-            if (!ok) { RQ.toast("Webbläsarens lagring är full. Ta bort ett gammalt projekt i Mitt rum."); return; }
+            if (!ok) { RQ.toast("Webbläsarens lagring är full. Ta bort ett gammalt projekt i din profil."); return; }
             lastSave = key; document.dispatchEvent(new CustomEvent("rq-room-saved", { detail: { project: (S.projects()[0] || {}).id || null, active: RQ.hem && RQ.hem.activeId ? RQ.hem.activeId() : null, handles, img: cv.toDataURL("image/jpeg", 0.74) } })); // Spara happened
             if (navigator.canShare && window.isSecureContext) {
               const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.86)); const file = new File([blob], "mitt-rum.jpg", { type: "image/jpeg" });

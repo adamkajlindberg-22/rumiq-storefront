@@ -30,7 +30,7 @@
         <ol class="steps-list">
           <li><h3>Upptäck</h3><p>Bläddra i butiken efter kategori eller rum, läs magasinet eller beskriv med egna ord vad du behöver. Svep, Hitta rätt och stylisten föreslår produkter, och ingen av dem behöver en bild.</p></li>
           <li><h3>Se det i ditt rum</h3><p>Lägg till ett foto av ditt rum eller välj ett exempelrum. Välj produkter och placera dem där du vill ha dem. Resultatet är en bild att inspireras av, så storlek och färg kan skilja sig från verkligheten. Kontrollera alltid produktsidan.</p></li>
-          <li><h3>Spara det du gillar</h3><p>I Mitt rum samlar du produkter, dina rumsprojekt och din stil, så att du kan fortsätta där du slutade.</p></li>
+          <li><h3>Spara det du gillar</h3><p>I din profil samlar du produkter, dina rumsprojekt och din stil, så att du kan fortsätta där du slutade.</p></li>
           <li><h3>Beställ tryggt</h3><p>Lägg enskilda produkter eller en hel look i varukorgen och betala i Shopifys säkra kassa. Leveranssätt, kostnad och beräknad leveranstid visas innan du betalar. Vi ser aldrig dina kortuppgifter.</p></li>
           <li><h3>Leverans och hjälp</h3><p>Följ din beställning, tänk på att varor kan komma i olika paket och hör av dig om något inte stämmer. ${openBuy}</p></li>
         </ol>

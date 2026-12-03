@@ -68,7 +68,7 @@
   async function fbPull(uid) {
     const r = fbRef(uid); if (!r) return;
     try { const s = await fb.dbm.get(r); const v = s.exists() ? s.val() : null; const d = v && v.json ? JSON.parse(v.json) : null; if (d) mergeIn(d); }
-    catch (e) { console.warn("RumIQ: Mitt rum kunde inte hämtas från kontot.", e && e.message); }
+    catch (e) { console.warn("RumIQ: Din profil kunde inte hämtas från kontot.", e && e.message); }
     pushProfile(true);
   }
   async function fbPush() {

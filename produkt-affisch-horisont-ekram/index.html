@@ -34,7 +34,7 @@ var d=new Date(),h=d.getHours()+d.getMinutes()/60,S=[[8.7,15],[7.6,16.3],[6.3,17
 var eve=h<S[0]||h>=Math.max(S[1],17),t=m==="dag"?"dag":m==="kvall"?"kvall":(eve?"kvall":"dag"),r=document.documentElement;
 r.setAttribute("data-light",t);r.setAttribute("data-light-mode",m);
 var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kvall"?"#191A18":"#EDEDEA";})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=c5a20aeb">
+<link rel="stylesheet" href="assets/css/site.min.css?v=70e80480">
 </head>
 <body class="on-product">
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -78,7 +78,7 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
           <button type="button" role="menuitemradio" data-light-set="auto" aria-checked="false"><span>Följ dagsljuset<small>Dämpas efter solnedgången</small></span></button>
           <button type="button" role="menuitemradio" data-light-set="kvall" aria-checked="false"><span>Kväll<small>Mörkt och varmt hela tiden</small></span></button>
         </div></div>
-      <a class="homepill wishlink" id="accLink" href="mitt-hem/" aria-label="Mitt rum" title="Mitt rum"><span class="hp-ic"><svg viewBox="0 0 24 24"><path d="M3.5 20V10l8.5-6 8.5 6v10"/><path d="M9 20v-5.5h6V20"/></svg></span><span class="hp-t">Mitt rum</span><span class="badge" data-count="wish"></span></a>
+      <a class="homepill wishlink" id="accLink" href="mitt-hem/" aria-label="Mitt rum: din profil" title="Mitt rum: din profil"><span class="hp-ic"><svg viewBox="0 0 24 24"><path d="M3.5 20V10l8.5-6 8.5 6v10"/><path d="M9 20v-5.5h6V20"/></svg></span><span class="hp-t">Mitt rum</span><span class="badge" data-count="wish"></span></a>
       <button class="iconbtn" type="button" data-open-cart aria-label="Varukorg"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge" data-count="cart"></span></button>
       <button class="iconbtn burger" id="burger" type="button" aria-label="Meny" aria-controls="mnav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></svg></button>
     </div>
@@ -91,7 +91,7 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
   <h4>Butik</h4><a href="butik/">Alla produkter</a>
   <div class="mnav-grid"><a href="kategori-belysning-atmosfar/">Belysning</a><a href="kategori-hem-inredning/">Hem & inredning</a><a href="kategori-sovrum-komfort/">Sovrum & komfort</a><a href="kategori-kok-matplats/">Kök & matplats</a><a href="kategori-forvaring-organisering/">Förvaring</a><a href="kategori-tavlor-vaggar/">Tavlor & väggar</a><a href="kategori-badrum-valmaende/">Badrum & välmående</a><a href="kategori-uteliv/">Uteliv</a><a href="rum/">Handla efter rum</a><a href="presentkort/">Presentkort</a></div>
   <h4>Upptäck</h4><a href="upptack/">Allt att upptäcka</a><a href="studio/">Studio</a><a href="looks/">Looks</a><a href="for-dig/">För dig</a><a href="svep/">Svep</a><a href="hitta-ratt/">Hitta rätt</a><a href="onska/">Önska</a><a href="magasin/">Magasin</a>
-  <h4>Ditt hem</h4><a href="mitt-hem/">Mitt rum</a><a href="varukorg/" data-open-cart>Varukorg<span class="badge" data-count="cart"></span></a><a href="studio-plus/">Studio Plus</a>
+  <h4>Ditt hem</h4><a href="mitt-rum/">Mitt rum</a><a href="mitt-hem/">Min profil</a><a href="varukorg/" data-open-cart>Varukorg<span class="badge" data-count="cart"></span></a><a href="studio-plus/">Studio Plus</a>
   <h4>Konto och hjälp</h4>
   <div class="mnav-grid"><a href="konto/">Logga in</a><a href="skapa-konto/">Skapa konto</a><a href="spara-order/">Spåra min beställning</a><a href="frakt/">Frakt & leverans</a><a href="returer/">Returer</a><a href="faq/">Vanliga frågor</a><a href="kontakt/">Kontakt</a></div>
 </nav>
@@ -104,7 +104,7 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
           <div class="pg">
             <div class="pg-grid" id="pgGrid" style="--tone:#D6C2A222"><button type="button" class="pg-item cut" data-gi="0"><img class="fade ok" src="assets/img/cut/affisch-horisont-ekram.webp" alt="Affisch Horisont med ekram, 50 × 70, inramad" style="view-transition-name:pimg" fetchpriority="high" decoding="async" onerror="this.closest('.pg-item').remove()"><span class="tag">Exempel</span><span class="zhint"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"></path></svg>Zooma</span></button><button type="button" class="pg-item" data-gi="1"><img class="fade ok" src="assets/img/p/affisch-horisont-ekram-1400.webp" srcset="assets/img/p/affisch-horisont-ekram-600.webp 600w, assets/img/p/affisch-horisont-ekram-900.webp 900w, assets/img/p/affisch-horisont-ekram-1400.webp 1400w" sizes="(max-width:900px) 100vw, 56vw" alt="Affisch Horisont med ekram, 50 × 70, miljöbild" loading="lazy" decoding="async" width="1400" height="1750" onerror="this.closest('.pg-item').remove()"><span class="zhint"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"></path></svg>Zooma</span></button><button type="button" class="pg-item" data-gi="2"><img class="fade ok" src="assets/img/d/affisch-horisont-ekram-1200.webp" srcset="assets/img/d/affisch-horisont-ekram-600.webp 600w, assets/img/d/affisch-horisont-ekram-1200.webp 1200w" sizes="(max-width:900px) 100vw, 56vw" alt="Affisch Horisont med ekram, 50 × 70, detalj" loading="lazy" decoding="async" width="1200" height="1200" onerror="this.closest('.pg-item').remove()"><span class="zhint"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"></path></svg>Zooma</span></button></div>
             
-            <div class="pg-dots" id="pgDots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+            <div class="pg-dots" id="pgDots" aria-hidden="true"></div>
           </div>
           <div class="pinfo">
             <a class="eyebrow" href="kategori-tavlor-vaggar/">Tavlor &amp; väggar</a>
@@ -122,7 +122,7 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
               <button type="button" id="saveRoomBtn" aria-expanded="false" aria-controls="listPanel"><svg viewBox="0 0 24 24"><path d="M5 5h14v15l-7-4-7 4z"></path></svg><span>Lägg i lista</span></button>
               <button type="button" id="shareBtn"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 4l4 3.5"></path><path d="M6 11.5v7.5h12v-7.5"></path></svg><span>Dela</span></button>
             </div>
-            <div class="panel" id="listPanel" hidden="" style="margin-top:1rem"><p class="small" style="margin-bottom:.7rem">Samla produkter per rum eller projekt. Listorna finns i Mitt rum och i ditt konto.</p>
+            <div class="panel" id="listPanel" hidden="" style="margin-top:1rem"><p class="small" style="margin-bottom:.7rem">Samla produkter per rum eller projekt. Listorna finns i din profil.</p>
       <div style="display:grid;gap:.45rem"></div>
       <div class="chips" style="margin-top:.8rem"><button type="button" class="chip" data-newlist="Vardagsrum">+ Vardagsrum</button><button type="button" class="chip" data-newlist="Sovrum">+ Sovrum</button><button type="button" class="chip" data-newlist="Hall">+ Hall</button></div>
       <form id="newList" style="display:flex;gap:.5rem;margin-top:.8rem"><label class="sr" for="nl">Ny lista</label><input id="nl" placeholder="Ny lista, till exempel Sommarstugan" maxlength="40"><button class="btn sm" type="submit">Skapa</button></form></div>
@@ -131,7 +131,7 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
         <p class="lk-x">Målet: hemma före jul om du beställer senast onsdag 16 december.</p>
         <p class="lk-g">Som present: inga priser på följesedeln och en hälsning på ett kort. Du väljer det i kassan.</p>
         <p class="lk-f">30 dagars öppet köp. Returen skickas till en adress i Sverige. Fri frakt till ombud och paketskåp från 799 kr.</p></div>
-            <a class="hf hf-ask" href="mitt-hem/"><span class="hf-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 20V10l8.5-6 8.5 6v10"></path><path d="M9 20v-5.5h6V20"></path></svg></span><span><b>Ryms den hos dig?</b><small>Mät väggen och spara måttet i Mitt rum, så räknar vi ut det åt dig.</small></span></a>
+            <a class="hf hf-ask" href="mitt-hem/"><span class="hf-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 20V10l8.5-6 8.5 6v10"></path><path d="M9 20v-5.5h6V20"></path></svg></span><span><b>Ryms den hos dig?</b><small>Mät väggen och spara måttet i din profil, så räknar vi ut det åt dig.</small></span></a>
             <div class="example-note"><span>●</span><div><p><b>Exempelprodukt.</b> Den går inte att köpa än. Du kan prova varukorgen och kassan, men inget betalas. Bilderna är skapade med AI, så färg och detaljer kan skilja sig.</p><form class="notify" data-notify="affisch-horisont-ekram" novalidate="">
         <button type="button" class="tlink nt-open">Säg till när den finns</button>
         <div class="nt-f" hidden=""><label class="sr" for="nt-affisch-horisont-ekram">Din e-post</label><input id="nt-affisch-horisont-ekram" type="email" autocomplete="email" placeholder="Din e-post"><button class="btn sm" type="submit">Säg till</button></div>
@@ -183,7 +183,7 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
       <div class="brand"><img class="logo-day" src="assets/brand/rumiq-grafit-288.webp" alt="RumIQ" width="195" height="84" loading="lazy"><img class="logo-night" src="assets/brand/rumiq-vit-288.webp" alt="" aria-hidden="true" width="195" height="84" loading="lazy"><p>Färre, bättre saker för hemmet. Utvalda i Sverige.</p>
         <form class="news" id="newsForm" novalidate><label for="newsEmail">Nyhetsbrev</label><div class="field"><input type="email" id="newsEmail" name="email" placeholder="Din e-post"><button class="btn sm" type="submit">Prenumerera</button></div></form></div>
       <div><h2>Butik</h2><ul><li><a href="butik/">Alla produkter</a></li><li><a href="favoriter/">Våra favoriter</a></li><li data-show="news"><a href="nyheter/">Nyheter</a></li><li data-show="offers"><a href="erbjudanden/">Erbjudanden</a></li><li><a href="hitta-ratt/">Hitta rätt</a></li><li><a href="presentkort/">Presentkort</a></li></ul></div>
-      <div><h2>Inspiration</h2><ul><li><a href="upptack/">Upptäck</a></li><li><a href="studio/">Studio</a></li><li><a href="looks/">Looks</a></li><li><a href="rum/">Handla efter rum</a></li><li><a href="magasin/">Magasin</a></li><li><a href="mitt-hem/">Mitt rum</a></li><li><a href="onska/">Önska</a></li><li><a href="om/">Om RumIQ</a></li></ul></div>
+      <div><h2>Inspiration</h2><ul><li><a href="upptack/">Upptäck</a></li><li><a href="studio/">Studio</a></li><li><a href="looks/">Looks</a></li><li><a href="rum/">Handla efter rum</a></li><li><a href="magasin/">Magasin</a></li><li><a href="mitt-rum/">Mitt rum</a></li><li><a href="onska/">Önska</a></li><li><a href="om/">Om RumIQ</a></li></ul></div>
       <div><h2>Kundservice</h2><ul><li><a href="kontakt/">Kontakt</a></li><li><a href="faq/">Vanliga frågor</a></li><li><a href="spara-order/">Spåra min beställning</a></li><li><a href="frakt/">Frakt & leverans</a></li><li><a href="returer/">Returer & återbetalning</a></li><li><a href="angra/">Ångra avtalet här</a></li><li><a href="betalning/">Betalning</a></li></ul></div>
       <div><h2>Juridisk information</h2><ul><li><a href="juridik-villkor/">Köpvillkor</a></li><li><a href="juridik-integritet/">Integritetspolicy</a></li><li><a href="juridik-cookies/">Cookiepolicy</a></li><li><a href="juridik-angerratt/">Ångerrätt</a></li><li><a href="juridik-garanti/">Reklamation & garanti</a></li><li><a href="juridik-produktsakerhet/">Produktsäkerhet</a></li><li><a href="juridik-sakerhet/">Säkerhet</a></li><li><a href="juridik-foretag/">Företagsinformation</a></li></ul></div>
     </div>
@@ -219,8 +219,8 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=4296d250"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=6ba61345"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=50b1c6f5"; window.RQ_HEADS_SRC = "assets/heads.json?v=23cd5585";</script>
-<script src="assets/js/i18n.min.js?v=871bfdbc"></script>
-<script src="assets/js/site.min.js?v=7c6855e2"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=a582c387"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=be718880"; window.RQ_HEADS_SRC = "assets/heads.json?v=23cd5585";</script>
+<script src="assets/js/i18n.min.js?v=81bc14b1"></script>
+<script src="assets/js/site.min.js?v=c4c7bbb9"></script>
 </body>
 </html>

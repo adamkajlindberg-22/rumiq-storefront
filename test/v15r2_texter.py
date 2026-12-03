@@ -90,7 +90,7 @@ with sync_playwright() as p:
         ok("Målet: hos dig" in pg.evaluate(TEXT, ".lk"), f"{tag} Leveranskoll calls the date a goal")
         view = pg.evaluate(TEXT, "#view") + " " + pg.evaluate(ATTRS, "#view")
         ok(not re.search(r"[öÖ]nskelist|i mitt rum\b", view), f"{tag} product page uses Sparat and Mitt rum")
-        ok("Listorna finns i Mitt rum" in pg.evaluate("document.getElementById('view').textContent"), f"{tag} the list popover points to Sparat")
+        ok("Listorna finns i din profil" in pg.evaluate("document.getElementById('view').textContent"), f"{tag} the list popover points to Sparat")
         ok(pg.evaluate("[...document.querySelectorAll('#pt-matt a')].some((a) => a.textContent.trim() === 'Mitt rum')"), f"{tag} the size tab links to Mitt rum by its name")
 
         # 4. the checkout reads the delivery time from config.js and calls it a goal

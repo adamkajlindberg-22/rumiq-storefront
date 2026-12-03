@@ -3810,3 +3810,14 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .pl-edge{position:absolute;transform:translateY(-50%);pointer-events:auto;border:0;border-radius:999px;background:#22252A;background:rgba(34,37,42,.86);color:#F7F7F4;font-size:.78rem;font-weight:600;padding:.45rem .7rem;min-height:2.5rem;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
 .pl-edge.l{left:.4rem}.pl-edge.r{right:.4rem}
 .pl-edge[hidden]{display:none}
+/* the profile's tools (founder 3 dec) */
+.mh-tools{display:flex;gap:.6rem;margin-top:1.4rem;overflow-x:auto;scrollbar-width:none;padding-bottom:.2rem}
+.mh-tools::-webkit-scrollbar{display:none}
+.mh-tool{flex:1 0 11rem;display:grid;gap:.2rem;padding:.85rem 1rem;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--paper);color:var(--ink);text-decoration:none;transition:border-color .2s}
+.mh-tool:hover{border-color:var(--ink)}
+.mh-tool b{font-weight:600}
+.mh-tool small{color:var(--muted);font-size:.84rem}
+.mh-tool.main{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
+.mh-tool.main small{color:inherit;opacity:.8}
+.mh-tool:focus-visible{outline:none;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--accent)}
+@media (max-width:640px){.mh-tools{margin-inline:calc(-1*var(--gutter));padding-inline:var(--gutter)}.mh-tool{flex:0 0 9.5rem}}

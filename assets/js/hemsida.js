@@ -70,6 +70,9 @@
     return `${nSv ? `<div class="chips mh-favf" role="group" aria-label="Visa"><button type="button" class="chip" data-favf="" aria-pressed="true">Alla (${wish.length})</button><button type="button" class="chip" data-favf="svep" aria-pressed="false">Från Svep (${nSv})</button>${nLove ? `<button type="button" class="chip" data-favf="love" aria-pressed="false">Älskar (${nLove})</button>` : ""}</div>` : ""}<div id="mhFavGrid">${RQ.grid(favSorted(wish, ""))}</div>`; };
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-favf]"); if (!b) return; const g = document.getElementById("mhFavGrid"); if (!g) return;
     g.innerHTML = RQ.grid(favSorted(S.wishlist(), b.dataset.favf)); document.querySelectorAll("[data-favf]").forEach((x) => x.setAttribute("aria-pressed", x === b)); if (RQ.watch) RQ.watch(g); if (RQ.markImages) RQ.markImages(g); });
+  /* founder 3 dec: the profile is where the header's Mitt rum button leads (after signing in); from here every tool is one tap away */
+  const TOOLS = [["mitt-rum", "Mitt rum", "Se sakerna i ditt eget rum"], ["svep", "Svep", "Hitta din stil på en minut"], ["hitta-ratt", "Hitta rätt", "Rätt sak till rätt rum"], ["studio-stylist", "Stylisten", "Fråga med egna ord"], ["looks", "Looks", "Färdiga uppställningar"]];
+  const toolsRow = () => `<nav class="mh-tools" aria-label="Dina verktyg">${TOOLS.map(([r, n, t]) => `<a class="mh-tool${r === "mitt-rum" ? " main" : ""}" href="#${r}"><b>${n}</b><small>${t}</small></a>`).join("")}</nav>`;
   RQ.hemPage = () => {
     const rooms = H.rooms().sort((a, b) => ((b.updated || b.at || "") > (a.updated || a.at || "") ? 1 : -1)), wish = S.wishlist(), looks = S.looks(), bs = boards(), arts = S.savedArticles().map(RQ.articleBySlug).filter(Boolean);
     const st0 = S.style(), style = st0 && RQ.STYLES[st0.style] ? st0 : null, aiN = RQ.aiLib ? RQ.aiLib.count() : 0, chat = chatPart();
@@ -93,8 +96,9 @@
     const order = other ? [...parts.filter((x) => x[0] === "bilder" && x[1]), ...parts.filter((x) => x[0] !== "rum" && x[0] !== "bilder" && x[1]), ...parts.filter((x) => x[0] === "rum"), ...parts.filter((x) => x[0] !== "rum" && !x[1])]
       : [...parts.filter((x) => x[0] === "rum"), ...parts.filter((x) => x[0] === "bilder" && x[1]), ...parts.filter((x) => x[0] !== "rum" && x[0] !== "bilder" && x[1]), ...parts.filter((x) => x[0] !== "rum" && !x[1])];
     return {
-      title: "Mitt rum · RumIQ",
-      html: `<header class="page-head wrap">${RQ.crumbs([["Hem", "hem"], ["Mitt rum"]])}<span class="eyebrow">Ditt hem</span><h1 class="h1">Mitt rum</h1><p class="lead">Dina rum, bilderna, det du gillar och din stil, samlat så att du kan fortsätta där du slutade. Allt du sparar här är privat.</p>${S.customer() ? `<p class="small mh-acc"><a class="link" href="#konto">Mitt konto, beställningar och profil</a></p>` : ""}
+      title: "Min profil · RumIQ",
+      html: `<header class="page-head wrap">${RQ.crumbs([["Hem", "hem"], ["Min profil"]])}<span class="eyebrow">Min profil</span><h1 class="h1">${S.customer() && S.customer().name ? `Hej, ${esc(String(S.customer().name).split(" ")[0])}` : "Min profil"}</h1><p class="lead">Dina rum, bilderna, det du gillar och din stil, samlat så att du kan fortsätta där du slutade. Allt du sparar här är privat.</p>
+          ${toolsRow()}${S.customer() ? `<p class="small mh-acc"><a class="link" href="#konto">Mitt konto, beställningar och profil</a></p>` : ""}
           <nav class="jump-nav" aria-label="På sidan">${order.filter((x) => x[0] === "rum" || x[1]).map((x) => x[2]).join("")}</nav></header>
         <section class="wrap mh" style="padding-bottom:5rem;display:grid;gap:3.2rem">
           ${order.filter((x) => x[0] === "rum" || x[1]).map((x) => x[3]).join("\n          ")}
@@ -333,7 +337,7 @@
     if (it && act === "front") { it.z = Math.max(...B.items.map((x) => x.z || 0)) + 1; persist(); mpaint('[data-mb-do="front"]'); return; }
     if (it && act === "back") { it.z = Math.min(...B.items.map((x) => x.z || 0)) - 1; persist(); mpaint('[data-mb-do="back"]'); return; }
     if (it && act === "remove") { B.items.splice(sel, 1); sel = null; persist(); mpaint('[data-mb-do="add"]'); return; }
-    if (act === "save") { S.saveLook(B.items.map((x) => x.h), B.name || "Min moodboard"); persist(); $("#mbMsg", mbody).innerHTML = `Sparad som look i Mitt rum. <a href="#mitt-hem" data-mb-close>Visa</a>`; return; }
+    if (act === "save") { S.saveLook(B.items.map((x) => x.h), B.name || "Min moodboard"); persist(); $("#mbMsg", mbody).innerHTML = `Sparad som look i din profil. <a href="#mitt-hem" data-mb-close>Visa</a>`; return; }
     if (act === "share") { shareBoard(d); return; }
     if (act === "try") { tryOpen = !tryOpen; mpaint(tryOpen ? ".mb-try .chip" : '[data-mb-do="try"]'); if (tryOpen) { const t = $(".mb-try", mbody); if (t) t.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" }); } }
   });
