@@ -745,6 +745,16 @@ Placera och skapa med fem saker, Köp allt i bilden, Byt produkt och färg i res
 
 ## 12.6 How each product lies or stands, and which way it faces (founder 29 nov, changed 3 dec)
 
+> **3 dec, founder: "Ja, lägg in ändringen på servern".** Version 3 of `generate` is written and checked:
+> `supabase/functions/generate/index.ts` (+ `shared.ts`, unchanged). It adds 12.2 (pins validated, cut-outs only
+> from the site's own address), 12.3 (the place prompt, guide not sent) and this section (each point: the AI decides
+> standing, lying, folded, draped or hung; "probably" when `surfaceSure` is false). Without pins it behaves exactly as
+> version 2. Not in it: aspect ratio (3.1), the quality check and retry (3.2–3.3, 12.4) and keeping the before picture
+> (3.4, needs the privacy text). The running version 2 is saved in `supabase/functions/_backup/generate-v2/`.
+> **Not deployed yet:** the Supabase project was paused (status INACTIVE) on 3 dec, so the deploy was refused.
+> Also note: sign-in is Firebase (`auth.provider: "firebase"`), and `generate` checks a Supabase login, so customers
+> cannot reach it until the function accepts Firebase logins or sign-in moves to Supabase.
+
 > **Changed 3 dec (founder):** the customer no longer chooses pose, direction or surface. The view shows only numbered
 > points. `pose` and `face` are always `null` and each pin carries `fit: "auto"` and `surfaceSure` (true in a sample room
 > with a map, false in the customer's own photo, where `surface` is only a guess from the height of the point). The AI
