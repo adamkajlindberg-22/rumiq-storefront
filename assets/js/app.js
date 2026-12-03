@@ -287,7 +287,11 @@
         const clear = () => { FKEYS.forEach((k) => (st[k] = [])); sync(); paint(); };
         if (form) form.addEventListener("change", (e) => { const i = e.target; if (!i.name || !st[i.name]) return; st[i.name] = $$(`input[name=${i.name}]:checked`, form).map((x) => x.value); paint(); });
         /* phones: the filter is a sheet from the bottom, opened by the Filter button and closed by "Visa N produkter" */
-        const open = (on) => { if (!aside) return; aside.classList.toggle("show", on); tf.setAttribute("aria-expanded", on); document.documentElement.classList.toggle("f-open", on); if (on) setTimeout(() => $("[data-f-close]", aside).focus({ preventScroll: true }), 60); else tf.focus({ preventScroll: true }); };
+        const open = (on, fromBack) => { if (!aside) return; const was = aside.classList.contains("show"); aside.classList.toggle("show", on); tf.setAttribute("aria-expanded", on); document.documentElement.classList.toggle("f-open", on); if (on) setTimeout(() => $("[data-f-close]", aside).focus({ preventScroll: true }), 60); else tf.focus({ preventScroll: true });
+          /* Back on the phone closes the sheet instead of leaving the shop (review 3 dec) */
+          try { if (on && !was) history.pushState({ rqFilter: 1 }, "", location.href); else if (!on && was && !fromBack && history.state && history.state.rqFilter) history.back(); } catch (x) {} };
+        const onBack = () => { if (!aside || !aside.isConnected) { window.removeEventListener("popstate", onBack); return; } if (aside.classList.contains("show")) open(false, true); };
+        window.addEventListener("popstate", onBack);
         const onClick = (e) => {
           const t = e.target.closest("#toggleFilters,[data-f-close],[data-f-clear],[data-f-off]"); if (!t) return;
           if (t.id === "toggleFilters") return open(!aside.classList.contains("show"));
@@ -444,8 +448,9 @@
                 <li><span>Passar i</span><span>${p.rooms.map((r) => `<a href="#rum-${r}">${esc(RQ.roomById(r).name)}</a>`).join(", ")}</span></li>
                 <li><span>Stil</span><span>${p.styles.map((s) => RQ.STYLES[s].name).join(", ")}</span></li>
                 <li><span>Tillverkare</span><span class="pending">Anges innan försäljning</span></li>
-                <li><span>Skickas från</span><span class="pending">Anges innan försäljning</span></li>
-                <li><span>Leveranstid</span><span class="pending">Visas när leverantören bekräftat</span></li>
+                ${(() => { const c = RQ.delivery ? RQ.delivery.cfg(p) : {}, r = RQ.delivery ? RQ.delivery.range(c) : ""; /* the same target as Leveranskoll, said as a target */
+                  return `<li><span>Skickas från</span><span${c.fromCountry ? "" : " class=\"pending\""}>${c.fromCountry ? `${esc(c.fromCountry)} <small>(vårt mål)</small>` : "Anges innan försäljning"}</span></li>
+                <li><span>Leveranstid</span><span${r ? "" : " class=\"pending\""}>${r ? `${c.minDays}–${c.maxDays} vardagar <small>(vårt mål)</small>` : "Visas när leverantören bekräftat"}</span></li>`; })()}
               </ul></div>
               <div class="ptab" role="tabpanel" id="pt-frakt" aria-labelledby="ptb-frakt" hidden><ul class="pfacts">
               <li>${ic.truck}<span>${(window.RQ_CONFIG || {}).freeShippingFrom ? `Fri frakt till ombud och paketskåp från ${kr(window.RQ_CONFIG.freeShippingFrom)}, annars från 49 kr.` : "Leveranssätt, pris och leveranstid visas i kassan innan du betalar."} <a href="#frakt">Om frakt</a></span></li>
@@ -526,7 +531,7 @@
           bar2.toggleAttribute("data-open-cart", inC); bar2.classList.toggle("ghost", inC); bar2.textContent = inC ? "I varukorgen · Visa" : "Lägg i varukorgen"; };
         const add = (btn) => { if (btn.classList.contains("done") || btn.hasAttribute("data-open-cart")) return; if (put()) { RQ.confirmAdd(btn, p.name); clearTimeout(bar2._pb); bar2._pb = setTimeout(paintBar, 1850); } };
         $("#add", root).addEventListener("click", (e) => add(e.currentTarget)); $("#add2", root).addEventListener("click", (e) => add(e.currentTarget));
-        $("#buyNow", root).addEventListener("click", () => { if (!putDone) put(); location.hash = "#kassa"; }); // already added on this page: go, do not add it again
+        $("#buyNow", root).addEventListener("click", () => { if (!putDone && !S.cartLines().some((l) => l.id === variant)) put(); location.hash = "#kassa"; }); // already added on this page: go, do not add it again
         part("share", () => {
         /* share: the phone's own share sheet where there is one, otherwise the address is copied */
         $("#shareBtn", root).addEventListener("click", async () => {
@@ -612,15 +617,15 @@
       <section class="wrap" style="padding-bottom:6rem"><div class="mag-grid stagger" data-watch>${RQ.ARTICLES.map(RQ.magCard).join("")}</div></section>` });
   V.artikel = (slug) => {
     const a = RQ.articleBySlug(slug); if (!a) return null;
-    const saved = S.savedArticles().includes(slug);
+    const saved = S.savedArticles().includes(slug), savedTxt = () => (S.customer() ? "Sparad i din profil" : "Sparad");
     return { title: `${a.title} · RumIQ Magasin`,
       html: `<header class="page-head wrap" style="padding-bottom:0">${crumbs([["Hem", "hem"], ["Magasin", "magasin"], ["Artikel"]])}<h1 class="h1" style="max-width:22ch">${esc(a.title)}</h1><p class="lead">${esc(a.lead)}</p>
-        <div class="ctrl-row"><span class="eyebrow" style="align-self:center">${readMin(a)} min läsning</span><button class="chip" type="button" id="saveArt" aria-pressed="${saved}">${saved ? "Sparad i din profil" : "Spara artikeln"}</button></div></header>
+        <div class="ctrl-row"><span class="eyebrow" style="align-self:center">${readMin(a)} min läsning</span><button class="chip" type="button" id="saveArt" aria-pressed="${saved}">${saved ? savedTxt() : "Spara artikeln"}</button></div></header>
         <div class="wrap"><div class="article-hero reveal"><img src="${a.img.replace("-1200", "-1600")}" srcset="${RQ.srcset(a.img)}" sizes="(min-width: 1400px) 1320px, 94vw" onerror="this.removeAttribute('srcset');this.src='${a.img}'" alt=""></div></div>
         <div class="wrap"><article class="prose art-prose" style="padding-bottom:4rem">${a.body}</article></div>
         <section class="sec tight kalk"><div class="wrap"><div class="sec-head"><span class="eyebrow">Från artikeln</span><h2 class="h2">Saker som passar</h2></div>${RQ.grid(a.picks.map(RQ.byHandle).filter(Boolean))}</div></section>
-        <section class="sec tight"><div class="wrap"><div class="sec-head"><span class="eyebrow">Läs mer</span></div><div class="mag-grid">${RQ.ARTICLES.filter((x) => x.slug !== slug).slice(0, 3).map(RQ.magCard).join("")}</div></div></section>`,
-      mount(root) { $("#saveArt", root).addEventListener("click", (e) => { const on = S.toggleArticle(slug); e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.textContent = on ? "Sparad i din profil" : "Spara artikeln"; }); },
+        <section class="sec tight"><div class="wrap"><div class="sec-head"><span class="eyebrow">Läs mer</span><h2 class="h2">Fler artiklar</h2></div><div class="mag-grid">${RQ.ARTICLES.filter((x) => x.slug !== slug).slice(0, 3).map(RQ.magCard).join("")}</div></div></section>`,
+      mount(root) { $("#saveArt", root).addEventListener("click", (e) => { const on = S.toggleArticle(slug); e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.textContent = on ? savedTxt() : "Spara artikeln"; }); },
     };
   };
   V.inspiration = () => ({ html: `${head(crumbs([["Hem", "hem"], ["Rumsinspiration"]]), "Rumsinspiration", "Rum att drömma sig bort i, och idéer att ta med hem. Bilderna är illustrationer.")}
@@ -796,6 +801,7 @@
   function paintHead(raw, view, root, found) {
     const own = () => ownHead(raw, view, root, found);
     if (RQ.headBook && !view.crashed) RQ.headBook.follow(raw, own); else own();
+    if (view.title && /^(konto|mitt-hem|logga-in|skapa-konto)$/.test(raw) && document.title !== view.title) document.title = view.title; /* personal pages: what the tab says depends on whether you are signed in, which the build cannot know */
   }
   function ownHead(raw, view, root, found) {
     const M = (RQ.META && RQ.META[raw]) || {};
@@ -875,7 +881,8 @@
     if (first) { // a reload, or Back from another site, lands where the customer was
       try { const nav = performance.getEntriesByType("navigation")[0], was = savedScrolls(); if (nav && /reload|back_forward/.test(nav.type) && was[raw] > 0) backTo = was[raw]; } catch (e) {}
     }
-    if (moved) { settle++; if (!backTo) window.scrollTo(0, 0); }
+    const stay = RQ.stayPut; RQ.stayPut = false; /* a tab on the same page (Logga in / Skapa konto) keeps its place */
+    if (moved) { settle++; if (!backTo && !stay) window.scrollTo(0, 0); }
     popNav = false;
     current = raw; routing = null;
     // #view outlives every page: whatever a page listens for on it is taken away again when the page leaves
@@ -957,11 +964,11 @@
   toPathLinks(document.body);
   if ("MutationObserver" in window) new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach(toPathLinks))).observe(document.body, { childList: true, subtree: true });
   // go to a route from code: RQ.go("kassa")
-  RQ.go = (raw) => {
+  RQ.go = (raw, replace) => { /* replace: the page you leave (the sign-in page) does not stay in the history */
     raw = tidy(String(raw || "").replace(/^#/, ""));
     if (raw === current && !routing) return;
-    if (!pathable(raw)) { location.hash = "#" + raw; return; }
-    try { history.pushState(null, "", pathFor(raw)); } catch (e) { location.hash = "#" + raw; return; }
+    if (!pathable(raw)) { if (replace) { try { location.replace("#" + raw); return; } catch (e) {} } location.hash = "#" + raw; return; }
+    try { history[replace ? "replaceState" : "pushState"](null, "", pathFor(raw)); } catch (e) { location.hash = "#" + raw; return; }
     RQ.router();
   };
   document.addEventListener("click", (e) => {
@@ -1086,7 +1093,8 @@
     const sub = S.cartSubtotal(), disc = S.allDiscounts(), net = sub - S.cartDiscount(), free = !!(S.freeShipping && S.freeShipping()), ship = S.shippingCost ? S.shippingCost("ombud") : 0, nudge = lookNudge(lines);
     // the things that make up a whole look carry its name, so removing one is not a surprise
     const inLook = {}; disc.forEach((d) => d.look.items.forEach((h) => { if (!inLook[h]) inLook[h] = d.look.name; }));
-    body.innerHTML = RQ.freeShipHtml(net) + (nudge ? `<div class="gap look-nudge"><p class="eyebrow">Nästan hela looken ${esc(nudge.look.name)}</p><div class="gap-i"><img src="${RQ.cut(nudge.p)}" alt="" width="42" height="42" loading="lazy"><span><b>${esc(nudge.p.name)}</b><small>Lägg till och spara ${kr(nudge.save)}</small></span><button class="btn sm ghost" type="button" data-add="${nudge.p.handle}::0" aria-label="Lägg ${esc(nudge.p.name)} i varukorgen">Lägg till</button></div></div>` : RQ.fillGapHtml(lines, net)) + lines.map((l) => `<div class="line"><a href="#produkt-${l.product.handle}" data-close tabindex="-1" aria-hidden="true"><img src="${RQ.img(l.product, 600)}" alt="" width="74" height="92" loading="lazy" decoding="async"></a><div><h3><a href="#produkt-${l.product.handle}" data-close>${esc(l.product.name)}</a></h3>${l.variant.title !== "Standard" ? `<div class="v">${esc(l.variant.title)}</div>` : ""}${inLook[l.product.handle] ? `<div class="v lk-tag"><span>Ingår i looken</span> <span>${esc(inLook[l.product.handle])}</span></div>` : ""}<div class="qty"><button type="button" data-line="${l.id}" data-d="-1" aria-label="Minska antalet ${esc(l.product.name)}"${l.quantity <= 1 ? " disabled" : ""}>−</button><input value="${l.quantity}" aria-label="Antal ${esc(l.product.name)}" readonly tabindex="-1"><button type="button" data-line="${l.id}" data-d="1" aria-label="Öka antalet ${esc(l.product.name)}"${l.quantity >= 99 ? " disabled" : ""}>+</button></div><button class="rm" type="button" data-rm="${l.id}" aria-label="Ta bort ${esc(l.product.name)}">Ta bort</button></div><span class="lp">${kr(l.lineTotal)}${l.quantity > 1 ? `<small>${kr(l.variant.price)}/st</small>` : ""}</span></div>`).join("") +
+    const gapBlock = (nudge ? `<div class="gap look-nudge"><p class="eyebrow">Nästan hela looken ${esc(nudge.look.name)}</p><div class="gap-i"><img src="${RQ.cut(nudge.p)}" alt="" width="42" height="42" loading="lazy"><span><b>${esc(nudge.p.name)}</b><small>Lägg till och spara ${kr(nudge.save)}</small></span><button class="btn sm ghost" type="button" data-add="${nudge.p.handle}::0" aria-label="Lägg ${esc(nudge.p.name)} i varukorgen">Lägg till</button></div></div>` : RQ.fillGapHtml(lines, net)); /* your own things first, the suggestion after them (review 3 dec) */
+    body.innerHTML = RQ.freeShipHtml(net) + lines.map((l) => `<div class="line"><a href="#produkt-${l.product.handle}" data-close tabindex="-1" aria-hidden="true"><img src="${RQ.img(l.product, 600)}" alt="" width="74" height="92" loading="lazy" decoding="async"></a><div><h3><a href="#produkt-${l.product.handle}" data-close>${esc(l.product.name)}</a></h3>${l.variant.title !== "Standard" ? `<div class="v">${esc(l.variant.title)}</div>` : ""}${inLook[l.product.handle] ? `<div class="v lk-tag"><span>Ingår i looken</span> <span>${esc(inLook[l.product.handle])}</span></div>` : ""}<div class="qty"><button type="button" data-line="${l.id}" data-d="-1" aria-label="Minska antalet ${esc(l.product.name)}"${l.quantity <= 1 ? " disabled" : ""}>−</button><input value="${l.quantity}" aria-label="Antal ${esc(l.product.name)}" readonly tabindex="-1"><button type="button" data-line="${l.id}" data-d="1" aria-label="Öka antalet ${esc(l.product.name)}"${l.quantity >= 99 ? " disabled" : ""}>+</button></div><button class="rm" type="button" data-rm="${l.id}" aria-label="Ta bort ${esc(l.product.name)}">Ta bort</button></div><span class="lp">${kr(l.lineTotal)}${l.quantity > 1 ? `<small>${kr(l.variant.price)}/st</small>` : ""}</span></div>`).join("") + gapBlock +
       `<div class="example-note" style="margin-top:1.2rem"><span>●</span><span><b>Testläge.</b> Varukorgen innehåller exempelprodukter. Du kan prova kassan, men inget betalas och inget skickas.</span></div>`;
     // a step with + or −: say the new number and the total (the drawer is drawn again, so its own text is not read)
     if (had && a.dataset.line) { const l = lines.find((x) => x.id === a.dataset.line), said = $("#cartSaid"); if (l && said) said.textContent = `${l.product.name}: ${l.quantity} st. Totalt ${kr(net + ship)}.`; }
@@ -1213,9 +1221,10 @@
   function closeMega() { megaBtns.forEach((b) => b.setAttribute("aria-expanded", "false")); $$(".mega").forEach((m) => m.classList.remove("open")); $("#nav").classList.remove("open"); }
   megaBtns.forEach((b) => {
     const m = document.getElementById(b.dataset.mega);
+    let hoverAt = 0; /* opened by the pointer a moment ago: the click that follows keeps it open */
     const open = () => { closeMega(); b.setAttribute("aria-expanded", "true"); m.classList.add("open"); $("#nav").classList.add("open"); };
-    b.addEventListener("click", () => (b.getAttribute("aria-expanded") === "true" ? closeMega() : open()));
-    b.parentElement.addEventListener("mouseenter", () => matchMedia("(hover:hover)").matches && open());
+    b.addEventListener("click", () => { if (b.getAttribute("aria-expanded") === "true" && Date.now() - hoverAt < 1200) return; if (b.getAttribute("aria-expanded") === "true") closeMega(); else open(); });
+    b.parentElement.addEventListener("mouseenter", () => { if (!matchMedia("(hover:hover)").matches) return; if (b.getAttribute("aria-expanded") !== "true") hoverAt = Date.now(); open(); });
   });
   $("#nav").addEventListener("mouseleave", () => matchMedia("(hover:hover)").matches && closeMega());
   /* keyboard: Escape closes the panel and returns to its button, tabbing out of the panel closes it */
@@ -1329,7 +1338,7 @@
   })();
   // the name that shows on a hotspot under the pointer or the focus can be put away with Escape (1.4.13)
   document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const h = document.querySelector(".hs:hover, .hs:focus-visible"); if (!h) return; h.classList.add("hush"); const off = () => h.classList.remove("hush"); h.addEventListener("mouseleave", off, { once: true }); h.addEventListener("blur", off, { once: true }); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && (e.target === document.body || e.target.id === "view"))) { e.preventDefault(); RQ.openSearch(); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target.closest && e.target.closest("input, textarea, select, [contenteditable], dialog")))) { e.preventDefault(); RQ.openSearch(); } });
 
   // nav state on scroll
   const nav = $("#nav"); let solid = null;

@@ -37,7 +37,7 @@
       return `<div id="mh-matt"><h3 class="h3 hr-h">Mått för dina rum</h3>
         <p class="small" style="max-width:40rem">Lägg in några mått en gång. Sedan säger varje produktsida om den passar och ryms hos dig.</p>
         <div class="hr-list" id="hrList">${rooms.map((r) => `<div class="hr-card"><span class="hr-ic" aria-hidden="true">${RQ.roomIco}</span><div><b>${esc(this.label(r))}</b><small>${this.dims(r) || "Inga mått än"}</small></div>
-          <button class="tlink" type="button" data-hr-edit="${r.id}">Ändra</button><button class="tlink" type="button" data-hr-del="${r.id}">Ta bort</button></div>`).join("")}</div>
+          <button class="tlink" type="button" data-hr-edit="${r.id}">Ändra</button><button class="tlink" type="button" data-hr-del="${r.id}">Ta bort rummet</button></div>`).join("")}</div>
         <button class="btn ghost" type="button" id="hrOpen" aria-expanded="false" aria-controls="hrForm">${rooms.length ? "Lägg till ett rum" : "Lägg till ditt första rum"}</button>
         <form class="hr-form panel" id="hrForm" novalidate hidden><input type="hidden" name="id">
           <h3 class="h3" id="hrTitle">${rooms.length ? "Lägg till ett rum" : "Lägg till ditt första rum"}</h3>
@@ -72,7 +72,12 @@
       $("#hrCancel", root).addEventListener("click", reset);
       root.addEventListener("click", (e) => {
         const ed = e.target.closest("[data-hr-edit]"), dl = e.target.closest("[data-hr-del]");
-        if (dl) { this.save(this.list().filter((x) => x.id !== dl.dataset.hrDel)); RQ.router(); return; }
+        if (dl) { /* removes the whole room, so it says so, and can be undone (review 3 dec) */
+          const before = this.list(), gone = before.find((x) => x.id === dl.dataset.hrDel); if (!gone) return;
+          this.save(before.filter((x) => x.id !== gone.id)); RQ.router();
+          RQ.toast(`${esc(this.label(gone))} är borttaget. <button type="button" class="tlink" data-hr-undo>Ångra</button>`, 7000);
+          const undo = (ev) => { if (!ev.target.closest("[data-hr-undo]")) return; document.removeEventListener("click", undo); this.save(before); RQ.router(); RQ.toast(`${esc(this.label(gone))} är tillbaka.`); };
+          document.addEventListener("click", undo); setTimeout(() => document.removeEventListener("click", undo), 7500); return; }
         if (ed) {
           const r = this.list().find((x) => x.id === ed.dataset.hrEdit); if (!r) return;
           f.id.value = r.id; f.type.value = r.type; f.label.value = r.label || ""; ["floorW", "floorD", "wallW", "windowW"].forEach((k) => (f[k].value = r[k] || ""));
@@ -218,7 +223,7 @@
       html: `<header class="page-head wrap">${crumbs}<span class="eyebrow">Delad lista</span><h1 class="h1">${L.name ? `${esc(gen(L.name))} lista` : "En lista till dig"}</h1>
           <p class="lead">${ps.length} ${ps.length === 1 ? "sak" : "saker"} · ${kr(total)}. Köp något som present, spara det du också gillar eller se allt i ditt eget rum.</p>
           <div class="ctrl-row" style="margin-top:1.4rem"><button class="btn" type="button" id="shAll">Lägg alla i varukorgen · ${kr(total)}</button><button class="btn ghost" type="button" id="shSave">Spara hos mig</button></div></header>
-        <section class="wrap" style="padding-bottom:5rem"><div class="grid">${ps.map(RQ.card).join("")}</div>
+        <section class="wrap" style="padding-bottom:5rem"><div class="grid">${ps.map((p) => RQ.card(p)).join("")}</div>
           <p class="small" style="margin-top:1.6rem">Listan finns bara i länken. Vi sparar inget om den på någon server.</p></section>`,
       mount(root) {
         const a = $("#shAll", root); a.addEventListener("click", () => RQ.addMany(L.hs, a, "Listan")); RQ.addAllBtn(a, () => L.hs, () => `Lägg alla i varukorgen · ${kr(total)}`);

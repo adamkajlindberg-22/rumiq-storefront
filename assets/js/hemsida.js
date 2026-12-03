@@ -103,7 +103,7 @@
         <section class="wrap mh" style="padding-bottom:5rem;display:grid;gap:3.2rem">
           ${order.filter((x) => x[0] === "rum" || x[1]).map((x) => x[3]).join("\n          ")}
           ${order.some((x) => x[0] !== "rum" && !x[1]) ? `<details class="mh-quiet"><summary><span class="h3">Här hamnar också</span><span class="small">${order.filter((x) => x[0] !== "rum" && !x[1]).map((x) => ({ bilder: "Alla bilder", fav: "Produkter", stil: "Min stil", chat: "Stylistsamtal", looks: "Looks och moodboards", art: "Artiklar" })[x[0]]).filter(Boolean).join(", ")}</span></summary><div class="mh-quiet-in">${order.filter((x) => x[0] !== "rum" && !x[1]).map((x) => x[3]).join("")}</div></details>` : ""}
-          <div class="panel"><h3 class="h3">Dina uppgifter</h3><p class="small" style="margin-top:.5rem">${RQ.vault.where() === "account" ? "Det du sparar följer med ditt konto. Du kan ta bort allt när du vill." : "I förhandsversionen finns allt du sparat bara i den här webbläsaren. Inget skickas till oss. Du kan ta bort allt när du vill."}</p><button class="btn ghost sm" type="button" id="clearAll" style="margin-top:1rem">Rensa allt sparat</button><p class="small" id="clearNote" role="status" style="margin-top:.6rem"></p></div>
+          <div class="panel"><h3 class="h3">Dina uppgifter</h3><p class="small" style="margin-top:.5rem">${RQ.vault.where() === "account" ? "Det du sparar följer med ditt konto. Du kan ta bort allt när du vill." : RQ.auth && RQ.auth.mode === "firebase" && S.customer() ? "Dina favoriter, listor och din stil följer med ditt konto. Rum och bilder finns bara i den här webbläsaren. Du kan ta bort allt när du vill." : "I förhandsversionen finns allt du sparat bara i den här webbläsaren. Inget skickas till oss. Du kan ta bort allt när du vill."}</p><button class="btn ghost sm" type="button" id="clearAll" style="margin-top:1rem">Rensa allt sparat</button><p class="small" id="clearNote" role="status" style="margin-top:.6rem"></p></div>
         </section>`,
       mount(root) {
         RQ.homeRooms && RQ.homeRooms.mount(root);
@@ -225,10 +225,12 @@
   }
   function wireForm(id) {
     const f = $("#hemRoomF", sbody); if (!f) return;
-    const save = () => { const x = H.room(id); if (!x) return; const n = Math.round(+String(f.budget.value).replace(/\s/g, "")); H.patch(id, { label: H.uniqueName(f.label.value.trim().slice(0, 37) || typeName(f.type.value), id), type: f.type.value, budget: n > 0 ? n : null, material: f.material.value.trim(), notes: f.notes.value.trim() }); $("#hemTitle", sbody).textContent = H.name(H.room(id)); };
+    const save = () => { const x = H.room(id); if (!x) return; const n = Math.round(+String(f.budget.value).replace(/\s/g, "")); H.patch(id, { label: H.uniqueName(f.label.value.trim().slice(0, 37) || typeName(f.type.value), id), type: f.type.value, budget: n > 0 ? n : null, material: f.material.value.trim(), notes: f.notes.value.trim() }); $("#hemTitle", sbody).textContent = H.name(H.room(id)); prog(); };
+    /* the line under the room name follows what you fill in, without closing the sheet */
+    const prog = () => { const g = $("#hemProg", sbody); if (!g || sid !== id) return; const paint = (n) => { const x = H.room(id); if (x && g.isConnected && sid === id) g.innerHTML = progHtml(x, n); }; if (RQ.aiLib) RQ.aiLib.pics(id).then((p) => paint(p.length)).catch(() => paint(0)); else paint(0); };
     f.addEventListener("input", () => { clearTimeout(f._t); f._t = setTimeout(save, 350); });
     f.addEventListener("change", save);
-    f.addEventListener("click", (e) => { const c = e.target.closest("[data-room-style]"); if (!c) return; const x = H.room(id), v = x.style === c.dataset.roomStyle ? null : c.dataset.roomStyle; H.patch(id, { style: v }); $$("[data-room-style]", f).forEach((b) => b.setAttribute("aria-pressed", b.dataset.roomStyle === v)); });
+    f.addEventListener("click", (e) => { const c = e.target.closest("[data-room-style]"); if (!c) return; const x = H.room(id), v = x.style === c.dataset.roomStyle ? null : c.dataset.roomStyle; H.patch(id, { style: v }); $$("[data-room-style]", f).forEach((b) => b.setAttribute("aria-pressed", b.dataset.roomStyle === v)); prog(); });
     f.addEventListener("submit", (e) => e.preventDefault());
   }
   sbody.addEventListener("change", (e) => { const c = e.target.closest("[data-bought]"), id = sid; if (!c || !id) return; const x = H.room(id), b = { ...(x.bought || {}) }; if (c.checked) b[c.dataset.bought] = new Date().toISOString(); else delete b[c.dataset.bought]; H.patch(id, { bought: b }); $("#hemList", sbody).innerHTML = listRows(H.room(id)); const again = $(`[data-bought="${c.dataset.bought}"]`, sbody); if (again) again.focus({ preventScroll: true }); });

@@ -51,7 +51,7 @@
             <div class="lg-tx">
               <span class="eyebrow">Mitt rum</span>
               <h1 class="lg-h" id="lgH">Ditt hem, sparat. <em>Alltid med dig.</em></h1>
-              <p class="lead">Logga in så sparar vi dina rum, bilder och favoriter, lär oss din stil och visar det som passar just ditt hem. På mobilen och på datorn.</p>
+              <p class="lead">Logga in så får du din egen sida med dina rum, bilder och favoriter, och en butik som lär sig din stil. Favoriter, listor och din stil följer med mellan mobilen och datorn.</p>
               ${whyText ? `<p class="lg-why" role="status">${whyText}</p>` : ""}
               ${down ? `<div class="auth-down" role="status"><h2 class="h3">Inloggningen går inte att nå just nu</h2><p>Det beror inte på dig. Försök igen om en stund. Du kan handla som gäst under tiden, och det du har sparat i den här webbläsaren ligger kvar.</p><div class="ctrl-row"><button class="btn" type="button" id="authRetry">Försök igen</button><a class="btn ghost" href="#butik">Till butiken</a></div></div>` : ""}
               <div id="authMain"${down ? " hidden" : ""}>
@@ -103,7 +103,7 @@
           if (RQ.auth.mode === "demo") {
             main.hidden = true; step.hidden = false;
             step.innerHTML = `<div class="sso-demo">${RQ.providerLogo(p)}<h2 class="h3">Fortsätt med ${name}</h2><p>När inloggningen är kopplad öppnas ${name}s egen inloggning, och du kommer tillbaka hit inloggad. I förhandsversionen skapar vi ett testkonto i stället.</p>
-              <form id="ssoDemo" novalidate><label>E-post för testkontot<input type="email" name="email" autocomplete="email" required></label><button class="btn block" type="submit">Skapa testkonto</button><button class="link" type="button" id="back" style="border:0;background:none">Tillbaka</button><p class="status" id="ssoStatus" role="alert"></p></form></div>`;
+              <form id="ssoDemo" novalidate style="display:grid;gap:1rem;margin-top:1.2rem"><label>E-post för testkontot<input type="email" name="email" autocomplete="email" required></label><button class="btn block" type="submit">Skapa testkonto</button><button class="link" type="button" id="back" style="border:0;background:none;justify-self:start;min-height:2.75rem">Tillbaka</button><p class="status" id="ssoStatus" role="alert"></p></form></div>`;
             $("#back", step).addEventListener("click", () => { step.hidden = true; main.hidden = false; });
             $("#ssoDemo", step).addEventListener("submit", async (e) => { e.preventDefault(); const em = e.currentTarget.email.value.trim(); if (!emailOk(em)) return fail($("#ssoStatus", step), { message: "Skriv en giltig e-postadress." }); await RQ.auth.social(p, em); done(`Inloggad med ${name} (testkonto).`); });
             setTimeout(() => step.querySelector("input").focus(), 50);
@@ -157,6 +157,15 @@
     };
   }
   V.signup = () => (S.customer() ? V.account() : authView("skapa"));
+  /* the phone menu follows the sign-in (review 3 dec): signed in it says Mitt konto and Logga ut, not Logga in and Skapa konto */
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".seg[role=\"tablist\"] a[role=\"tab\"]")) RQ.stayPut = true; }, true);
+  const acctLinks = () => { const a = document.querySelector('#mnav [data-acct="in"]'), b = document.querySelector('#mnav [data-acct="up"]'), inn = !!S.customer(); if (!a || !b) return;
+    a.textContent = inn ? "Mitt konto" : "Logga in"; b.textContent = inn ? "Logga ut" : "Skapa konto"; b.setAttribute("href", inn ? "konto/" : "skapa-konto/"); if (inn) b.setAttribute("data-acct-out", ""); else b.removeAttribute("data-acct-out"); };
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#burger")) { acctLinks(); return; }
+    const out = e.target.closest("[data-acct-out]"); if (!out) return;
+    e.preventDefault(); e.stopPropagation(); Promise.resolve(RQ.auth.signOut()).then(() => { acctLinks(); if (RQ.closeAll) RQ.closeAll(); RQ.toast("Du är utloggad."); RQ.router(); });
+  }, true);
   /* logga-in: the page itself; signed in already, it goes on to where you were going (or Mitt rum) */
   V.login = (why) => { if (S.customer()) { setTimeout(() => RQ.afterLogin(), 0); return { title: "Min profil · RumIQ", html: '<section class="wrap" style="min-height:40vh"></section>' }; } return authView("in", why); };
   /* after signing in: what you were doing (a heart you pressed) is done, then you are back where you were */
@@ -166,7 +175,7 @@
     RQ.ss.set("rumiq-after-login", ""); RQ.ss.set("rumiq-login-why", ""); RQ.ss.set("rumiq-login-todo", "");
     if (todo && todo.wish && RQ.byHandle(todo.wish) && !S.isWished(todo.wish)) { S.toggleWish(todo.wish); setTimeout(() => RQ.toast(`Sparad i din profil: ${esc(RQ.byHandle(todo.wish).name)}.`), 400); }
     const target = back.replace(/^#/, "");
-    if (RQ.currentRoute && RQ.currentRoute() === target) RQ.router(); else RQ.go(target || "mitt-hem");
+    if (RQ.currentRoute && RQ.currentRoute() === target) RQ.router(); else RQ.go(target || "mitt-hem", true); /* the sign-in page leaves the history: Back goes to where you were before it */
   };
 
   /* a jump menu that follows the page: the part you are reading is marked (class on, aria-current), on phones it is
@@ -227,7 +236,7 @@
         $("#out", root).addEventListener("click", async () => { await RQ.auth.signOut(); RQ.toast("Du är utloggad."); RQ.router(); });
         let armed = false;
         $("#wipe", root).addEventListener("click", async (e) => {
-          if (!armed) { armed = true; e.currentTarget.textContent = "Klicka igen för att ta bort allt"; $("#wipeStatus", root).textContent = "Det går inte att ångra."; return; }
+          if (!armed) { armed = true; e.currentTarget.textContent = "Tryck igen för att ta bort allt"; $("#wipeStatus", root).textContent = "Det går inte att ångra."; return; }
           try { await RQ.auth.deleteAccount(); } catch (er) { $("#wipeStatus", root).textContent = "Kontot kunde inte tas bort just nu. Försök igen eller kontakta oss."; return; }
           S.clearAll(); RQ.toast("Kontot och all sparad data är borttagen."); location.hash = "#hem";
         });

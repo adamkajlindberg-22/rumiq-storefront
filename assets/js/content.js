@@ -7,7 +7,8 @@
   RQ.COMPANY = { name: null, orgNr: null, vat: null, address: null, returnAddress: null, email: "support@rumiq.se" };
   const C = RQ.COMPANY;
   const miss = (label) => `<span class="pending">${label}: fylls i innan försäljningen börjar</span>`;
-  const seller = () => `${C.name || miss("Företagsnamn")}, org.nr ${C.orgNr || miss("organisationsnummer")}, ${C.address || miss("adress")}`;
+  /* one calm line while nothing is filled in, instead of three chips with commas between them */
+  const seller = () => (!C.name && !C.orgNr && !C.address ? miss("Företagsnamn, organisationsnummer och adress") : `${C.name || miss("Företagsnamn")}, org.nr ${C.orgNr || miss("organisationsnummer")}, ${C.address || miss("adress")}`);
   const draft = `<p class="draft">Utkast. Texten kontrolleras och kompletteras med bolags- och leverantörsuppgifter innan butiken öppnar.</p>`;
   const mail = `<a href="mailto:${C.email}">${C.email}</a>`;
 
