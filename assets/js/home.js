@@ -9,11 +9,15 @@
    lines and tablets get the finished room as a still. One <picture> picks the first image for each. */
 (function () {
   const RQ = window.RQ, S = RQ.shop, V = RQ.views, $ = RQ.$, $$ = RQ.$$, esc = RQ.esc;
-  const VIDEO_SRC = "assets/video/film.mp4", VIDEO_SRC_HD = "assets/video/film-hd.mp4", VIDEO_SRC_M = "assets/video/film-m.mp4";
-  /* a big or dense screen gets the 1440p cut (the clips were remade in 4K, founder 3 dec); the rest the 1080p one */
-  const deskSrc = () => (Math.max(innerWidth, innerHeight * 16 / 9) * (devicePixelRatio || 1) > 1950 ? VIDEO_SRC_HD : VIDEO_SRC);
-  /* five steps of 2.6 s; the scroll spends a little at the top, then each step is 70 % motion and 30 % rest, and the last rest is longer */
-  const SEG = 2.6, STEPS = 5, TOP = 0.05, END = 0.1, PART = (1 - TOP - END) / STEPS, MOVE = 0.7;
+  const VIDEO_SRC = "assets/video/film.mp4", VIDEO_SRC_HD = "assets/video/film-hd.mp4", VIDEO_SRC_4K = "assets/video/film-4k.mp4", VIDEO_SRC_M = "assets/video/film-m.mp4";
+  /* as sharp as the screen can show (founder 6 dec): 4K for a very dense or big screen on a fast line, 1440p for a dense one, else 1080p.
+     DESK lists them from the lightest; a computer that cannot seek the heavy cut fast enough steps down one (see slow below) */
+  const DESK = [VIDEO_SRC, VIDEO_SRC_HD, VIDEO_SRC_4K];
+  const deskTier = () => { const px = Math.max(innerWidth, innerHeight * 16 / 9) * (devicePixelRatio || 1), c = navigator.connection || {};
+    return px > 2900 && !(c.downlink && c.downlink < 8) && !((navigator.deviceMemory || 8) < 8) ? 2 : px > 1950 ? 1 : 0; };
+  /* five steps; every frame of the clips is kept (6 dec): a desktop step is 120 frames at 48 a second, a phone step 130 at 50.
+     The scroll spends a little at the top, then each step is 70 % motion and 30 % rest, and the last rest is longer */
+  const SEG_D = 2.5, FPS_D = 48, SEG_M = 2.6, STEPS = 5, TOP = 0.05, END = 0.1, PART = (1 - TOP - END) / STEPS, MOVE = 0.7;
   const filmU = (p) => { if (p <= TOP) return 0; if (p >= 1 - END) return STEPS; const q = (p - TOP) / PART, i = Math.floor(q); return Math.min(STEPS, i + Math.min(1, (q - i) / MOVE)); };
   /* what comes into the room at each rest (real products in the shop) */
   const ADDED = [[], ["dagsljus-linnegardin-2-pack"], ["strand-jutematta"], ["lysa-keramiklampa", "sand-keramikvas"], ["plad-ullblandning-havre", "lin-kuddfodral", "flatad-forvaringskorg"], ["affisch-linje-ekram", "affisch-horisont-ekram"]];
@@ -187,7 +191,7 @@
     let isStatic = staticHero(); const html = document.documentElement;
     let phone = !isStatic && phoneNow();
     html.classList.toggle("static", isStatic); html.classList.toggle("filmm", phone);
-    let duration = 0, ready = false, shown = 0, running = false, cueHidden = false, alive = true, asked = false, top = 0, span = 1, restAt = -1, addAt = -1, bandOp = 1;
+    let duration = 0, ready = false, shown = 0, running = false, SEG = phone ? SEG_M : SEG_D, tier = deskTier(), lastT = 0, seekAt = 0, seekN = 0, seekSum = 0, stepping = false, cueHidden = false, alive = true, asked = false, top = 0, span = 1, restAt = -1, addAt = -1, bandOp = 1;
     /* the finished room is fetched only when it will be seen: as the still hero */
     const showWide = (over) => { if (!wide.getAttribute("src")) { const n = phoneNow(); wide.sizes = n ? "100vw" : WIDE_SIZES; wide.srcset = n ? WIDE_SET_M : WIDE_SET; wide.src = n ? "assets/img/film/m6-540.webp" : "assets/img/film/r6-1920.webp"; } if (over) wide.classList.add("over"); };
     /* rest i: the sharp still over the film (two images, so one fades into the next); rest 0 is the first picture itself */
@@ -236,10 +240,13 @@
       const rest = Math.abs(u - Math.round(u)) < 1e-6 ? Math.round(u) : -1;
       if (!ready) { restShow(Math.round(u)); running = false; return; }
       const target = Math.min(duration - 0.04, u * SEG);
-      shown += (target - shown) * 0.14; if (Math.abs(target - shown) < 0.002) shown = target;
+      /* the shown time glides toward the scroll at the same pace on a 60 and a 120 Hz screen, and each seek asks for the middle of a frame */
+      const now = performance.now(), dt = Math.min(64, lastT ? now - lastT : 16); lastT = now;
+      shown += (target - shown) * (1 - Math.exp(-dt / 105)); if (Math.abs(target - shown) < 0.004) shown = target;
       if (shown !== target) restHide();
-      if (!video.seeking && Math.abs(video.currentTime - shown) > 0.008) video.currentTime = shown;
-      if (shown === target && !video.seeking) { if (rest >= 0) restShow(rest); running = false; return; }
+      const want = Math.min(duration - 0.01, (Math.round(shown * FPS_D) + 0.5) / FPS_D);
+      if (!video.seeking && Math.abs(video.currentTime - want) > 0.004) { seekAt = now; video.currentTime = want; }
+      if (shown === target && !video.seeking) { if (rest >= 0) restShow(rest); running = false; lastT = 0; return; }
       requestAnimationFrame(tick);
     };
     const wake = () => { if (!running && !isStatic && alive) { running = true; requestAnimationFrame(tick); } };
@@ -247,23 +254,28 @@
     const attach = async (url) => {
       video.src = url;
       await new Promise((ok, bad) => { video.addEventListener("loadeddata", ok, { once: true }); video.addEventListener("error", bad, { once: true }); video.load(); });
-      duration = video.duration || SEG * STEPS; const u = filmU(prog());
+      duration = video.duration || SEG * STEPS; const u = filmU(prog()); seekN = seekSum = seekAt = 0;
       shown = Math.min(duration - 0.05, (phone ? Math.min(STEPS, Math.floor(u + 0.6)) : u) * SEG); video.currentTime = shown;
       await new Promise((ok) => video.addEventListener("seeked", ok, { once: true }));
       if (!alive || isStatic) return;
       ready = true; video.classList.add("ready"); restAt = -2; wake();
     };
     const load = async () => {
-      if (videoBlobUrl && videoBlobUrl.phone === phone) return attach(videoBlobUrl.url).catch(() => {});
+      if (videoBlobUrl && videoBlobUrl.phone === phone) { if (!phone && videoBlobUrl.tier != null) tier = videoBlobUrl.tier; return attach(videoBlobUrl.url).catch(() => {}); }
       const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 45000);
       try {
-        const res = await fetch(phone ? VIDEO_SRC_M : deskSrc(), { signal: ctrl.signal }); if (!res.ok) throw new Error("video " + res.status);
+        const res = await fetch(phone ? VIDEO_SRC_M : DESK[tier], { signal: ctrl.signal }); if (!res.ok) throw new Error("video " + res.status);
         const blob = await res.blob();
-        clearTimeout(t); videoBlobUrl = { url: URL.createObjectURL(blob), phone };
+        clearTimeout(t); videoBlobUrl = { url: URL.createObjectURL(blob), phone, tier };
         if (alive && !isStatic) await attach(videoBlobUrl.url);
       } catch (e) { clearTimeout(t); videoFailed = true; } /* no film: the sharp stills of each rest take its place as you scroll, nothing jumps */
     };
-    /* the film is 4-11 MB: it waits for the first sign of scrolling or for the browser to be idle after load */
+    /* slow: a heavy cut that this computer seeks too slowly (the mean of 24 seeks over 70 ms) is changed for the next lighter one, once per step */
+    on(video, "seeked", () => { if (phone || !seekAt || stepping || tier === 0) return; seekSum += performance.now() - seekAt; seekAt = 0;
+      if (++seekN < 24) return; const mean = seekSum / seekN; seekN = seekSum = 0; if (mean < 70) return;
+      stepping = true; tier--;
+      fetch(DESK[tier]).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => { if (!alive || isStatic) return; const old = videoBlobUrl; videoBlobUrl = { url: URL.createObjectURL(b), phone: false, tier }; return attach(videoBlobUrl.url).then(() => { if (old) URL.revokeObjectURL(old.url); }); }).catch(() => {}).then(() => { stepping = false; }); });
+    /* the film is 7-30 MB: it waits for the first sign of scrolling or for the browser to be idle after load */
     const ask = () => { if (asked || isStatic || !alive || videoFailed) return; asked = true; load(); };
 
     // dust and motes, whisper level
