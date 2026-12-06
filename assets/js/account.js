@@ -49,10 +49,12 @@
       html: `<section class="wrap lg" aria-labelledby="lgH">
           <div class="lg-hero">
             <div class="lg-tx">
-              <span class="eyebrow">Mitt rum</span>
+              ${why === "stylist" ? `<span class="eyebrow">Studio</span>
+              <h1 class="lg-h" id="lgH">Fråga stylisten. <em>Få förslag för ditt hem.</em></h1>
+              <p class="lead">Beskriv rummet eller det du letar efter, så föreslår stylisten saker som passar. Logga in först, så sparas samtalet i din profil och du kan fortsätta där du slutade.</p>` : `<span class="eyebrow">Mitt rum</span>
               <h1 class="lg-h" id="lgH">Ditt hem, sparat. <em>Alltid med dig.</em></h1>
-              <p class="lead">Logga in så får du din egen sida med dina rum, bilder och favoriter, och en butik som lär sig din stil. Favoriter, listor och din stil följer med mellan mobilen och datorn.</p>
-              ${whyText ? `<p class="lg-why" role="status">${whyText}</p>` : ""}
+              <p class="lead">Logga in så får du din egen sida med dina rum, bilder och favoriter, och en butik som lär sig din stil. Favoriter, listor och din stil följer med mellan mobilen och datorn.</p>`}
+              ${whyText && why !== "stylist" ? `<p class="lg-why" role="status">${whyText}</p>` : ""}
               ${down ? `<div class="auth-down" role="status"><h2 class="h3">Inloggningen går inte att nå just nu</h2><p>Det beror inte på dig. Försök igen om en stund. Du kan handla som gäst under tiden, och det du har sparat i den här webbläsaren ligger kvar.</p><div class="ctrl-row"><button class="btn" type="button" id="authRetry">Försök igen</button><a class="btn ghost" href="#butik">Till butiken</a></div></div>` : ""}
               <div id="authMain"${down ? " hidden" : ""}>
                 ${demoNote()}
