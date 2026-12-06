@@ -1042,10 +1042,11 @@
      IntersectionObserver nothing is ever hidden. The classes are taken away again afterwards, so hover works as before */
   const MO_RISE = ".sec-head, .sec-row > .link, .sec-end, .grid > .card, .looks-row > *, .looks-grid > *, .tiles > *, .cols3 > *, .mag-grid > *, .hroom, .rh-copy > *, .rh-fig, .wk-tx > *, .why-grid > *, .why-foot, .cta-band .wrap > *, .say", MO_VEIL = ".wk-im, .banner-img, .article-hero";
   const moDone = (el) => { el.classList.remove("mo", "mo-veil", "mo-in"); el.style.removeProperty("--mo-d"); };
-  const moIo = io ? new IntersectionObserver((es) => { let n = 0; es.forEach((e) => { if (!e.isIntersecting) return; const el = e.target, d = Math.min(n++, 7) * 70; el.style.setProperty("--mo-d", d + "ms"); el.classList.add("mo-in"); moIo.unobserve(el); setTimeout(moDone, 1700 + d, el); }); }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 }) : null;
+  const moIo = io ? new IntersectionObserver((es) => { let n = 0; es.forEach((e) => { if (!e.isIntersecting) return; const el = e.target.__veil || e.target, d = Math.min(n++, 7) * 70; if (e.target.__veil) { moIo.unobserve(e.target); e.target.__veil = null; } el.style.setProperty("--mo-d", d + "ms"); el.classList.add("mo-in"); moIo.unobserve(el); setTimeout(moDone, 1700 + d, el); }); }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 }) : null;
   RQ.motion = (root) => {
     if (!moIo || reduced() || matchMedia("print").matches) return;
-    const vh = window.innerHeight, mark = (cls) => (el) => { if (el.classList.contains("mo") || el.classList.contains("mo-veil") || el.closest(".mo, .mo-veil")) return; const r = el.getBoundingClientRect(); if (!r.width || r.top < vh * 0.94) return; el.classList.add(cls); moIo.observe(el); };
+    const vh = window.innerHeight, mark = (cls) => (el) => { if (el.classList.contains("mo") || el.classList.contains("mo-veil") || el.closest(".mo, .mo-veil")) return; const r = el.getBoundingClientRect(); if (!r.width || r.top < vh * 0.94) return; el.classList.add(cls); /* a veiled picture is clipped away, so a browser never reports it as in view: its parent is watched for it (7 dec) */
+      const par = cls === "mo-veil" && el.parentElement; if (par && par.offsetHeight > vh * 8) { el.classList.remove(cls); return; } if (par && !par.__veil) { par.__veil = el; moIo.observe(par); } else moIo.observe(el); };
     $$(MO_VEIL, root).forEach(mark("mo-veil")); $$(MO_RISE, root).forEach(mark("mo"));
   };
   /* small motion: a saved heart pops, an answer you open unfolds (site.css). Only what the customer does, never on load */
