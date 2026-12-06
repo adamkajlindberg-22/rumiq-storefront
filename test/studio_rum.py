@@ -90,15 +90,10 @@ def put(pg, name, data, mime="image/jpeg"):
 
 
 def sign_in_on_page(pg, signup=False):
-    """the demo account page: e-mail, the six-digit code, and back to where you came from"""
+    """the account page in the preview: Google, a test account, and back to where you came from"""
     pg.wait_for_timeout(600)
-    if signup:
-        pg.fill("#codeForm input[name=name]", "Anna"); pg.check("#codeForm input[name=terms]")
-    pg.evaluate("(() => { const b = document.querySelector('[data-auth-email]'), p = document.getElementById('authEmail'); if (b && p && p.hidden) b.click(); })()")  # the e-mail form waits behind its button (28 nov)
-    pg.fill("#codeForm input[name=email]", "anna@example.com"); pg.click("#codeForm button[type=submit]"); pg.wait_for_timeout(700)
-    code = pg.evaluate("document.querySelector('.example-note b[style]').textContent")
-    for i, c in enumerate(code):
-        pg.fill(f".otp input:nth-child({i + 1})", c)
+    pg.click("[data-sso=google]"); pg.wait_for_timeout(500)  # only Google and Apple (6 dec): the preview makes a test account
+    pg.fill("#ssoDemo input[name=email]", "anna@example.com"); pg.click("#ssoDemo button[type=submit]")
     pg.wait_for_timeout(1600)
 
 

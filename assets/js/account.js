@@ -56,27 +56,8 @@
               ${down ? `<div class="auth-down" role="status"><h2 class="h3">Inloggningen går inte att nå just nu</h2><p>Det beror inte på dig. Försök igen om en stund. Du kan handla som gäst under tiden, och det du har sparat i den här webbläsaren ligger kvar.</p><div class="ctrl-row"><button class="btn" type="button" id="authRetry">Försök igen</button><a class="btn ghost" href="#butik">Till butiken</a></div></div>` : ""}
               <div id="authMain"${down ? " hidden" : ""}>
                 ${demoNote()}
-                <div class="lg-sso">${RQ.socialButtons(signup ? "Skapa konto" : "Fortsätt")}<button class="btn ghost lg-mail" type="button" data-auth-email aria-expanded="${signup}" aria-controls="authEmail">Logga in med e-post</button></div>
+                <div class="lg-sso">${RQ.socialButtons(signup ? "Skapa konto" : "Fortsätt")}</div>
                 <p class="small lg-new">Ny här? Kontot skapas när du fortsätter. Gratis, och bara du ser det du sparar. Genom att fortsätta godkänner du <a href="#juridik-villkor">villkoren</a> och har läst <a href="#juridik-integritet">integritetspolicyn</a>.</p>
-                <div class="lg-mailbox" id="authEmail"${signup ? "" : " hidden"}>
-                  <div class="seg" role="tablist"><a role="tab" href="#logga-in" aria-selected="${!signup}">Logga in</a><a role="tab" href="#skapa-konto" aria-selected="${signup}">Skapa konto</a></div>
-                  ${RQ.auth.usesPassword() ? `<form id="pwForm" novalidate>
-                    ${signup ? `<label>Förnamn<input name="name" autocomplete="given-name"></label>` : ""}
-                    <label>E-post<input type="email" name="email" autocomplete="email" required></label>
-                    <label>Lösenord${signup ? ", minst 6 tecken" : ""}<input type="password" name="pass" autocomplete="${signup ? "new-password" : "current-password"}" minlength="6" required></label>
-                    ${signup ? `<label class="check"><input type="checkbox" name="terms"> <span>Jag har läst <a href="#juridik-integritet">integritetspolicyn</a> och godkänner <a href="#juridik-villkor">villkoren</a>.</span></label>` : ""}
-                    <button class="btn block" type="submit">${signup ? "Skapa konto" : "Logga in"}</button>
-                    ${signup ? "" : `<button class="link" type="button" id="pwReset" style="border:0;background:none;justify-self:start">Glömt lösenordet?</button>`}
-                    <p class="status" id="pwStatus" role="alert"></p>
-                  </form>` : `<form id="codeForm" novalidate>
-                    ${signup ? `<label>Förnamn<input name="name" autocomplete="given-name"></label>` : ""}
-                    <label>E-post<input type="email" name="email" autocomplete="email" required></label>
-                    ${signup ? `<label class="check"><input type="checkbox" name="terms"> <span>Jag har läst <a href="#juridik-integritet">integritetspolicyn</a> och godkänner <a href="#juridik-villkor">villkoren</a>.</span></label><label class="check"><input type="checkbox" name="news"> Ja tack, skicka nyheter och inspiration ibland. Avregistrera när du vill.</label>` : ""}
-                    <button class="btn block" type="submit">${signup ? "Skapa konto med e-post" : "Skicka en inloggningskod"}</button>
-                    <p class="small" style="text-align:center">Vi skickar en kod på sex siffror. Inget lösenord behövs.</p>
-                    <p class="status" id="codeStatus" role="alert"></p>
-                  </form>`}
-                </div>
               </div>
               <div id="authStep" hidden></div>
             </div>

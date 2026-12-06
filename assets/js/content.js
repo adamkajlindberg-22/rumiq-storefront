@@ -312,7 +312,7 @@
         <h2>Tre ljuspunkter</h2><p>En lampa vid soffan, en på en skänk och en lägre i ett hörn. Varmt, dämpat ljus i ögonhöjd och nedåt.</p>
         <h2>Textil i lager</h2><p>En pläd över armstödet, två kuddar i olika material och kanske en korg med fler filtar. Det är de mjuka sakerna som gör att man stannar kvar.</p>`,
       picks: ["plad-ullblandning-havre", "lysa-keramiklampa", "lin-kuddfodral"] },
-    { slug: "belysning-i-lager", img: "assets/img/rum/sovrum-efter-1344.webp", minutes: 4, rooms: ["vardagsrum", "sovrum"],
+    { slug: "belysning-i-lager", img: "assets/img/mag/belysning-1200.webp", minutes: 4, rooms: ["vardagsrum", "sovrum"],
       title: "Belysning i lager: så blir hemmet mysigt på kvällen",
       lead: "En taklampa räcker inte. Med tre ljuskällor på olika höjd blir samma rum lugnt, varmt och lätt att vara i.",
       body: `<p>Det vanligaste felet i ett mörkt svenskt vinterhem är för få lampor. En stark taklampa lyser upp allt lika mycket, och då känns rummet platt. Lösningen är att tänka i lager.</p>
@@ -322,7 +322,7 @@
         <h2>Välj varmt ljus</h2><p>Titta efter 2 700 kelvin eller lägre på lampans förpackning. Det ger det gula, varma ljuset som liknar en solnedgång. Kallare ljus passar i badrummet och vid arbetsbänken, inte i soffan.</p>
         <h2>Prova innan du köper</h2><p>Det är svårt att föreställa sig en lampa i sitt eget rum. Ta en bild av rummet i Mitt rum och ställ in lampan där, så ser du storlek och stil innan du bestämmer dig.</p>`,
       picks: ["lysa-keramiklampa", "svamp-uppladdningsbar-lampa", "glob-bordslampa-opalglas", "stilla-ljusstake-massing-2-pack"] },
-    { slug: "litet-sovrum", img: "assets/img/rum/sovrum-1600.webp", minutes: 4, rooms: ["sovrum"],
+    { slug: "litet-sovrum", img: "assets/img/mag/sovrum-1200.webp", minutes: 4, rooms: ["sovrum"],
       title: "Inred ett litet sovrum: sex sätt att få det att kännas större",
       lead: "Ljusa textilier, smart förvaring och rätt ljus gör mer än kvadratmetrarna.",
       body: `<p>Ett litet sovrum behöver inte kännas trångt. Det handlar mindre om ytan och mer om hur mycket som syns på en gång.</p>
@@ -333,7 +333,7 @@
         <h2>5. En sak på väggen</h2><p>En affisch eller en tavla ovanför sängen ger rummet en mittpunkt. Fler små saker splittrar och krymper väggen.</p>
         <h2>6. Fri golvyta</h2><p>Ju mer golv som syns, desto större känns rummet. Välj ett nattduksbord eller en hylla på väggen i stället för en byrå om det går.</p>`,
       picks: ["vila-paslakanset-linne", "dagsljus-linnegardin-2-pack", "flatad-forvaringskorg", "lysa-keramiklampa"] },
-    { slug: "hyresvanlig-inredning", img: "assets/img/rum/hall-1600.webp", minutes: 3, rooms: ["hall", "vardagsrum"],
+    { slug: "hyresvanlig-inredning", img: "assets/img/mag/hyresvanlig-1200.webp", minutes: 3, rooms: ["hall", "vardagsrum"],
       title: "Hyresvänlig inredning: gör om utan att borra",
       lead: "Bor du i hyresrätt eller i andra hand? Så gör du hemmet personligt utan hål i väggarna.",
       body: `<p>Många vill inte, eller får inte, borra i väggarna. Det mesta som gör ett hem personligt går ändå att lösa utan verktyg, och allt följer med när du flyttar.</p>

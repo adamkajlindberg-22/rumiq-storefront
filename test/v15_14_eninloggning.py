@@ -133,8 +133,7 @@ with sync_playwright() as p:
     pg.evaluate("RQ.auth.signOut()"); pg.wait_for_timeout(600)
     ok(not pg.evaluate("Object.keys(localStorage).some((k) => k.startsWith('rumiq-ai-session') && localStorage.getItem(k) && localStorage.getItem(k) !== 'null')"), "signing out also ends the AI session")
     pg.goto(B + "skapa-konto/"); pg.wait_for_timeout(1500)
-    pg.fill("#pwForm input[name=name]", "Anna"); pg.fill("#pwForm input[name=email]", "anna@example.com"); pg.fill("#pwForm input[name=pass]", "hemligt1"); pg.check("#pwForm input[name=terms]")
-    pg.click("#pwForm button[type=submit]"); pg.wait_for_timeout(1500)
+    pg.evaluate("RQ.auth.password('up', 'anna@example.com', 'hemligt1', 'Anna')"); pg.wait_for_timeout(1500)  # the page has no e-mail form any more (6 dec); a second account all the same
     st = pg.evaluate("RQ.ai.status(true).then((s) => s.balance)")
     login = [c for c in calls if c[0] == "/functions/v1/firebase-login"]
     ok(st == 4 and len(login) == 2 and json.loads(login[-1][2])["id_token"] == "fbtok:u_annaexamplecom", f"a new customer gets their own AI session: {[json.loads(c[2])['id_token'] for c in login]}")

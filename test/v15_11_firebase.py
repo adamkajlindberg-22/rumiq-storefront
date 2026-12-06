@@ -43,21 +43,12 @@ with sync_playwright() as p:
     # Mitt hem opens for a signed-in customer
     pg.click(".tools .homepill"); pg.wait_for_timeout(1200)
     ok(pg.evaluate("RQ.currentRoute()") == "mitt-hem" and not pg.evaluate("!!document.querySelector('.lg-hero')"), "Mitt hem opens when signed in")
-    # sign out, then e-mail and password
+    # sign out: the page offers Google and Apple only
     pg.evaluate("RQ.auth.signOut()"); pg.wait_for_timeout(600)
     ok(not pg.evaluate("!!RQ.shop.customer()"), "signed out")
     pg.goto(B + "skapa-konto/"); pg.wait_for_timeout(1500)
-    ok(pg.evaluate("!!document.querySelector('#pwForm') && !document.querySelector('#codeForm')"), "Firebase: e-mail with a password (not a code)")
-    pg.fill("#pwForm input[name=name]", "Anna"); pg.fill("#pwForm input[name=email]", "anna@example.com"); pg.fill("#pwForm input[name=pass]", "hemligt1"); pg.check("#pwForm input[name=terms]")
-    pg.click("#pwForm button[type=submit]"); pg.wait_for_timeout(1500)
-    ok(pg.evaluate("(RQ.shop.customer()||{}).email") == "anna@example.com" and pg.evaluate("RQ.currentRoute()") == "mitt-hem", f"creating an account signs in and opens Mitt hem: {pg.evaluate('[RQ.currentRoute(), (RQ.shop.customer()||{}).email]')}")
-    pg.evaluate("RQ.auth.signOut()"); pg.wait_for_timeout(500)
+    ok(pg.evaluate("!document.querySelector('#pwForm, #codeForm, [data-auth-email]') && [...document.querySelectorAll('.lg-sso button')].length === 2"), "only Google and Apple: no e-mail form on the page (6 dec)")
     pg.goto(B + "logga-in/"); pg.wait_for_timeout(1200)
-    pg.click("[data-auth-email]"); pg.fill("#pwForm input[name=email]", "anna@example.com"); pg.fill("#pwForm input[name=pass]", "fel-lösen")
-    pg.click("#pwForm button[type=submit]"); pg.wait_for_timeout(900)
-    ok(pg.evaluate("document.getElementById('pwStatus').textContent") == "Fel e-post eller lösenord.", f"a wrong password says so: {pg.evaluate('document.getElementById(\"pwStatus\").textContent')}")
-    pg.click("#pwReset"); pg.wait_for_timeout(500)
-    ok(pg.evaluate("window.__fbReset") == "anna@example.com", "Glömt lösenordet sends a link")
     # pop-ups blocked: a redirect instead
     pg.evaluate("window.__fbPopup = 'blocked'"); pg.click("[data-sso=google]"); pg.wait_for_timeout(800)
     ok("redirect:google.com" in (pg.evaluate("window.__fbCalls") or []), "pop-ups blocked: Google's page instead")
