@@ -3938,3 +3938,24 @@ details.unf > :not(summary){animation:unfold .38s var(--ease)}
   .wk-it:hover img{transform:scale(1.06)}
 }
 @media (prefers-reduced-motion:reduce){.fav.pop svg,details.unf > :not(summary),.drawer.fresh .body > *{animation:none}.btn:hover,.why-grid li:hover,.st-step:hover,.st-more:hover,.wk-it:hover,.wk-it:hover img{transform:none}}
+/* ---- review 6 dec: what the walk-through of every page found */
+@media (max-width:900px){.up-top ~ .jr-cap-after{margin-top:.8rem}} /* the note was pulled up over the link above it */
+.vtz .link{justify-self:start} /* the underline follows the words, not the card */
+.roomhero .rh-copy .display{font-size:clamp(2rem,3.6vw,3.4rem)} /* one big line in the section, the one above it */
+.say{max-width:24ch}
+.jr-head .display{font-size:clamp(2.2rem,4.4vw,3.6rem)}
+.pending,.lk .pending,li .pending{background:none;padding:0;border-radius:0;font-weight:400}
+.art-prose{max-width:42rem;margin-inline:auto}
+.sp-plan{grid-template-rows:auto auto 1fr} /* the buttons of the two plans stand on one line */
+.looks-grid .lc-row{flex-direction:column;align-items:flex-start} /* every card in the grid ends the same way */
+.tile.t-more img{filter:saturate(.7) brightness(.62)}
+.co-help{margin-top:1rem;text-align:center;color:var(--muted)}
+@keyframes hsPulse{0%{transform:scale(1);opacity:.6}70%,100%{transform:scale(2.2);opacity:0}}
+.hs i::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 1.5px rgba(247,247,244,.95);animation:hsPulse 2.8s ease-out infinite;pointer-events:none} /* the dots breathe, so they are found */
+.hs:nth-of-type(2n) i::before{animation-delay:.9s}
+.hs:nth-of-type(3n) i::before{animation-delay:1.7s}
+@media (prefers-reduced-motion:reduce){.hs i::before{animation:none;opacity:0}}
+select:not(.select){-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23696B68' stroke-width='1.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .95rem center;padding-right:2.4rem} /* one arrow on every list, not the browser's own */
+#rosta{font-size:clamp(1.5rem,2.6vw,2.1rem);letter-spacing:-.03em}
+.gc-amts .chip{min-height:2.75rem}
+@media (max-width:899px){.sp-pair{grid-template-columns:1fr 1fr}.sp-pair img{aspect-ratio:1;object-position:0 50%}} /* before and after side by side on a phone too, so the difference shows */

@@ -36,12 +36,12 @@
           <li><h3>Leverans och hjälp</h3><p>Följ din beställning, tänk på att varor kan komma i olika paket och hör av dig om något inte stämmer. ${openBuy}</p></li>
         </ol>
         <h2>Verktygen</h2>
-        <p>Alla verktyg är gratis. Studio Plus är ett tillval för dig som vill ha fler AI-bilder.</p>
-        <table class="tbl"><thead><tr><th>Verktyg</th><th>Vad det gör</th><th>Konto</th></tr></thead><tbody>
-          <tr><td><a href="#svep">Svep</a></td><td>Svep tio kort eller gör fyra snabba val och få din stilprofil.</td><td>Behövs inte</td></tr>
-          <tr><td><a href="#mitt-rum">Mitt rum</a></td><td>Se produkterna i ett foto av ditt rum, dag som kväll, och se vad som passar färgerna där.</td><td>Behövs inte</td></tr>
-          <tr><td><a href="#hitta-ratt">Hitta rätt</a></td><td>Till ditt hem, som present eller med egna ord. Stylisten finns ett tryck bort.</td><td>Behövs inte</td></tr>
-          <tr><td><a href="#looks">Looks</a></td><td>Looks med rabatt, eller bygg din egen.</td><td>Behövs inte</td></tr>
+        <p>Alla verktyg är gratis och fungerar utan konto. Studio Plus är ett tillval för dig som vill ha fler AI-bilder.</p>
+        <table class="tbl"><thead><tr><th>Verktyg</th><th>Vad det gör</th></tr></thead><tbody>
+          <tr><td><a href="#svep">Svep</a></td><td>Svep tio kort eller gör fyra snabba val och få din stilprofil.</td></tr>
+          <tr><td><a href="#mitt-rum">Mitt rum</a></td><td>Se produkterna i ett foto av ditt rum, dag som kväll, och se vad som passar färgerna där.</td></tr>
+          <tr><td><a href="#hitta-ratt">Hitta rätt</a></td><td>Till ditt hem, som present eller med egna ord. Stylisten finns ett tryck bort.</td></tr>
+          <tr><td><a href="#looks">Looks</a></td><td>Looks med rabatt, eller bygg din egen.</td></tr>
         </tbody></table>
         <p class="note">Verktygens resultat är förslag, inte garantier eller produktfakta. Kontrollera alltid mått, material och pris på produktsidan innan du köper.</p>`,
     },
