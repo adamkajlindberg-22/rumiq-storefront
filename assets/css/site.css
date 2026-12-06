@@ -3911,3 +3911,30 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .rh-steps.live li.on::before{transform:none}
 @media (prefers-reduced-motion:reduce){.mo,.mo-veil,.mo .ph img:first-child,.mo-veil > img{opacity:1;transform:none;-webkit-clip-path:none;clip-path:none;transition:none}.view.pgin{animation:none}}
 @media print{.mo,.mo-veil{opacity:1;transform:none;-webkit-clip-path:none;clip-path:none}}
+/* ---- small motion (founder 6 dec): what you press gives way, what you point at answers, what opens unfolds */
+.btn:active{transform:scale(.97)}
+.chip,.iconbtn,.card .qadd{transition-property:background,border-color,color,opacity,transform;transition-duration:.25s}
+.chip:active,.iconbtn:active,.card .qadd:active,.dock a:active,.dock button:active{transform:scale(.93)}
+@keyframes favPop{0%{transform:scale(1)}35%{transform:scale(1.38)}65%{transform:scale(.92)}100%{transform:scale(1)}}
+.fav.pop svg{animation:favPop .5s var(--ease)}
+@keyframes unfold{from{opacity:0;transform:translateY(-.4rem)}}
+details.unf > :not(summary){animation:unfold .38s var(--ease)}
+@keyframes rowIn{from{opacity:0;transform:translateX(1rem)}}
+.drawer.fresh .body > *{animation:rowIn .45s var(--ease) both}
+.drawer.fresh .body > :nth-child(2){animation-delay:.05s}
+.drawer.fresh .body > :nth-child(3){animation-delay:.1s}
+.drawer.fresh .body > :nth-child(4){animation-delay:.15s}
+.drawer.fresh .body > :nth-child(n+5){animation-delay:.2s}
+@media (hover:hover) and (pointer:fine){
+  .btn:not(.ghost):not(:disabled):hover{transform:translateY(-1px);box-shadow:0 10px 20px -12px rgba(20,22,24,.6)}
+  .btn:not(:disabled):active{transform:scale(.97);box-shadow:none}
+  .card:hover .ph img:first-child{transform:scale(1.045)}
+  .card h3 a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .45s var(--ease)}
+  .card:hover h3 a{background-size:100% 1px}
+  .why-grid li,.wk-it,.st-step,.st-more{transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .3s}
+  .why-grid li:hover,.st-step:hover,.st-more:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .wk-it:hover{transform:translateY(-3px)}
+  .wk-it img{transition:transform .6s var(--ease)}
+  .wk-it:hover img{transform:scale(1.06)}
+}
+@media (prefers-reduced-motion:reduce){.fav.pop svg,details.unf > :not(summary),.drawer.fresh .body > *{animation:none}.btn:hover,.why-grid li:hover,.st-step:hover,.st-more:hover,.wk-it:hover,.wk-it:hover img{transform:none}}

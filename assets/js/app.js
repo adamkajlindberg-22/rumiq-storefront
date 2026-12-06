@@ -1048,6 +1048,9 @@
     const vh = window.innerHeight, mark = (cls) => (el) => { if (el.classList.contains("mo") || el.classList.contains("mo-veil") || el.closest(".mo, .mo-veil")) return; const r = el.getBoundingClientRect(); if (!r.width || r.top < vh * 0.94) return; el.classList.add(cls); moIo.observe(el); };
     $$(MO_VEIL, root).forEach(mark("mo-veil")); $$(MO_RISE, root).forEach(mark("mo"));
   };
+  /* small motion: a saved heart pops, an answer you open unfolds (site.css). Only what the customer does, never on load */
+  document.addEventListener("click", (e) => { const f = e.target.closest && e.target.closest(".fav"); if (!f) return; f.classList.remove("pop"); requestAnimationFrame(() => { if (f.getAttribute("aria-pressed") === "true") f.classList.add("pop"); }); });
+  document.addEventListener("toggle", (e) => { const d = e.target; if (d && d.tagName === "DETAILS") d.classList.toggle("unf", d.open); }, true);
   RQ.watch = (root) => { $$("[data-watch]:not(.in), .reveal:not(.in), .stagger:not(.in)", root).forEach((el) => (io ? io.observe(el) : el.classList.add("in"))); try { RQ.motion(root); } catch (e) {} };
 
   /* ---------------------------------------------------------------- shell: cart drawer, search, menus */
@@ -1064,7 +1067,7 @@
   let opener = null; const remember = () => { const a = document.activeElement; opener = a && a !== document.body && !a.closest("#cart,#mnav,#search") ? a : opener; };
   drawer.setAttribute("role", "dialog"); drawer.setAttribute("aria-modal", "true"); drawer.tabIndex = -1;
   // the page behind stands still while the cart is open; the focus goes to the drawer itself (no ring on the close button after a tap)
-  const openCart = () => { remember(); renderCart(); closeLight(); $("#toast").classList.remove("show"); drawer.classList.add("open"); scrimAll.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); behind(true); document.documentElement.style.overflow = "hidden"; setTimeout(() => drawer.focus({ preventScroll: true }), 50); };
+  const openCart = () => { remember(); renderCart(); closeLight(); $("#toast").classList.remove("show"); drawer.classList.add("open", "fresh"); setTimeout(() => drawer.classList.remove("fresh"), 900); scrimAll.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); behind(true); document.documentElement.style.overflow = "hidden"; setTimeout(() => drawer.focus({ preventScroll: true }), 50); };
   // while the cart, the search or the menu is open, the page behind cannot be reached, also not by a screen reader's reading cursor
   const behind = (on) => ["#nav", "#view", "footer.site", "#dock"].forEach((q) => { const el = $(q); if (el) el.inert = on; });
   RQ.behind = behind;
