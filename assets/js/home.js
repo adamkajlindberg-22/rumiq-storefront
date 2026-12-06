@@ -88,6 +88,7 @@
       ${weekly()}
 
       <section class="sec roomhero dark" id="ditt-rum">
+        <div class="wrap"><p class="say" id="say"><span>Se lampan på ditt bord. Mattan på ditt golv. Tavlan på din vägg. Innan du köper.</span></p></div>
         <div class="wrap rh">
           <div class="rh-copy">
             <span class="eyebrow rh-promise">Mitt rum</span>
@@ -311,6 +312,19 @@
       measure(); if (!phone) dust($("#dust", root), { count: 60, rgb: "255,244,222", alpha: (x, y) => Math.max(0, 1 - Math.abs(x - (0.7 - y * 0.35)) * 3.2) * 0.55 }); wake();
       if (videoBlobUrl || scrollY > 0) ask();
       else { const idle = () => (window.requestIdleCallback ? requestIdleCallback(ask, { timeout: 4000 }) : setTimeout(ask, 2000)); if (document.readyState === "complete") idle(); else on(window, "load", idle); }
+    }
+
+    /* the big line fills in and the three steps light up as the page is scrolled (founder 6 dec). Without this, or with
+       reduced motion, the line is simply white and every step is lit */
+    const say = $("#say", root), steps = $$(".rh-steps li", root);
+    if (say && !mq("(prefers-reduced-motion: reduce)")) {
+      let sRaf = 0, sP = -1, sN = -1; say.classList.add("live"); if (steps.length) steps[0].parentNode.classList.add("live");
+      const clamp = (x) => Math.max(0, Math.min(1, x));
+      const sPaint = () => { sRaf = 0; if (!alive) return; const vh = window.innerHeight, r = say.getBoundingClientRect();
+        const p = Math.round(clamp((vh * 0.92 - r.top) / (vh * 0.42 + r.height / 2)) * 200) / 200; if (p !== sP) { sP = p; say.style.setProperty("--p", p); }
+        if (steps.length) { const q = steps[0].parentNode.getBoundingClientRect(), n = Math.ceil(clamp((vh * 0.86 - q.top) / (vh * 0.42)) * steps.length); if (n !== sN) { sN = n; steps.forEach((li, i) => li.classList.toggle("on", i < n)); } } };
+      const sAsk = () => { if (!sRaf) sRaf = requestAnimationFrame(sPaint); };
+      on(window, "scroll", sAsk, { passive: true }); on(window, "resize", sAsk, { passive: true }); sPaint();
     }
 
     return () => { alive = false; off.forEach((f) => f()); html.classList.remove("static", "filmm"); };

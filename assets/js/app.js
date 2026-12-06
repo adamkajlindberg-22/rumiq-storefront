@@ -875,6 +875,7 @@
     const isHome = isHomeRaw(raw), moved = current !== raw, first = !drawn++;
     // the first draw replaces the prerendered page with the same pictures: they must not fade out and in again
     root.className = "view" + (isHome ? " home" : "") + (first ? " first" : "");
+    if (moved && !first) { void root.offsetWidth; root.classList.add("nav"); } /* a new page fades in (site.css) */
     document.body.classList.toggle("on-home", isHome);
     document.body.classList.toggle("on-product", /^produkt-/.test(raw));
     document.body.classList.toggle("on-studio", /^(mitt-rum|studio)/.test(raw)); // the cookie choice is a slim strip there (site.css)
@@ -1036,7 +1037,18 @@
 
   /* ---------------------------------------------------------------- reveal */
   const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }) : null;
-  RQ.watch = (root) => $$("[data-watch]:not(.in), .reveal:not(.in), .stagger:not(.in)", root).forEach((el) => (io ? io.observe(el) : el.classList.add("in")));
+  /* motion (founder 6 dec): what lies below the fold rises into place the first time it is scrolled to. Only what is out of
+     sight when the page is drawn is touched, so a prerendered page never blinks; with reduced motion, in print or without
+     IntersectionObserver nothing is ever hidden. The classes are taken away again afterwards, so hover works as before */
+  const MO_RISE = ".sec-head, .sec-row > .link, .sec-end, .grid > .card, .looks-row > *, .looks-grid > *, .tiles > *, .cols3 > *, .mag-grid > *, .hroom, .rh-copy > *, .rh-fig, .wk-tx > *, .why-grid > *, .why-foot, .cta-band .wrap > *, .say", MO_VEIL = ".wk-im, .banner-img, .article-hero";
+  const moDone = (el) => { el.classList.remove("mo", "mo-veil", "mo-in"); el.style.removeProperty("--mo-d"); };
+  const moIo = io ? new IntersectionObserver((es) => { let n = 0; es.forEach((e) => { if (!e.isIntersecting) return; const el = e.target, d = Math.min(n++, 7) * 70; el.style.setProperty("--mo-d", d + "ms"); el.classList.add("mo-in"); moIo.unobserve(el); setTimeout(moDone, 1700 + d, el); }); }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 }) : null;
+  RQ.motion = (root) => {
+    if (!moIo || reduced() || matchMedia("print").matches) return;
+    const vh = window.innerHeight, mark = (cls) => (el) => { if (el.classList.contains("mo") || el.classList.contains("mo-veil") || el.closest(".mo, .mo-veil")) return; const r = el.getBoundingClientRect(); if (!r.width || r.top < vh * 0.94) return; el.classList.add(cls); moIo.observe(el); };
+    $$(MO_VEIL, root).forEach(mark("mo-veil")); $$(MO_RISE, root).forEach(mark("mo"));
+  };
+  RQ.watch = (root) => { $$("[data-watch]:not(.in), .reveal:not(.in), .stagger:not(.in)", root).forEach((el) => (io ? io.observe(el) : el.classList.add("in"))); try { RQ.motion(root); } catch (e) {} };
 
   /* ---------------------------------------------------------------- shell: cart drawer, search, menus */
   RQ.paintShell = () => {
