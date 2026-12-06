@@ -3901,7 +3901,7 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .mo-veil.mo-in > img{transform:none}
 /* a new page fades in; opacity only, so nothing fixed or sticky inside it moves */
 @keyframes pgIn{from{opacity:0}}
-.view.nav{animation:pgIn .36s ease-out}
+.view.pgin{animation:pgIn .36s ease-out}
 /* the big line above Mitt rum on the first page: plain and fully lit by default, filled in by the scroll when home.js says so */
 .say{font-size:clamp(2.1rem,6.2vw,5.6rem);line-height:1.03;letter-spacing:-.04em;font-weight:560;color:var(--ink);max-width:17ch;margin-bottom:clamp(3.5rem,9vw,8rem);text-wrap:balance}
 .say.live span{background-image:linear-gradient(90deg,#F1EFEA 50%,rgba(241,239,234,.2) 50%);background-size:200% 100%;background-repeat:no-repeat;background-position:calc(100% - var(--p,0) * 100%) 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
@@ -3909,5 +3909,5 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .rh-steps.live li.on{opacity:1}
 .rh-steps.live li::before{transition:transform .6s cubic-bezier(.2,.7,.2,1);transform:translateX(-.35rem)}
 .rh-steps.live li.on::before{transform:none}
-@media (prefers-reduced-motion:reduce){.mo,.mo-veil,.mo .ph img:first-child,.mo-veil > img{opacity:1;transform:none;-webkit-clip-path:none;clip-path:none;transition:none}.view.nav{animation:none}}
+@media (prefers-reduced-motion:reduce){.mo,.mo-veil,.mo .ph img:first-child,.mo-veil > img{opacity:1;transform:none;-webkit-clip-path:none;clip-path:none;transition:none}.view.pgin{animation:none}}
 @media print{.mo,.mo-veil{opacity:1;transform:none;-webkit-clip-path:none;clip-path:none}}

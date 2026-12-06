@@ -875,7 +875,7 @@
     const isHome = isHomeRaw(raw), moved = current !== raw, first = !drawn++;
     // the first draw replaces the prerendered page with the same pictures: they must not fade out and in again
     root.className = "view" + (isHome ? " home" : "") + (first ? " first" : "");
-    if (moved && !first) { void root.offsetWidth; root.classList.add("nav"); } /* a new page fades in (site.css) */
+    if (moved && !first) { void root.offsetWidth; root.classList.add("pgin"); } /* a new page fades in (site.css) */
     document.body.classList.toggle("on-home", isHome);
     document.body.classList.toggle("on-product", /^produkt-/.test(raw));
     document.body.classList.toggle("on-studio", /^(mitt-rum|studio)/.test(raw)); // the cookie choice is a slim strip there (site.css)
