@@ -67,7 +67,7 @@
     <g:condition>new</g:condition>
     <g:brand>RumIQ</g:brand>
     <g:identifier_exists>no</g:identifier_exists>
-    <g:product_type>Kök &amp; matplats</g:product_type>
+    <g:product_type>Dukning &amp; kök</g:product_type>
     <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
     <g:material>Ek</g:material>
     <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
@@ -84,7 +84,7 @@
     <g:condition>new</g:condition>
     <g:brand>RumIQ</g:brand>
     <g:identifier_exists>no</g:identifier_exists>
-    <g:product_type>Kök &amp; matplats</g:product_type>
+    <g:product_type>Dukning &amp; kök</g:product_type>
     <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
     <g:material>Glas och ek</g:material>
     <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
@@ -363,6 +363,201 @@
     <g:product_type>Tavlor &amp; väggar</g:product_type>
     <g:google_product_category>Home &amp; Garden &gt; Decor &gt; Artwork</g:google_product_category>
     <g:material>Tryck på matt papper, ram i ek med passepartout</g:material>
+    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
+  </item>
+  <item>
+    <g:id>sten-mattallrik</g:id>
+    <title>Sten mattallrik 27 cm</title>
+    <description>Mattallrik i sandfärgat stengods med matt glasyr och oglaserad kant. Varje tallrik har en lite levande form och små prickar i glasyren, så att bordet ser dukat ut redan innan maten kommer fram. Den sandfärgade tonen passar både till vardag och till fest.</description>
+    <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-mattallrik/</link>
+    <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/sten-mattallrik-1400.webp</g:image_link>
+    <g:price>149.00 SEK</g:price>
+    <g:availability>preorder</g:availability>
+    <g:condition>new</g:condition>
+    <g:brand>RumIQ</g:brand>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:product_type>Dukning &amp; kök</g:product_type>
+    <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
+    <g:material>Stengods, matt glasyr</g:material>
+    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
+  </item>
+  <item>
+    <g:id>sten-assiett</g:id>
+    <title>Sten assiett 21 cm</title>
+    <description>Assiett i sandfärgat stengods, för frukost, förrätt och efterrätt. Assietten är den tallrik som används mest: till smörgåsen på morgonen, till förrätten och till kakan. Samma matta glasyr och oglaserade kant som resten av serien Sten.</description>
+    <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-assiett/</link>
+    <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/sten-assiett-1400.webp</g:image_link>
+    <g:price>109.00 SEK</g:price>
+    <g:availability>preorder</g:availability>
+    <g:condition>new</g:condition>
+    <g:brand>RumIQ</g:brand>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:product_type>Dukning &amp; kök</g:product_type>
+    <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
+    <g:material>Stengods, matt glasyr</g:material>
+    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
+  </item>
+  <item>
+    <g:id>sten-djup-tallrik</g:id>
+    <title>Sten djup tallrik 22 cm</title>
+    <description>Djup tallrik i sandfärgat stengods med bred kant, för pasta, soppa och sallad. Den breda kanten ramar in maten och gör att tallriken är lätt att bära. Djupet räcker för soppa men tallriken är grund nog för pasta och sallad.</description>
+    <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-djup-tallrik/</link>
+    <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/sten-djup-tallrik-1400.webp</g:image_link>
+    <g:price>139.00 SEK</g:price>
+    <g:availability>preorder</g:availability>
+    <g:condition>new</g:condition>
+    <g:brand>RumIQ</g:brand>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:product_type>Dukning &amp; kök</g:product_type>
+    <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
+    <g:material>Stengods, matt glasyr</g:material>
+    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
+  </item>
+  <item>
+    <g:id>sten-skal</g:id>
+    <title>Sten skål 15 cm</title>
+    <description>Liten skål i sandfärgat stengods, för frukost, soppa och tillbehör. En skål som passar i handen. Den används till yoghurten på morgonen, till soppan på kvällen och till oliver och nötter när det kommer gäster.</description>
+    <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-skal/</link>
+    <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/sten-skal-1400.webp</g:image_link>
+    <g:price>99.00 SEK</g:price>
+    <g:availability>preorder</g:availability>
+    <g:condition>new</g:condition>
+    <g:brand>RumIQ</g:brand>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:product_type>Dukning &amp; kök</g:product_type>
+    <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
+    <g:material>Stengods, matt glasyr</g:material>
+    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
+  </item>
+  <item>
+    <g:id>sten-serveringsfat</g:id>
+    <title>Sten serveringsfat ovalt 36 cm</title>
+    <description>Ovalt serveringsfat i sandfärgat stengods, 36 cm långt. Ett fat som gör att maten får stå mitt på bordet. Den ovala formen tar liten plats på bredden och rymmer ugnsrostade grönsaker, fisk eller ett helt bröd.</description>
+    <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-serveringsfat/</link>
+    <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/sten-serveringsfat-1400.webp</g:image_link>
+    <g:price>349.00 SEK</g:price>
+    <g:availability>preorder</g:availability>
+    <g:condition>new</g:condition>
+    <g:brand>RumIQ</g:brand>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:product_type>Dukning &amp; kök</g:product_type>
+    <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
+    <g:material>Stengods, matt glasyr</g:material>
+    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
+  </item>
+  <item>
+    <g:id>sten-serveringsskal</g:id>
+    <title>Sten serveringsskål 26 cm</title>
+    <description>Stor serveringsskål i sandfärgat stengods, 26 cm. Skålen för salladen, pastan eller frukten. Den är stor nog att blanda i och fin nog att ställa direkt på bordet, och hör ihop med tallrikarna i serien Sten.</description>
+    <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-serveringsskal/</link>
+    <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/sten-serveringsskal-1400.webp</g:image_link>
+    <g:price>329.00 SEK</g:price>
+    <g:availability>preorder</g:availability>
+    <g:condition>new</g:condition>
+    <g:brand>RumIQ</g:brand>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:product_type>Dukning &amp; kök</g:product_type>
+    <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
+    <g:material>Stengods, matt glasyr</g:material>
+    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
+  </item>
+  <item>
+    <g:id>linje-bestick</g:id>
+    <title>Linje bestick borstat stål, 4 delar</title>
+    <description>Bestick för ett kuvert: gaffel, kniv, matsked och tesked i borstat rostfritt stål. Smala, rundade skaft och en matt yta som inte visar fingeravtryck. Ett set räcker till ett kuvert, så du köper precis så många som ni är vid bordet.</description>
+    <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-linje-bestick/</link>
+    <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/linje-bestick-1400.webp</g:image_link>
+    <g:price>179.00 SEK</g:price>
+    <g:availability>preorder</g:availability>
+    <g:condition>new</g:condition>
+    <g:brand>RumIQ</g:brand>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:product_type>Dukning &amp; kök</g:product_type>
+    <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
+    <g:material>Rostfritt stål, borstat</g:material>
+    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
+  </item>
+  <item>
+    <g:id>salladsbestick-ek</g:id>
+    <title>Salladsbestick ek</title>
+    <description>Salladsbestick i oljad ek, en sked och en gaffel, 30 cm. Trä är skonsamt mot skålen och varmt i handen. Besticken i ek hör ihop med skärbrädan och med locken på förrådsburkarna, så att köket och bordet får samma material.</description>
+    <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-salladsbestick-ek/</link>
+    <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/salladsbestick-ek-1400.webp</g:image_link>
+    <g:price>199.00 SEK</g:price>
+    <g:availability>preorder</g:availability>
+    <g:condition>new</g:condition>
+    <g:brand>RumIQ</g:brand>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:product_type>Dukning &amp; kök</g:product_type>
+    <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
+    <g:material>Ek, oljad</g:material>
+    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
+  </item>
+  <item>
+    <g:id>lin-servett</g:id>
+    <title>Lin servett 45 × 45</title>
+    <description>Servett i tvättat lin, 45 × 45 cm, i havre, salvia eller vitt. En tygservett gör mer för bordet än något annat som kostar lika lite. Linet är tvättat och mjukt från början, och skrynklorna hör till.</description>
+    <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-lin-servett/</link>
+    <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/lin-servett-1400.webp</g:image_link>
+    <g:price>69.00 SEK</g:price>
+    <g:availability>preorder</g:availability>
+    <g:condition>new</g:condition>
+    <g:brand>RumIQ</g:brand>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:product_type>Dukning &amp; kök</g:product_type>
+    <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
+    <g:material>Tvättat lin</g:material>
+    <g:color>Havre</g:color>
+    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
+  </item>
+  <item>
+    <g:id>lin-bordslopare</g:id>
+    <title>Lin bordslöpare 45 × 150</title>
+    <description>Bordslöpare i tvättat lin, 45 × 150 cm, i havre eller vitt. Löparen samlar bordet utan att täcka det. Träet syns på sidorna, och fat, skålar och ljus får en egen plats i mitten.</description>
+    <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-lin-bordslopare/</link>
+    <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/lin-bordslopare-1400.webp</g:image_link>
+    <g:price>349.00 SEK</g:price>
+    <g:availability>preorder</g:availability>
+    <g:condition>new</g:condition>
+    <g:brand>RumIQ</g:brand>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:product_type>Dukning &amp; kök</g:product_type>
+    <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
+    <g:material>Tvättat lin</g:material>
+    <g:color>Havre</g:color>
+    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
+  </item>
+  <item>
+    <g:id>lin-duk</g:id>
+    <title>Lin duk 145 × 250</title>
+    <description>Duk i tvättat lin, 145 × 250 cm, för bord med sex till åtta platser. En linneduk gör vilket bord som helst till ett dukat bord. Den faller mjukt över kanten, och det tvättade linet ska inte strykas.</description>
+    <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-lin-duk/</link>
+    <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/lin-duk-1400.webp</g:image_link>
+    <g:price>899.00 SEK</g:price>
+    <g:availability>preorder</g:availability>
+    <g:condition>new</g:condition>
+    <g:brand>RumIQ</g:brand>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:product_type>Dukning &amp; kök</g:product_type>
+    <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
+    <g:material>Tvättat lin</g:material>
+    <g:color>Vit</g:color>
+    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>0.00 SEK</g:price></g:shipping>
+  </item>
+  <item>
+    <g:id>jute-tablett</g:id>
+    <title>Flätad tablett jute 38 cm</title>
+    <description>Rund tablett i handflätad jute, 38 cm. Tabletten ramar in tallriken och skyddar bordet. Den flätade juten ger bordet värme och struktur, och den hör ihop med jutemattan Strand.</description>
+    <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-jute-tablett/</link>
+    <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/jute-tablett-1400.webp</g:image_link>
+    <g:price>89.00 SEK</g:price>
+    <g:availability>preorder</g:availability>
+    <g:condition>new</g:condition>
+    <g:brand>RumIQ</g:brand>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:product_type>Dukning &amp; kök</g:product_type>
+    <g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining</g:google_product_category>
+    <g:material>Jute, handflätad</g:material>
     <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>49.00 SEK</g:price></g:shipping>
   </item>
 </channel>

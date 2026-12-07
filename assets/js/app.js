@@ -321,7 +321,12 @@
   });
   V.kategori = (id) => {
     const c = RQ.catById(id); if (!c) return null;
-    return shopView({ title: c.name, lead: c.lead, cat: id, trail: [["Hem", "hem"], ["Butik", "butik"], [c.name]] });
+    const v = shopView({ title: c.name, lead: c.lead, cat: id, trail: [["Hem", "hem"], ["Butik", "butik"], [c.name]] }), F = RQ.dukFilm;
+    if (!F || F.cat !== id) return v;
+    /* the table-laying film lies on top of this category; its cleanup runs with the shop's own */
+    const m0 = v.mount; v.html = F.html() + v.html;
+    v.mount = (root) => { const a = m0 ? m0(root) : null, b = RQ.part ? RQ.part("dukfilm", () => F.mount(root)) : F.mount(root); return () => { if (typeof a === "function") a(); if (typeof b === "function") b(); }; };
+    return v;
   };
   V.rumindex = () => ({
     html: `${head(crumbs([["Hem", "hem"], ["Efter rum"]]), "Handla efter rum", "Välj ett rum och se idéer, tips och produkter som passar där.")}

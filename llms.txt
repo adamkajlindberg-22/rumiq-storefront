@@ -29,7 +29,7 @@ Butiken är en förhandsversion. Produkterna är exempel som visar hur butiken k
 
 ## Kategorier
 - [Hem & inredning](https://adamkajlindberg-22.github.io/rumiq-storefront/kategori-hem-inredning/): Gardiner, mattor, vaser och detaljer som gör rummet färdigt. Här finns linnegardiner som släpper in ljuset, en handvävd jutematta, kuddfodral i lin och en vas i keramik, i lugna naturtoner som går att blanda fritt.
-- [Kök & matplats](https://adamkajlindberg-22.github.io/rumiq-storefront/kategori-kok-matplats/): Saker du använder varje dag, gjorda för att stå framme. En skärbräda i ek som också fungerar för servering och förvaringsburkar i glas med lock i ek håller ordning på bänken och är fina att se på.
+- [Dukning & kök](https://adamkajlindberg-22.github.io/rumiq-storefront/kategori-kok-matplats/): Allt för ett dukat bord, i material som hör ihop. Tallrikar, skålar och fat i sandfärgat stengods, bestick i borstat stål, servetter, löpare och duk i tvättat lin och tabletter i flätad jute. Välj antal kuvert, så räknar vi ut resten.
 - [Badrum & välmående](https://adamkajlindberg-22.github.io/rumiq-storefront/kategori-badrum-valmaende/): Mjuka handdukar och lugna material för morgon och kväll. Våffelvävda handdukar i bomull och en tvålpump i stengods gör handfatet lugnare, utan att badrummet behöver göras om.
 - [Förvaring & organisering](https://adamkajlindberg-22.github.io/rumiq-storefront/kategori-forvaring-organisering/): En plats för allt som annars blir liggande. Flätade korgar, förvaringslådor i filt och en skrivbordsorganisatör i ek: förvaring som är fin nog att stå framme i hallen, sovrummet och på skrivbordet.
 - [Belysning & atmosfär](https://adamkajlindberg-22.github.io/rumiq-storefront/kategori-belysning-atmosfar/): Lampor, levande ljus och ljusstakar för dag, kväll och allt däremellan. Bordslampor i opalglas och keramik, en sladdlös lampa att flytta dit ljuset behövs, doftljus och ljusstakar i mässing ger ett varmt, dämpat ljus i flera nivåer.
@@ -41,8 +41,8 @@ Butiken är en förhandsversion. Produkterna är exempel som visar hur butiken k
 - [Glob bordslampa opalglas](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-glob-bordslampa-opalglas/): Bordslampa med klotformad skärm i opalglas på en fot i ljust trä. Sprider ett mjukt, jämnt ljus. 899 kr. Kategori: Belysning & atmosfär.
 - [Lysa keramiklampa](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-lysa-keramiklampa/): Bordslampa med fot i keramik och skärm i textil för ett varmt, dämpat ljus. 1 290 kr. Kategori: Belysning & atmosfär.
 - [Svamp uppladdningsbar lampa](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-svamp-uppladdningsbar-lampa/): Liten sladdlös lampa med svampformad skärm, att flytta dit ljuset behövs. 699 kr. Kategori: Belysning & atmosfär.
-- [Skärbräda ek med handtag](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-skarbrada-ek-med-handtag/): Skär- och serveringsbräda i ek med handtag. 449 kr. Kategori: Kök & matplats.
-- [Förrådsburkar glas & ek, 3‑pack](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-forradsburkar-glas-ek-3-pack/): Tre förvaringsburkar i glas med lock i ek, i tre höjder. 349 kr. Kategori: Kök & matplats.
+- [Skärbräda ek med handtag](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-skarbrada-ek-med-handtag/): Skär- och serveringsbräda i ek med handtag. 449 kr. Kategori: Dukning & kök.
+- [Förrådsburkar glas & ek, 3‑pack](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-forradsburkar-glas-ek-3-pack/): Tre förvaringsburkar i glas med lock i ek, i tre höjder. 349 kr. Kategori: Dukning & kök.
 - [Pläd ullblandning havre](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-plad-ullblandning-havre/): Mjuk pläd i ullblandning i varm havreton med fransar. Lika fin över sängens fotände som i soffan. 799 kr. Kategori: Sovrum & komfort.
 - [Lin kuddfodral](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-lin-kuddfodral/): Kuddfodral i lin, i havre eller salvia. Ytan blir mjukare för varje tvätt. 249 kr. Kategori: Hem & inredning.
 - [Sand keramikvas](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sand-keramikvas/): Keramikvas i sandton med smal hals. 399 kr. Kategori: Hem & inredning.
@@ -59,6 +59,18 @@ Butiken är en förhandsversion. Produkterna är exempel som visar hur butiken k
 - [Strand jutematta 160 × 230](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-strand-jutematta/): Handvävd matta i naturlig jute, 160 × 230 cm. Ger golvet värme och struktur. 1 490 kr. Kategori: Hem & inredning.
 - [Affisch Linje med ekram, 50 × 70](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-affisch-linje-ekram/): Grafiskt motiv med en sol i terrakotta och en fri linje, i ram av ek. Tryckt i Sverige. 549 kr. Kategori: Tavlor & väggar.
 - [Affisch Horisont med ekram, 50 × 70](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-affisch-horisont-ekram/): Bågar i havre, sand, salvia och terrakotta över en horisont, i ram av ek. Tryckt i Sverige. 549 kr. Kategori: Tavlor & väggar.
+- [Sten mattallrik 27 cm](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-mattallrik/): Mattallrik i sandfärgat stengods med matt glasyr och oglaserad kant. 149 kr. Kategori: Dukning & kök.
+- [Sten assiett 21 cm](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-assiett/): Assiett i sandfärgat stengods, för frukost, förrätt och efterrätt. 109 kr. Kategori: Dukning & kök.
+- [Sten djup tallrik 22 cm](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-djup-tallrik/): Djup tallrik i sandfärgat stengods med bred kant, för pasta, soppa och sallad. 139 kr. Kategori: Dukning & kök.
+- [Sten skål 15 cm](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-skal/): Liten skål i sandfärgat stengods, för frukost, soppa och tillbehör. 99 kr. Kategori: Dukning & kök.
+- [Sten serveringsfat ovalt 36 cm](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-serveringsfat/): Ovalt serveringsfat i sandfärgat stengods, 36 cm långt. 349 kr. Kategori: Dukning & kök.
+- [Sten serveringsskål 26 cm](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-serveringsskal/): Stor serveringsskål i sandfärgat stengods, 26 cm. 329 kr. Kategori: Dukning & kök.
+- [Linje bestick borstat stål, 4 delar](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-linje-bestick/): Bestick för ett kuvert: gaffel, kniv, matsked och tesked i borstat rostfritt stål. 179 kr. Kategori: Dukning & kök.
+- [Salladsbestick ek](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-salladsbestick-ek/): Salladsbestick i oljad ek, en sked och en gaffel, 30 cm. 199 kr. Kategori: Dukning & kök.
+- [Lin servett 45 × 45](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-lin-servett/): Servett i tvättat lin, 45 × 45 cm, i havre, salvia eller vitt. 69 kr. Kategori: Dukning & kök.
+- [Lin bordslöpare 45 × 150](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-lin-bordslopare/): Bordslöpare i tvättat lin, 45 × 150 cm, i havre eller vitt. 349 kr. Kategori: Dukning & kök.
+- [Lin duk 145 × 250](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-lin-duk/): Duk i tvättat lin, 145 × 250 cm, för bord med sex till åtta platser. 899 kr. Kategori: Dukning & kök.
+- [Flätad tablett jute 38 cm](https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-jute-tablett/): Rund tablett i handflätad jute, 38 cm. 89 kr. Kategori: Dukning & kök.
 
 ## Vanliga frågor
 ### Hur fungerar RumIQ?

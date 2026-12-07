@@ -59,7 +59,7 @@ JS = ROOT / "assets/js"
 for name in ("site.min.js", "site-tools.min.js", "i18n.min.js"):
     text = (JS / name).read_text(encoding="utf-8")
     ok(not re.search(r"\(\?<[=!]", text), f"[B1] {name}: no regex lookbehind (Safari < 16.4 cannot parse the whole file)")
-src = "\n".join((JS / f).read_text(encoding="utf-8") for f in ("data.js", "content.js", "commerce.js", "app.js", "room.js", "flow.js", "svep.js", "myhome.js", "auth.js", "account.js", "ai.js", "hem.js", "home.js", "seo.js", "studio.js", "hemsida.js"))
+src = "\n".join((JS / f).read_text(encoding="utf-8") for f in ("data.js", "content.js", "commerce.js", "app.js", "room.js", "flow.js", "svep.js", "myhome.js", "auth.js", "account.js", "ai.js", "hem.js", "home.js", "duk.js", "seo.js", "studio.js", "hemsida.js"))
 bare = [m.start() for m in re.finditer(r"(?<![\w.$])RQ_(LANG|EN|t|toEn|setLang)\b", src)]
 ok(not bare, f"[B1] the shop's scripts read the language layer's globals through window. (a bare name throws when i18n.js failed): {len(bare)} bare")
 css = (ROOT / "assets/css/site.css").read_text(encoding="utf-8")

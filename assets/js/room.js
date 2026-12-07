@@ -31,6 +31,8 @@
     "plad-ullblandning-havre": ["throw", 66, 1.02, "rum"], "lin-kuddfodral": ["cushion", 50, 0.91, "rum"], /* their own room pictures: the throw without the shop photo's rail, one cushion in Havre (Salvia is tinted), not two (review P4) */ "vila-paslakanset-linne": ["bedding", 120, 0.231, "rum"],
     "affisch-linje-ekram": ["wall", 53, 1.3], "affisch-horisont-ekram": ["wall", 53, 1.3],
     "forvaringslada-filt": ["floor", 42, 0.81], "flatad-forvaringskorg": ["floor", 40, 1.19], "terrakottakruka-rafflad": ["floor", 36, 1.92],
+    "sten-mattallrik": ["surface", 27, 0.61], "sten-assiett": ["surface", 21, 0.48], "sten-djup-tallrik": ["surface", 22, 0.65], "sten-skal": ["surface", 15, 0.6], "sten-serveringsfat": ["surface", 36, 0.57], "sten-serveringsskal": ["surface", 26, 0.79],
+    "linje-bestick": ["surface", 16, 1.36], "salladsbestick-ek": ["surface", 13, 1.7], "lin-servett": ["surface", 24, 0.84], "lin-bordslopare": ["surface", 45, 0.84], "lin-duk": ["surface", 40, 0.77], "jute-tablett": ["surface", 38, 0.75],
     "strand-jutematta": ["rug", 230, 0.37], "dagsljus-linnegardin-2-pack": ["window", 60, 2.63],
   };
   const meta = (p) => KIND[p.handle] || [p.wall ? "wall" : "surface", p.wall ? 50 : 20, 1.2];
