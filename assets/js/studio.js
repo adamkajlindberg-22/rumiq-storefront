@@ -518,6 +518,7 @@
     else if (word(KIDS)) parts.push(KIDS_SAY);
     else if (pets) parts.push("Med husdjur hemma håller textilier som går att tvätta och stadiga saker i stengods bäst.");
     else if (raw.some((w) => STYLE_SAY[w])) parts.push(STYLE_SAY[raw.find((w) => STYLE_SAY[w])]);
+    else if (q.gift && word(["värd","värden","värdinna","värdinnan","värdarna","värdparet","middagsbjudning","middagsbjudningen","bjuden","host","hostess","hosts"])) parts.push("Till värden passar något som hör till bordet: en servett i lin, en tablett eller en skål i stengods.");
     else if (q.gift) parts.push(GIFT_SAY);
     else if (q.occ.includes("inflyttning")) parts.push("Grattis till flytten! Börja med ljuset och en fast plats för det du använder varje dag, så känns det som hemma fortare.");
     else if (ROOM_WARM[room0] && q.needs.includes("detaljer")) parts.push(ROOM_WARM[room0]);
