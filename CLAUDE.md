@@ -86,7 +86,7 @@ Committa aldrig hemligheter. Ta bort skräp som `gc.log` och skärmbildsmappar i
   - `RQ.vault` för lagring; synk bakom `RQ_CONFIG.studio.serverSync`.
 - `assets/js/svep.js`: Svep (hitta min stil, även tillsammans 2–6 personer).
 - `assets/js/studio.js`: Studio-verktygen.
-- `assets/js/auth.js` / `account.js`: inloggning. Bara Google och Apple (`social: ["google","apple"]` i `config.js`).
+- `assets/js/auth.js` / `account.js`: inloggning. Google och Apple (`social: ["google","apple"]` i `config.js`) samt e-post med lösenord som extraval (grundaren 7 dec).
 - `assets/js/config.js`: priser, frakt, gränser.
   - studio-block: 5 gratis AI-bilder per månad.
   - Studio Plus: 99 kr/mån för 100 bilder och +10 per köp.
