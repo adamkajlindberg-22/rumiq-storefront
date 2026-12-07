@@ -21,7 +21,8 @@
         <label>Slags rum<select name="type">${typeOpts("vardagsrum")}</select></label>
         <fieldset class="hem-first-st"><legend>Stil <small>valfritt</small></legend><div class="chips">${styleChips(null, "data-first-style")}</div></fieldset>
         <div class="ai-row"><button class="btn" type="submit" name="go" value="sample">Börja med ett exempelrum</button><button class="btn ghost" type="submit" name="go" value="own">Lägg in ditt rum</button></div>
-        <p class="small">${S.customer() ? "" : "<span>Ditt eget foto kräver ett gratis konto. Exempelrummen är fria.</span> "}${RQ.ai && RQ.ai.promise ? (S.customer() && RQ.ai.live && RQ.ai.live() ? "" : `<span>${RQ.ai.promise(true)}</span>`) : ""}</p></form></div>`;
+        <p class="small">${S.customer() ? "" : "<span>Ditt eget foto kräver ett gratis konto. Exempelrummen är fria.</span> "}${RQ.ai && RQ.ai.promise ? (S.customer() && RQ.ai.live && RQ.ai.live() ? "" : `<span>${RQ.ai.promise(true)}</span>`) : ""}</p></form>
+      <figure class="hem-first-fig" aria-hidden="true"><img src="assets/img/rum/vardagsrum-900.webp" alt="" width="900" height="675" loading="lazy"></figure></div>`;
   const benefits = () => S.customer() ? "" : `<ul class="hem-bens" aria-label="Det här får du här">
       <li><b>Före och efter sparas</b><span>Varje AI-bild hamnar i rummet, med bilden före.</span></li>
       <li><b>Lista och budget per rum</b><span>Se vad som är kvar att köpa och vad det kostar.</span></li>
@@ -143,6 +144,8 @@
   // Skapa ditt första rum: name and type first, then a sample room or the own photo (the editor's sign-in gate)
   function firstForm(root) {
     $$(".hem-first-f", root).forEach((f) => {
+      /* the picture beside the form follows the kind of room chosen */
+      { const img = f.parentElement.querySelector(".hem-first-fig img"), sel = f.elements.type; if (img && sel) sel.addEventListener("change", () => { img.src = "assets/img/rum/" + sel.value + "-900.webp"; }); }
       let style = null;
       f.addEventListener("click", (e) => { const c = e.target.closest("[data-first-style]"); if (!c) return; style = style === c.dataset.firstStyle ? null : c.dataset.firstStyle; $$("[data-first-style]", f).forEach((b) => b.setAttribute("aria-pressed", b.dataset.firstStyle === style)); });
       f.addEventListener("submit", (e) => {

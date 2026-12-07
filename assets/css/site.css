@@ -3978,3 +3978,21 @@ select:not(.select){-webkit-appearance:none;appearance:none;background-image:url
 .idea-two #ideaForm{margin-top:1.4rem;max-width:44rem}
 @media (min-width:1000px){.idea-two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(2.5rem,6vw,6rem);align-items:start;border-top:1px solid var(--line);padding-top:2.4rem}.idea-two #ideaForm{margin-top:0;max-width:none}}
 .layout-side .form-grid label{align-content:start} /* a field keeps its own height when its neighbour has a two-line label */
+/* Mitt rum (profile) on a wide screen: the first-room card fills the row, the kind of room you choose shows beside the form */
+.hem-first-fig{display:none;margin:0}
+@media (min-width:1100px){
+  .hem-first{max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);column-gap:clamp(2rem,4vw,3.5rem);align-content:start}
+  .hem-first>*{grid-column:1}
+  .hem-first>.hem-first-fig{display:block;grid-column:2;grid-row:1 / span 8;align-self:stretch;min-height:22rem;position:relative;border-radius:var(--r-img);overflow:hidden;background:var(--img-bg)}
+  .hem-first-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s var(--ease)}
+}
+/* Svep tillsammans on a wide screen: the choice to the left, how it works to the right */
+@media (min-width:1000px){
+  .two-intro .sv-head{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(3rem,7vw,7rem);align-items:start}
+  .two-intro .sv-head>*{grid-column:1}
+  .two-intro .sv-head>.two-steps{grid-column:2;grid-row:2 / span 7;margin-top:.4rem;max-width:none;gap:0;border-top:1px solid var(--ink)}
+  .two-intro .two-steps li{grid-template-columns:3rem 1fr;gap:.3rem 1.2rem;padding:1.5rem 0;border-bottom:1px solid var(--line)}
+  .two-intro .two-steps li::before{border:0;width:auto;height:auto;place-items:start;font-size:1.9rem;font-weight:500;letter-spacing:-.03em;line-height:1;color:var(--muted)}
+  .two-intro .two-steps b{font-size:1.25rem;font-weight:560;letter-spacing:-.015em}
+  .two-intro .two-steps span{font-size:1.02rem}
+}
