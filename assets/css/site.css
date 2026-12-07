@@ -3977,3 +3977,4 @@ select:not(.select){-webkit-appearance:none;appearance:none;background-image:url
 /* Önska: the idea form stands beside its heading on a wide screen, so the right side is not empty */
 .idea-two #ideaForm{margin-top:1.4rem;max-width:44rem}
 @media (min-width:1000px){.idea-two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(2.5rem,6vw,6rem);align-items:start;border-top:1px solid var(--line);padding-top:2.4rem}.idea-two #ideaForm{margin-top:0;max-width:none}}
+.layout-side .form-grid label{align-content:start} /* a field keeps its own height when its neighbour has a two-line label */
