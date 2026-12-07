@@ -77,7 +77,7 @@ for s in ("192x192", "512x512"):
 HEADS = ["butik", "kategori-belysning-atmosfar", "rum-vardagsrum", "looks", "kollektioner", "hitta-ratt", "onska", "konto", "kassa",
          "om", "faq", "frakt", "kontakt", "magasin", "inspiration", "presentguiden", "erbjudanden", "favoriter", "upptack", "mitt-hem", "juridik-villkor"]
 # where h3 is not an item heading on purpose: product card titles, tab titles, the room's colours, Upptäck's story
-H3_OWN = ".card, .ptab, .rm-colors, .jr-copy, .svt-tx, .vtz, .svh-done, .cookie, .sheet, .promise, .signup"
+H3_OWN = ".card, .ptab, .rm-colors, .jr-copy, .svt-tx, .vtz, .svh-done, .cookie, .sheet, .promise, .signup, .mag-lead > .mag:first-child"  # the magazine opens with one large article (7 dec)
 # photo frames that are physical objects on purpose (Svep card, gift card, the card stacks) or round
 IMG_OWN = ".sv-card, .gc-card, .svt-cards, .sv-nudge-cards, .hroom-im, .rp-img, .dr-img, .msg, .cutph"
 
