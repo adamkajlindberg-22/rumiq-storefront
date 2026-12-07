@@ -946,31 +946,26 @@
      w: the width it is drawn at, in % of the photo. */
   R.pins = () => R.scene().slice(0, PLACE_MAX).map((it) => { const p = RQ.byHandle(it.h), z = sizeOf(p), k = room ? scaleAt(it) : 0, wa = widthAt(it);
     const cmPerPct = k ? 1 / k : meta(p)[1] / Math.max(1, it.w);
-    return { h: it.h, v: it.v || 0, x: +(+it.x).toFixed(1), y: +(+it.y).toFixed(1), surface: surfKey(it), size: z ? { ...z } : null, scale: { cmPerPct: +cmPerPct.toFixed(2), sure: !!(z && k) }, w: +wa.w.toFixed(1), cut: new URL(cutIn(p), location.href).href, kind: kindOf(p), pose: null, face: null, fit: "auto", surfaceSure: !!(mapOf() || it.pc) }; }); /* founder 3 dec: no pose or direction is chosen; the AI fits each thing (standing, lying, folded, hung) by its real size and where the point is */ /* cut: the product's own room picture (one cushion in its colour, the throw without the shop photo's rail): the AI's reference image, so it draws exactly that */
+    return { h: it.h, v: it.v || 0, x: +(+it.x).toFixed(1), y: +(+it.y).toFixed(1), surface: it.at || surfKey(it), over: !!it.over, size: z ? { ...z } : null, scale: { cmPerPct: +cmPerPct.toFixed(2), sure: !!(z && k) }, w: +wa.w.toFixed(1), cut: new URL(cutIn(p), location.href).href, kind: kindOf(p), pose: null, face: null, fit: "auto", surfaceSure: !!(mapOf() || it.pc) }; }); /* founder 3 dec: no pose or direction is chosen; the AI fits each thing (standing, lying, folded, hung) by its real size and where the point is */ /* cut: the product's own room picture (one cushion in its colour, the throw without the shop photo's rail): the AI's reference image, so it draws exactly that */
   /* the surface a tap suggests for this thing: a sample room knows where its tables, floor, wall, sofa and bed are (the nearest
      mapped place of a kind the thing can stand on); your own photo: what you said before, or the floor low down, the wall
      high up, a table in between (then asked once) */
-  const surfaceAt = (h, x, y) => { const p = RQ.byHandle(h), k = kindOf(p), can = CAN[k] || ["golv"], M = mapOf();
-    if (M) { let best = null, bd = 1e9; can.forEach((sf) => { const kd = kindAt(sf, k), pts = sf === "golv" ? (M.floor || []).concat(M.rug || []) : (M[kd] || []);
-        pts.forEach((sp) => { const d = Math.hypot(sp[0] - x, (sp[1] - y) * 1.6); if (d < bd) { bd = d; best = sf; } }); }); return best || can[0]; }
-    const guess = y > 74 ? "golv" : y < 52 ? "vagg" : "bord"; return can.includes(guess) ? guess : can[0]; };
-  /* a pin moved to x, y (and maybe a new surface): the thing stands there at the right width; in a sample room the surface is
-     the nearest one it can stand on and a table thing snaps onto that table's top */
+  const surfaceAt = (h, x, y) => { const M = mapOf();
+    if (M) { let best = null, bd = 1e9; [["golv", (M.floor || []).concat(M.rug || [])], ["bord", M.surface || []], ["vagg", (M.wall || []).concat(M.window || [])], [M.bedding ? "sang" : "soffa", (M.cushion || []).concat(M.throw || [], M.bedding || [])]].forEach(([sf, pts]) =>
+        pts.forEach((sp) => { const d = Math.hypot(sp[0] - x, (sp[1] - y) * 1.6); if (d < bd) { bd = d; best = sf; } })); return best || "golv"; }
+    return y > 74 ? "golv" : y < 52 ? "vagg" : "bord"; };
+  /* is the point on something that already stands in the sample photo (a lamp, a plant, a pile of books)? Then the AI is told
+     to take that away and put the product there instead */
+  const overThing = (x, y) => { const M = mapOf(); return !!(M && (M.busy || []).some(([a, b, yy, top]) => x >= a - 1 && x <= b + 1 && y <= yy + 2 && y >= (top != null ? top : yy - 12) - 2)); };
+  /* founder 7 dec: a point stands exactly where it is put. Nothing snaps, nothing is sent to the floor and no surface is ruled
+     out: you choose the place and the AI fits the thing there (and takes away what stood there before). The surface is only
+     what the page tells the AI is at that point */
   R.movePin = (h, x, y, sf) => { const list = R.scene(), i = list.findIndex((it) => it.h === h); if (i < 0) return false; const it = { ...list[i] }, p = RQ.byHandle(h), k = kindOf(p);
-    const s2 = sf || surfaceAt(h, x, y), M = mapOf(), kd = kindAt(s2, k); it.x = +clamp(x, 1, 99).toFixed(1); it.y = +clamp(y, 4, 100).toFixed(1); let sOn = s2, full = false, low = false;
-    /* on the floor, a rug too, never up the wall or in mid-air at the table's height (review B2): a sample room knows where its floor
-       begins, your own photo is taken to have floor in its lower part */
-    if (s2 === "golv") { const fl = M ? (M.floor || []).concat(kd === "rug" ? M.rug || [] : []) : []; const top = M ? (fl.length ? Math.min(...fl.map((f) => f[1])) : M.h + 20) : GENERIC.h + 12;
-      if (it.y < top - 1) { low = true; const near = M && kd !== "rug" ? (M.floor || []).slice().sort((a, b) => Math.abs(a[0] - x) - Math.abs(b[0] - x))[0] : null; it.y = near ? near[1] : top; } }
-    /* on a table, a sofa or a bed in a sample room: the free place on it nearest to where it was put, never on top of another
-       thing or of what stands in the photo (review M1, D7); a full table sends it to the floor, and the page says so */
-    if (M && s2 !== "golv" && s2 !== "vagg") { const sp = spotFor(p, list.filter((o) => o.h !== h), true, M, kd, false, [x, y]);
-      if (sp) { it.x = sp.x; it.y = sp.y; if (sp.moved === "floor") { full = true; sOn = "golv"; } } }
-    if ((CAN[k] || []).includes(sOn)) it.on = sOn; delete it.row; delete it.sg; it.pc = true;
+    it.x = +clamp(x, 1, 99).toFixed(1); it.y = +clamp(y, 1, 100).toFixed(1); const s2 = sf || surfaceAt(h, it.x, it.y);
+    it.at = s2; if ((CAN[k] || []).includes(s2)) it.on = s2; delete it.row; delete it.sg; it.pc = true;
+    if (overThing(it.x, it.y)) it.over = true; else delete it.over;
     const wa = widthAt(it); it.w = wa.w; if (wa.sure) it.real = true; else delete it.real;
-    /* why it is not where it was put: said by the page (R.pinNote) */
-    const far = Math.hypot(it.x - x, (it.y - y) * 1.6) > 6, nm = p.name, vb = verbOf(it), can = (CAN[k] || ["golv"]).map((c) => SURF_DEF[c]); /* "kan stå på bordet eller golvet" */
-    R.pinNote = full ? `${SURF_DEF[s2].replace(/^./, (c) => c.toUpperCase())} är fullt, så den ${vb} ${SURF_DEF[sOn]} nu.` : low && far ? `${nm} ${vb} ${SURF_DEF.golv}, så den kan inte flyttas högre upp.` : far && !sf ? `${nm} kan ${INF[vb] || "stå på"} ${can.length > 1 ? can.slice(0, -1).join(", ") + " eller " + can[can.length - 1] : can[0]}, så den ${vb} ${SURF_DEF[sOn]} nu.` : far ? `Där var det fullt, så den ${vb} på närmaste lediga plats.` : "";
+    R.pinNote = it.over ? `Punkten står på något i bilden. AI:n byter ut det mot ${p.name}.` : "";
     list[i] = it; return R.saveScene(list); };
   /* founder 29 nov: the AI should know how each thing is to lie or stand and which way it faces. Per kind, the ways it can
      be ("" = the AI chooses, as before); the codes go to the server with the pin (R.pins: pose, face), which turns them into
@@ -1089,11 +1084,11 @@
         const paintPin = () => {}; /* founder 3 dec: no controls per thing; a point says where, the AI decides how it stands, lies or hangs and how big it is */
         const select = (h, quiet) => { sel = h; paint(); if (!h || quiet) return; zoomTo(h); say(`Punkt ${R.scene().findIndex((x) => x.h === h) + 1} är vald. Tryck i bilden där saken ska vara.`); };
         const inner = $("#plIn", root);
-        const at = (e) => { const r = inner.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width * 100, 1, 99), clamp((e.clientY - r.top) / r.height * 100, 4, 100)]; };
+        const at = (e) => { const r = inner.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width * 100, 1, 99), clamp((e.clientY - r.top) / r.height * 100, 1, 100)]; };
         stage.addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-pin]"); if (!b) return; e.preventDefault(); b.setPointerCapture(e.pointerId); drag = { h: b.dataset.pin, b, x0: e.clientX, y0: e.clientY, moved: false }; });
         stage.addEventListener("pointermove", (e) => { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return; drag.moved = true; const [x, y] = at(e); drag.b.style.left = x + "%"; drag.b.style.top = y + "%"; drag.x = x; drag.y = y; });
         let dragged = 0; // a drag is not also a click
-        /* where it ended up, and why when that is not where it was put (a full table, a rug that stays on the floor) */
+        /* where it stands now, and that it takes the place of what stood there in the photo */
         const moved = (h) => { const i = R.scene().findIndex((x) => x.h === h); if (i >= 0) say(R.pinNote || `Punkt ${i + 1} är flyttad.`); };
         const endDrag = () => { if (!drag) return; const d = drag; drag = null; if (d.moved) { dragged = Date.now(); sel = d.h; R.movePin(d.h, d.x, d.y); moved(d.h); } };
         stage.addEventListener("pointerup", endDrag); stage.addEventListener("pointercancel", () => { drag = null; paint(); });

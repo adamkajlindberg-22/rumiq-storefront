@@ -4,6 +4,7 @@
  "Sätt ut": "Place",
  "Punkt {0} är vald. Tryck i bilden där saken ska vara.": "Point {0} is chosen. Tap the picture where the thing should go.",
  "Punkt {0} är flyttad.": "Point {0} has moved.",
+ "Punkten står på något i bilden. AI:n byter ut det mot {0}.": "The point is on something in the picture. The AI swaps it for {0}.",
  "Dra en punkt dit du vill ha saken, eller tryck på punkten och sedan i bilden. Svep för att se hela rummet.": "Drag a point to where you want the thing, or tap the point and then the picture. Swipe to see the whole room.",
  "Dra en punkt dit du vill ha saken, eller tryck på punkten och sedan i bilden.": "Drag a point to where you want the thing, or tap the point and then the picture.",
  "Välj först en punkt, i bilden eller i listan.": "First choose a point, in the picture or in the list.",

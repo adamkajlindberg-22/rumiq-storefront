@@ -896,3 +896,17 @@ Code on the site: `RQ.auth.server()` in `assets/js/auth.js`, used by `assets/js/
 3. Check once: sign in on the site, call `firebase-login`, see the account appear under Authentication > Users. The session is
    made with an e-mail link that is never sent, so Authentication > Providers > Email must stay on (it is by default).
 4. Then `aiLive: true` in `assets/js/config.js` (founder's decision; from then on each picture costs fal money).
+
+## 16. Free placement and "this instead of that" (founder 7 dec; in the repo, not deployed)
+
+The founder: the point may be put anywhere, and a point on something that is already in the photo means that the AI takes
+that thing away and puts the chosen product there.
+
+- Client (`room.js`, live on the site): `R.movePin` no longer snaps, sends a thing to the floor or rules a surface out. Each pin
+  now also carries `over` (true when the point is on something the sample room's map knows stands in the photo), and
+  `surface` is what is at the point, whatever the product is.
+- Server (`supabase/functions/generate/index.ts`, proposal): `parsePins` reads `over`; `placePrompt` no longer says "only add".
+  It tells the model to remove an object of the same sort at a marked point, rebuild what was behind it, and then put the
+  product there; a pin with `over` says so on its own line. Large furniture the product stands on stays.
+- Not tested against the model yet: run the place-test prompts (12.3) with a point on the sovrum lamp and on a rug before
+  `aiLive` is switched on. If the model leaves traces, the next step is a mask round (inpaint the object away first, then place).

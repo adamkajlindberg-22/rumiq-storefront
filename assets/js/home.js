@@ -71,7 +71,7 @@
           <div class="scrim" aria-hidden="true"></div>
           <div class="bands">
             <div class="band settle"><h1>Ditt hem.<br>Din vision.<br>Din stil.</h1><p class="sub"><b>Se ditt hem innan du köper.</b> Noga utvald belysning, textil och förvaring, och verktyg som visar allt i ditt eget rum.</p>
-              <div class="row">${RQ.room.has() ? `<a class="btn" href="#mitt-rum">Öppna Mitt rum</a>` : `<a class="btn" href="#mitt-rum">Prova i Mitt rum</a>`}<a class="btn ghost" href="#butik">Upptäck butiken</a></div></div>
+              <div class="row"><a class="btn" href="#mitt-rum">Prova i Mitt rum</a><a class="btn ghost" href="#butik">Upptäck butiken</a></div></div>
           </div>
           <div class="hero-add" id="heroAdd"></div>
           <div class="cue" id="cue" aria-hidden="true"><span>Scrolla</span><i></i></div>
@@ -99,7 +99,7 @@
             <h2 class="display">Prova produkterna i ditt rum.</h2>
             <p class="lead">Ta en bild av ditt rum, eller börja i ett exempelrum. Peka ut var sakerna ska stå och se bilden med dem på plats. Sedan handlar du allt med en knapp.</p>
             <ol class="rh-steps"><li><b>Välj rum</b><span>Ta en bild med telefonen, eller börja i ett exempelrum.</span></li><li><b>Peka ut</b><span>Välj upp till fem saker och visa var de ska stå.</span></li><li><b>Skapa bilden</b><span>Se rummet med sakerna på plats och handla allt med en knapp.</span></li></ol>
-            <div class="ctrl-row" style="margin-top:2rem">${RQ.room.has() ? `<a class="btn" href="#mitt-rum">Öppna Mitt rum</a><a class="btn ghost" href="#butik">Till butiken</a>` : `<button class="btn" type="button" data-room-sample-now="#mitt-rum">Prova med ett exempelrum</button><button class="btn ghost" type="button" data-room-setup="#mitt-rum">Lägg in ditt rum</button>`}</div>
+            <div class="ctrl-row" style="margin-top:2rem"><a class="btn" href="#mitt-rum">Prova i Mitt rum</a><button class="btn ghost" type="button" data-room-setup="#mitt-rum">Lägg in ditt rum</button></div>
             <p class="small" style="margin-top:1rem">Bilden sparas bara i din webbläsare. Den skickas till oss först om du själv väljer att skapa en AI-bild.</p>
           </div>
           ${demoFig()}
@@ -129,23 +129,21 @@
 
   /* the "whole shop in your room" demo: the customer's own room and scene if they have one, otherwise a sample */
   function demoFig(o) { // o.bare: without the card's button (Mitt rum's empty page keeps you in Studio)
-    const R = RQ.room, mine = R.has() && R.scene().length;
+    /* founder 7 dec: the same show picture for everyone, signed in or not, whatever stands in your own room; your own room is in Mitt rum */
     /* sample: a real photo pair (same room before and after), with small product tags in the "after" half. Before is on the
        left and after on the right, so the pair is shown mirrored: the things stand on the right (x below is in the mirrored photo) */
     const SAMPLE = [{ h: "lysa-keramiklampa", x: 86, y: 47, l: 1 }, { h: "plad-ullblandning-havre", x: 44, y: 57 }, { h: "flatad-forvaringskorg", x: 75, y: 74, l: 1 }];
-    const items = mine ? R.ordered().slice(0, 8) : SAMPLE;
+    const items = SAMPLE;
     const total = items.reduce((s, it) => s + RQ.byHandle(it.h).price, 0);
     const set = (k) => RQ.srcset(`assets/img/rum/sovrum-${k}-900.webp`);
     const sizes = "(max-width: 900px) 100vw, 60vw";
-    const stage = mine
-      ? `<div class="rh-stage" style="aspect-ratio:${R.get().w} / ${R.get().h}"><img class="rh-bg" src="${R.url()}" alt="Ditt rum med produkterna du ställt in" loading="lazy"><div class="ba-after">${items.map((it) => { const p = RQ.byHandle(it.h); return `<span class="rh-item" style="left:${it.x}%;top:${it.y}%;width:${it.w}%"><img src="${R.cutIn ? R.cutIn(p) : RQ.cut(p)}" alt="" loading="lazy" style="${it.sy ? `aspect-ratio:1 / ${(R.PLACE[it.h][2] * it.sy).toFixed(3)};` : ""}filter:${R.lightFilter(it.light)}"></span>`; }).join("")}</div>`
-      : `<div class="rh-stage rh-photo" style="aspect-ratio:1344 / 752"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-fore-900.webp" srcset="${set("fore")}" sizes="${sizes}" alt="Ett ljust sovrum innan, med tomt nattduksbord och bar säng" loading="lazy" decoding="async" width="1344" height="752"><div class="ba-after"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-efter-900.webp" srcset="${set("efter")}" sizes="${sizes}" alt="Samma sovrum med Lysa keramiklampa, Pläd ullblandning havre och Flätad förvaringskorg" loading="lazy" decoding="async" width="1344" height="752">${items.map((it) => { const p = RQ.byHandle(it.h); return `<span class="rh-tag${it.l ? " l" : ""}" style="left:${it.x}%;top:${it.y}%"><i></i><span><b>${RQ.esc(p.name)}</b> ${S.kr(p.price)}</span></span>`; }).join("")}</div>${items.map((it, k) => `<i class="bav-pin" aria-hidden="true" style="left:${it.x}%;top:${it.y - 6}%;--k:${k}"></i>`).join("")}`;
+    const stage = `<div class="rh-stage rh-photo" style="aspect-ratio:1344 / 752"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-fore-900.webp" srcset="${set("fore")}" sizes="${sizes}" alt="Ett ljust sovrum innan, med tomt nattduksbord och bar säng" loading="lazy" decoding="async" width="1344" height="752"><div class="ba-after"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-efter-900.webp" srcset="${set("efter")}" sizes="${sizes}" alt="Samma sovrum med Lysa keramiklampa, Pläd ullblandning havre och Flätad förvaringskorg" loading="lazy" decoding="async" width="1344" height="752">${items.map((it) => { const p = RQ.byHandle(it.h); return `<span class="rh-tag${it.l ? " l" : ""}" style="left:${it.x}%;top:${it.y}%"><i></i><span><b>${RQ.esc(p.name)}</b> ${S.kr(p.price)}</span></span>`; }).join("")}</div>${items.map((it, k) => `<i class="bav-pin" aria-hidden="true" style="left:${it.x}%;top:${it.y - 6}%;--k:${k}"></i>`).join("")}`;
     // the line starts left of the things, so every one of them shows "after" at first
-    const start = mine ? Math.round(Math.max(10, Math.min(50, Math.min(...items.map((it) => it.x - it.w / 2)) - 4))) : 31;
+    const start = 31;
     return `<figure class="rh-fig bav" style="--ba:${start}%">${stage}
       <span class="ba-tag ba-before" aria-hidden="true">Före</span><span class="ba-tag ba-now" aria-hidden="true">Med RumIQ</span><span class="ba-line" aria-hidden="true"><i></i></span>
       <input class="ba-range" type="range" min="0" max="100" value="${start}" aria-label="Jämför rummet före och efter. Dra åt vänster för att visa fler produkter."></div>
-      <figcaption class="rh-card"><span><b>${mine ? "Ditt rum" : "Hela rummet"}</b><span>${items.length} produkter · ${S.kr(total).replace(/ (?=kr$)/, "\u00a0")}</span></span>${o && o.bare ? "" : (mine ? `<a class="btn sm" href="#mitt-rum">Fortsätt</a>` : `<button class="btn sm" type="button" data-rh-try="${items.map((it) => it.h).join(",")}">Prova det här rummet</button>`)}</figcaption></figure>`;
+      <figcaption class="rh-card"><span><b>Hela rummet</b><span>${items.length} produkter · ${S.kr(total).replace(/ (?=kr$)/, "\u00a0")}</span></span>${o && o.bare ? "" : `<button class="btn sm" type="button" data-rh-try="${items.map((it) => it.h).join(",")}">Prova det här rummet</button>`}</figcaption></figure>`;
   }
 
   /* Why RumIQ: four reasons to trust a new shop, every figure read from RQ_CONFIG */

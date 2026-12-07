@@ -64,7 +64,7 @@ function parsePins(raw: unknown) {
     return { h: String(p.h), v: num(p.v, 0, 20) ?? 0, x, y, surface: p.surface as string, size: size && Object.keys(size).length ? size : null,
       scale: { cmPerPct: num(p.scale?.cmPerPct, 0.1, 100), sure: p.scale?.sure === true }, w: num(p.w, 0.5, 100),
       name: clean(p.name, 60) || String(p.h).replace(/-/g, " "), tone: HEX.test(String(p.tone)) ? String(p.tone) : null, colour: clean(p.colour, 30),
-      kind: KINDS.has(p.kind) ? p.kind as string : null, surfaceSure: p.surfaceSure !== false, cut: String(p.cut || "") };
+      kind: KINDS.has(p.kind) ? p.kind as string : null, surfaceSure: p.surfaceSure !== false, over: p.over === true, cut: String(p.cut || "") };
   });
   return pins.every(Boolean) ? pins as any[] : null;
 }
@@ -115,15 +115,17 @@ const USUAL: Record<string, string> = {
 function placePrompt(pins: any[], info: any) {
   const map = info?.sample && info.map && ANCHORS[info.map] ? info.map : null, type = ROOM_EN[info?.type] || "room";
   const scale = map ? KNOWN_SIZES[map] : info?.known?.cm ? `a length the customer measured is ${Math.round(info.known.cm)} cm` : "use ordinary furniture sizes (a door is about 200 cm high, a table about 75 cm)";
-  const lines = pins.map((p, i) => `${i + 1}) Image ${i + 2}, ${p.name}${p.colour ? ` in ${p.colour}` : ""}${p.size ? `, real size ${cmText(p.size)}` : ""}${p.scale?.sure ? "" : " (approximate size)"}: ${at(p, map)}${p.kind && USUAL[p.kind] ? `; ${USUAL[p.kind]}` : ""}.`);
+  const lines = pins.map((p, i) => `${i + 1}) Image ${i + 2}, ${p.name}${p.colour ? ` in ${p.colour}` : ""}${p.size ? `, real size ${cmText(p.size)}` : ""}${p.scale?.sure ? "" : " (approximate size)"}: ${at(p, map)}${p.over ? "; an object already stands at this point: remove it and put this product in its place" : ""}${p.kind && USUAL[p.kind] ? `; ${USUAL[p.kind]}` : ""}.`);
   return [
-    `Edit the FIRST image (a photo of a ${type}). Keep the room exactly as it is: same camera angle, framing, walls, window, floor, furniture, decor and the same light.`,
-    "Only add these products, copied faithfully from the reference images (same shape, colour, material, texture and proportions). The customer marked a numbered point for each one:",
+    `Edit the FIRST image (a photo of a ${type}). Keep the rest of the room exactly as it is: same camera angle, framing, walls, window, floor, furniture, decor and the same light.`,
+    "Put these products into the room, copied faithfully from the reference images (same shape, colour, material, texture and proportions). The customer marked a numbered point for each one:",
     ...lines,
+    /* founder 7 dec: a point on something that is already in the photo means "this instead of that" */
+    "The customer may put a point anywhere. If an object or a product of the same sort already is at a marked point (a lamp where a lamp goes, a rug where a rug goes, a picture where a picture goes, a vase, a plant, a cushion, a throw, a basket), first remove that object completely and rebuild what was behind and under it (the wall, the floor, the table top) so that no trace, outline or shadow of it is left; then put the new product there. Never show the old object and the new product side by side, and never stack the new one on top of the old one. Large furniture that the product is meant to stand or lie on (a table, a sofa, a bed, a shelf, the floor) stays.",
     "For each numbered point: decide yourself how the product is best placed there (standing on its base, lying flat, folded, draped over an edge or hung on the wall), from what the product is, its real size against the room's scale and what is at that point in the photo. Keep the size true to the given measurements.",
     "Each product keeps its real physical form: textiles drape and fold softly with gravity, rigid objects stand on their base, nothing floats or bends unnaturally.",
     `Scale everything correctly relative to the room: ${scale}.`,
-    "Realistic contact shadows and light that matches the room. Photorealistic interior photograph, no text, no labels, no people, nothing else changed.",
+    "Realistic contact shadows and light that matches the room. Photorealistic interior photograph, no text, no labels, no people. Apart from the products and what they replace, nothing else is changed.",
   ].join("\n");
 }
 
