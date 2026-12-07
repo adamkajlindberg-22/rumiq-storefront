@@ -31,7 +31,7 @@ with sync_playwright() as p:
     pg.goto(B + "produkt-lysa-keramiklampa/"); pg.wait_for_timeout(1200)
     pg.click(".pinfo [data-wish], .pactions [data-wish]"); pg.wait_for_timeout(1500)
     ok(pg.evaluate("RQ.currentRoute()") == "logga-in" and pg.evaluate("RQ.auth.mode") == "firebase", f"a heart opens the login page, in Firebase mode: {pg.evaluate('[RQ.currentRoute(), RQ.auth.mode]')}")
-    ok(pg.evaluate("[...document.querySelectorAll('.lg-sso [data-sso]')].map(b => b.dataset.sso)") == ["google", "apple"], "Google and Apple buttons")
+    ok(pg.evaluate("[...document.querySelectorAll('.lg-sso [data-sso]')].map(b => b.dataset.sso)") == ["google"], "a Google button, and no Apple button (founder 7 dec)")
     ok(not pg.evaluate("!!document.querySelector('.lg .note')"), "no preview note in Firebase mode")
     pg.click("[data-sso=google]"); pg.wait_for_timeout(1500)
     st = pg.evaluate("[RQ.currentRoute(), RQ.shop.isWished('lysa-keramiklampa'), (RQ.shop.customer()||{}).email, (RQ.shop.customer()||{}).provider, window.__fbCalls]")

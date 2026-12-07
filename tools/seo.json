@@ -168,11 +168,11 @@
   "title": "Kontakta RumIQ – kundservice och support"
  },
  "konto": {
-  "description": "Logga in på RumIQ med en kod som vi mejlar dig. Inget lösenord behövs, och du kan alltid handla som gäst.",
+  "description": "Logga in på RumIQ med Google eller e-post. Du kan alltid handla som gäst, kassan kräver inget konto.",
   "title": "Logga in · RumIQ"
  },
  "logga-in": {
-  "description": "Logga in på RumIQ med Google och få Mitt rum: dina rum, bilder, favoriter och din stil, på mobilen och datorn.",
+  "description": "Logga in på RumIQ med Google eller e-post och få Mitt rum: dina rum, bilder, favoriter och din stil, på mobilen och datorn.",
   "title": "Logga in · RumIQ"
  },
  "look-fokus": {
