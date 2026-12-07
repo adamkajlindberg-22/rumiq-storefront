@@ -230,7 +230,7 @@
     /* the groups a list can be narrowed by: only choices that exist in this list, and not the one the page itself is about */
     const opt = (name, id, label, n, sw) => { const on = st[name].includes(id), c = countOf(name, id); return `<label class="f-opt${sw ? " f-sw" : ""}${!c && !on ? " f-zero" : ""}"><input type="checkbox" name="${name}" value="${id}"${on ? " checked" : ""}>${sw ? `<i style="background:${sw}"></i>` : ""}<span>${esc(label)}</span><span class="count">${c}</span></label>`; };
     const group = (name, legend, rows) => (rows.filter(Boolean).length > 1 ? `<fieldset class="f-group" data-f="${name}"><legend>${legend}</legend><div class="f-opts">${rows.filter(Boolean).join("")}</div></fieldset>` : "");
-    const groups = [
+    const groups = all.length < 4 ? "" : [ /* a list of two or three things needs no filter panel */
       cat ? "" : group("cat", "Kategori", RQ.CATEGORIES.map((c) => { const n = all.filter((p) => p.cat === c.id).length; return n ? opt("cat", c.id, c.name, n) : ""; })),
       room ? "" : group("room", "Rum", RQ.ROOMS.map((r) => { const n = all.filter((p) => p.rooms.includes(r.id)).length; return n ? opt("room", r.id, r.name, n) : ""; })),
       group("price", "Pris", SPANS.map(([id, label, lo, hi]) => { const n = all.filter((p) => p.price >= lo && p.price < hi).length; return n ? opt("price", id, label, n) : ""; })),
@@ -243,9 +243,9 @@
     const tail = (list) => {
       if (!list.length) return `<div class="empty"><h3>Inget matchar de filtren</h3><p>Ta bort ett filter, eller rensa alla och börja om.</p><button class="btn ghost" type="button" data-f-clear>Rensa filter</button></div>`;
       const seen = new Set(list.map((p) => p.handle)), rooms = new Set(list.flatMap((p) => p.rooms));
-      const more = list.length < 4 && !nActive() ? RQ.PRODUCTS.filter((p) => !seen.has(p.handle) && p.rooms.some((r) => rooms.has(r))).slice(0, 4) : [];
-      return `${more.length ? `<div class="list-more"><h2 class="h3">Mer som passar</h2>${RQ.grid(more, "three")}</div>` : ""}
-        <div class="list-end"><p>${list.length === all.length ? `Du har sett alla ${nProd(list.length)}.` : `Du har sett ${list.length} av ${nProd(all.length)}.`}</p><span class="chips"><a class="chip" href="#looks">Looks</a><a class="chip" href="#hitta-ratt">Hitta rätt</a></span></div>`;
+      const cats = new Set(list.map((p) => p.cat)), more = list.length < 4 && !nActive() ? RQ.PRODUCTS.filter((p) => !seen.has(p.handle) && p.rooms.some((r) => rooms.has(r))).sort((a, b) => (cats.has(b.cat) ? 1 : 0) - (cats.has(a.cat) ? 1 : 0)).slice(0, 3) : [];
+      return `<div class="list-end"><p>${list.length === all.length ? `Du har sett alla ${nProd(list.length)}.` : `Du har sett ${list.length} av ${nProd(all.length)}.`}</p><span class="chips"><a class="chip" href="#looks">Looks</a><a class="chip" href="#hitta-ratt">Hitta rätt</a></span></div>
+        ${more.length ? `<div class="list-more"><h2 class="h3">Mer som passar</h2>${RQ.grid(more, "three")}</div>` : ""}`;
     };
     const results = (list) => (list.length ? RQ.grid(list, "three", true, st.sort === "dig" && RQ.why ? RQ.why.shop() : null) : "") + tail(list);
     const first = listFor(st.sort);
@@ -327,7 +327,7 @@
   };
   V.rumindex = () => ({
     html: `${head(crumbs([["Hem", "hem"], ["Efter rum"]]), "Handla efter rum", "Välj ett rum och se idéer, tips och produkter som passar där.")}
-      <section class="wrap" style="padding-bottom:6rem"><div class="tiles wide stagger" data-watch>${RQ.ROOMS.map((r) => `<a class="tile" href="#rum-${r.id}"><img src="assets/img/rum/${r.id}-900.webp" srcset="${RQ.srcset(`assets/img/rum/${r.id}-900.webp`)}" sizes="(max-width:640px) 111vw, 56vw" alt="" loading="lazy" decoding="async" width="1600" height="893"><span>${esc(r.name)}<small>${esc(r.lead)}</small></span></a>`).join("")}<a class="tile t-more" href="#inspiration" style="background:#22252A"><img src="assets/img/rum/sovrum-efter-900.webp" alt="" loading="lazy" decoding="async" width="900" height="900"><span>Rumsinspiration<small>Idéer för varje rum, samlade på ett ställe.</small></span></a></div></section>`,
+      <section class="wrap" style="padding-bottom:6rem"><div class="tiles wide stagger" data-watch>${RQ.ROOMS.map((r) => `<a class="tile" href="#rum-${r.id}"><img src="assets/img/rum/${r.id}-900.webp" srcset="${RQ.srcset(`assets/img/rum/${r.id}-900.webp`)}" sizes="(max-width:640px) 111vw, 56vw" alt="" loading="lazy" decoding="async" width="1600" height="893"><span>${esc(r.name)}<small>${esc(r.lead)}</small></span></a>`).join("")}<a class="tile t-more" href="#inspiration" style="background:#22252A"><img src="assets/img/rum-900.webp" alt="" loading="lazy" decoding="async" width="900" height="506"><span>Rumsinspiration<small>Idéer för varje rum, samlade på ett ställe.</small></span></a></div></section>`,
   });
   V.rum = (id) => {
     const r = RQ.roomById(id); if (!r) return null;
@@ -335,7 +335,7 @@
     const extra = `<section class="wrap rum-more">
         <div class="split" style="align-items:start">
           <div><span class="eyebrow">Tre tips för ${esc(r.name.toLowerCase())}</span><div class="prose" style="margin-top:1.4rem"><ol class="numbered">${r.tips.map((t) => `<li><p>${esc(t)}</p></li>`).join("")}</ol></div>
-            <div class="ctrl-row" style="margin-top:2rem">${r.cats.map((cid) => `<a class="chip" href="#kategori-${cid}">${esc(RQ.catById(cid).name)}</a>`).join("")}<a class="btn sm" href="#mitt-rum">Designa mitt rum</a></div></div>
+            <div class="ctrl-row" style="margin-top:2rem">${r.cats.map((cid) => `<a class="chip" href="#kategori-${cid}">${esc(RQ.catById(cid).name)}</a>`).join("")}<a class="btn sm" href="#mitt-rum">Prova i Mitt rum</a></div></div>
           <div>${arts.length ? `<span class="eyebrow">Idéer för det här rummet</span><div style="display:grid;gap:1rem;margin-top:1.2rem">${arts.map((a) => `<a class="mag" href="#artikel-${a.slug}" style="display:grid;grid-template-columns:7rem 1fr;gap:1rem;align-items:center"><div class="im" style="aspect-ratio:1"><img src="${a.img}" srcset="${RQ.srcset(a.img)}" sizes="22rem" alt="" loading="lazy" decoding="async" width="900" height="900"></div><div><h3 class="h3" style="margin:0">${esc(a.title)}</h3><span class="min">${readMin(a)} min läsning</span></div></a>`).join("")}</div>` : ""}</div>
         </div></section>`;
     const stage = RQ.hotspots ? `<section class="wrap rm-shop">${RQ.hotspots.render(id, { eager: true, cls: "room-stage" })}<div class="rm-shop-bar"><span><b>Allt i bilden</b> <span>${RQ.hotspots.handles(id).length} saker · ${S.kr(RQ.hotspots.total(id))}</span></span><span class="daynight" role="group" aria-label="Ljus i rummet"><button type="button" data-dn="dag" aria-pressed="true">Dag</button><button type="button" data-dn="kvall" aria-pressed="false">Kväll</button></span><button class="btn sm" type="button" data-shop-room="${id}">Handla rummet · ${S.kr(RQ.hotspots.total(id))}</button></div><p class="small rm-shop-note">Bilden är en illustration. Produkterna nedan är utvalda för rummet, inte exakta kopior av det du ser.</p></section>` : "";
@@ -399,8 +399,11 @@
     const c = RQ.catById(p.cat);
     const vs = S.variantsOf(p);
     const care = p.care.map((k) => RQ.CARE[k]).join(" ");
-    const related = S.list({ cat: p.cat }).filter((x) => x.handle !== p.handle);
-    const pairs = RQ.PRODUCTS.filter((x) => x.handle !== p.handle && x.cat !== p.cat && x.rooms.some((r) => p.rooms.includes(r)) && x.styles.some((s) => p.styles.includes(s))).slice(0, 4);
+    const fits = RQ.PRODUCTS.filter((x) => x.handle !== p.handle && x.cat !== p.cat && x.rooms.some((r) => p.rooms.includes(r)) && x.styles.some((s) => p.styles.includes(s)));
+    const pairs = fits.filter((x, i) => fits.findIndex((y) => y.cat === x.cat) === i).concat(fits.filter((x, i) => fits.findIndex((y) => y.cat === x.cat) !== i)).slice(0, 4); /* one thing from each category first */
+    let related = S.list({ cat: p.cat }).filter((x) => x.handle !== p.handle);
+    if (related.length < 4) related = related.concat(fits.filter((x) => pairs.indexOf(x) < 0 && related.indexOf(x) < 0)).slice(0, 4); /* a short category is topped up with things for the same room and style */
+    if (related.length < 3) related = [];
     const seen = S.recentlySeen(handle).slice(0, 4);
     const gal = RQ.gallery(p);
     const isLamp = LAMPS.includes(p.handle);
@@ -617,15 +620,15 @@
   /* ---------------- magazine */
   // reading time counted from the text itself (200 words a minute), so a short text does not claim four minutes
   const readMin = (a) => Math.max(1, Math.round(String(a.body || "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 200));
-  RQ.magCard = (a) => `<a class="mag" href="#artikel-${a.slug}"><div class="im"><img src="${a.img}" srcset="${RQ.srcset(a.img)}" sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy"></div><h3>${esc(a.title)}</h3><p>${esc(a.lead)}</p><span class="min">${readMin(a)} min läsning</span></a>`;
+  RQ.magCard = (a) => `<a class="mag" href="#artikel-${a.slug}"><div class="im"><img src="${a.img}" srcset="${RQ.srcset(a.img)}" sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy"></div><h3>${esc(a.title)}</h3><p>${esc(a.lead)}</p>${readMin(a) > 1 ? `<span class="min">${readMin(a)} min läsning</span>` : ""}</a>`;
   V.magasin = () => ({ html: `${head(crumbs([["Hem", "hem"], ["Magasin"]]), "Magasin", "Idéer för ditt hem. Korta texter om ljus, material, färg och vardag.")}
-      <section class="wrap" style="padding-bottom:6rem"><div class="mag-grid stagger" data-watch>${RQ.ARTICLES.map(RQ.magCard).join("")}</div></section>` });
+      <section class="wrap" style="padding-bottom:6rem"><div class="mag-grid mag-lead stagger" data-watch>${RQ.ARTICLES.map(RQ.magCard).join("")}</div></section>` });
   V.artikel = (slug) => {
     const a = RQ.articleBySlug(slug); if (!a) return null;
     const saved = S.savedArticles().includes(slug), savedTxt = () => (S.customer() ? "Sparad i din profil" : "Sparad");
     return { title: `${a.title} · RumIQ Magasin`,
       html: `<header class="page-head wrap" style="padding-bottom:0">${crumbs([["Hem", "hem"], ["Magasin", "magasin"], ["Artikel"]])}<h1 class="h1" style="max-width:22ch">${esc(a.title)}</h1><p class="lead">${esc(a.lead)}</p>
-        <div class="ctrl-row"><span class="eyebrow" style="align-self:center">${readMin(a)} min läsning</span><button class="chip" type="button" id="saveArt" aria-pressed="${saved}">${saved ? savedTxt() : "Spara artikeln"}</button></div></header>
+        <div class="ctrl-row"><span class="eyebrow" style="align-self:center">${readMin(a) > 1 ? `${readMin(a)} min läsning` : "Kort läsning"}</span><button class="chip" type="button" id="saveArt" aria-pressed="${saved}">${saved ? savedTxt() : "Spara artikeln"}</button></div></header>
         <div class="wrap"><div class="article-hero reveal"><img src="${a.img.replace("-1200", "-1600")}" srcset="${RQ.srcset(a.img)}" sizes="(min-width: 1400px) 1320px, 94vw" onerror="this.removeAttribute('srcset');this.src='${a.img}'" alt=""></div></div>
         <div class="wrap"><article class="prose art-prose" style="padding-bottom:4rem">${a.body}</article></div>
         <section class="sec tight kalk"><div class="wrap"><div class="sec-head"><span class="eyebrow">Från artikeln</span><h2 class="h2">Saker som passar</h2></div>${RQ.grid(a.picks.map(RQ.byHandle).filter(Boolean))}</div></section>
@@ -636,7 +639,7 @@
   V.inspiration = () => ({ html: `${head(crumbs([["Hem", "hem"], ["Rumsinspiration"]]), "Rumsinspiration", "Rum att drömma sig bort i, och idéer att ta med hem. Bilderna är illustrationer.")}
       <section class="wrap"><div class="tiles stagger" data-watch>${RQ.ROOMS.map((r, i) => `<a class="tile ${i === 0 ? "big" : ""}" href="#rum-${r.id}"><img src="assets/img/rum/${r.id}-${i === 0 ? 1600 : 900}.webp" srcset="${RQ.srcset(`assets/img/rum/${r.id}-900.webp`)}" sizes="${i === 0 ? "(max-width:640px) 100vw, 60vw" : "(max-width:640px) 111vw, 56vw"}" alt="" loading="${i < 2 ? "eager" : "lazy"}" decoding="async" width="1600" height="893"><span>${esc(r.name)}<small>${esc(r.lead)}</small></span></a>`).join("")}</div></section>
       <section class="sec"><div class="wrap"><div class="sec-row"><div class="sec-head"><span class="eyebrow">Magasin</span><h2 class="h2">Idéer för ditt hem</h2></div><a class="link arrow" href="#magasin">Alla artiklar</a></div><div class="mag-grid">${RQ.ARTICLES.slice(0, 3).map(RQ.magCard).join("")}</div></div></section>
-      <section class="sec kalk"><div class="wrap split"><div><span class="eyebrow">Mitt rum</span><h2 class="h2" style="margin-top:.9rem">Prova idéerna i ditt eget rum</h2><p class="lead" style="margin-top:1rem">Lägg till ett foto av ditt rum och prova produkterna där, eller svep fram din stil först.</p><div class="ctrl-row" style="margin-top:1.6rem"><a class="btn" href="#mitt-rum">Se det i ditt rum</a><a class="btn ghost" href="#svep">Svep fram din stil</a></div></div><div class="im"><img src="assets/img/rum/sovrum-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-900.webp")}" sizes="(max-width:900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" width="1600" height="893"></div></div></section>` });
+      <section class="sec kalk"><div class="wrap split"><div><span class="eyebrow">Mitt rum</span><h2 class="h2" style="margin-top:.9rem">Prova idéerna i ditt eget rum</h2><p class="lead" style="margin-top:1rem">Lägg till ett foto av ditt rum och prova produkterna där, eller svep fram din stil först.</p><div class="ctrl-row" style="margin-top:1.6rem"><a class="btn" href="#mitt-rum">Se det i ditt rum</a><a class="btn ghost" href="#svep">Svep fram din stil</a></div></div><div class="im"><img src="assets/img/rum/sovrum-efter-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-efter-900.webp")}" sizes="(max-width:900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" width="1600" height="893"></div></div></section>` });
 
   /* ---------------- info + legal */
   const infoNav = (active) => `<ul class="sidenav"><li><h2>Kundservice</h2></li>${[["kontakt", "Kontakt"], ["onska", "Önska en produkt"], ["faq", "Vanliga frågor"], ["spara-order", "Spåra min beställning"], ["frakt", "Frakt & leverans"], ["returer", "Returer & återbetalning"], ["angra", "Ångra avtalet här"], ["betalning", "Betalning"], ["sa-fungerar-det", "Så fungerar RumIQ"], ["om", "Om RumIQ"]].map(([h, t]) => `<li><a class="${h === active ? "on" : ""}" href="#${h}"${h === active ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}

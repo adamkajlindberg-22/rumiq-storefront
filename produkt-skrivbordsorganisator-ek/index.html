@@ -34,7 +34,7 @@ var d=new Date(),h=d.getHours()+d.getMinutes()/60,S=[[8.7,15],[7.6,16.3],[6.3,17
 var eve=h<S[0]||h>=Math.max(S[1],17),t=m==="dag"?"dag":m==="kvall"?"kvall":(eve?"kvall":"dag"),r=document.documentElement;
 r.setAttribute("data-light",t);r.setAttribute("data-light-mode",m);
 var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kvall"?"#191A18":"#EDEDEA";})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=53203819">
+<link rel="stylesheet" href="assets/css/site.min.css?v=17dc8a55">
 </head>
 <body class="on-product">
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -128,7 +128,7 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
       <form id="newList" style="display:flex;gap:.5rem;margin-top:.8rem"><label class="sr" for="nl">Ny lista</label><input id="nl" placeholder="Ny lista, till exempel Sommarstugan" maxlength="40"><button class="btn sm" type="submit">Skapa</button></form></div>
             <div class="lk" role="group" aria-label="Leveranskoll"><p class="lk-h">Leveranskoll</p>
         <ol><li class="on"><i></i><b>Beställ</b><span>Idag</span></li><li class="on"><i></i><b>Skickas från</b><span>Lager i EU</span></li><li class="on"><i></i><b>Målet: hos dig</b><span>ons 9 dec. – mån 14 dec.</span></li></ol>
-        <p class="lk-x">Målet: hemma före jul om du beställer senast onsdag 16 december.</p>
+        <p class="lk-x">Hemma före jul om du beställer senast onsdag 16 december.</p>
         <p class="lk-note">Tiderna är vårt mål och bekräftas med leverantören innan vi öppnar.</p>
         <p class="lk-g">Som present: inga priser på följesedeln och en hälsning på ett kort. Du väljer det i kassan.</p>
         <p class="lk-f">30 dagars öppet köp. Returen skickas till en adress i Sverige. Fri frakt till ombud och paketskåp från 799 kr.</p></div>
@@ -164,23 +164,7 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
         <section class="sec tight kalk"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Passar ihop</h2><p>Bocka ur det du inte vill ha. Du kan ändra antal i varukorgen.</p></div><a class="link" href="mitt-rum-skrivbordsorganisator-ek/">Bygg en look i ditt rum</a></div>
           <div class="look"><div class="look-items"><label class="look-item"><input type="checkbox" data-look="skrivbordsorganisator-ek" checked=""><img src="assets/img/p/skrivbordsorganisator-ek-600.webp" alt="" loading="lazy" decoding="async" width="600" height="750"><span class="nm">Den här: Skrivbordsorganisatör ek</span><span class="pr">349 kr</span></label><label class="look-item"><input type="checkbox" data-look="affisch-linje-ekram" checked=""><img class="cutph" src="assets/img/cut/affisch-linje-ekram.webp" alt="" loading="lazy" decoding="async" width="600" height="750"><span class="nm">Affisch Linje med ekram, 50 × 70</span><span class="pr">549 kr</span><span class="why">Samma stil: Minimalistisk</span></label></div>
           <div class="look-sum"><div class="sum total"><span>Totalt</span><span id="lookTotal">898 kr</span></div><button class="btn block" type="button" id="lookAdd">Lägg 2 produkter i varukorgen</button></div></div></div></section>
-        <section class="sec tight"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Liknande produkter</h2></div><a class="link" href="kategori-forvaring-organisering/">Visa alla</a></div><div class="grid ">
-    <article class="card" style="--tone:#9E989022">
-      <a class="ph" href="produkt-forvaringslada-filt/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/forvaringslada-filt-600.webp" srcset="assets/img/p/forvaringslada-filt-600.webp 600w, assets/img/p/forvaringslada-filt-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Förvaringslåda filt" loading="lazy" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/forvaringslada-filt-600.webp" alt="" decoding="async" width="600" height="750" onerror="this.remove()"></a>
-      <button class="iconbtn fav" type="button" data-wish="forvaringslada-filt" aria-pressed="false" aria-label="Spara Förvaringslåda filt"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
-      <button class="qv" type="button" data-sheet="forvaringslada-filt" tabindex="-1" aria-label="Snabbtitt på Förvaringslåda filt"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg><span>Snabbtitt</span></button>
-      <button class="qadd" type="button" data-add="forvaringslada-filt::0" aria-label="Lägg till Förvaringslåda filt i varukorgen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>Lägg till</span></button>
-      <div class="ct"><h3><a href="produkt-forvaringslada-filt/">Förvaringslåda filt</a></h3><span class="price">199 kr</span></div>
-      <p class="sub"></p>
-    </article>
-    <article class="card" style="--tone:#C2A57E22">
-      <a class="ph" href="produkt-flatad-forvaringskorg/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/flatad-forvaringskorg-600.webp" srcset="assets/img/p/flatad-forvaringskorg-600.webp 600w, assets/img/p/flatad-forvaringskorg-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Flätad förvaringskorg" loading="lazy" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/flatad-forvaringskorg-600.webp" alt="" decoding="async" width="600" height="750" onerror="this.remove()"></a>
-      <button class="iconbtn fav" type="button" data-wish="flatad-forvaringskorg" aria-pressed="false" aria-label="Spara Flätad förvaringskorg"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
-      <button class="qv" type="button" data-sheet="flatad-forvaringskorg" tabindex="-1" aria-label="Snabbtitt på Flätad förvaringskorg"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg><span>Snabbtitt</span></button>
-      <button class="qadd" type="button" data-add="flatad-forvaringskorg::0" aria-label="Lägg till Flätad förvaringskorg i varukorgen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>Lägg till</span></button>
-      <div class="ct"><h3><a href="produkt-flatad-forvaringskorg/">Flätad förvaringskorg</a></h3><span class="price">379 kr</span></div>
-      <p class="sub"></p>
-    </article></div></div></section>
+        
         
         <div class="buybar" id="buybar"><div class="bb-p"><img src="assets/img/p/skrivbordsorganisator-ek-600.webp" alt="" width="600" height="750" decoding="async"><div class="bb-t"><b>Skrivbordsorganisatör ek</b><span>349 kr<span id="bbVar"></span></span></div></div><button class="btn sm" type="button" id="add2">Lägg i varukorgen</button></div>
         </main>
@@ -227,8 +211,8 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=4296d250"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=187e3270"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=fa9d0ca5"; window.RQ_HEADS_SRC = "assets/heads.json?v=f0e2e6f6";</script>
-<script src="assets/js/i18n.min.js?v=3c96d8e3"></script>
-<script src="assets/js/site.min.js?v=bb367f27"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=187e3270"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=5de9aed1"; window.RQ_HEADS_SRC = "assets/heads.json?v=300c477c";</script>
+<script src="assets/js/i18n.min.js?v=0fc2e6ad"></script>
+<script src="assets/js/site.min.js?v=d8de7254"></script>
 </body>
 </html>

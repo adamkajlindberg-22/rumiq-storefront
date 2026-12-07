@@ -2689,6 +2689,14 @@ html.loading-tools body::before{content:"";position:fixed;left:0;top:0;height:2p
 .why-grid b{font-weight:600;color:var(--ink);font-size:1.02rem}
 .why-grid span{color:var(--ink2);font-size:.92rem;line-height:1.5}
 .why-foot{margin-top:1.4rem;color:var(--ink2);font-size:.94rem}
+/* 7 dec: four quiet numbered columns under one rule instead of four boxes with an icon each */
+.why-grid{counter-reset:why;gap:0 2.4rem;border-top:1px solid var(--line);margin-top:2.2rem}
+.why-grid li{counter-increment:why;border:0;border-radius:0;background:none;padding:1.5rem 0 .4rem}
+.why-grid li::before{content:counter(why,upper-roman);font-size:.85rem;font-weight:600;letter-spacing:.14em;color:#2C4A3E;color:var(--accent);margin-bottom:.5rem}
+.why-grid svg{display:none}
+.why-grid b{font-size:1.08rem;letter-spacing:-.01em}
+@media (max-width:900px){.why-grid{gap:0 2rem}}
+@media (max-width:560px){.why-grid li{grid-template-columns:1fr;padding:1.1rem 0 .3rem;border-bottom:1px solid var(--line2)}.why-grid li:last-child{border-bottom:0}}
 @media (max-width:900px){.why-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.why-grid{grid-template-columns:1fr;gap:.8rem}.why-grid li{grid-template-columns:2rem 1fr;column-gap:.8rem;padding:1rem}.why-grid svg{grid-row:span 2;margin:0}}
 /* v11: real pictures for the products people can vote for */
@@ -3754,7 +3762,7 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .lg-list li{display:grid;gap:.35rem;align-content:start}
 .lg-n{font-size:.85rem;font-weight:600;letter-spacing:.14em;color:#2C4A3E;color:var(--accent)}
 .lg-list p{margin:0;color:var(--ink2);line-height:1.5}
-.lg-guest{margin-top:2.6rem;padding-top:1.2rem;border-top:1px solid var(--line2);color:var(--ink2);font-size:.95rem}
+.lg-list .lg-guest{margin-top:2.6rem;padding-top:1.2rem;border-top:1px solid var(--line2);color:var(--ink2);font-size:.95rem}
 @media (max-width:900px){.lg-hero{grid-template-columns:1fr}.lg-arches{order:-1;justify-content:center;padding-bottom:.8rem}.lg-arch{flex-basis:6.2rem}.lg-list ol{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.lg-list ol{grid-template-columns:1fr}.lg-sso .sso,.lg-sso .lg-mail{width:100%;justify-content:center}.lg-arch{flex-basis:5.4rem}}
 @media (max-width:520px){.lg{padding-top:1.2rem}.lg-arch{flex-basis:4.4rem}.lg-arches{padding-bottom:.6rem}.lg-h{font-size:2.3rem}.lg-why{margin-top:.8rem;font-size:.86rem}.lg-sso{margin-top:1.1rem}}
@@ -3958,3 +3966,16 @@ select:not(.select){-webkit-appearance:none;appearance:none;background-image:url
 #rosta{font-size:clamp(1.5rem,2.6vw,2.1rem);letter-spacing:-.03em}
 .gc-amts .chip{min-height:2.75rem}
 @media (max-width:899px){.sp-pair{grid-template-columns:1fr 1fr}.sp-pair img{aspect-ratio:1;object-position:0 50%}} /* before and after side by side on a phone too, so the difference shows */
+/* 7 dec: the buy column had four framed boxes in a row. The delivery check and the measure line now sit on quiet rules instead, so only "Prova i Mitt rum" and the example note are framed */
+.lk{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:1.15rem 0 .2rem;margin-top:1.1rem}
+.hf-ask{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:none;padding:.95rem 0;margin:1rem 0 .9rem}
+/* 7 dec: a long filter column ended in a row cut in half. It now fades out at the bottom, which shows there is more to scroll */
+@media (min-width:1101px){.filters{padding-bottom:2.6rem;-webkit-mask-image:linear-gradient(#000 calc(100% - 2.4rem),transparent);mask-image:linear-gradient(#000 calc(100% - 2.4rem),transparent)}}
+/* 7 dec: the magazine opens with one large article beside its text, then rows of three; an article's text sits in the middle of the page */
+@media (min-width:901px){.mag-lead > .mag:first-child{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:clamp(1.6rem,4vw,3.6rem);row-gap:0;margin-bottom:1rem}
+.mag-lead > .mag:first-child .im{aspect-ratio:16/10;grid-row:1 / span 2}
+.mag-lead > .mag:first-child h3{font-size:clamp(1.7rem,2.6vw,2.4rem);line-height:1.12;letter-spacing:-.03em;margin-top:0;align-self:end}
+.mag-lead > .mag:first-child p{font-size:1.08rem;margin-top:.9rem;align-self:start}}
+.art-prose{margin-inline:auto}
+/* 7 dec: on a phone the price field and the two buttons of a guide are as wide as the page, like every other form */
+@media (max-width:640px){.quiz .q-max label{flex:1 1 100%}.quiz .q-max .ctrl-row{width:100%;display:grid;gap:.6rem}.quiz .q-max .ctrl-row .btn{width:100%;justify-content:center;text-align:center}}

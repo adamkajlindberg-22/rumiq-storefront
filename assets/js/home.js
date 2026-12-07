@@ -113,7 +113,7 @@
 
       <section class="sec looks-sec" id="looks-hem">
         <div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Looks</h2><p>Tre eller fyra saker som hör ihop. Ett tryck, så ligger allt i varukorgen.</p></div><span class="sec-end">${RQ.rowNav("homeLooks", "looks")}<a class="link" href="#looks">Alla looks</a></span></div>
-          <div class="looks-row" id="homeLooks">${RQ.LOOKS.map(RQ.lookCard).join("")}</div></div>
+          <div class="looks-row" id="homeLooks">${RQ.LOOKS.filter((x, i, L) => i !== isoWeek() % L.length).map(RQ.lookCard).join("")}</div></div>
       </section>
 
       ${RQ.whyHtml()}

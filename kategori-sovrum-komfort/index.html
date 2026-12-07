@@ -32,7 +32,7 @@ var d=new Date(),h=d.getHours()+d.getMinutes()/60,S=[[8.7,15],[7.6,16.3],[6.3,17
 var eve=h<S[0]||h>=Math.max(S[1],17),t=m==="dag"?"dag":m==="kvall"?"kvall":(eve?"kvall":"dag"),r=document.documentElement;
 r.setAttribute("data-light",t);r.setAttribute("data-light-mode",m);
 var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kvall"?"#191A18":"#EDEDEA";})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=53203819">
+<link rel="stylesheet" href="assets/css/site.min.css?v=17dc8a55">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -100,17 +100,13 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
 <main id="view" class="view first" tabindex="-1"><header class="page-head wrap shop-head"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><a href="butik/">Butik</a></li><li><span aria-current="page">Sovrum &amp; komfort</span></li></ol></nav><h1 class="h1">Sovrum &amp; komfort</h1><p class="lead">Textil och ljus som hjälper dig att varva ner. Ett påslakanset i tvättat lin som andas och en mjuk pläd i ullblandning gör sängen till rummets lugnaste plats.</p></header>
         
         <section class="wrap" style="padding-bottom:6rem">
-          <div class="shop">
-            <aside class="filters" id="filters" aria-label="Filter">
-              <div class="f-head"><h2>Filter</h2><button class="iconbtn" type="button" data-f-close="" aria-label="Stäng filter"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
-              <form class="f-body" id="fForm" novalidate=""><fieldset class="f-group" data-f="room"><legend>Rum</legend><div class="f-opts"><label class="f-opt"><input type="checkbox" name="room" value="vardagsrum"><span>Vardagsrum</span><span class="count">1</span></label><label class="f-opt"><input type="checkbox" name="room" value="sovrum"><span>Sovrum</span><span class="count">2</span></label></div></fieldset><fieldset class="f-group" data-f="price"><legend>Pris</legend><div class="f-opts"><label class="f-opt"><input type="checkbox" name="price" value="600-1000"><span>600–1 000 kr</span><span class="count">1</span></label><label class="f-opt"><input type="checkbox" name="price" value="1000-"><span>Över 1 000 kr</span><span class="count">1</span></label></div></fieldset><fieldset class="f-group" data-f="tone"><legend>Färg</legend><div class="f-opts"><label class="f-opt f-sw"><input type="checkbox" name="tone" value="vit"><i style="background:#F2F0EC"></i><span>Vit</span><span class="count">2</span></label><label class="f-opt f-sw"><input type="checkbox" name="tone" value="beige"><i style="background:#D8C6A8"></i><span>Beige</span><span class="count">2</span></label><label class="f-opt f-sw"><input type="checkbox" name="tone" value="gron"><i style="background:#A9B39A"></i><span>Grön</span><span class="count">1</span></label></div></fieldset></form>
-              <div class="f-foot"><button type="button" class="tlink" data-f-clear="">Rensa</button><button class="btn" type="button" data-f-close="" id="fShow">Visa 2 produkter</button></div>
-            </aside><div class="f-scrim" data-f-close=""></div>
+          <div class="shop nofilters">
+            
             <div>
               <div class="toolbar">
                 <span class="tb-l"><span class="count" id="count" role="status">2 produkter</span></span>
                 <div class="tb-r">
-                  <button class="chip tb-filter" type="button" id="toggleFilters" aria-expanded="false" aria-controls="filters"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"></path></svg><span>Filter</span><b id="fN" hidden="">0</b></button>
+                  
                   <label class="sr" for="sort">Sortera</label>
                   <select class="select" id="sort"><option value="rel">Relevans</option><option value="pop">Popularitet</option><option value="asc">Pris: lågt till högt</option><option value="desc">Pris: högt till lågt</option><option value="new">Senaste</option></select>
                 </div>
@@ -132,7 +128,8 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
       <button class="qadd" type="button" data-add="vila-paslakanset-linne::0" aria-label="Lägg till Vila påslakanset linne i varukorgen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>Lägg till</span></button>
       <div class="ct"><h3><a href="produkt-vila-paslakanset-linne/">Vila påslakanset linne</a></h3><span class="price">1&nbsp;290 kr</span></div>
       <p class="sub"><span class="swatches" role="img" aria-label="3 färger"><i style="background:#D8C6A8"></i><i style="background:#EFE6D6"></i><i style="background:#A9B39A"></i></span></p>
-    </article></div><div class="list-more"><h2 class="h3">Mer som passar</h2><div class="grid three">
+    </article></div><div class="list-end"><p>Du har sett alla 2 produkter.</p><span class="chips"><a class="chip" href="looks/">Looks</a><a class="chip" href="hitta-ratt/">Hitta rätt</a></span></div>
+        <div class="list-more"><h2 class="h3">Mer som passar</h2><div class="grid three">
     <article class="card" style="--tone:#F1EDE622">
       <a class="ph" href="produkt-glob-bordslampa-opalglas/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/glob-bordslampa-opalglas-600.webp" srcset="assets/img/p/glob-bordslampa-opalglas-600.webp 600w, assets/img/p/glob-bordslampa-opalglas-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Glob bordslampa opalglas" loading="lazy" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/glob-bordslampa-opalglas-600.webp" alt="" decoding="async" width="600" height="750" onerror="this.remove()"></a>
       <button class="iconbtn fav" type="button" data-wish="glob-bordslampa-opalglas" aria-pressed="false" aria-label="Spara Glob bordslampa opalglas"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
@@ -156,16 +153,7 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
       <button class="qadd" type="button" data-add="svamp-uppladdningsbar-lampa::0" aria-label="Lägg till Svamp uppladdningsbar lampa i varukorgen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>Lägg till</span></button>
       <div class="ct"><h3><a href="produkt-svamp-uppladdningsbar-lampa/">Svamp uppladdningsbar lampa</a></h3><span class="price">699 kr</span></div>
       <p class="sub"></p>
-    </article>
-    <article class="card" style="--tone:#D9CBB322">
-      <a class="ph" href="produkt-lin-kuddfodral/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/lin-kuddfodral-600.webp" srcset="assets/img/p/lin-kuddfodral-600.webp 600w, assets/img/p/lin-kuddfodral-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Lin kuddfodral" loading="lazy" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/lin-kuddfodral-600.webp" alt="" decoding="async" width="600" height="750" onerror="this.remove()"></a>
-      <button class="iconbtn fav" type="button" data-wish="lin-kuddfodral" aria-pressed="false" aria-label="Spara Lin kuddfodral"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
-      <button class="qv" type="button" data-sheet="lin-kuddfodral" tabindex="-1" aria-label="Snabbtitt på Lin kuddfodral"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg><span>Snabbtitt</span></button>
-      <button class="qadd" type="button" data-add="lin-kuddfodral::0" aria-label="Lägg till Lin kuddfodral i varukorgen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>Lägg till</span></button>
-      <div class="ct"><h3><a href="produkt-lin-kuddfodral/">Lin kuddfodral</a></h3><span class="price">249 kr</span></div>
-      <p class="sub"><span class="swatches" role="img" aria-label="2 färger"><i style="background:#D9CBB3"></i><i style="background:#A9B39A"></i></span></p>
-    </article></div></div>
-        <div class="list-end"><p>Du har sett alla 2 produkter.</p><span class="chips"><a class="chip" href="looks/">Looks</a><a class="chip" href="hitta-ratt/">Hitta rätt</a></span></div></div>
+    </article></div></div></div>
               <p class="example-line"><b>Exempel.</b> Produkterna visar hur butiken kommer att se ut. De går inte att köpa än, och bilderna är skapade med AI.</p>
             </div>
           </div>
@@ -213,8 +201,8 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=4296d250"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=187e3270"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=fa9d0ca5"; window.RQ_HEADS_SRC = "assets/heads.json?v=f0e2e6f6";</script>
-<script src="assets/js/i18n.min.js?v=3c96d8e3"></script>
-<script src="assets/js/site.min.js?v=bb367f27"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=187e3270"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=5de9aed1"; window.RQ_HEADS_SRC = "assets/heads.json?v=300c477c";</script>
+<script src="assets/js/i18n.min.js?v=0fc2e6ad"></script>
+<script src="assets/js/site.min.js?v=d8de7254"></script>
 </body>
 </html>
