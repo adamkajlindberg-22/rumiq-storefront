@@ -261,7 +261,7 @@ with sync_playwright() as p:
     for W, Hh, mob in SIZES:
         ctx, pg, errs = new(b, mob, W, Hh)
         go(pg, "hitta-ratt-present", 900)
-        pg.evaluate("document.querySelector('[data-q=for] [data-v=van]').click()"); pg.wait_for_timeout(300); pg.evaluate("document.querySelector('[data-q=occ] [data-v=fodelsedag]').click()"); pg.fill("#gfMax", "250")
+        pg.evaluate("document.querySelector('[data-q=for] [data-v=familj]').click()"); pg.wait_for_timeout(300); pg.evaluate("document.querySelector('[data-q=occ] [data-v=fodelsedag]').click()"); pg.wait_for_timeout(300); pg.fill("#gfMax", "120")
         pg.evaluate("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Hitta en present').click()"); pg.wait_for_timeout(900)
         h = pg.evaluate("[document.querySelector('#gfOut .eyebrow').innerText, document.querySelectorAll('#gfOut .card').length]")
         ok(re.match(r"^\d+ förslag \+ \d+ till i din prisklass$", h[0]) and h[1] == int(h[0].split()[0]) + int(h[0].split()[3]), f"[C10 {W}] the gift heading counts the extra cards too: {h}")

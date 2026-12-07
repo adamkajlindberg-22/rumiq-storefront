@@ -170,10 +170,10 @@ with sync_playwright() as p:
         ok(st[0] == "LI" and st[1] in ("rgba(0, 0, 0, 0)", "transparent") and st[2] == "default", f"med egna ord {tag}: what we understood are outline labels, not buttons: {st}")
         go(pg, "hitta-ratt-present", 900)
         ok(pg.input_value("#gfMax") == "" and pg.get_attribute("#gfMax", "placeholder") == "Till exempel 500", f"presentguiden {tag}: the price field is empty with a placeholder")
-        pg.click("[data-q=for] [data-v=van]"); pg.wait_for_timeout(300); pg.click("[data-q=occ] [data-v=fodelsedag]"); pg.wait_for_timeout(300)
-        pg.fill("#gfMax", "250"); pg.click("#gfGo"); pg.wait_for_timeout(1300)
+        pg.click("[data-q=for] [data-v=familj]"); pg.wait_for_timeout(300); pg.click("[data-q=occ] [data-v=fodelsedag]"); pg.wait_for_timeout(300)
+        pg.fill("#gfMax", "120"); pg.click("#gfGo"); pg.wait_for_timeout(1300)
         names = pg.evaluate("[...document.querySelectorAll('#gfOut .card')].map(c => c.querySelector('a[href*=produkt]').getAttribute('href').replace(/^.*produkt-/, '').replace(/[/]$/, ''))")
-        ok(len(names) >= 3 and {"lin-kuddfodral", "forvaringslada-filt"} <= set(names) and pg.evaluate("!!document.querySelector('#gfOut a[href=\"#presentkort\"], #gfOut a[href*=presentkort]')"), f"presentguiden {tag}: fewer than three ideas get more under the limit and the gift card: {names}")
+        ok(len(names) >= 3 and {"sten-assiett", "sten-skal"} <= set(names) and pg.evaluate("!!document.querySelector('#gfOut a[href=\"#presentkort\"], #gfOut a[href*=presentkort]')"), f"presentguiden {tag}: fewer than three ideas get more under the limit and the gift card: {names}")
         ok(not errs, f"hitta rätt {tag}: no script errors {errs[:2]}")
         ctx.close()
 
