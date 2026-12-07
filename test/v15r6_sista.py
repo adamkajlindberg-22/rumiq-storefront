@@ -186,15 +186,15 @@ with sync_playwright() as p:
             ok(not errs, f"{tag} no script errors {errs[:2]}")
             ctx.close()
 
-    # ------------------------------------------------------------ C4: Passar ihop with the vase already in the cart
+    # ------------------------------------------------------------ C4: Passar ihop with one thing already in the cart (the storage box since 7 dec, when the row began to take one thing from each category)
     for W, Hh, mob in SIZES:
         for ev in (False, True):
             tag = f"[C4 {W}{' kväll' if ev else ''}]"
             ctx, pg, errs = new(b, mob, W, Hh, evening=ev)
             go(pg, "produkt-lysa-keramiklampa", 900)
-            pg.evaluate("RQ.shop.addToCart('sand-keramikvas::0', 1)"); pg.wait_for_timeout(400)
+            pg.evaluate("RQ.shop.addToCart('forvaringslada-filt::0', 1)"); pg.wait_for_timeout(400)
             L = pg.evaluate("[[...document.querySelectorAll('.look-item')].map((i) => [i.querySelector('[data-look]').dataset.look, i.classList.contains('in'), i.querySelector('.pr').innerText.trim()]), document.querySelector('.look-sum .sum.total').innerText.replace(/\\s+/g, ' '), document.getElementById('lookAdd').textContent]")
-            vase = [x for x in L[0] if x[0] == "sand-keramikvas"]
+            vase = [x for x in L[0] if x[0] == "forvaringslada-filt"]
             ok(vase and vase[0][1] and vase[0][2] == "I varukorgen", f"{tag} the vase in the cart is marked I varukorgen: {vase}")
             ok(L[1].startswith("Att lägga till") and "2 338 kr" in L[1].replace("\xa0", " ") and L[2] == "Lägg 3 produkter i varukorgen", f"{tag} the sum is what is added and says so: {L[1:]}")
             vis = pg.evaluate("(() => { const i = document.querySelector('.look-item:not(.in) [data-look]'); i.scrollIntoView({block:'center'}); const r = i.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e === i; })()")
@@ -206,7 +206,7 @@ with sync_playwright() as p:
             ok(not errs, f"{tag} no script errors {errs[:2]}")
             ctx.close()
     ctx, pg, errs = new(b, False, 1440, 900, en=True)
-    go(pg, "produkt-lysa-keramiklampa", 900); pg.evaluate("RQ.shop.addToCart('sand-keramikvas::0', 1)"); pg.wait_for_timeout(600)
+    go(pg, "produkt-lysa-keramiklampa", 900); pg.evaluate("RQ.shop.addToCart('forvaringslada-filt::0', 1)"); pg.wait_for_timeout(600)
     e = pg.evaluate("[document.querySelector('.look-item.in .pr').innerText.trim(), document.querySelector('.look-sum .sum.total span').innerText]")
     ok(e == ["In the cart", "To add"], f"[C4 en] English: {e}")
     ctx.close()
