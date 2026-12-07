@@ -437,7 +437,7 @@
   };
   // a ready-made look whose things these are (a saved look keeps its discount and its name)
   const lookOf = (handles) => RQ.LOOKS.find((l) => l.items.length === handles.length && l.items.every((h) => handles.includes(h)));
-  const lookImg = (l, eager) => `<img src="assets/img/rum/${l.room}-900.webp" srcset="${RQ.srcset(`assets/img/rum/${l.room}-900.webp`)}" sizes="(min-width:900px) 22rem, 90vw" alt="" ${eager ? "" : 'loading="lazy"'} decoding="async" width="1600" height="893">`;
+  const lookImg = (l, eager) => `<img src="${RQ.lookPic(l)}" srcset="${RQ.srcset(RQ.lookPic(l))}" sizes="(min-width:900px) 22rem, 90vw" alt="" ${eager ? "" : 'loading="lazy"'} decoding="async" width="1600" height="893">`;
   /* what a look's button does now, by what is already in the cart: buy the look, add the rest (the price is what the cart rises by,
      the discount taken into account), or show the cart. The same words on the Looks cards and the look page */
   const lookRise = (miss) => miss.reduce((s, h) => s + RQ.byHandle(h).price, 0) - (S.cartDiscount(miss) - S.cartDiscount());

@@ -115,7 +115,7 @@
 
   const svLook = (L, i) => { const ps = L.items.map((h) => RQ.byHandle(h)).filter(Boolean), sum = ps.reduce((a, x) => a + x.price, 0), rate = +((window.RQ_CONFIG || {}).lookDiscount || 0);
     return `<article class="sv-card look" data-h="look:${L.id}" style="--i:${i}" aria-hidden="${i ? "true" : "false"}">
-      <div class="sv-look"><img class="sv-look-bg" src="assets/img/rum/${L.room}-900.webp" alt="" draggable="false"${i > 1 ? ' loading="lazy"' : ""}><span class="sv-soon-tag">Hela looken</span>
+      <div class="sv-look"><img class="sv-look-bg" src="${RQ.lookPic(L)}" alt="" draggable="false"${i > 1 ? ' loading="lazy"' : ""}><span class="sv-soon-tag">Hela looken</span>
         <div class="sv-look-row">${ps.map((x) => `<span><img src="${RQ.cut(x)}" alt="${esc(x.name)}" draggable="false"></span>`).join("")}</div>
         <b>${esc(L.name)}</b><p>${esc(L.lead)}</p><small><span>${ps.length} saker · ${kr(sum)}</span>${rate ? ` <span>Hela looken: ${Math.round(rate * 100)} % lägre.</span>` : ""}</small></div>
       ${stamps("Spara alla", "Köp looken")}

@@ -345,12 +345,12 @@
   };
   V.kollektion = (id) => {
     const c = RQ.colById(id); if (!c) return null;
-    return shopView({ title: c.name, lead: `${c.lead} ${c.text}`, col: id, banner: COL_BANNER[id] || "assets/img/rum-1600.webp", trail: [["Hem", "hem"], ["Looks", "looks"], [c.name]] });
+    return shopView({ title: c.name, lead: `${c.lead} ${c.text}`, col: id, banner: colImg(id, 1600), trail: [["Hem", "hem"], ["Looks", "looks"], [c.name]] });
   };
-  const COL_IMG = { "det-organiserade-hemmet": "forradsburkar-glas-ek-3-pack", "skandinaviskt-hemmaliv": "rum", "vardagens-favoriter": "svamp-uppladdningsbar-lampa" };
-  const COL_BANNER = { "det-organiserade-hemmet": "assets/img/rum/hall-1600.webp", "vardagens-favoriter": "assets/img/rum/kok-1600.webp" };
-  const colImg = (id, w) => (COL_IMG[id] === "rum" ? `assets/img/rum-${w >= 1600 ? 1600 : 900}.webp` : `assets/img/p/${COL_IMG[id]}-${w >= 1600 ? 900 : 600}.webp`);
-  const colCards = RQ.colCards = () => `<div class="cols3 stagger" data-watch>${RQ.COLLECTIONS.map((c) => `<a class="colcard" href="#kollektion-${c.id}"><div class="im"><img src="${colImg(c.id, 900)}" alt="" loading="lazy" decoding="async" width="900" height="${COL_IMG[c.id] === "rum" ? 503 : 1125}"></div><div class="tx"><span class="eyebrow">${S.list({ col: c.id }).length} produkter</span><h3 style="margin-top:.5rem">${esc(c.name)}</h3><p>${esc(c.lead)}</p></div></a>`).join("")}</div>`;
+  /* every collection has a picture of its own (7 dec), on its card and at the top of its page */
+  const COL_PIC = { "det-organiserade-hemmet": "assets/img/kol/det-organiserade-hemmet", "skandinaviskt-hemmaliv": "assets/img/rum", "vardagens-favoriter": "assets/img/kol/vardagens-favoriter" };
+  const colImg = (id, w) => `${COL_PIC[id] || "assets/img/rum"}-${w >= 1600 ? 1600 : 900}.webp`;
+  const colCards = RQ.colCards = () => `<div class="cols3 stagger" data-watch>${RQ.COLLECTIONS.map((c) => `<a class="colcard" href="#kollektion-${c.id}"><div class="im"><img src="${colImg(c.id, 900)}" srcset="${RQ.srcset(colImg(c.id, 900))}" sizes="(max-width: 700px) 92vw, 30vw" alt="" loading="lazy" decoding="async" width="900" height="506"></div><div class="tx"><span class="eyebrow">${S.list({ col: c.id }).length} produkter</span><h3 style="margin-top:.5rem">${esc(c.name)}</h3><p>${esc(c.lead)}</p></div></a>`).join("")}</div>`;
   RQ.colCards = colCards;
 
   /* ---------------- product page */
