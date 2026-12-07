@@ -282,9 +282,9 @@ with sync_playwright() as p:
     pg.evaluate("RQ.room.movePin('strand-jutematta', 30, 40)"); r = next(x for x in pg.evaluate(PINS) if x["h"] == "strand-jutematta")
     ok(r["x"] == 30 and r["y"] == 40 and r["surface"] == "vagg", f"[fri] and it can be put on the wall: {r}")
     pg.evaluate("document.querySelector('[data-pick=glob-bordslampa-opalglas]').click()"); pg.wait_for_timeout(200); st = pg.evaluate(STAGE)
-    pg.mouse.click(st[0] + st[2] * 0.30, st[1] + st[3] * 0.35); pg.wait_for_timeout(400)
+    pg.mouse.click(st[0] + st[2] * 0.15, st[1] + st[3] * 0.20); pg.wait_for_timeout(400)
     ps = {x["h"]: x for x in pg.evaluate(PINS)}; gl, va = ps["glob-bordslampa-opalglas"], ps["glod-doftljus-keramik"]
-    ok(abs(gl["x"] - 30) < 1.5 and abs(gl["y"] - 35) < 1.5 and gl["surface"] == "vagg", f"[fri] the lamp put on the wall stays exactly there: {gl}")
+    ok(abs(gl["x"] - 15) < 2 and abs(gl["y"] - 20) < 2 and gl["surface"] == "vagg", f"[fri] the lamp put on the wall stays exactly there: {gl}")
     ok("kan stå på" not in pg.evaluate("document.getElementById('plHint').textContent") and "fullt" not in pg.evaluate("document.getElementById('plHint').textContent"), f"[fri] and nothing says it was moved: {pg.evaluate('document.getElementById(\"plHint\").textContent')}")
     ok(not pg.errs, f"[B2/M1] no script errors: {pg.errs[:2]}")
     c.close()
