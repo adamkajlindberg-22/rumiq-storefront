@@ -155,14 +155,7 @@ with sync_playwright() as p:
             ok(vis == [True, False, False], f"svep 1440 mouse: the keys stay: {vis}")
         ctx.close()
 
-    # ------------------------------------------------------------ the dock and the top menu mark the same place
-    ctx, pg, errs = new(b, True)
-    go(pg, "", 800)
-    for route, want in (("rum-hall", "butik"), ("rum", "butik"), ("for-dig", "upptack"), ("kollektioner", "upptack"), ("studio-stil", "upptack"), ("studio-stylist", "upptack"), ("hitta-ratt-ord", "upptack"), ("presentkort", "butik"), ("mitt-rum", "studio"), ("studio", "studio"), ("mitt-hem", "mitt"), ("looks", "upptack")):
-        pg.evaluate(f"location.hash = '#{route}'"); pg.wait_for_timeout(300)
-        got = pg.evaluate("[...document.querySelectorAll('[data-dock].on')].map(a => a.dataset.dock)")
-        ok(got == [want], f"dock: #{route} marks {want}: {got}")
-    ctx.close()
+    # ------------------------------------------------------------ the top menu marks the place
     ctx, pg, errs = new(b, False)
     go(pg, "", 800)
     for route, want in (("studio-stylist", "Upptäck"), ("studio-stil", "Upptäck"), ("rum-kok", "Butik"), ("for-dig", "Upptäck"), ("rosta", "Upptäck")):

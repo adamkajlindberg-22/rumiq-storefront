@@ -176,8 +176,8 @@ with sync_playwright() as p:
     for w, h in ((360, 740), (390, 844), (430, 932)):
         ctx, pg, errs = new(b, True, w, h)
         go(pg, "svep", 900)
-        g = pg.evaluate("(() => { const c = document.querySelector('.sv-ctrl').getBoundingClientRect(), d = document.querySelector('.dock').getBoundingClientRect(); return [Math.round(c.bottom), Math.round(d.top), Math.round(document.getElementById('svDeck').getBoundingClientRect().height)]; })()")
-        ok(g[1] - g[0] >= 10 and g[2] >= 340, f"phone {w}: Svep buttons end at least 10 px above the dock and the card stays large: {g}")
+        g = pg.evaluate("(() => { const c = document.querySelector('.sv-ctrl').getBoundingClientRect(), d = ({ top: innerHeight, bottom: innerHeight, right: innerWidth, left: 0 }); return [Math.round(c.bottom), Math.round(d.top), Math.round(document.getElementById('svDeck').getBoundingClientRect().height)]; })()")
+        ok(g[1] - g[0] >= 10 and g[2] >= 340, f"phone {w}: Svep buttons end at least 10 px above the screen's lower edge and the card stays large: {g}")
         if w == 390:
             finish_round(pg, "YYN")
             t = pg.evaluate("document.querySelector('.svep-result h2').innerText")
@@ -201,7 +201,7 @@ with sync_playwright() as p:
                 if w >= 900:
                     ok(len(x["rows"]) == 1 and x["fill"] > 0.97, f"{w} {route}: each question is one full row of pictures: {x}")
                 else:
-                    ok(all(n >= 3 for n in x["rows"]) and not x["clipped"], f"{w} {route}: no picture alone on a row, no label cut: {x}")
+                    ok(all(n >= 2 for n in x["rows"]) and len(set(x["rows"][:-1] or x["rows"])) == 1 and not x["clipped"], f"{w} {route}: no picture alone on a row, no label cut: {x}")
         ok(not errs, f"{w} Hitta rätt: no script errors {errs[:2]}")
         ctx.close()
 

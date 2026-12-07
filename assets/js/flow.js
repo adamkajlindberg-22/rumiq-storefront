@@ -41,9 +41,9 @@
   const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
   /* ------------------------------------------------------------------ fly to cart */
-  const cartTarget = () => [...$$(".dock [data-open-cart], .tools [data-open-cart]")].find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && getComputedStyle(b).visibility !== "hidden" && r.bottom > 0 && r.top < innerHeight; });
-  // a saved product flies to the heart (Sparat in the dock, or the heart in the header)
-  const wishTarget = () => [...$$(".dock [data-dock=sparat], .tools .wishlink")].find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && getComputedStyle(b).visibility !== "hidden" && r.bottom > 0 && r.top < innerHeight; });
+  const cartTarget = () => [...$$(".tools [data-open-cart]")].find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && getComputedStyle(b).visibility !== "hidden" && r.bottom > 0 && r.top < innerHeight; });
+  // a saved product flies to the heart (Mitt rum in the header)
+  const wishTarget = () => [...$$(".tools .wishlink")].find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && getComputedStyle(b).visibility !== "hidden" && r.bottom > 0 && r.top < innerHeight; });
   RQ.flyWish = (btn) => { const src = flySource(btn); if (src) RQ.fly(src, null, wishTarget()); };
   RQ.fly = (from, src, to) => {
     if (reduced() || !from || !from.getBoundingClientRect) return;
@@ -583,10 +583,10 @@
   });
   const ideasHtml = () => {
     const ideas = S.ideas().sort((a, b) => b.votes - a.votes);
-    return `<h2 class="h3">Föreslå något eget</h2><p class="small" style="margin:.4rem 0 1.2rem">En produkt du saknar eller något vi kan göra bättre. Rösta gärna på andras idéer.</p>
+    return `<div class="idea-two"><div class="idea-l"><h2 class="h3">Föreslå något eget</h2><p class="small" style="margin:.4rem 0 1.2rem">En produkt du saknar eller något vi kan göra bättre. Rösta gärna på andras idéer.</p>
       ${ideas.length ? `<div class="idea-list">${ideas.map((i) => `<div class="order idea"><button class="chip" type="button" data-idea-vote="${i.id}" aria-pressed="${!!i.voted}">▲ ${i.votes}</button><div><b>${esc(i.title)}</b><p class="small">${esc(i.text)}</p></div></div>`).join("")}</div>` : ""}
-      <form id="ideaForm" class="form-grid" novalidate style="margin-top:1.4rem;max-width:44rem"><label class="full">Rubrik<input name="title" maxlength="80" required placeholder="Till exempel: Fler mörka textilier"></label><label class="full">Beskriv gärna lite mer<textarea name="text" rows="3" maxlength="600"></textarea></label><button class="btn" type="submit">Skicka idén</button><p class="status full" id="ideaStatus"></p></form>
-      <p class="note">I förhandsversionen sparas idéerna bara i din webbläsare och syns inte för andra.</p>`;
+      <p class="note">I förhandsversionen sparas idéerna bara i din webbläsare och syns inte för andra.</p></div>
+      <form id="ideaForm" class="form-grid" novalidate><label class="full">Rubrik<input name="title" maxlength="80" required placeholder="Till exempel: Fler mörka textilier"></label><label class="full">Beskriv gärna lite mer<textarea name="text" rows="3" maxlength="600"></textarea></label><button class="btn" type="submit">Skicka idén</button><p class="status full" id="ideaStatus"></p></form></div>`;
   };
   V.rosta = V.onska;
 

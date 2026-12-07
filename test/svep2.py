@@ -39,7 +39,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{srv.server_address[1]}/"
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"
 SIZES = {"390": (390, 844, True), "360": (360, 740, True), "375s": (375, 548, True), "1440": (1440, 900, False), "1280": (1280, 720, False)}
-DOCK = "(() => { const c = document.querySelector('.sv-ctrl'), d = document.querySelector('.dock'); if (!c || !d || getComputedStyle(d).display === 'none') return [0, 1]; return [Math.round(c.getBoundingClientRect().bottom), Math.round(d.getBoundingClientRect().top)]; })()"
+DOCK = "(() => { const c = document.querySelector('.sv-ctrl'), none = !c; if (none) return [0, 1]; return [Math.round(c.getBoundingClientRect().bottom), innerHeight]; })()"
 
 
 def new(b, size="390", night=False, share=None, clip=True):
@@ -93,8 +93,8 @@ with sync_playwright() as p:
     A, B, C = "YYNYNYYNNY", "YNNYYYNNYY", "YYYNNYNNYY"
     ctxA, pa, ea = new(b, "390", share="none")
     go(pa, "svep-ihop")
-    st0 = pa.evaluate("(() => { const b = document.getElementById('grStart').getBoundingClientRect(), d = document.querySelector('.dock').getBoundingClientRect(); return [Math.round(b.bottom), Math.round(d.top)]; })()")
-    ok(st0[0] <= st0[1], f"390: 'Starta en grupp' is above the dock on the first screen: {st0}")
+    st0 = pa.evaluate("(() => { const b = document.getElementById('grStart').getBoundingClientRect(), d = ({ top: innerHeight, bottom: innerHeight, right: innerWidth, left: 0 }); return [Math.round(b.bottom), Math.round(d.top)]; })()")
+    ok(st0[0] <= st0[1], f"390: 'Starta en grupp' is on the first screen: {st0}")
     ok("Din grupp sparas bara i den här webbläsaren." in pa.evaluate("document.querySelector('.two-intro').innerText"), "the privacy line says what is true with the account not live")
     DATA = pa.evaluate("Object.fromEntries(RQ.PRODUCTS.map((p) => [p.handle, { cat: p.cat, styles: p.styles, rooms: p.rooms, tone: p.tone, name: p.name, price: p.price }]))")
     ok(pa.evaluate("!!document.getElementById('grStart')") and "två till sex" in pa.evaluate("document.querySelector('.sv-head .lead').innerText"), "intro: 'Starta en grupp', for two to six people")
@@ -166,8 +166,8 @@ with sync_playwright() as p:
     pw_.goto(urlC); pw_.wait_for_timeout(1000)
     pw_.click("[data-gr-known]"); pw_.wait_for_timeout(300)
     ok(pw_.evaluate("[...document.querySelectorAll('[data-gr-me]')].map((b) => b.innerText.replace(/\\s+/g, ' ').trim())") == ["A Anna", "E Erik", "S Sara"], "Vem är du?: everyone in the group as a button")
-    nb = pw_.evaluate("(() => { const b = document.querySelector('[data-gr-new]'), d = document.querySelector('.dock'); return [Math.round(b.getBoundingClientRect().bottom), Math.round(d.getBoundingClientRect().top)]; })()")
-    ok(nb[0] <= nb[1], f"375 × 548: 'Vem är du?' and its buttons are above the dock: {nb}")
+    nb = pw_.evaluate("(() => { const b = document.querySelector('[data-gr-new]'), d = 0; return [Math.round(b.getBoundingClientRect().bottom), innerHeight]; })()")
+    ok(nb[0] <= nb[1], f"375 × 548: 'Vem är du?' and its buttons are on the first screen: {nb}")
     pw_.click("[data-gr-me]"); pw_.wait_for_timeout(900)
     ok(pw_.evaluate("[...document.querySelectorAll('.svep-result .gr-ppl li b')].map((x) => x.innerText)") == ["Du", "Erik", "Sara"] and "svep_group_whoami" in pw_.evaluate(EV), "tapping 'Anna' shows the result as Anna, no deck")
     ok(pw_.evaluate("document.querySelector('[data-gr-notme]').innerText.replace(/\\s+/g, ' ').trim()") == "Inte Anna? Svep själv", "the result says 'Inte Anna? Svep själv'")
@@ -368,7 +368,7 @@ with sync_playwright() as p:
             ok(u44 >= 44, f"{tag} the undo button is at least 44 px: {u44}")
             if SIZES[size][2]:
                 dk = pg.evaluate(DOCK)
-                ok(dk[1] - dk[0] >= 8, f"{tag} the shared page: the Svep buttons sit above the dock: {dk}")
+                ok(dk[1] - dk[0] >= 8, f"{tag} the shared page: the Svep buttons end above the screen's lower edge: {dk}")
             sw = pg.evaluate("document.documentElement.scrollWidth")
             ok(sw <= SIZES[size][0], f"{tag} the shared page fits the width: {sw}")
             swipe(pg, "YYYNNNYYNN")

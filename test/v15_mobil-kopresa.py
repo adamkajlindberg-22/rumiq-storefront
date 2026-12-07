@@ -221,13 +221,14 @@ with sync_playwright() as p:
         # ------------------------------------------------------------ phone only: dock, footer, card buttons, lists
         if mobile:
             pg.goto(BASE + "butik/"); pg.wait_for_timeout(500)
-            ok(float(ev("getComputedStyle(document.querySelector('#dock a')).fontSize").replace("px", "")) >= 12, f"{tag} dock: labels are 12 px")
+            hd = ev("(() => { const w = (q) => { const e = document.querySelector(q); return e ? Math.round(e.getBoundingClientRect().width) : 0; }; return [!!document.querySelector('.dock'), w('.tools .msearch'), w('#accLink'), w('.tools [data-open-cart]'), w('#burger'), document.documentElement.scrollWidth - innerWidth]; })()")
+            ok(hd[0] is False and min(hd[1:5]) >= 44 and hd[5] <= 0, f"{tag} no bottom menu: search, Mitt rum, the bag and the menu are 44 px symbols in the header: {hd}")
             # v15 r3 (phone review M18): a phone card's photo carries only heart and Lägg till; both answer to 44 px
             hit = ev("(() => { const c = document.querySelector('#results .card'); c.scrollIntoView({ block: 'center' }); const f = c.querySelector('.fav').getBoundingClientRect(), r = c.querySelector('.qadd').getBoundingClientRect(); const at = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest('button') ? e.closest('button').className : ''; }; return [at(f.left + 18, f.top - 3), at(r.left + 18, r.bottom + 3), r.top - f.bottom, [...c.querySelectorAll('button')].filter((b) => b.offsetParent).length]; })()")
             ok("fav" in hit[0] and "qadd" in hit[1] and hit[2] >= 4 and hit[3] == 2, f"{tag} cards: heart and Lägg till answer to 44 px, stand apart and are the only buttons: {hit}")
             ev("scrollTo(0, 99999)"); pg.wait_for_timeout(700)
-            end = ev("(() => { const f = document.querySelector('footer.site').getBoundingClientRect(), l = document.querySelector('footer.site .bottom').getBoundingClientRect(), d = document.getElementById('dock'); return [Math.round(innerHeight - f.bottom), d.classList.contains('away'), l.bottom <= d.getBoundingClientRect().top]; })()")
-            ok(end[0] <= 1 and not end[1] and end[2], f"{tag} page end: the footer reaches the bottom, the dock is back and covers no link: {end}")
+            end = ev("(() => { const f = document.querySelector('footer.site').getBoundingClientRect(), l = document.querySelector('footer.site .bottom').getBoundingClientRect(), d = 0; return [Math.round(innerHeight - f.bottom), false, l.bottom <= innerHeight]; })()")
+            ok(end[0] <= 1 and not end[1] and end[2], f"{tag} page end: the footer reaches the bottom and its last links are in view: {end}")
             pg.goto(BASE + "rum-vardagsrum/"); pg.wait_for_timeout(500)
             ok(ev("(() => { const l = document.querySelector('ol.numbered li'); return getComputedStyle(l, '::before').content !== 'none' && l.getBoundingClientRect().left >= 19; })()"), f"{tag} room page: the numbered tips stay inside the column")
         ok(not errs, f"{tag} no script errors: {errs[:2]}")

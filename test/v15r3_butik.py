@@ -211,7 +211,7 @@ with sync_playwright() as p:
         pg.evaluate("scrollTo(0, 400)"); pg.wait_for_timeout(300)
         pg.locator("#results .card .fav").nth(1).click(); pg.wait_for_timeout(500)
         card = "#results .card:nth-child(2) .ct, #results .card:nth-child(2) .fav"
-        ok(pg.evaluate(OVER, card + ", #dock") == [], f"{tag} the Sparad toast covers neither the card you saved nor the dock")
+        ok(pg.evaluate(OVER, card) == [], f"{tag} the Sparad toast does not cover the card you saved")
         pg.goto(BASE + "produkt-sand-keramikvas/", wait_until="load"); pg.wait_for_timeout(300)
         pg.click("#add"); pg.wait_for_timeout(500)
         ok(pg.evaluate(OVER, "#add, .buy button, #buyNow, .pinfo h1, .nav a, .nav button") == [], f"{tag} the added toast covers neither the buy row, the way to the checkout nor the header")
@@ -293,16 +293,14 @@ with sync_playwright() as p:
             ok(btn() == f"Lägg testorder · {tot()}", f"{tag} and follows the delivery choice: {btn()!r}")
         ctx.close()
 
-    # M11: the dock marks where you are (ink, and an accent line under the item; a ring around Mitt rum)
+    # M11: no bottom menu on a phone; the header's Mitt rum symbol is there on every page
     for W, Hh, evening in ((390, 844, False), (360, 740, True)):
-        tag = f"[dock {W}{' kväll' if evening else ''}]"
+        tag = f"[header {W}{' kväll' if evening else ''}]"
         ctx = context(b, W, Hh, True, evening); pg = page(ctx)
-        for r, key in (("butik/", "butik"), ("mitt-hem/", "mitt"), ("mitt-rum/", "studio"), ("studio/", "studio")):
+        for r, key in (("butik/", "butik"), ("mitt-rum/", "studio"), ("studio/", "studio")):
             pg.goto(BASE + r, wait_until="load"); pg.wait_for_timeout(300)
-            got = pg.evaluate("""(k) => { const a = document.querySelector(`#dock [data-dock=${k}]`), acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-              const line = getComputedStyle(a, '::after'), others = [...document.querySelectorAll('#dock [data-dock]')].filter((x) => x !== a && getComputedStyle(x, '::after').content !== 'none').length;
-              return [a.getAttribute('aria-current'), line.content !== 'none' && line.height === '3px', others]; }""", key)
-            ok(got == ["page", True, 0], f"{tag} {key}: the dock item is marked, and only it: {got}")
+            got = pg.evaluate("(() => { const a = document.querySelector('#accLink').getBoundingClientRect(); return [!!document.querySelector('.dock'), a.width >= 44 && a.height >= 44 && a.right <= innerWidth]; })()")
+            ok(got == [False, True], f"{tag} {key}: Mitt rum is a 44 px symbol in the header and nothing sits at the bottom: {got}")
         ctx.close()
 
     # D12: the loupe waits until the pointer moves on the picture

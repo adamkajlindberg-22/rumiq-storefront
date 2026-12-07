@@ -75,7 +75,7 @@ for sel, body in re.findall(r"([^{}]+)\{([^{}]*color-mix[^{}]*)\}", css):
         if m and (int(m.group(2)) >= 50 or m.group(3).strip() != "transparent") and not any(x.startswith(m.group(1) + ":") and "color-mix" not in x for x in decls[:i]):
             missing.append(sel.strip()[-40:])
 ok(not missing, f"[M1] solid backgrounds made with color-mix() have a plain colour first: {missing[:5]}")
-for s in (".dock{", ".nav.solid,.nav.open{", ".buybar{", ".search{"):
+for s in (".nav.solid,.nav.open{", ".buybar{", ".search{"):
     bodies = [m.group(1) for m in re.finditer(re.escape(s) + r"([^}]*)\}", css)]
     ok(any(re.search(r"background:var\(--(paper|bg)\);background:color-mix", x) for x in bodies), f"[M1] {s[:-1]} is not see-through without color-mix()")
 ok("@supports not (top:1cqw){.card .qadd,.card .qv{top:0;margin-top:calc(125% - 3rem)}}" in mincss, "[M1] card quick add has a place without container units")
@@ -313,9 +313,9 @@ with sync_playwright() as p:
     pg.evaluate("RQ.applyLight('dag', false)")
     ok(pg.evaluate("document.querySelector('meta[name=theme-color]').content") == "#EDEDEA", "[D2] and back to Dag")
     ok(pg.evaluate("document.documentElement.dataset.input") == "pointer", "[D3] a touch screen starts without rings")
-    pg.focus('[data-dock="studio"]'); pg.keyboard.press("Tab"); pg.wait_for_timeout(150)
-    ring = pg.evaluate("(() => { const e = document.activeElement, c = getComputedStyle(e), d = document.querySelector('.dock').getBoundingClientRect(), r = e.getBoundingClientRect(), o = parseFloat(c.outlineOffset) + parseFloat(c.outlineWidth); return [document.documentElement.dataset.input || 'key', c.outlineStyle, r.right + o <= d.right && r.top - o >= d.top && r.bottom + o <= d.bottom]; })()")
-    ok(ring[0] == "key" and ring[1] == "solid" and ring[2], f"[D3] with the keyboard the dock's ring shows, inside the dock's edge: {ring}")
+    pg.focus('.tools .msearch'); pg.keyboard.press("Tab"); pg.wait_for_timeout(150)
+    ring = pg.evaluate("(() => { const e = document.activeElement, c = getComputedStyle(e); return [document.documentElement.dataset.input || 'key', e.id, c.boxShadow !== 'none']; })()")
+    ok(ring[0] == "key" and ring[1] == "accLink" and ring[2], f"[D3] with the keyboard the ring shows on Mitt rum in the header: {ring}")
     pg.evaluate("document.querySelector('.sv-b.no').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))")
     ok(pg.evaluate("document.documentElement.dataset.input") == "pointer", "[D3] a click from a pointer (also a faked one) counts as a tap")
     c.close()

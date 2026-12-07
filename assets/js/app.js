@@ -31,7 +31,7 @@
 
   /* ---------------------------------------------------------------- small UI */
   let toastT;
-  // the toast rises at the bottom, just above whatever bar is there (dock, buy bar, the cart's footer), never over the header
+  // the toast rises at the bottom, just above whatever bar is there (buy bar, the cart's footer), never over the header
   const toastLift = () => {
     const H = innerHeight; let top = H;
     (document.elementsFromPoint ? [...document.elementsFromPoint(innerWidth / 2, H - 6), ...document.elementsFromPoint(innerWidth / 2, H - 30)] : []).forEach((el) => {
@@ -42,9 +42,7 @@
         break;
       }
     });
-    // the dock counts while it is slid away on scrolling: it comes back while the toast is still up
-    const d = $("#dock"); if (d && d.offsetHeight && getComputedStyle(d).visibility !== "hidden" && !$("#cart.open")) top = Math.min(top, d.offsetTop);
-    /* bars that float above the dock (Skapa bilden in Placera och skapa): the toast goes above them too (QA) */
+    /* bars that float at the bottom (Skapa bilden in Placera och skapa): the toast goes above them too (QA) */
     document.querySelectorAll("[data-toast-above]").forEach((b) => { if (!b.offsetHeight || getComputedStyle(b).position !== "fixed" || getComputedStyle(b).visibility === "hidden" || (b.id === "cookie" && !b.classList.contains("show"))) return; const r = b.getBoundingClientRect(); if (r.top > H * 0.5) top = Math.min(top, r.top); });
     return Math.max(0, Math.round(H - top));
   };
@@ -644,7 +642,11 @@
   /* ---------------- info + legal */
   const infoNav = (active) => `<ul class="sidenav"><li><h2>Kundservice</h2></li>${[["kontakt", "Kontakt"], ["onska", "Önska en produkt"], ["faq", "Vanliga frågor"], ["spara-order", "Spåra min beställning"], ["frakt", "Frakt & leverans"], ["returer", "Returer & återbetalning"], ["angra", "Ångra avtalet här"], ["betalning", "Betalning"], ["sa-fungerar-det", "Så fungerar RumIQ"], ["om", "Om RumIQ"]].map(([h, t]) => `<li><a class="${h === active ? "on" : ""}" href="#${h}"${h === active ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}
     <li><h2 style="margin-top:1rem">Juridisk information</h2></li>${Object.entries(RQ.LEGAL).map(([k, v]) => `<li><a class="${"juridik-" + k === active ? "on" : ""}" href="#juridik-${k}"${"juridik-" + k === active ? ' aria-current="page"' : ""}>${v.title}</a></li>`).join("")}</ul>`;
-  RQ.infoPage = (route, kicker, title, lead, body, mount) => ({ title: `${title} · RumIQ`, html: `${head(crumbs([["Hem", "hem"], [title]]), esc(title), lead)}<section class="wrap layout-side" style="padding-bottom:6rem">${infoNav(route)}<div class="prose">${body}</div></section>`, mount });
+  /* a wide screen: the right side of a text page carries the short answers, each a way further */
+  const infoAside = () => { const C = window.RQ_CONFIG || {}, d = C.delivery || {}, sh = C.shipping || {};
+    const rows = [["frakt", "Leverans", `${d.minDays}–${d.maxDays} arbetsdagar`], ["frakt", "Frakt", `Från ${sh.pickup} kr` + (C.freeShippingFrom ? `, fri till ombud från ${C.freeShippingFrom} kr` : "")], d.openPurchaseDays ? ["returer", "Öppet köp", `${d.openPurchaseDays} dagar`] : ["juridik-angerratt", "Ångerrätt", `${d.withdrawalDays} dagar`], ["kontakt", "Hjälp", (C.company || {}).email || "support@rumiq.se"]];
+    return `<aside class="info-aside" aria-label="Kort och gott"><h2>Kort och gott</h2><ul>${rows.map(([h, k, v]) => `<li><a href="#${h}"><span>${k}</span><b>${esc(v)}</b></a></li>`).join("")}</ul><a class="lnk" href="#kontakt">Kontakta oss</a></aside>`; };
+  RQ.infoPage = (route, kicker, title, lead, body, mount) => ({ title: `${title} · RumIQ`, html: `${head(crumbs([["Hem", "hem"], [title]]), esc(title), lead)}<section class="wrap layout-side" style="padding-bottom:6rem">${infoNav(route)}<div class="prose">${body}</div>${infoAside()}</section>`, mount });
   Object.entries(RQ.INFO).forEach(([k, v]) => {
     V[k] = () => RQ.infoPage(k, v.kicker, v.title, v.lead, v.html(), k === "kontakt" ? mountContact : null);
   });
@@ -850,12 +852,12 @@
     return view;
   };
   /* Svep: the card is sized from the screen's height in CSS; a phone browser whose own bars change that height (Chrome on Android, X7)
-     can still put the buttons under the dock. Measured here, and the card made that much smaller (--sv-fit). */
-  const fitDeck = () => { const sv = $("#view .svep"), dock = $("#dock"); if (!sv || !dock || !dock.offsetHeight || getComputedStyle(dock).display === "none" || scrollY > 4) return;
+     can still put the buttons under the screen's lower edge. Measured here, and the card made that much smaller (--sv-fit). */
+  const fitDeck = () => { const sv = $("#view .svep"); if (!sv || innerWidth > 900 || scrollY > 4) return;
     const ctrl = $(".sv-ctrl", sv); if (!ctrl || !ctrl.offsetHeight) return;
     // whatever above the card changes height (the pill "Din stil växer fram" appearing, D1) measures again
     if (!sv._fitRO && window.ResizeObserver) { sv._fitRO = new ResizeObserver(() => requestAnimationFrame(fitDeck)); [".sv-head", ".sv-meta", ".sv-wrap"].forEach((q) => { const e = $(q, sv); if (e) sv._fitRO.observe(e); }); }
-    const cur = parseFloat(sv.style.getPropertyValue("--sv-fit")) || 0, over = ctrl.getBoundingClientRect().bottom - (dock.getBoundingClientRect().top - 12);
+    const cur = parseFloat(sv.style.getPropertyValue("--sv-fit")) || 0, over = ctrl.getBoundingClientRect().bottom - (innerHeight - 14);
     const next = over > 1 ? cur + over : over < -40 && cur > 0 ? Math.max(0, cur + over + 20) : cur;
     if (Math.abs(next - cur) > 0.5) { sv.style.setProperty("--sv-fit", Math.round(next) + "px"); requestAnimationFrame(fitDeck); } };
   addEventListener("resize", () => requestAnimationFrame(fitDeck)); if (window.visualViewport) visualViewport.addEventListener("resize", () => requestAnimationFrame(fitDeck));
@@ -910,8 +912,7 @@
     RQ.markImages(root);
     $$(".menu a").forEach((a) => a.classList.toggle("active", rawOf(a) === raw));
     // the same "you are here" as the top menu and the breadcrumbs: rooms are in Butik, For dig and Looks (also the old Kollektioner) in Upptäck, the tools in Upptäck
-    const DOCK = { butik: /^(butik|kategori|produkt|nyheter|kollektion-|favoriter|erbjudanden|presentkort|rum$|rum-)/, upptack: /^(upptack|svep|looks?|kollektioner|for-dig|rosta|onska|ideer|magasin|artikel|inspiration|hitta-ratt|presentguiden|studio-stylist|studio-sok|studio-hemurval|studio-stil)(-|$)/, mitt: /^(mitt-hem|onskelista|jamfor)$/, studio: /^(mitt-rum|studio(?!-(stylist|sok|hemurval|stil)))/ };
-    $$("[data-dock]").forEach((a) => { const on = !!(DOCK[a.dataset.dock] && DOCK[a.dataset.dock].test(raw)); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    { const acc = $("#accLink"); if (acc) { if (/^(mitt-hem|onskelista|jamfor)$/.test(raw)) acc.setAttribute("aria-current", "page"); else acc.removeAttribute("aria-current"); } }
     const anchor = /^faq-\d+$/.test(raw) && document.getElementById(raw);
     if (anchor) anchor.scrollIntoView();
     if (backTo) scrollBack(backTo); // after the page has started, so its own parts are in place
@@ -1073,7 +1074,7 @@
   // the page behind stands still while the cart is open; the focus goes to the drawer itself (no ring on the close button after a tap)
   const openCart = () => { remember(); renderCart(); closeLight(); $("#toast").classList.remove("show"); drawer.classList.add("open", "fresh"); setTimeout(() => drawer.classList.remove("fresh"), 900); scrimAll.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); behind(true); document.documentElement.style.overflow = "hidden"; setTimeout(() => drawer.focus({ preventScroll: true }), 50); };
   // while the cart, the search or the menu is open, the page behind cannot be reached, also not by a screen reader's reading cursor
-  const behind = (on) => ["#nav", "#view", "footer.site", "#dock"].forEach((q) => { const el = $(q); if (el) el.inert = on; });
+  const behind = (on) => ["#nav", "#view", "footer.site"].forEach((q) => { const el = $(q); if (el) el.inert = on; });
   RQ.behind = behind;
   const closeAll = () => { behind(false); const was = drawer.classList.contains("open") || $("#search").classList.contains("open") || $("#mnav").classList.contains("open"); if (was && opener && opener.isConnected && document.activeElement && document.activeElement.closest("#cart,#mnav,#search")) { try { opener.focus({ preventScroll: true }); } catch (e) {} } opener = null; if (was) $("#toast").classList.remove("show"); drawer.classList.remove("open"); scrimAll.classList.remove("open"); drawer.setAttribute("aria-hidden", "true"); $("#search").classList.remove("open"); $("#mnav").classList.remove("open"); $("#burger").setAttribute("aria-expanded", "false"); closeMega(); closeLight(); document.documentElement.style.overflow = ""; };
   RQ.openCart = openCart; RQ.closeAll = closeAll;
@@ -1445,9 +1446,6 @@
     setInterval(() => { if (document.documentElement.getAttribute("data-light-mode") === "auto") applyLight("auto"); }, 5 * 60 * 1000);
   }
 
-  // dock steps aside while reading downwards, returns on the way up
-  const dock = $("#dock"); let lastY = scrollY, dockTick = false;
-  window.addEventListener("scroll", () => { if (dockTick || !dock) return; dockTick = true; requestAnimationFrame(() => { const y = scrollY; const end = y + innerHeight >= document.documentElement.scrollHeight - 90; if (Math.abs(y - lastY) > 8 || end) { dock.classList.toggle("away", y > lastY && y > 240 && !end); lastY = y; } dockTick = false; }); }, { passive: true });
 
   /* ---------------------------------------------------------------- lightbox: pinch, double tap, wheel, drag, swipe, keys */
   RQ.lightbox = (() => {

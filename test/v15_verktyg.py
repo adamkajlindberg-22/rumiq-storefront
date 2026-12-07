@@ -92,8 +92,8 @@ with sync_playwright() as p:
         ctx, pg, errs = new(b, True, w=w, h=h)
         cdp = ctx.new_cdp_session(pg)
         go(pg, "svep", 900)
-        g = pg.evaluate("(() => { const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [b.top, b.bottom]; }; return { count: r('#svCount'), ctrl: r('#svCtrl'), dock: r('.dock') }; })()")
-        ok(g["count"][1] < g["dock"][0] and g["ctrl"][1] <= g["dock"][0] + 1, f"{tag} counter and buttons are above the dock: {g}")
+        g = pg.evaluate("(() => { const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [b.top, b.bottom]; }; return { count: r('#svCount'), ctrl: r('#svCtrl'), dock: [innerHeight, innerHeight] }; })()")
+        ok(g["count"][1] < g["dock"][0] and g["ctrl"][1] <= g["dock"][0] + 1, f"{tag} counter and buttons are on the first screen: {g}")
         # a scroll gesture upwards never buys, at any speed
         for dist, ms in ((260, 200), (300, 90), (150, 120), (260, 400)):
             pg.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(200)

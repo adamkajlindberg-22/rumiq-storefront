@@ -133,7 +133,7 @@ with sync_playwright() as p:
         go(pg, "", 400)
         pg.evaluate("RQ.shop.addToCart('lysa-keramiklampa::0', 1)")
         go(pg, "produkt-lysa-keramiklampa" if mode == "product" else "kassa", 800)
-        ok(pg.evaluate("getComputedStyle(document.getElementById('dock')).visibility") == "hidden", f"[{mode} 390] the dock that has slid away is out of the tab order")
+        ok(pg.evaluate("!document.getElementById('dock')"), f"[{mode} 390] there is no bottom menu to tab into")
         hidden = []
         for i in range(45):
             pg.keyboard.press("Tab"); pg.wait_for_timeout(40)
