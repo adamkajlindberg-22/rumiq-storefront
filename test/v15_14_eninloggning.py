@@ -25,7 +25,6 @@ B = f"http://127.0.0.1:{srv.server_address[1]}/"
 SB = "https://viiqzkuwmhnnhtlcwlpi.supabase.co"
 src = open(ROOT + "/assets/js/config.js").read()
 cfg = re.sub(r'firebase: \{[^}]*\}', lambda m: 'firebase: { apiKey: "AIzaFAKE", authDomain: "rumiq-test.firebaseapp.com", projectId: "rumiq-test", appId: "1:1:web:1", databaseURL: "https://rumiq-test.firebasedatabase.app", apple: true }', src, count=1)
-cfg = cfg.replace("aiLive: false", "aiLive: true", 1)
 assert "AIzaFAKE" in cfg and "aiLive: true" in cfg and SB in cfg
 fbauth = open(MOCK + "firebase-auth.js").read().replace('getIdToken: async () => "tok"', 'getIdToken: async () => "fbtok:u_" + email.replace(/\\W/g, "")')
 assert "fbtok:" in fbauth
