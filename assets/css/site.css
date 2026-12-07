@@ -3996,3 +3996,6 @@ select:not(.select){-webkit-appearance:none;appearance:none;background-image:url
   .two-intro .two-steps b{font-size:1.25rem;font-weight:560;letter-spacing:-.015em}
   .two-intro .two-steps span{font-size:1.02rem}
 }
+
+/* tableware: lay the table for 2, 4, 6 or 8 */
+.kuv .ctrl-row{margin-top:.6rem;gap:.5rem}.kuv #kuvSum{margin-top:.55rem;min-height:1.3em}

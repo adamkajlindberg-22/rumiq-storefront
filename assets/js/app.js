@@ -428,6 +428,7 @@
             <div class="priceline">${RQ.priceHtml(p, "pdp")}<span class="vat">inkl. moms</span>${pinroom}</div>${part("ship", () => RQ.shipNote(p))}
             <p class="short">${esc(p.short)}</p>
             ${p.variants ? `<div class="opt"><span class="lbl">Färg: <b id="vname">${esc(vs[0].title)}</b></span><div class="swatch-row" role="radiogroup" aria-label="Färg">${vs.map((v, i) => `<button type="button" role="radio" aria-checked="${i === 0}" data-v="${v.id}"><i class="dotc" style="background:${p.tone[i] || "#ccc"}"></i>${esc(v.title)}</button>`).join("")}</div><p class="small vnote" id="vnote" hidden><span>Bilderna visar färgen</span> <b>${esc(vs[0].title)}</b>.</p></div>` : ""}
+            ${p.cover ? `<div class="opt kuv"><span class="lbl">Duka för: <b id="kuvN">välj antal</b></span><div class="ctrl-row" role="group" aria-label="Antal kuvert">${[2, 4, 6, 8].map((n) => `<button class="chip" type="button" aria-pressed="false" data-kuv="${n}">${n} kuvert</button>`).join("")}</div><p class="small" id="kuvSum" role="status"></p></div>` : ""}
             <div class="buy"><div class="qty"><button type="button" data-q="-1" aria-label="Minska">−</button><input id="qty" type="number" value="1" min="1" max="99" aria-label="Antal" inputmode="numeric"><button type="button" data-q="1" aria-label="Öka">+</button></div><button class="btn" type="button" id="add">Lägg i varukorgen</button></div>
             <p class="small qty-note" id="qtyNote" role="status"></p><p class="sr" id="qtySaid" role="status"></p>
             <p class="buy-alt">Vill du handla direkt? <button type="button" class="tlink" id="buyNow">Gå till kassan</button></p>${part("pay", () => RQ.payRow())}
@@ -527,6 +528,12 @@
         const qty = () => { const n = Math.round(+String(q.value).replace(",", ".")); const v = !isFinite(n) || n < 1 ? 1 : Math.min(MAXQ, n); if (String(v) !== q.value) q.value = v; qNote.textContent = n > MAXQ ? `Max ${MAXQ} per produkt.` : ""; return v; };
         q.addEventListener("change", qty);
         $$("[data-q]", root).forEach((b) => b.addEventListener("click", () => { q.value = (Math.round(+q.value) || 1) + +b.dataset.q; $("#qtySaid", root).textContent = `Antal: ${qty()}`; }));
+        /* tableware (founder 7 dec): choose how many you lay the table for and the number and the sum follow, so a whole table
+           is one choice. Changing the number by hand lets go of the choice */
+        if (p.cover) { const kuvSay = () => { const n = qty(), k = n / p.cover, hit = [2, 4, 6, 8].includes(k); $$("[data-kuv]", root).forEach((c) => c.setAttribute("aria-pressed", String(hit && +c.dataset.kuv === k)));
+            $("#kuvN", root).textContent = hit ? `${k} kuvert` : "välj antal"; $("#kuvSum", root).textContent = n > 1 ? `${n} st, ${kr(n * p.price)}` : ""; };
+          $$("[data-kuv]", root).forEach((c) => c.addEventListener("click", () => { q.value = +c.dataset.kuv * p.cover; kuvSay(); }));
+          q.addEventListener("change", kuvSay); $$("[data-q]", root).forEach((b2) => b2.addEventListener("click", kuvSay)); }
         let putDone = false; // set once this page has put the thing in the cart (Gå till kassan must not add it twice)
         const put = () => { putDone = true; const want = qty(), line = S.cartLines().find((l) => l.id === variant), room = MAXQ - (line ? line.quantity : 0), n = Math.min(want, room);
           if (n < 1) { qNote.textContent = `Du har redan ${MAXQ} i varukorgen. Det är max per produkt.`; return 0; }
