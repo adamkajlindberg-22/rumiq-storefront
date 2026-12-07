@@ -51,6 +51,11 @@ def new(b, mobile, w, h, evening=False, en=False):
     kw = dict(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA) if mobile else dict(viewport={"width": w, "height": h})
     ctx = b.new_context(locale="sv-SE", accept_downloads=True, **kw)
     ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort())
+    # the AI is on for everyone on the site (founder 7 dec). These checks cover the switched-off state too, so they start from off and switch it on where they need it
+    def _ai_off(r):
+        resp = r.fetch()
+        r.fulfill(response=resp, body=resp.text().replace("aiLive: true", "aiLive: false", 1))
+    ctx.route(re.compile(r"/assets/js/config\.js"), _ai_off)
     init = ("localStorage.setItem('rumiq-ljus', 'kvall');" if evening else "") + ("localStorage.setItem('rumiq-lang', JSON.stringify('en'));" if en else "")
     if init:
         ctx.add_init_script("if (!sessionStorage.getItem('__i')) { sessionStorage.setItem('__i', '1'); " + init + " }")

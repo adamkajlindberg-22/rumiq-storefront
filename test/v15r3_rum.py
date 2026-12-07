@@ -48,6 +48,11 @@ def ctx_for(b, w, h, mobile, night=False):
         kw.update(device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA)
     c = b.new_context(**kw)
     c.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort())
+    # the AI is on for everyone on the site (founder 7 dec). These checks cover the switched-off state too, so they start from off and switch it on where they need it
+    def _ai_off(r):
+        resp = r.fetch()
+        r.fulfill(response=resp, body=resp.text().replace("aiLive: true", "aiLive: false", 1))
+    c.route(re.compile(r"/assets/js/config\.js"), _ai_off)
     c.add_init_script("localStorage.getItem('rumiq-consent') || localStorage.setItem('rumiq-consent', JSON.stringify({ stats: false, ads: false, at: '2026-01-01' }))")
     if night:
         c.add_init_script("localStorage.setItem('rumiq-ljus', 'kvall')")
