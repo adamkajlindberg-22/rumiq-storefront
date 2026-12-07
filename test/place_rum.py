@@ -250,12 +250,13 @@ with sync_playwright() as p:
             for h in pre: pg.evaluate("(h) => RQ.room.add(h, true)", h)
             pg.evaluate("RQ.room.tryIn('glob-bordslampa-opalglas')")
             bad_all += [(rm, pre, x) for x in pg.evaluate(CLEAR, rm)]
-        # pinned by hand right on the busy area: it goes to the nearest free place on that table instead
+        # pinned by hand right on something in the photo (founder 7 dec): the point stays there and the AI is told to swap that thing for the lamp
         pg.evaluate("RQ.room.saveScene([], true)"); pg.evaluate("RQ.room.add('glob-bordslampa-opalglas', true)")
         for a_, b_, y_, *_ in pg.evaluate("(rm) => RQ.room._maps[rm].busy", rm):
-            pg.evaluate("([x, y]) => RQ.room.movePin('glob-bordslampa-opalglas', x, y, 'bord')", [(a_ + b_) / 2, y_])
-            bad_all += [(rm, "pin", x) for x in pg.evaluate(CLEAR, rm)]
-    ok(not bad_all, f"[D7] the glob lamp (from a product page, beside other things, or pinned on top of something) stands on a free part of the table: {bad_all[:4]}")
+            pg.evaluate("([x, y]) => RQ.room.movePin('glob-bordslampa-opalglas', x, y)", [(a_ + b_) / 2, y_ - 1])
+            pn = pg.evaluate("RQ.room.pins()[0]")
+            if not (pn["over"] is True and abs(pn["x"] - (a_ + b_) / 2) < 0.2 and abs(pn["y"] - (y_ - 1)) < 0.2 and "byter ut" in pg.evaluate("RQ.room.pinNote")): bad_all.append((rm, "pin", pn["x"], pn["y"], pn["over"]))
+    ok(not bad_all, f"[D7] the glob lamp from a product page stands on a free part of the table; pinned on top of something it stays there and replaces it: {bad_all[:4]}")
     pg.evaluate(SAMPLE, "vardagsrum"); pg.wait_for_timeout(150); pg.evaluate("RQ.room.saveScene([], true)"); pg.evaluate("RQ.room.tryIn('glob-bordslampa-opalglas')")
     g = pg.evaluate(SPOT, "glob-bordslampa-opalglas")
     ok(g and g[0] - g[2] / 2 >= 79.3 and g[0] + g[2] * 0.25 <= 84.6, f"[D7] the living room: the glob lamp stands right of the mug, on the side table: {g}")
@@ -272,20 +273,19 @@ with sync_playwright() as p:
         ok(not pg.errs, f"[B1 {url}] no script errors: {pg.errs[:2]}")
         c.close()
 
-    # B2: a rug stays on the floor (keyboard, a tap high up); M1: a table thing put on the wall goes to a free place on a table,
-    # never onto another pin, and the page says why
+    # founder 7 dec: a point stands exactly where it is put, whatever the thing is (the old B2 and M1 rules are gone)
     c = ctx_for(b, 1440, 900, False); pg = new_page(c); place(pg); pg.evaluate("RQ.room.add('glod-doftljus-keramik', true)"); pg.wait_for_timeout(300)
     pg.focus("[data-pin='strand-jutematta']")
     for _ in range(12): pg.keyboard.press("Shift+ArrowUp"); pg.wait_for_timeout(40)
     r = next(x for x in pg.evaluate(PINS) if x["h"] == "strand-jutematta")
-    ok(r["y"] >= 82 and r["surface"] == "golv", f"[B2] Shift+Up does not lift the rug off the floor: {r}")
+    ok(r["y"] < 60, f"[fri] Shift+Up moves the rug's point as far up as you like: {r}")
     pg.evaluate("RQ.room.movePin('strand-jutematta', 30, 40)"); r = next(x for x in pg.evaluate(PINS) if x["h"] == "strand-jutematta")
-    ok(r["y"] >= 82 and r["surface"] == "golv", f"[B2] nor does putting it on the wall: {r}")
+    ok(r["x"] == 30 and r["y"] == 40 and r["surface"] == "vagg", f"[fri] and it can be put on the wall: {r}")
     pg.evaluate("document.querySelector('[data-pick=glob-bordslampa-opalglas]').click()"); pg.wait_for_timeout(200); st = pg.evaluate(STAGE)
     pg.mouse.click(st[0] + st[2] * 0.30, st[1] + st[3] * 0.35); pg.wait_for_timeout(400)
     ps = {x["h"]: x for x in pg.evaluate(PINS)}; gl, va = ps["glob-bordslampa-opalglas"], ps["glod-doftljus-keramik"]
-    ok(gl["surface"] in ("bord", "golv") and (gl["surface"] != va["surface"] or abs(gl["x"] - va["x"]) > (gl["w"] + va["w"]) * 0.4) and not any(o["h"] != gl["h"] and o["x"] == gl["x"] and o["y"] == gl["y"] for o in ps.values()), f"[M1] the lamp put on the wall stands on a free place, not on the candle: {gl} / {va}")
-    ok("kan stå på bordet eller golvet" in pg.evaluate("document.getElementById('plHint').textContent") or "fullt" in pg.evaluate("document.getElementById('plHint').textContent"), f"[M1] and the page says why: {pg.evaluate('document.getElementById(\"plHint\").textContent')}")
+    ok(abs(gl["x"] - 30) < 1.5 and abs(gl["y"] - 35) < 1.5 and gl["surface"] == "vagg", f"[fri] the lamp put on the wall stays exactly there: {gl}")
+    ok("kan stå på" not in pg.evaluate("document.getElementById('plHint').textContent") and "fullt" not in pg.evaluate("document.getElementById('plHint').textContent"), f"[fri] and nothing says it was moved: {pg.evaluate('document.getElementById(\"plHint\").textContent')}")
     ok(not pg.errs, f"[B2/M1] no script errors: {pg.errs[:2]}")
     c.close()
 

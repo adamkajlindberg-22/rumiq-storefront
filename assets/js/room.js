@@ -951,7 +951,9 @@
      mapped place of a kind the thing can stand on); your own photo: what you said before, or the floor low down, the wall
      high up, a table in between (then asked once) */
   const surfaceAt = (h, x, y) => { const M = mapOf();
-    if (M) { let best = null, bd = 1e9; [["golv", (M.floor || []).concat(M.rug || [])], ["bord", M.surface || []], ["vagg", (M.wall || []).concat(M.window || [])], [M.bedding ? "sang" : "soffa", (M.cushion || []).concat(M.throw || [], M.bedding || [])]].forEach(([sf, pts]) =>
+    /* on a table top, or just above it (where the thing's middle is when it stands there) */
+    if (M && (M.edge || []).some(([a, b, yy]) => x >= a - 1 && x <= b + 1 && y <= yy + 3 && y >= yy - 14)) return "bord";
+    if (M) { let best = null, bd = 1e9; [["golv", (M.floor || []).concat(M.rug || [])], ["bord", M.surface || []], ["vagg", (M.wall || []).concat(M.window || [])], [(M.bedding || []).length ? "sang" : "soffa", (M.cushion || []).concat(M.throw || [], M.bedding || [])]].forEach(([sf, pts]) =>
         pts.forEach((sp) => { const d = Math.hypot(sp[0] - x, (sp[1] - y) * 1.6); if (d < bd) { bd = d; best = sf; } })); return best || "golv"; }
     return y > 74 ? "golv" : y < 52 ? "vagg" : "bord"; };
   /* is the point on something that already stands in the sample photo (a lamp, a plant, a pile of books)? Then the AI is told
