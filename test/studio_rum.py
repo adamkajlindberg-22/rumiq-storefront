@@ -252,7 +252,7 @@ with sync_playwright() as p:
     # ------------------------------------------------------------ 2. real size: sample rooms know their scale; your own photo gets "Känd längd i bilden"
     data = (ROOT / "assets/js/data.js").read_text()
     sized = re.findall(r'handle: "([a-z0-9-]+)"[^{]*?(?:\{[^}]*\}[^{]*?)*?size: \{ w: (\d+), (?:h|d): (\d+) \}', data)
-    ok({h for h, _, _ in sized} == {"affisch-linje-ekram", "affisch-horisont-ekram", "strand-jutematta", "dagsljus-linnegardin-2-pack"}, f"[real] only products whose text states their measurements have them: {sorted(h for h, _, _ in sized)}")
+    ok({h for h, _, _ in sized} == {"affisch-linje-ekram", "affisch-horisont-ekram", "strand-jutematta", "dagsljus-linnegardin-2-pack", "sten-mattallrik", "sten-assiett", "sten-djup-tallrik", "sten-skal", "sten-serveringsfat", "sten-serveringsskal", "salladsbestick-ek", "lin-servett", "lin-bordslopare", "lin-duk", "jute-tablett"}, f"[real] only products whose text states their measurements have them: {sorted(h for h, _, _ in sized)}")
     OWN = io.BytesIO(); __import__("PIL.Image").Image.open(ROOT / "assets/img/rum/vardagsrum-1600.webp").convert("RGB").save(OWN, "JPEG", quality=85)
     for W, Hh, mob in ((1440, 900, False), (1280, 720, False), (390, 844, True), (360, 740, True)):
         tag = f"[real {W}]"

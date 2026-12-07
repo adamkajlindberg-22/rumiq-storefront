@@ -190,13 +190,17 @@
       const id = hs.slice().sort().join(","); S._bundles = [{ id, items: hs, label: label || "Svep-paket" }, ...S._bundles.filter((b) => b.id !== id)].slice(0, 12);
       store.set("rumiq-bundles", S._bundles); emit("cart"); return id; },
     bundleSave: (items) => { const rule = S.bundleRule(), hs = [...new Set(items.map((x) => String(x).split("::")[0]))].filter((h) => RQ.byHandle(h)); return rule && hs.length >= rule.min ? Math.round(hs.reduce((s, h) => s + RQ.byHandle(h).price, 0) * rule.rate) : 0; },
+    /* looks and Svep sets share the cart's things: the largest discount is taken first, whichever kind it is (7 dec: a set that
+       happened to hold a whole look lost its own, larger, discount to the look) */
     allDiscounts(extra = []) {
-      const looks = S.lookDiscounts(extra), rule = S.bundleRule(); if (!rule || !S._bundles.length) return looks;
+      const rule = S.bundleRule(); if (!rule || !S._bundles.length) return S.lookDiscounts(extra);
+      const rate = +((window.RQ_CONFIG || {}).lookDiscount || 0), price = (h) => (RQ.byHandle(h) || { price: 0 }).price, sum = (hs) => hs.reduce((t, h) => t + price(h), 0);
       const left = {}; S.cartLines().forEach((l) => { left[l.product.handle] = (left[l.product.handle] || 0) + l.quantity; }); extra.forEach((h) => { left[h] = (left[h] || 0) + 1; });
-      looks.forEach((d) => d.look.items.forEach((h) => left[h]--));
-      const out = [...looks];
-      S._bundles.forEach((b) => { if (b.items.length < rule.min || !b.items.every((h) => left[h] > 0 && RQ.byHandle(h))) return; b.items.forEach((h) => left[h]--);
-        out.push({ look: { id: "b:" + b.id, name: b.label, label: b.label, items: b.items }, amount: Math.round(b.items.reduce((s, h) => s + RQ.byHandle(h).price, 0) * rule.rate) }); });
+      const cands = (rate && RQ.LOOKS ? RQ.LOOKS.map((L) => ({ look: L, amount: Math.round(sum(L.items) * rate), many: true })) : [])
+        .concat(S._bundles.filter((b) => b.items.length >= rule.min && b.items.every((h) => RQ.byHandle(h))).map((b) => ({ look: { id: "b:" + b.id, name: b.label, label: b.label, items: b.items }, amount: Math.round(sum(b.items) * rule.rate) })))
+        .sort((a, b) => b.amount - a.amount);
+      const out = [];
+      for (const c of cands) { while (c.look.items.every((h) => left[h] > 0)) { c.look.items.forEach((h) => left[h]--); out.push({ look: c.look, amount: c.amount }); if (!c.many) break; } }
       return out; },
     cartDiscount: (extra) => S.allDiscounts(extra).reduce((s, d) => s + d.amount, 0),
     cartTotalBeforeShipping: () => S.cartSubtotal() - S.cartDiscount(),

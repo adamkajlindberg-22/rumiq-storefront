@@ -367,10 +367,11 @@
   </item>
   <item>
     <g:id>sten-mattallrik</g:id>
-    <title>Sten mattallrik 27 cm</title>
-    <description>Mattallrik i sandfärgat stengods med matt glasyr och oglaserad kant. Varje tallrik har en lite levande form och små prickar i glasyren, så att bordet ser dukat ut redan innan maten kommer fram. Den sandfärgade tonen passar både till vardag och till fest.</description>
+    <title>Sten tallrik 27 cm</title>
+    <description>Stor tallrik i sandfärgat stengods med matt glasyr och oglaserad kant. Varje tallrik har en lite levande form och små prickar i glasyren, så att bordet ser dukat ut redan innan maten kommer fram. Den sandfärgade tonen passar både till vardag och till fest.</description>
     <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-mattallrik/</link>
     <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/sten-mattallrik-1400.webp</g:image_link>
+    <g:additional_image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/d/sten-mattallrik-1200.webp</g:additional_image_link>
     <g:price>149.00 SEK</g:price>
     <g:availability>preorder</g:availability>
     <g:condition>new</g:condition>
@@ -387,6 +388,7 @@
     <description>Assiett i sandfärgat stengods, för frukost, förrätt och efterrätt. Assietten är den tallrik som används mest: till smörgåsen på morgonen, till förrätten och till kakan. Samma matta glasyr och oglaserade kant som resten av serien Sten.</description>
     <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-assiett/</link>
     <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/sten-assiett-1400.webp</g:image_link>
+    <g:additional_image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/d/sten-assiett-1200.webp</g:additional_image_link>
     <g:price>109.00 SEK</g:price>
     <g:availability>preorder</g:availability>
     <g:condition>new</g:condition>
@@ -403,6 +405,7 @@
     <description>Djup tallrik i sandfärgat stengods med bred kant, för pasta, soppa och sallad. Den breda kanten ramar in maten och gör att tallriken är lätt att bära. Djupet räcker för soppa men tallriken är grund nog för pasta och sallad.</description>
     <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-djup-tallrik/</link>
     <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/sten-djup-tallrik-1400.webp</g:image_link>
+    <g:additional_image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/d/sten-djup-tallrik-1200.webp</g:additional_image_link>
     <g:price>139.00 SEK</g:price>
     <g:availability>preorder</g:availability>
     <g:condition>new</g:condition>
@@ -419,6 +422,7 @@
     <description>Liten skål i sandfärgat stengods, för frukost, soppa och tillbehör. En skål som passar i handen. Den används till yoghurten på morgonen, till soppan på kvällen och till oliver och nötter när det kommer gäster.</description>
     <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-skal/</link>
     <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/sten-skal-1400.webp</g:image_link>
+    <g:additional_image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/d/sten-skal-1200.webp</g:additional_image_link>
     <g:price>99.00 SEK</g:price>
     <g:availability>preorder</g:availability>
     <g:condition>new</g:condition>
@@ -435,6 +439,7 @@
     <description>Ovalt serveringsfat i sandfärgat stengods, 36 cm långt. Ett fat som gör att maten får stå mitt på bordet. Den ovala formen tar liten plats på bredden och rymmer ugnsrostade grönsaker, fisk eller ett helt bröd.</description>
     <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-serveringsfat/</link>
     <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/sten-serveringsfat-1400.webp</g:image_link>
+    <g:additional_image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/d/sten-serveringsfat-1200.webp</g:additional_image_link>
     <g:price>349.00 SEK</g:price>
     <g:availability>preorder</g:availability>
     <g:condition>new</g:condition>
@@ -451,6 +456,7 @@
     <description>Stor serveringsskål i sandfärgat stengods, 26 cm. Skålen för salladen, pastan eller frukten. Den är stor nog att blanda i och fin nog att ställa direkt på bordet, och hör ihop med tallrikarna i serien Sten.</description>
     <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-sten-serveringsskal/</link>
     <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/sten-serveringsskal-1400.webp</g:image_link>
+    <g:additional_image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/d/sten-serveringsskal-1200.webp</g:additional_image_link>
     <g:price>329.00 SEK</g:price>
     <g:availability>preorder</g:availability>
     <g:condition>new</g:condition>
@@ -463,10 +469,11 @@
   </item>
   <item>
     <g:id>linje-bestick</g:id>
-    <title>Linje bestick borstat stål, 4 delar</title>
+    <title>Linje bestick, 4 delar</title>
     <description>Bestick för ett kuvert: gaffel, kniv, matsked och tesked i borstat rostfritt stål. Smala, rundade skaft och en matt yta som inte visar fingeravtryck. Ett set räcker till ett kuvert, så du köper precis så många som ni är vid bordet.</description>
     <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-linje-bestick/</link>
     <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/linje-bestick-1400.webp</g:image_link>
+    <g:additional_image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/d/linje-bestick-1200.webp</g:additional_image_link>
     <g:price>179.00 SEK</g:price>
     <g:availability>preorder</g:availability>
     <g:condition>new</g:condition>
@@ -483,6 +490,7 @@
     <description>Salladsbestick i oljad ek, en sked och en gaffel, 30 cm. Trä är skonsamt mot skålen och varmt i handen. Besticken i ek hör ihop med skärbrädan och med locken på förrådsburkarna, så att köket och bordet får samma material.</description>
     <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-salladsbestick-ek/</link>
     <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/salladsbestick-ek-1400.webp</g:image_link>
+    <g:additional_image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/d/salladsbestick-ek-1200.webp</g:additional_image_link>
     <g:price>199.00 SEK</g:price>
     <g:availability>preorder</g:availability>
     <g:condition>new</g:condition>
@@ -499,6 +507,7 @@
     <description>Servett i tvättat lin, 45 × 45 cm, i havre, salvia eller vitt. En tygservett gör mer för bordet än något annat som kostar lika lite. Linet är tvättat och mjukt från början, och skrynklorna hör till.</description>
     <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-lin-servett/</link>
     <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/lin-servett-1400.webp</g:image_link>
+    <g:additional_image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/d/lin-servett-1200.webp</g:additional_image_link>
     <g:price>69.00 SEK</g:price>
     <g:availability>preorder</g:availability>
     <g:condition>new</g:condition>
@@ -516,6 +525,7 @@
     <description>Bordslöpare i tvättat lin, 45 × 150 cm, i havre eller vitt. Löparen samlar bordet utan att täcka det. Träet syns på sidorna, och fat, skålar och ljus får en egen plats i mitten.</description>
     <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-lin-bordslopare/</link>
     <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/lin-bordslopare-1400.webp</g:image_link>
+    <g:additional_image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/d/lin-bordslopare-1200.webp</g:additional_image_link>
     <g:price>349.00 SEK</g:price>
     <g:availability>preorder</g:availability>
     <g:condition>new</g:condition>
@@ -533,6 +543,7 @@
     <description>Duk i tvättat lin, 145 × 250 cm, för bord med sex till åtta platser. En linneduk gör vilket bord som helst till ett dukat bord. Den faller mjukt över kanten, och det tvättade linet ska inte strykas.</description>
     <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-lin-duk/</link>
     <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/lin-duk-1400.webp</g:image_link>
+    <g:additional_image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/d/lin-duk-1200.webp</g:additional_image_link>
     <g:price>899.00 SEK</g:price>
     <g:availability>preorder</g:availability>
     <g:condition>new</g:condition>
@@ -550,6 +561,7 @@
     <description>Rund tablett i handflätad jute, 38 cm. Tabletten ramar in tallriken och skyddar bordet. Den flätade juten ger bordet värme och struktur, och den hör ihop med jutemattan Strand.</description>
     <link>https://adamkajlindberg-22.github.io/rumiq-storefront/produkt-jute-tablett/</link>
     <g:image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/p/jute-tablett-1400.webp</g:image_link>
+    <g:additional_image_link>https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/d/jute-tablett-1200.webp</g:additional_image_link>
     <g:price>89.00 SEK</g:price>
     <g:availability>preorder</g:availability>
     <g:condition>new</g:condition>
