@@ -85,6 +85,11 @@
           ${RQ.grid(featured, "feat", false, forYou && RQ.why ? RQ.why.shop() : null)}</div>
       </section>
 
+      <section class="hduk" aria-label="Nytt: Dukning"><a class="hduk-in" href="#kategori-kok-matplats">
+        <img src="assets/img/duk/r4-1920.webp" srcset="assets/img/duk/r4-960.webp 960w, assets/img/duk/r4-1920.webp 1920w, assets/img/duk/r4-2880.webp 2880w" sizes="100vw" alt="Ett dukat bord sett uppifrån, med tallrikar, bestick, servetter, fat och tända ljus" loading="lazy" decoding="async" width="1920" height="1080">
+        <span class="hduk-card"><span class="eyebrow">Nytt</span><span class="hduk-h">Duka bordet, steg för steg.</span><span class="hduk-p">Tallrikar i stengods, bestick, linne och jute som hör ihop. Se bordet bli dukat när du scrollar.</span><span class="btn sm">Se dukningen</span></span>
+      </a></section>
+
       ${RQ.svepHome ? RQ.svepHome.html() : ""}
 
 

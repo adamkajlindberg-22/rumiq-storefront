@@ -158,7 +158,7 @@
   // the kind of thing: data can say it (p.kind, ready for Shopify), else the name, else the shop category
   const KINDS = { lampa: "en lampa", ljus: "levande ljus", textil: "textil", vagg: "något på väggen", forvaring: "förvaring", detalj: "en vas eller kruka", kok: "något för köket", bad: "något för badet" };
   const CAT_KIND = { "belysning-atmosfar": "lampa", "tavlor-vaggar": "vagg", "forvaring-organisering": "forvaring", "sovrum-komfort": "textil", "hem-inredning": "detalj", "kok-matplats": "kok", "badrum-valmaende": "bad", uteliv: "detalj" };
-  const kindOf = (p) => (p.kind && KINDS[p.kind] ? p.kind : /kudd|plad|paslakan|gardin|matta|handduk/.test(p.handle) ? "textil" : /lampa/.test(p.handle) ? "lampa" : /doftljus|ljusstake/.test(p.handle) ? "ljus" : /affisch|tavla|poster/.test(p.handle) ? "vagg" : /vas|kruka/.test(p.handle) ? "detalj" : CAT_KIND[p.cat] || "detalj");
+  const kindOf = (p) => (p.kind && KINDS[p.kind] ? p.kind : /kudd|plad|paslakan|gardin|matta$|handduk/.test(p.handle) ? "textil" : /lampa/.test(p.handle) ? "lampa" : /doftljus|ljusstake/.test(p.handle) ? "ljus" : /affisch|tavla|poster/.test(p.handle) ? "vagg" : /vas|kruka/.test(p.handle) ? "detalj" : CAT_KIND[p.cat] || "detalj");
   // what belongs in each kind of room, in the order a room usually needs it
   const ROOM_KINDS = { vardagsrum: ["lampa", "textil", "vagg", "detalj"], sovrum: ["textil", "lampa", "forvaring"], kok: ["kok", "forvaring"], badrum: ["bad", "forvaring"], hall: ["forvaring", "lampa", "vagg"], hemmakontor: ["forvaring", "lampa", "vagg"], uteliv: ["detalj", "lampa"] };
   const ROOMWORD = { hall: ["din hall", "er hall"], uteliv: ["din uteplats", "er uteplats"] };

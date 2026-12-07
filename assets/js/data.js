@@ -310,7 +310,7 @@
   const LADDER = { rum: [600, 900, 1600, 2400, 3200], pair: [600, 900, 1344, 2016, 2688], mag: [1200, 1600, 2400], stil: [600, 1200], home: [900, 1600, 2400, 3200], look: [600, 900, 1600, 2400], kol: [900, 1600, 2400] };
   /* a look has a picture of its own, with its own things in it (founder 7 dec: the same picture only where it is the same thing);
      a look without one borrows its room's until its picture is made */
-  const LOOK_PICS = ["lugn-hall", "mjuk-kvall", "frukostbanken", "sov-gott", "vardagsmiddag", "spa-hemma", "fokus"];
+  const LOOK_PICS = ["lugn-hall", "mjuk-kvall", "frukostbanken", "sov-gott", "vardagsmiddag", "middagsbordet", "spa-hemma", "fokus"];
   RQ.lookPic = (l, w) => (LOOK_PICS.indexOf(l.id) >= 0 ? `assets/img/look/${l.id}-${w || 900}.webp` : `assets/img/rum/${l.room}-${w || 900}.webp`);
   RQ.srcset = (src) => {
     const m = /^(.*\/)([a-z-]+)-(\d+)\.webp$/.exec(src || ""); if (!m) return "";
@@ -343,6 +343,7 @@
     { id: "frukostbanken", name: "Frukostbänken", room: "kok", lead: "Det du använder varje morgon, fint nog att stå framme.", items: ["forradsburkar-glas-ek-3-pack", "skarbrada-ek-med-handtag", "tvalpump-stengods", "sand-keramikvas"] },
     { id: "sov-gott", name: "Sov gott", room: "sovrum", lead: "Varmt ljus vid sängen, lin som andas och gardiner som mjukar upp morgonljuset.", items: ["svamp-uppladdningsbar-lampa", "vila-paslakanset-linne", "plad-ullblandning-havre", "dagsljus-linnegardin-2-pack"] },
     { id: "vardagsmiddag", name: "Vardagsmiddag", room: "kok", lead: "Levande ljus, en bräda med bröd och en kvist i vasen. Middagen blir en stund.", items: ["stilla-ljusstake-massing-2-pack", "skarbrada-ek-med-handtag", "sand-keramikvas", "glod-doftljus-keramik"] },
+    { id: "middagsbordet", name: "Middagsbordet", room: "kok", lead: "En löpare i lin, maten på fat mitt på bordet och två tända ljus. Alla tar själva.", items: ["lin-bordslopare", "sten-serveringsfat", "sten-serveringsskal", "salladsbestick-ek", "stilla-ljusstake-massing-2-pack"] },
     { id: "spa-hemma", name: "Spa hemma", room: "badrum", lead: "Mjuka handdukar och lugna ytor för morgon och kväll.", items: ["vaffelhandduk-bomull", "tvalpump-stengods", "flatad-forvaringskorg"] },
     { id: "fokus", name: "Fokus", room: "hemmakontor", lead: "Bättre ljus, en fast plats för det som annars sprids ut och något fint att vila blicken på.", items: ["skrivbordsorganisator-ek", "lysa-keramiklampa", "affisch-linje-ekram", "forvaringslada-filt"] },
   ];
