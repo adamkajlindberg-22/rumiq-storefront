@@ -1045,7 +1045,7 @@
   const moIo = io ? new IntersectionObserver((es) => { let n = 0; es.forEach((e) => { if (!e.isIntersecting) return; const el = e.target.__veil || e.target, d = Math.min(n++, 7) * 70; if (e.target.__veil) { moIo.unobserve(e.target); e.target.__veil = null; } el.style.setProperty("--mo-d", d + "ms"); el.classList.add("mo-in"); moIo.unobserve(el); setTimeout(moDone, 1700 + d, el); }); }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 }) : null;
   RQ.motion = (root) => {
     if (!moIo || reduced() || matchMedia("print").matches) return;
-    const vh = window.innerHeight, mark = (cls) => (el) => { if (el.classList.contains("mo") || el.classList.contains("mo-veil") || el.closest(".mo, .mo-veil")) return; const r = el.getBoundingClientRect(); if (!r.width || r.top < vh * 0.94) return; el.classList.add(cls); /* a veiled picture is clipped away, so a browser never reports it as in view: its parent is watched for it (7 dec) */
+    const vh = window.innerHeight, mark = (cls) => (el) => { if (el.classList.contains("mo") || el.classList.contains("mo-veil") || el.closest(".mo, .mo-veil")) return; const r = el.getBoundingClientRect(); if (!r.width || r.top < vh * 0.94 || r.left >= window.innerWidth) return; /* cards further along a sideways row are left alone: they never scroll into view from below */ el.classList.add(cls); /* a veiled picture is clipped away, so a browser never reports it as in view: its parent is watched for it (7 dec) */
       const par = cls === "mo-veil" && el.parentElement; if (par && par.offsetHeight > vh * 8) { el.classList.remove(cls); return; } if (par && !par.__veil) { par.__veil = el; moIo.observe(par); } else moIo.observe(el); };
     $$(MO_VEIL, root).forEach(mark("mo-veil")); $$(MO_RISE, root).forEach(mark("mo"));
   };
