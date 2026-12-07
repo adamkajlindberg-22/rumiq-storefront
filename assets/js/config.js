@@ -72,3 +72,7 @@ window.RQ_CONFIG = {
   // comes from the private results bucket. Until then the pictures are kept on this device only, and the page says so.
   studio: { freeImages: 5, plusImages: 100, plusPrice: 99, dailyFree: 5, dailyPlus: 30, purchaseBonus: 10, serverLibrary: false, aiLive: false }, // aiLive: true once the AI server (edge function generate) has its keys; until then everyone gets the honest preview
 };
+/* the founder's own try-out of the real AI before it is switched on for everyone (founder 7 dec): open the site once with
+   ?ai-test=1 and this browser makes real AI pictures (signed in, counted and paid as usual); ?ai-test=0 turns it off again */
+try { const m = /[?&]ai-test=([01])/.exec(location.search); if (m) { if (m[1] === "1") localStorage.setItem("rumiq-ai-test", "1"); else localStorage.removeItem("rumiq-ai-test"); }
+  if (localStorage.getItem("rumiq-ai-test") === "1") window.RQ_CONFIG.studio.aiLive = true; } catch (e) { /* no storage: the AI stays as the line above says */ }
