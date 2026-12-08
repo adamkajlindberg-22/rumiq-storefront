@@ -116,9 +116,10 @@ Grundarens beslut, "viktigt!":
 - Aktivera inloggning med Google och Apple i Supabase (Authentication → Providers).
 - AI-servern:
   1. ~~Lägg in fal-nyckeln som secret.~~ Klart: ny nyckel inlagd i Supabase (grundaren 8 dec). Den gamla, som klistrades in i chatten, är ersatt.
-  2. Granska förslaget i `studio-server.md` (avsnitt 3–5 och 12).
-  3. Låt deploya.
-  4. Sätt `aiLive: true` i `config.js`.
+  2. ~~Granska förslaget~~ Granskat 8 dec: `generate` version 6 ligger ute och är samma kod som `supabase/functions/generate/`.
+  3. ~~Låt deploya.~~ Klart (7 dec).
+  4. ~~Sätt `aiLive: true`.~~ Klart sedan 7 dec. Kvar: grundaren gör den första riktiga bilden och tittar på resultatet.
+  Inte utlagt (valfritt): `ai-library` och `serverLibrary` (rumsbilderna sparas i kontot), bonus +10 bilder per köp.
 - Shopify:
   - riktiga produkter
   - mått som metafields (`rumiq.width_cm`, `height_cm`, `depth_cm`, `surface`, `pack_count`)

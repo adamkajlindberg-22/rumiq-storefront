@@ -897,7 +897,12 @@ Code on the site: `RQ.auth.server()` in `assets/js/auth.js`, used by `assets/js/
    made with an e-mail link that is never sent, so Authentication > Providers > Email must stay on (it is by default).
 4. Then `aiLive: true` in `assets/js/config.js` (founder's decision; from then on each picture costs fal money).
 
-## 16. Free placement and "this instead of that" (founder 7 dec; in the repo, not deployed)
+## 16. Free placement and "this instead of that" (founder 7 dec; deployed as `generate` version 6, checked 8 dec)
+
+**Status 8 Dec:** the deployed `generate` (version 6, verify_jwt true) is the same code as `supabase/functions/generate/`.
+`aiLive` is `true` on the site since 7 Dec. Limits in the database: free 5 a month (5 a day), Plus 100 (30 a day), and
+`monthly_cap_usd` 190 stops all pictures for the month at that cost. No picture had been made yet on 8 Dec.
+Small later fix (not deployed): check that fal's image download answered ok before storing it.
 
 The founder: the point may be put anywhere, and a point on something that is already in the photo means that the AI takes
 that thing away and puts the chosen product there.
