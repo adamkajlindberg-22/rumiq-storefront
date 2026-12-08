@@ -95,7 +95,7 @@ with sync_playwright() as p:
         tag = f"[{W}]"
         ctx = ctx_for(b, W, Hh, True); pg = new_page(ctx); cdp = ctx.new_cdp_session(pg)
         pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(700); quiet(pg)
-        ok(pg.evaluate("!document.querySelector('.dock') && document.querySelector('#accLink').getBoundingClientRect().width >= 44"), f"{tag} no bottom menu; Mitt rum is a symbol in the header")
+        ok(pg.evaluate("document.querySelector('#dock').classList.contains('off') && getComputedStyle(document.querySelector('#dock')).visibility === 'hidden' && document.querySelector('#accLink').getBoundingClientRect().width >= 44"), f"{tag} the bottom menu stays away in the room tool; Mitt rum is a symbol in the header")
         # a file that is not a picture, and one the browser cannot read: said inside the sheet
         pg.click("#view [data-room-setup]"); pg.wait_for_timeout(400)
         upload(pg, "notes.txt", b"hello", "text/plain"); pg.wait_for_timeout(300)
