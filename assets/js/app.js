@@ -897,6 +897,7 @@
     document.body.classList.toggle("on-product", /^produkt-/.test(raw));
     document.body.classList.toggle("on-studio", /^(mitt-rum|studio)/.test(raw)); // the cookie choice is a slim strip there (site.css)
     document.body.classList.toggle("on-checkout", /^kassa$/.test(raw));
+    if (RQ.dockMark) RQ.dockMark(raw);
     root.innerHTML = view.html;
     toPathLinks(root);
     paintHead(raw, view, root, found && !view.crashed);
@@ -1325,6 +1326,36 @@
      of them is open. Back (the button, or the edge swipe on a phone) then closes the layer and the page stays
      where it was. Closing a layer by its own button takes that entry away again. Layers are found by their
      "open" class, so a new layer only needs to be a dialog directly in <body> (or be added to LAYERS). */
+  /* ---------------------------------------------------------------- the bottom menu on a phone (founder 8 dec, like Skål & Co)
+     Five places, always within reach. It slides away on the way down and comes back on the way up; it waits until the
+     home film has been scrolled past, and stays away where the page has its own bar at the bottom (the buy bar, the
+     checkout, the room tools, Svep's buttons) and while the cookie choice is open. */
+  (() => {
+    const dock = $("#dock"); if (!dock) return;
+    const OWN = /^(produkt-|kassa$|mitt-rum|studio-|svep|logga-in$)/;
+    const PLACE = { hem: /^(hem)?$/, butik: /^(butik|kategori-|nyheter|erbjudanden|kollektion|presentkort|favoriter)/, looks: /^looks?(-|$)/, svep: /^svep/, studio: /^(studio|mitt-rum)/ };
+    let here = "", lastY = scrollY, acc = 0, busy = false;
+    const cookieOpen = () => { const c = $("#cookie"); return !!(c && c.classList.contains("show")); };
+    const tick = () => {
+      busy = false;
+      const y = scrollY, d = y - lastY; lastY = y;
+      const hero = document.body.classList.contains("on-home") && $("#view .hero"), film = !!hero && hero.getBoundingClientRect().bottom > innerHeight * 0.35;
+      dock.classList.toggle("off", OWN.test(here) || cookieOpen() || film);
+      const end = y + innerHeight >= document.documentElement.scrollHeight - 90;
+      acc = (d > 0) === (acc > 0) ? acc + d : d;
+      if (acc > 40 && y > 120 && !end) dock.classList.add("away"); else if (acc < -30 || y < 60 || end) dock.classList.remove("away");
+    };
+    const soon = () => { if (!busy) { busy = true; requestAnimationFrame(tick); } };
+    addEventListener("scroll", soon, { passive: true });
+    const ck = $("#cookie"); if (ck && window.MutationObserver) new MutationObserver(soon).observe(ck, { attributes: true, attributeFilter: ["class"] });
+    RQ.dockMark = (raw) => {
+      here = raw || ""; acc = 0; lastY = scrollY; dock.classList.remove("away");
+      $$("a", dock).forEach((a) => { const on = !!(PLACE[a.dataset.dock] && PLACE[a.dataset.dock].test(here)); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+      soon();
+    };
+    try { RQ.dockMark(currentRaw()); } catch (e) { /* the router marks it on the first page */ }
+  })();
+
   const LAYERS = "#cart, #search, #mnav, .lb, body > [role=dialog]:not(#sheet):not(#cookie)";
   RQ.layers = (() => {
     let watched = [], hold = false, navFrom = null; const layerMo = new MutationObserver(() => sync());
