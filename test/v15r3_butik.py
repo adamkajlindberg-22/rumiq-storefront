@@ -299,8 +299,8 @@ with sync_playwright() as p:
         ctx = context(b, W, Hh, True, evening); pg = page(ctx)
         for r, key in (("butik/", "butik"), ("mitt-rum/", "studio"), ("studio/", "studio")):
             pg.goto(BASE + r, wait_until="load"); pg.wait_for_timeout(300)
-            got = pg.evaluate("(() => { const a = document.querySelector('#accLink').getBoundingClientRect(); return [!!document.querySelector('.dock'), a.width >= 44 && a.height >= 44 && a.right <= innerWidth]; })()")
-            ok(got == [False, True], f"{tag} {key}: Mitt rum is a 44 px symbol in the header and nothing sits at the bottom: {got}")
+            got = pg.evaluate("(() => { const a = document.querySelector('#accLink').getBoundingClientRect(); return [getComputedStyle(document.querySelector('#dock')).display === 'grid' && !document.querySelector('#dock a[href*=mitt]'), a.width >= 44 && a.height >= 44 && a.right <= innerWidth]; })()")
+            ok(got == [True, True], f"{tag} {key}: Mitt rum is a 44 px symbol in the header, not repeated in the bottom menu: {got}")
         ctx.close()
 
     # D12: the loupe waits until the pointer moves on the picture
