@@ -115,7 +115,7 @@ Grundarens beslut, "viktigt!":
 ## 4. Grundarens egna uppgifter (Claude ska inte göra dessa)
 - Aktivera inloggning med Google och Apple i Supabase (Authentication → Providers).
 - AI-servern:
-  1. Lägg in fal-nyckeln som secret.
+  1. ~~Lägg in fal-nyckeln som secret.~~ Klart: ny nyckel inlagd i Supabase (grundaren 8 dec). Den gamla, som klistrades in i chatten, är ersatt.
   2. Granska förslaget i `studio-server.md` (avsnitt 3–5 och 12).
   3. Låt deploya.
   4. Sätt `aiLive: true` i `config.js`.
