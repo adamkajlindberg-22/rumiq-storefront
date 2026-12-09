@@ -128,6 +128,17 @@ Kvar, i ordning:
 7. **Pinterest**: delbar rumsbild med RumIQ-namnet.
 8. Vänta med: app i App Store, mer arbete på engelska versionen och nya verktyg tills butiken säljer.
 
+Andra genomgången 9 dec (fart och sortiment):
+- **Farten är mätt och räcker.** Telefon med långsam 4G (1,6 Mbit/s, 150 ms fördröjning) och fyra gånger långsammare
+  processor, komprimerat som på GitHub Pages: första bilden efter 1,6–2,1 s (förstasidan 2,1, butiken 1,6,
+  produktsidan 1,8), blockerad tid 180–420 ms. Toppfilmen (6,5 MB på telefon) hämtas först när sidan är klar och
+  vilar, och inte alls med datasparläge eller 2G/3G.
+- **Dela inte upp huvudskriptet nu.** `room.js`, `ai.js`, `svep.js` och `flow.js` är 350 av 707 kB, men de används
+  från produktsidan, varukorgen, sökningen och `hem.js`. En uppdelning sparar lite och riskerar Mitt rum.
+- **Sortimentet lutar fel:** 14 av 33 exempelprodukter är dukning och kök. Löftet gäller saker man ställer i ett
+  rum, så riktiga produkter bör främst vara lampor, textil, tavlor, förvaring och småmöbler.
+- **Bilderna är ett löfte:** leverantörens produkter måste se ut som bilderna. Gör en provbeställning före lansering.
+
 ## 3. Efter v15.7
 
 Grundarens beslut, "viktigt!":
