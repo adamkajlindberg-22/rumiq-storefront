@@ -4086,3 +4086,5 @@ html.splash body{overflow:hidden}
 @keyframes sp-load{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){#splash .sp-r,#splash .sp-name,#splash .sp-tag,#splash .sp-bar{animation:none;opacity:1;transform:none;-webkit-clip-path:none;clip-path:none}#splash .sp-bar i{animation:none;width:100%}}
 @media print{#splash{display:none}}
+html.splash body{visibility:hidden}
+html.splash #splash{visibility:visible}

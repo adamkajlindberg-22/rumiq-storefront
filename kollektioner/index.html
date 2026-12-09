@@ -36,16 +36,15 @@ r.setAttribute("data-light",t);r.setAttribute("data-light-mode",m);
 var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kvall"?"#191A18":"#EDEDEA";})();</script>
 <script>/* The app's start picture: only when RumIQ is opened from the home screen, once per visit (?splash shows it anywhere). */
 (function(){try{var r=document.documentElement,sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,f=/[?&]splash\b/.test(location.search);
-if((sa&&!sessionStorage.getItem("rumiq-splash"))||f){r.classList.add("splash");sessionStorage.setItem("rumiq-splash","1");window.RQ_SPLASH=Date.now();}}catch(e){}})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=cac117c0">
-</head>
-<body>
-<script>(function(){var r=document.documentElement;if(!r.classList.contains("splash"))return;
+if((sa&&!sessionStorage.getItem("rumiq-splash"))||f){r.classList.add("splash");sessionStorage.setItem("rumiq-splash","1");window.RQ_SPLASH=Date.now();document.addEventListener("DOMContentLoaded",function(){var r=document.documentElement;if(!r.classList.contains("splash"))return;
 var night=r.getAttribute("data-light")==="kvall",mark=night?"assets/brand/rumiq-r-vit.svg":"assets/brand/rumiq-r.svg";
 document.body.insertAdjacentHTML("afterbegin",'<div id="splash" aria-hidden="true"><div class="sp-in"><span class="sp-r"><img src="'+mark+'" alt="" width="120" height="117"></span><span class="sp-name">RumIQ</span><span class="sp-tag">Se ditt hem innan du köper.</span><span class="sp-bar"><i></i></span></div></div>');
-var go=function(){var el=document.getElementById("splash");if(!el||el.className==="out")return;el.className="out";setTimeout(function(){r.classList.remove("splash");if(el.parentNode)el.parentNode.removeChild(el);},450);};
+var go=function(){var el=document.getElementById("splash");if(!el||el.className==="out")return;el.className="out";r.classList.remove("splash");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},450);};
 var min=function(){setTimeout(go,Math.max(0,1800-(Date.now()-(window.RQ_SPLASH||0))));};
-if(document.readyState==="complete")min();else addEventListener("load",min);setTimeout(go,3200);})();</script>
+if(document.readyState==="complete")min();else addEventListener("load",min);setTimeout(go,3200);});}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/css/site.min.css?v=afcaacaa">
+</head>
+<body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
 <div class="cookie" id="cookie" role="dialog" aria-label="Cookies" data-toast-above>
   <h2>Cookies</h2><p>Nödvändiga cookies får butiken att fungera. Statistik och marknadsföring bara om du vill. <a href="juridik-cookies/">Läs mer</a></p>
