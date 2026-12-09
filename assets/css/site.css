@@ -4088,3 +4088,21 @@ html.splash body{overflow:hidden}
 @media print{#splash{display:none}}
 html.splash body{visibility:hidden}
 html.splash #splash{visibility:visible}
+
+/* Footer on a phone: lists fold under their headings (app.js) */
+footer.site .fold-btn{all:unset;display:flex;align-items:center;justify-content:space-between;width:100%;font:inherit;color:inherit}
+footer.site .fold-btn svg{display:none;width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .25s}
+footer.site .fold-btn:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink);border-radius:4px}
+@media (max-width:640px){
+  footer.site .cols{gap:0;grid-template-columns:1fr}
+  footer.site .cols > div:not(.brand){border-top:1px solid var(--line2)}
+  footer.site .cols > div.brand{margin-bottom:1.6rem}
+  footer.site .cols > div:not(.brand) h2{margin:0}
+  footer.site .fold-btn{cursor:pointer;padding:1rem 0;color:var(--ink);font-size:.98rem;font-weight:500}
+  footer.site .fold-btn svg{display:block}
+  footer.site .cols > div:not(.brand):not(.open) ul{display:none}
+  footer.site .cols > div.open ul{padding-bottom:1.1rem}
+  footer.site .cols > div.open .fold-btn svg{transform:rotate(180deg)}
+  #utvalt .grid > :nth-child(n+7){display:none}
+  #ditt-rum .rh-steps{display:none}
+}

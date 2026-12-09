@@ -106,6 +106,28 @@ Inte gjort:
 - 404.html har fast `<base href="/rumiq-storefront/">`; ändras när sajten får egen domän.
 - Tryckytor under 44 px finns kvar på några textlänkar (.tlink, .link).
 
+## 2d. Helhetsgenomgången 9 december
+
+Betyg: utseende 9, produktsidan 9, verktygen (idén) 9, enkelhet 6, redo att sälja 3. Produkten håller hög klass;
+det som håller tillbaka är att inget går att köpa än.
+
+Gjort 9 dec:
+- Sidfoten fälls ihop under sina rubriker på telefon (knapp i rubriken, `aria-expanded`). På dator är allt öppet.
+- Förstasidan på telefon: sex favoriter i stället för åtta, och Mitt rum-sektionens tre steg döljs (bilden visar dem).
+- Verktygen var redan samlade i tre på Studio (Svep, Hitta rätt med stylisten och Mitt rum). Ingen ändring behövdes.
+- Kategorier med få produkter visar redan "Mer som passar". Ingen ändring behövdes.
+
+Kvar, i ordning:
+1. **Bevisa AI-bilden** i Mitt rum hela vägen, med ett riktigt konto (grundaren gör första bilden).
+2. **Säljbar butik** (grundaren): Shopify med riktiga produkter och leverantörens produktbilder (AI bara för rumsbilder),
+   Klarna och Swish, företagsuppgifter, villkor och returadress.
+3. **Förtroende**: omdömen från första ordern (t.ex. Trustpilot), ett ansikte på Om oss.
+4. **Sortiment**: cirka 80–150 noga utvalda produkter vid lansering.
+5. **Mätning med samtycke**, för att se vilka verktyg som leder till köp. Kräver att grundaren väljer tjänst.
+6. **E-post**: påminnelse om glömd varukorg och "nu finns den igen". Kräver e-posttjänst.
+7. **Pinterest**: delbar rumsbild med RumIQ-namnet.
+8. Vänta med: app i App Store, mer arbete på engelska versionen och nya verktyg tills butiken säljer.
+
 ## 3. Efter v15.7
 
 Grundarens beslut, "viktigt!":

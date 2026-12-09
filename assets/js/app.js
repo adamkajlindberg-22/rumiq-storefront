@@ -662,6 +662,20 @@
   Object.entries(RQ.INFO).forEach(([k, v]) => {
     V[k] = () => RQ.infoPage(k, v.kicker, v.title, v.lead, v.html(), k === "kontakt" ? mountContact : null);
   });
+  /* ---------------- the footer on a phone: each list folds under its heading, so the page ends in one screen */
+  (() => {
+    const cols = $$("footer.site .cols > div:not(.brand)"); if (!cols.length) return;
+    const mq = matchMedia("(max-width: 640px)");
+    cols.forEach((col, i) => {
+      const h = $("h2", col), ul = $("ul", col); if (!h || !ul || $("button", h)) return;
+      ul.id = ul.id || "fcol" + i;
+      const b = document.createElement("button"); b.type = "button"; b.className = "fold-btn"; b.setAttribute("aria-controls", ul.id);
+      b.innerHTML = '<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'; b.firstChild.textContent = h.textContent; h.textContent = ""; h.appendChild(b);
+      b.addEventListener("click", () => { if (b.disabled) return; const on = !col.classList.contains("open"); col.classList.toggle("open", on); b.setAttribute("aria-expanded", on); });
+    });
+    const set = () => { cols.forEach((col) => { const b = $("h2 button", col); if (!b) return; if (mq.matches) { b.disabled = false; b.setAttribute("aria-expanded", col.classList.contains("open")); } else { b.disabled = true; b.removeAttribute("aria-expanded"); } }); };
+    set(); if (mq.addEventListener) mq.addEventListener("change", set); else if (mq.addListener) mq.addListener(set);
+  })();
   /* ---------------- the site as an app: installed from the browser, no app store */
   const PWA = (RQ.pwa = { ev: null, standalone: () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } } });
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); PWA.ev = e; document.documentElement.classList.add("can-install"); const b = $("#appInstall"); if (b) b.hidden = false; });
