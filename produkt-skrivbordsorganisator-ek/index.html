@@ -38,9 +38,18 @@ var d=new Date(),h=d.getHours()+d.getMinutes()/60,S=[[8.7,15],[7.6,16.3],[6.3,17
 var eve=h<S[0]||h>=Math.max(S[1],17),t=m==="dag"?"dag":m==="kvall"?"kvall":(eve?"kvall":"dag"),r=document.documentElement;
 r.setAttribute("data-light",t);r.setAttribute("data-light-mode",m);
 var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kvall"?"#191A18":"#EDEDEA";})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=8ab46b47">
+<script>/* The app's start picture: only when RumIQ is opened from the home screen, once per visit (?splash shows it anywhere). */
+(function(){try{var r=document.documentElement,sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,f=/[?&]splash\b/.test(location.search);
+if((sa&&!sessionStorage.getItem("rumiq-splash"))||f){r.classList.add("splash");sessionStorage.setItem("rumiq-splash","1");window.RQ_SPLASH=Date.now();}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/css/site.min.css?v=cac117c0">
 </head>
 <body class="on-product">
+<script>(function(){var r=document.documentElement;if(!r.classList.contains("splash"))return;
+var night=r.getAttribute("data-light")==="kvall",mark=night?"assets/brand/rumiq-r-vit.svg":"assets/brand/rumiq-r.svg";
+document.body.insertAdjacentHTML("afterbegin",'<div id="splash" aria-hidden="true"><div class="sp-in"><span class="sp-r"><img src="'+mark+'" alt="" width="120" height="117"></span><span class="sp-name">RumIQ</span><span class="sp-tag">Se ditt hem innan du köper.</span><span class="sp-bar"><i></i></span></div></div>');
+var go=function(){var el=document.getElementById("splash");if(!el||el.className==="out")return;el.className="out";setTimeout(function(){r.classList.remove("splash");if(el.parentNode)el.parentNode.removeChild(el);},450);};
+var min=function(){setTimeout(go,Math.max(0,1800-(Date.now()-(window.RQ_SPLASH||0))));};
+if(document.readyState==="complete")min();else addEventListener("load",min);setTimeout(go,3200);})();</script>
 <a class="skip" href="#view">Hoppa till innehållet</a>
 <div class="cookie" id="cookie" role="dialog" aria-label="Cookies" data-toast-above>
   <h2>Cookies</h2><p>Nödvändiga cookies får butiken att fungera. Statistik och marknadsföring bara om du vill. <a href="juridik-cookies/">Läs mer</a></p>
@@ -213,8 +222,8 @@ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kv
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=e1ad965c"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=2604dd7f"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=c0eeda27"; window.RQ_HEADS_SRC = "assets/heads.json?v=446ddcb6";</script>
-<script src="assets/js/i18n.min.js?v=81d230d7"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=2604dd7f"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=673b7bb8"; window.RQ_HEADS_SRC = "assets/heads.json?v=446ddcb6";</script>
+<script src="assets/js/i18n.min.js?v=97645047"></script>
 <script src="assets/js/site.min.js?v=095ac2d9"></script>
 </body>
 </html>
