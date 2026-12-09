@@ -652,7 +652,7 @@
       <section class="sec kalk"><div class="wrap split"><div><span class="eyebrow">Mitt rum</span><h2 class="h2" style="margin-top:.9rem">Prova idéerna i ditt eget rum</h2><p class="lead" style="margin-top:1rem">Lägg till ett foto av ditt rum och prova produkterna där, eller svep fram din stil först.</p><div class="ctrl-row" style="margin-top:1.6rem"><a class="btn" href="#mitt-rum">Se det i ditt rum</a><a class="btn ghost" href="#svep">Svep fram din stil</a></div></div><div class="im"><img src="assets/img/rum/sovrum-efter-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-efter-900.webp")}" sizes="(max-width:900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" width="1600" height="893"></div></div></section>` });
 
   /* ---------------- info + legal */
-  const infoNav = (active) => `<ul class="sidenav"><li><h2>Kundservice</h2></li>${[["kontakt", "Kontakt"], ["onska", "Önska en produkt"], ["faq", "Vanliga frågor"], ["spara-order", "Spåra min beställning"], ["frakt", "Frakt & leverans"], ["returer", "Returer & återbetalning"], ["angra", "Ångra avtalet här"], ["betalning", "Betalning"], ["sa-fungerar-det", "Så fungerar RumIQ"], ["om", "Om RumIQ"]].map(([h, t]) => `<li><a class="${h === active ? "on" : ""}" href="#${h}"${h === active ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}
+  const infoNav = (active) => `<ul class="sidenav"><li><h2>Kundservice</h2></li>${[["kontakt", "Kontakt"], ["onska", "Önska en produkt"], ["faq", "Vanliga frågor"], ["spara-order", "Spåra min beställning"], ["frakt", "Frakt & leverans"], ["returer", "Returer & återbetalning"], ["angra", "Ångra avtalet här"], ["betalning", "Betalning"], ["sa-fungerar-det", "Så fungerar RumIQ"], ["om", "Om RumIQ"], ["app", "RumIQ som app"]].map(([h, t]) => `<li><a class="${h === active ? "on" : ""}" href="#${h}"${h === active ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}
     <li><h2 style="margin-top:1rem">Juridisk information</h2></li>${Object.entries(RQ.LEGAL).map(([k, v]) => `<li><a class="${"juridik-" + k === active ? "on" : ""}" href="#juridik-${k}"${"juridik-" + k === active ? ' aria-current="page"' : ""}>${v.title}</a></li>`).join("")}</ul>`;
   /* a wide screen: the right side of a text page carries the short answers, each a way further */
   const infoAside = () => { const C = window.RQ_CONFIG || {}, d = C.delivery || {}, sh = C.shipping || {};
@@ -662,6 +662,36 @@
   Object.entries(RQ.INFO).forEach(([k, v]) => {
     V[k] = () => RQ.infoPage(k, v.kicker, v.title, v.lead, v.html(), k === "kontakt" ? mountContact : null);
   });
+  /* ---------------- the site as an app: installed from the browser, no app store */
+  const PWA = (RQ.pwa = { ev: null, standalone: () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } } });
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); PWA.ev = e; document.documentElement.classList.add("can-install"); const b = $("#appInstall"); if (b) b.hidden = false; });
+  addEventListener("appinstalled", () => { PWA.ev = null; document.documentElement.classList.remove("can-install"); RQ.toast && RQ.toast("RumIQ finns nu på din hemskärm."); const b = $("#appInstall"); if (b) b.hidden = true; });
+  if ("serviceWorker" in navigator && !navigator.webdriver && window.isSecureContext) {
+    addEventListener("load", () => { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} });
+  }
+  V.app = () => {
+    const ua = navigator.userAgent || "", ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const iosSafari = ios && !/CriOS|FxiOS|EdgiOS/.test(ua);
+    const body = PWA.standalone() ? `<div class="app-done"><h2>Du använder redan appen</h2><p>RumIQ är öppnat från din hemskärm. Allt du sparar finns kvar här och på sajten.</p><a class="btn" href="#butik">Till butiken</a></div>` : `
+      <p class="app-lead">Lägg RumIQ på hemskärmen, så öppnas butiken i helskärm med ett tryck, precis som en app. Den tar nästan ingen plats och uppdateras av sig själv.</p>
+      <div class="app-cta"><button class="btn" type="button" id="appInstall"${PWA.ev ? "" : " hidden"}>Installera RumIQ</button></div>
+      <h2>På iPhone och iPad</h2>
+      <ol class="app-steps"><li>${iosSafari ? "Öppna sajten i Safari." : "Öppna sajten i Safari. På nyare iPhone går det också i Chrome."}</li><li>Tryck på dela-knappen, längst ner eller uppe till höger.</li><li>Välj ”Lägg till på hemskärmen” och tryck ”Lägg till”.</li></ol>
+      <h2>På Android</h2>
+      <ol class="app-steps"><li>Öppna sajten i Chrome.</li><li>Tryck på ”Installera RumIQ” här ovanför, eller öppna menyn med tre prickar och välj ”Installera app” eller ”Lägg till på startskärmen”.</li></ol>
+      <h2>På datorn</h2>
+      <p>I Chrome och Edge finns en installera-ikon till höger i adressfältet. Då öppnas RumIQ i ett eget fönster.</p>
+      <h2>Bra att veta</h2>
+      <ul><li>Appen och sajten är samma sak. Dina favoriter, ditt rum och din varukorg följer med.</li><li>Sidor du har besökt går att läsa även utan nät. För att handla behövs nät.</li><li>Vill du ta bort den gör du som med en vanlig app.</li></ul>`;
+    return RQ.infoPage("app", "RumIQ", "RumIQ som app", "Ha butiken ett tryck bort, utan att ladda ner något från App Store eller Google Play.", body, (root) => {
+      const b = $("#appInstall", root); if (!b) return;
+      b.addEventListener("click", async () => {
+        const ev = PWA.ev; if (!ev) { b.hidden = true; return; }
+        PWA.ev = null; b.hidden = true;
+        try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome !== "accepted") { PWA.ev = null; RQ.toast && RQ.toast("Du kan installera när du vill, här eller i webbläsarens meny."); } } catch (e) {}
+      });
+    });
+  };
   V.juridik = (k) => { const v = RQ.LEGAL[k]; if (!v) return null; return RQ.infoPage("juridik-" + k, "Juridisk information", v.title, v.lead, v.html()); };
   // a message under the field it belongs to (the box is made on first use), and the field marked for screen readers
   // a form's one status line tells what is wrong: the field is marked, tied to the message and gets the focus (3.3.1)
@@ -759,7 +789,7 @@
     [/^produkt-(.+)$/, (m) => V.produkt(m[1])], [/^onskelista$/, gated("onskelista", "mitt-hem", () => V.onskelista())], [/^jamfor$/, gated("mitt-hem", "mitt-hem", () => V.myHome())], // the compare tool is gone: its old address opens Sparat
     [/^magasin$/, () => V.magasin()], [/^artikel-(.+)$/, (m) => V.artikel(m[1])], [/^inspiration$/, () => V.inspiration()],
     [/^juridik-(.+)$/, (m) => V.juridik(m[1])], [/^ideer$/, () => V.onska()],
-    [/^(kontakt|faq|frakt|returer|betalning|om|sa-fungerar-det)$/, (m) => V[m[1]]()],
+    [/^(kontakt|faq|frakt|returer|betalning|om|sa-fungerar-det)$/, (m) => V[m[1]]()], [/^app$/, () => V.app()],
     [/^studio$/, () => V.studio()], [/^(?:studio|mitt)-rum(?:-(.+))?$/, (m) => V.myRoom(m[1])], [/^studio-stil$/, () => V.studioStyle()], [/^studio-analys$/, () => V.myRoom()],
     [/^studio-stylist$/, gated("studio-stylist", "stylist", () => V.studioStylist())], [/^studio-sok$/, () => V.findRight("ord")], [/^studio-hemurval$/, () => V.findRight("")], [/^hitta-ratt(?:-(present|ord))?$/, (m) => V.findRight(m[1] || "")], [/^studio-kombinera(?:-(.+))?$/, (m) => V.myRoom(m[1])],
     [/^upptack$/, () => V.upptack()], [/^svep(?:-rum-(.+))?$/, (m) => V.svep(m[1])], [/^svep-ihop(?:-(.+))?$/, (m) => (m[1] ? V.svepIhop(m[1]) : gated("svep-ihop", "group", () => V.svepIhop())())], [/^delad(?:-(.+))?$/, (m) => V.shared(m[1])], [/^presentkort$/, () => V.giftCard()], [/^for-dig$/, () => V.forDig()], [/^looks$/, () => V.looks()], [/^look-(.+)$/, (m) => V.look(m[1])], [/^(?:rosta|onska)$/, () => V.onska()],

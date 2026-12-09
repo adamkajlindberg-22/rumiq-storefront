@@ -3,6 +3,10 @@
   "description": "Ångra hela eller delar av en beställning. Du behöver inte logga in och inte ange något skäl.",
   "title": "Ångra avtalet här · RumIQ"
  },
+ "app": {
+  "title": "RumIQ som app – lägg butiken på hemskärmen",
+  "description": "Lägg RumIQ på hemskärmen i mobilen eller som eget fönster på datorn. Gratis, utan App Store, och uppdateras av sig själv."
+ },
  "artikel-belysning-i-lager": {
   "description": "En taklampa räcker inte. Med tre ljuskällor på olika höjd blir samma rum lugnt, varmt och mysigt på kvällen. 4 minuters läsning.",
   "title": "Belysning i lager: så blir hemmet mysigt på kvällen · RumIQ"

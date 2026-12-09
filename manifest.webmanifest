@@ -3,11 +3,17 @@
  "short_name": "RumIQ",
  "description": "Skandinavisk inredning du ser i ditt eget rum innan du köper.",
  "lang": "sv",
+ "id": "./",
  "start_url": "./",
  "scope": "./",
- "display": "browser",
+ "display": "standalone",
+ "orientation": "any",
  "background_color": "#EDEDEA",
  "theme_color": "#EDEDEA",
+ "categories": [
+  "shopping",
+  "lifestyle"
+ ],
  "icons": [
   {
    "src": "assets/brand/favicon.png",
@@ -28,6 +34,30 @@
    "src": "assets/brand/icon-512.png",
    "sizes": "512x512",
    "type": "image/png"
+  },
+  {
+   "src": "assets/brand/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Butik",
+   "url": "butik/"
+  },
+  {
+   "name": "Studio",
+   "url": "studio/"
+  },
+  {
+   "name": "Svep",
+   "url": "svep/"
+  },
+  {
+   "name": "Mitt rum",
+   "url": "mitt-hem/"
   }
  ]
 }

@@ -13,6 +13,7 @@ returer
 betalning
 om
 sa-fungerar-det
+app
 upptack
 looks
 svep

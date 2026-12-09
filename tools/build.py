@@ -561,8 +561,12 @@ def write_llms(data, metas):
 def write_manifest():
     icons = [{"src": f"assets/brand/{n}", "sizes": s, "type": "image/png"} for n, s in (("favicon.png", "64x64"), ("apple-touch-icon.png", "180x180"), ("icon-192.png", "192x192"), ("icon-512.png", "512x512"))
              if (ROOT / "assets/brand" / n).exists()]
+    if (ROOT / "assets/brand/icon-maskable-512.png").exists():
+        icons.append({"src": "assets/brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"})
     man = {"name": "RumIQ", "short_name": "RumIQ", "description": "Skandinavisk inredning du ser i ditt eget rum innan du köper.", "lang": "sv",
-           "start_url": "./", "scope": "./", "display": "browser", "background_color": "#EDEDEA", "theme_color": "#EDEDEA", "icons": icons}
+           "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "background_color": "#EDEDEA", "theme_color": "#EDEDEA",
+           "categories": ["shopping", "lifestyle"], "icons": icons,
+           "shortcuts": [{"name": n, "url": u} for n, u in (("Butik", "butik/"), ("Studio", "studio/"), ("Svep", "svep/"), ("Mitt rum", "mitt-hem/"))]}
     (ROOT / "manifest.webmanifest").write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

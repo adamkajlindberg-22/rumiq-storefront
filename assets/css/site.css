@@ -4057,3 +4057,12 @@ select:not(.select){-webkit-appearance:none;appearance:none;background-image:url
 }
 @media (prefers-reduced-motion:reduce){.dock,.dock.away,.dock.off{transition:opacity .2s,visibility 0s .2s}}
 @media print{.dock{display:none!important}}
+
+/* RumIQ som app */
+.app-lead{font-size:1.08rem;max-width:56ch}
+.app-cta{margin:1.2rem 0 .4rem}
+.app-cta .btn[hidden]{display:none}
+.app-steps{padding-left:1.3rem}
+.app-steps li{margin:.35rem 0}
+.app-done{padding:1.4rem;border:1px solid var(--line,#d9d9d4);border-radius:16px}
+.app-done .btn{margin-top:1rem}

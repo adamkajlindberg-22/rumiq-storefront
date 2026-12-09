@@ -110,7 +110,7 @@ Inte gjort:
 
 Grundarens beslut, "viktigt!":
 1. **Konkurrentgenomgång.** Gå igenom liknande sajter: presentation, förstasida, funktioner, layout och flöde. Exempel är IKEA (Kreativ/AR), Jotex, Ellos Home, Rum21, Nordic Nest, H&M Home, Mio, Royal Design, Houzz, Wayfair och Westwing. Gör sedan en plan för att bli bäst.
-2. **Appen.** Den byggs på samma grund. Expo/React Native finns som verktyg.
+2. **Appen.** Steg 1 klart 9 dec: sajten går att installera på hemskärmen (PWA). Delarna är `manifest.webmanifest` (byggs i `tools/build.py`, `display: standalone`), `sw.js` (först från nätet, sparar sidor för läsning utan nät, rör aldrig andra sajter), sidan `app/` med installeraknapp och instruktioner, och en länk i sidfoten. Service workern registreras inte i tester (`navigator.webdriver`). Steg 2, en app i App Store och Google Play, kräver utvecklarkonton som grundaren skapar (Apple cirka 1 000 kr/år, Google cirka 250 kr en gång). Den görs närmare lansering, på samma grund (Expo eller Capacitor).
 
 ## 4. Grundarens egna uppgifter (Claude ska inte göra dessa)
 - Aktivera inloggning med Google och Apple i Supabase (Authentication → Providers).
