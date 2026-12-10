@@ -88,6 +88,7 @@ Committa aldrig hemligheter. Ta bort skräp som `gc.log` och skärmbildsmappar i
 - `assets/js/studio.js`: Studio-verktygen.
 - `assets/js/auth.js` / `account.js`: inloggning. Google (`social: ["google"]` i `config.js`) samt e-post med lösenord som extraval; ingen Apple-knapp (grundaren 7 dec).
 - `assets/js/config.js`: priser, frakt, gränser.
-  - studio-block: 5 gratis AI-bilder per månad.
+  - studio-block: 10 gratis AI-bilder per månad (grundaren 10 dec).
   - Studio Plus: 99 kr/mån för 100 bilder och +10 per köp.
+  - Studio Pro: 499 kr/mån, ingen månadsgräns, tak på 100 bilder per dygn (grundaren 10 dec).
 - `assets/js/data.js`: exempelprodukter (byts mot Shopify).

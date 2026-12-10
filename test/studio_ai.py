@@ -338,7 +338,7 @@ with sync_playwright() as p:
     # ------------------------------------------------ limits from config, English, screenshots in evening and the small sizes
     ai = (ROOT / "assets/js/ai.js").read_text(encoding="utf-8"); cfg = (ROOT / "assets/js/config.js").read_text(encoding="utf-8")
     ok("RQ_CONFIG.studio" in ai and not re.search(r"PRICE = 99|PLUS_IMAGES = 100|FREE_IMAGES = 5|högst 30 på", ai), "[config] ai.js reads the limits from config, none typed in the texts")
-    ok(re.search(r"studio: \{ freeImages: 5, plusImages: 100, plusPrice: 99, dailyFree: 5, dailyPlus: 30, purchaseBonus: 10", cfg), "[config] config.js holds the founder's numbers")
+    ok(re.search(r"studio: \{ freeImages: 10, plusImages: 100, plusPrice: 99, proPrice: 499, dailyFree: 10, dailyPlus: 30, dailyPro: 100, purchaseBonus: 10", cfg), "[config] config.js holds the founder's numbers")
     ctx, pg, errs = new(b, True, 390, 844)
     # config.js as the founder might change it: 120 images and a daily cap of 40 show on the Studio Plus page
     ctx.add_init_script("Object.defineProperty(window, 'RQ_CONFIG', { configurable: true, get() { return this.__c; }, set(v) { if (v && v.studio) { v.studio.plusImages = 120; v.studio.dailyPlus = 40; } this.__c = v; } })")

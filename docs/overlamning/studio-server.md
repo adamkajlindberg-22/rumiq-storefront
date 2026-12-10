@@ -915,3 +915,49 @@ that thing away and puts the chosen product there.
   product there; a pin with `over` says so on its own line. Large furniture the product stands on stays.
 - Not tested against the model yet: run the place-test prompts (12.3) with a point on the sovrum lamp and on a rug before
   `aiLive` is switched on. If the model leaves traces, the next step is a mask round (inpaint the object away first, then place).
+
+## 17. Ten free pictures and Studio Pro (founder 10 dec; database and Stripe functions changed 10 dec)
+
+The founder: "ge 10 gratis bilder i månaden och skapa också ett till abonnemang som studio plus fast ett konto utan
+begränsningar på antalet genereringar och sätt ett pris på typ 499kr per månad".
+
+**Done on the server 10 Dec (the SQL is kept in `supabase/migrations/20261210_ai_studio_v3_pro_plan.sql`):**
+- `plans`: a new column `unlimited`. `free` is now 10 pictures a month and 10 a day (was 5 and 5); this December's free
+  grants made at 5 were topped up to 10. A new plan `pro` ("Studio Pro", 499 kr, `unlimited` true, `daily_cap` 100,
+  `free_play` true). `plus` is unchanged (99 kr, 100 a period, 30 a day).
+- `ai_reserve`: a plan with `unlimited` takes no credit; the picture is only recorded. The day's ceiling and the month's
+  cost ceiling (`monthly_cap_usd`, 190) hold for every plan.
+- `ai_status`: also returns `unlimited`, `monthly_images` and `price`; `period_end` and `withdraw_until` for every paid
+  plan (was only `plus`). For an unlimited plan `balance` is what is left of today's ceiling and `quality_left` is 0.
+- `ai_withdraw_quote`: every paid plan can withdraw within 14 days. Plus: the share used is pictures of 100 (as before).
+  Pro: the share of the period that has passed.
+- Checked in one rolled-back transaction: free 10 then 9; edit locked on free; Pro makes 20 pictures with no ledger rows
+  and is stopped at its day's ceiling; Pro three days into a period gets 449 kr back; Plus with 10 of 100 used gets 89 kr.
+
+**Edge functions (source in `supabase/functions/`):**
+- `stripe-checkout` version 6: takes `plan` ("plus" by default, so the published site keeps working). A plan without a
+  Stripe price gets one made the first time someone buys it (499 kr a month, tax inclusive, lookup key
+  `rumiq_pro_monthly_499`) and the id is stored in `plans.stripe_price_id`. The subscription carries `plan_id`.
+- `stripe-webhook` version 5 (its source is now in the repo too): the plan is read from the price the subscription pays
+  for, else from `plan_id`, else `plus`. A paid invoice grants pictures only for a plan with a count.
+- `stripe-portal`, `ai-withdraw`, `generate`: not changed.
+- Both functions were run from disk against a mocked Stripe and database (32 checks, among them the signature check).
+  They have **not** been run against the real Stripe.
+
+**Found on 10 Dec, and it stops every subscription, Studio Plus too:** `stripe-webhook` answers `not_configured`. That
+means `STRIPE_WEBHOOK_SECRET` or `STRIPE_SECRET_KEY` (or both) is missing among the function secrets in Supabase.
+
+**For the founder, before anyone can subscribe:**
+1. In Supabase, Edge Functions, Secrets: `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`.
+2. In Stripe, a webhook to `https://viiqzkuwmhnnhtlcwlpi.supabase.co/functions/v1/stripe-webhook` with the events
+   `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted`.
+3. In Stripe's customer portal settings: let customers switch between the two prices (the site says "Byt abonnemang under
+   Konto"). Set a change to the cheaper plan to take effect at the end of the period, so the next invoice grants Plus its pictures.
+4. Buy each plan once (Stripe's test mode first) and look at the account page afterwards.
+
+**Money, for the founder to decide:**
+- A picture costs about 0.05 USD. Studio Pro at 499 kr pays for roughly 700 to 900 pictures a month. Someone who uses the
+  whole ceiling every day (3 000 a month) costs about 150 USD.
+- `monthly_cap_usd` (190) is for everyone together. One heavy Studio Pro customer can use most of it, and then nobody gets
+  pictures until the next month. Raise it when the first Studio Pro customers come; `daily_cap` for `pro` is the other knob.
+- The day's ceiling (100) is said on the page and in the terms, and the page does not use the word "obegränsat".

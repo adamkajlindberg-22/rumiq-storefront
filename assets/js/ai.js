@@ -10,8 +10,12 @@
   const ls = { get: (k, d) => S.store.get(k, d, true), set: S.store.set }; // the shop's one reader (commerce.js); the consent is kept as text
   const MAXP = 6;
   // the founder's limits, read from config.js (RQ_CONFIG.studio); the numbers here only stand in if that block is missing
-  const LIM = { freeImages: 5, plusImages: 100, plusPrice: 99, dailyFree: 5, dailyPlus: 30, purchaseBonus: 10, ...((window.RQ_CONFIG && window.RQ_CONFIG.studio) || {}) };
-  const PRICE = LIM.plusPrice, PLUS_IMAGES = LIM.plusImages, FREE_IMAGES = LIM.freeImages;
+  const LIM = { freeImages: 10, plusImages: 100, plusPrice: 99, proPrice: 499, dailyFree: 10, dailyPlus: 30, dailyPro: 100, purchaseBonus: 10, ...((window.RQ_CONFIG && window.RQ_CONFIG.studio) || {}) };
+  const PRICE = LIM.plusPrice, PLUS_IMAGES = LIM.plusImages, FREE_IMAGES = LIM.freeImages, PRO_PRICE = LIM.proPrice, PRO_DAILY = LIM.dailyPro;
+  /* two paid plans (founder 10 dec): Studio Plus has a count per period; Studio Pro has none, only a ceiling per day.
+     The server says which one a customer has (plan) and whether it has a count (unlimited). */
+  const paid = (st) => !!st && !!st.plan && st.plan !== "free";
+  const planName = (st) => (st && st.plan === "pro" ? "Studio Pro" : "Studio Plus");
 
   const EDITS = {
     wall: { label: "Väggfärg", opts: { vit: "Varmvit", salvia: "Salvia", sand: "Sand", gra: "Ljusgrå", terrakotta: "Terrakotta", natt: "Nattblå" } },
@@ -103,7 +107,7 @@
       const rm = RQ.room.get(), res = await fn("generate", { idem, mode, edit, scene: scene.map((it) => ({ h: it.h, v: 0, x: it.x, y: it.y, w: it.w, flip: !!it.flip })), room, guide, size: { w: rm.w, h: rm.h }, ...(parent ? { parent } : {}), ...(pins ? { pins: pins.map((x) => { const q = RQ.byHandle(x.h); return { ...x, name: q.en || q.name, tone: (q.tone || [])[x.v || 0] || (q.tone || [])[0] || null, colour: ((q.variants || [])[x.v || 0]) || null }; }), room_info: { type: rm.type || null, sample: !!rm.sample, map: rm.map || null, known: rm.known || null } } : {}) }, onStage); // parent: the room's first picture, so the account keeps the versions together
       cache = null; return res;
     },
-    async checkout() { const r = await fn("stripe-checkout", { consent: true }); location.href = r.url; },
+    async checkout(plan) { const r = await fn("stripe-checkout", { consent: true, plan: plan === "pro" ? "pro" : "plus" }); location.href = r.url; },
     async portal() { const r = await fn("stripe-portal", {}); location.href = r.url; },
     async withdrawQuote() { return (await fn("ai-withdraw", {})).quote; },
     async withdraw() { const r = await fn("ai-withdraw", { confirm: true }); cache = null; return r; },
@@ -318,7 +322,7 @@
   document.addEventListener("click", (e) => { if (isOpen && !busy && e.target.closest && e.target.closest("[data-open-cart]")) close(); }, true);
   document.addEventListener("keydown", (e) => { if (isOpen && e.key === "Escape") { e.stopPropagation(); close(); } }, true);
 
-  const balanceLine = (st) => st.demo ? AI.promise() : `${st.balance} ${st.balance === 1 ? "bild" : "bilder"} kvar${st.plan === "plus" ? " i Studio Plus" : " den här månaden"}`;
+  const balanceLine = (st) => st.demo ? AI.promise() : st.unlimited ? "Ingen månadsgräns för bilder" : `${st.balance} ${st.balance === 1 ? "bild" : "bilder"} kvar${paid(st) ? " i Studio Plus" : " den här månaden"}`;
   // the picture shows a product's first colour; when the cart holds it in another, the row says both, so the cart is not doubted
   const colourNote = (p, v = 0) => { const shown = p.variants[v] || p.variants[0], inC = [...new Set(S.cartLines().filter((l) => l.product.handle === p.handle).map((l) => l.variant && l.variant.title).filter(Boolean))];
     return inC.length && !inC.includes(shown) ? `I varukorgen: ${inC[0]} · bilden visar ${shown}` : `Bilden visar färgen ${shown}`; };
@@ -535,9 +539,13 @@
 
   function viewOut(st) {
     const next = st.period_end ? new Date(st.period_end).toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { day: "numeric", month: "long" }) : "";
-    show(`<div class="ai-pad"><span class="eyebrow">Slut på bilder</span><h2 id="aiTitle" class="ai-h">${st.plan === "plus" ? "Du har använt periodens bilder." : "Du har använt månadens gratisbilder."}</h2>
-      <p class="ai-lead">${next ? `Nya bilder kommer ${esc(next)}.` : ""}${st.plan === "plus" ? "" : ` Med Studio Plus får du ${PLUS_IMAGES} bilder i månaden och kan prova väggfärg, golv, ljus och stil.`}</p>
-      <div class="ai-row">${st.plan === "plus" ? `<button class="btn" type="button" data-ai-close>Stäng</button>` : `<a class="btn" href="#studio-plus" data-ai-close>Se Studio Plus · ${PRICE} kr/mån</a>`}</div></div>`);
+    /* Studio Pro has no count to run out of: what stops it is the day's ceiling */
+    if (st.unlimited) return show(`<div class="ai-pad"><span class="eyebrow">Dagens tak</span><h2 id="aiTitle" class="ai-h">Du har nått dagens tak.</h2>
+      <p class="ai-lead">Studio Pro har ingen månadsgräns, men ett tak på ${st.daily_cap || PRO_DAILY} bilder per dygn. Prova igen i morgon.</p>
+      <div class="ai-row"><button class="btn" type="button" data-ai-close>Stäng</button></div></div>`);
+    show(`<div class="ai-pad"><span class="eyebrow">Slut på bilder</span><h2 id="aiTitle" class="ai-h">${paid(st) ? "Du har använt periodens bilder." : "Du har använt månadens gratisbilder."}</h2>
+      <p class="ai-lead">${next ? `Nya bilder kommer ${esc(next)}.` : ""}${paid(st) ? " Med Studio Pro finns ingen månadsgräns." : ` Med Studio Plus får du ${PLUS_IMAGES} bilder i månaden och kan prova väggfärg, golv, ljus och stil.`}</p>
+      <div class="ai-row">${paid(st) ? `<a class="btn" href="#studio-plus" data-ai-close>Se Studio Pro · ${PRO_PRICE} kr/mån</a><button class="btn ghost" type="button" data-ai-close>Stäng</button>` : `<a class="btn" href="#studio-plus" data-ai-close>Se Studio Plus · ${PRICE} kr/mån</a>`}</div></div>`);
   }
 
   RQ.openAI = () => { if (!RQ.room.has()) { RQ.room.openSetup(() => (location.hash = "#mitt-rum")); return; } pick = {}; chosen = null; placing = false; viewCompose(); };
@@ -723,16 +731,16 @@
     node.dataset.done = "1";
     const d = (x) => (x ? new Date(x).toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { day: "numeric", month: "long", year: "numeric" }) : "");
     const finishing = st.sub_status === "withdrawing";
-    const canWithdraw = finishing || (st.plan === "plus" && st.withdraw_until && new Date(st.withdraw_until) > new Date());
-    node.innerHTML = `<div class="panel ai-acct"><div class="ai-acct-h"><div><span class="eyebrow">${st.plan === "plus" ? "Studio Plus" : "Gratis"}</span><b>${esc(balanceLine(st))}</b></div>${st.period_end && !st.demo ? `<span class="small">${st.plan === "plus" ? (st.sub_status === "canceled" ? "Gäller till" : "Förnyas") : "Nya bilder"} ${esc(d(st.period_end))}</span>` : ""}</div>
-      <div class="ctrl-row">${st.plan === "plus" ? `<button class="btn ghost sm" type="button" id="aiPortal">Hantera abonnemang</button>${canWithdraw && !finishing ? `<button class="btn ghost sm" type="button" id="aiWithdraw">Ångra inom 14 dagar</button>` : ""}` : finishing ? `<button class="btn sm" type="button" id="aiWithdraw" data-q="1">Slutför ångern</button>` : `<a class="btn sm" href="#studio-plus">Studio Plus · ${PRICE} kr/mån</a>`}<button class="btn ghost sm" type="button" data-ai-create>Skapa AI-bild</button></div>
+    const canWithdraw = finishing || (paid(st) && st.withdraw_until && new Date(st.withdraw_until) > new Date());
+    node.innerHTML = `<div class="panel ai-acct"><div class="ai-acct-h"><div><span class="eyebrow">${paid(st) ? planName(st) : "Gratis"}</span><b>${esc(balanceLine(st))}</b></div>${st.period_end && !st.demo ? `<span class="small">${paid(st) ? (st.sub_status === "canceled" ? "Gäller till" : "Förnyas") : "Nya bilder"} ${esc(d(st.period_end))}</span>` : ""}</div>
+      <div class="ctrl-row">${paid(st) ? `<button class="btn ghost sm" type="button" id="aiPortal">Hantera abonnemang</button>${canWithdraw && !finishing ? `<button class="btn ghost sm" type="button" id="aiWithdraw">Ångra inom 14 dagar</button>` : ""}` : finishing ? `<button class="btn sm" type="button" id="aiWithdraw" data-q="1">Slutför ångern</button>` : `<a class="btn sm" href="#studio-plus">Studio Plus · ${PRICE} kr/mån</a>`}<button class="btn ghost sm" type="button" data-ai-create>Skapa AI-bild</button></div>
       <p class="small" id="aiAcctMsg" role="status">${st.demo ? "Förhandsversion: abonnemang och AI-bilder fungerar när butiken öppnar." : ""}</p></div>`;
     const msg = $("#aiAcctMsg", node);
     const p = $("#aiPortal", node); if (p) p.addEventListener("click", async () => { try { await AI.portal(); } catch (e) { msg.textContent = errText(e.message); } });
     const w = $("#aiWithdraw", node);
     if (w) w.addEventListener("click", async () => {
       try {
-        if (!w.dataset.q) { const q = await AI.withdrawQuote(); w.dataset.q = "1"; w.textContent = "Bekräfta ånger"; msg.textContent = `Du har använt ${q.used} av ${PLUS_IMAGES} bilder. Du får tillbaka ${kr(Math.floor(q.refund_ore / 100))}, och abonnemanget avslutas direkt.`; return; }
+        if (!w.dataset.q) { const q = await AI.withdrawQuote(); w.dataset.q = "1"; w.textContent = "Bekräfta ånger"; msg.textContent = q.unlimited ? `Du får tillbaka ${kr(Math.floor(q.refund_ore / 100))} för den tid som är kvar av perioden, och abonnemanget avslutas direkt.` : `Du har använt ${q.used} av ${q.monthly_images || PLUS_IMAGES} bilder. Du får tillbaka ${kr(Math.floor(q.refund_ore / 100))}, och abonnemanget avslutas direkt.`; return; }
         w.disabled = true; const r = await AI.withdraw(); msg.textContent = `Klart. ${kr(Math.floor(r.refund_ore / 100))} betalas tillbaka till ditt kort inom några dagar.`; w.remove();
       } catch (e) { msg.textContent = errText(e.message); w.disabled = false; }
     });
@@ -749,13 +757,15 @@
       <section class="wrap sp-plans">
         <article class="sp-plan"><span class="eyebrow">Gratis</span><h2>0 kr</h2><ul><li>${FREE_IMAGES} AI-bilder i månaden</li><li>Dina produkter så nära dina platser som möjligt</li><li>Kräver ett konto</li></ul><a class="btn ghost block" href="#mitt-rum">Börja i Mitt rum</a></article>
         <article class="sp-plan plus"><span class="eyebrow">Studio Plus</span><h2>${PRICE} kr <small>/ månad</small></h2><ul><li>${PLUS_IMAGES} AI-bilder i månaden</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
-          <div id="spBuy"></div></article></section>
+          <div id="spBuy"></div></article>
+        <article class="sp-plan pro"><span class="eyebrow">Studio Pro</span><h2>${PRO_PRICE} kr <small>/ månad</small></h2><ul><li>Ingen månadsgräns för AI-bilder</li><li>Upp till ${PRO_DAILY} bilder per dygn</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
+          <div id="spBuyPro"></div></article></section>
       <section class="wrap sp-steps"><ol><li><b>Ta en bild av ditt rum</b><span>Eller välj ett exempelrum.</span></li><li><b>Peka ut</b><span>Visa var sakerna ska stå, upp till fem på en gång.</span></li><li><b>Skapa bilden</b><span>AI:n gör ljus, skuggor och perspektiv verkliga.</span></li></ol></section>
       <section class="wrap sp-faq"><h2 class="h2">Frågor</h2>
         <details><summary>Blir bilden exakt?</summary><p>Nästan. AI:n håller platserna och produkternas form så nära som möjligt, men färg och storlek kan skilja sig något. Blev en produkt fel får du bilden tillbaka, upp till tre gånger i månaden.</p></details>
-        <details><summary>Hur många bilder kan jag göra?</summary><p>${FREE_IMAGES} i månaden utan kostnad, eller ${PLUS_IMAGES} i månaden med Studio Plus, högst ${LIM.dailyPlus} på ett dygn. En bild rymmer upp till ${MAXP} produkter.</p></details>
+        <details><summary>Hur många bilder kan jag göra?</summary><p>${FREE_IMAGES} i månaden utan kostnad, eller ${PLUS_IMAGES} i månaden med Studio Plus, högst ${LIM.dailyPlus} på ett dygn. Med Studio Pro finns ingen månadsgräns, upp till ${PRO_DAILY} bilder per dygn. En bild rymmer upp till ${MAXP} produkter.</p></details>
         <details><summary>Hur säger jag upp?</summary><p>Under Konto, med ett klick. Du behåller bilderna perioden ut.</p></details>
-        <details><summary>Kan jag ångra köpet?</summary><p>Ja, inom 14 dagar. Abonnemanget avslutas direkt och du får tillbaka betalningen minus den del du har använt. Har du använt 10 av 100 bilder får du tillbaka 90 procent.</p></details>
+        <details><summary>Kan jag ångra köpet?</summary><p>Ja, inom 14 dagar. Abonnemanget avslutas direkt och du får tillbaka betalningen minus den del du har använt. Har du använt 10 av 100 bilder får du tillbaka 90 procent. Med Studio Pro räknas den del av månaden som har gått.</p></details>
         <details><summary>Vad händer med mina bilder?</summary><p>${keepText(true)} Vi tränar ingen AI på dem.</p></details>
         <details><summary>Sparas oanvända bilder?</summary><p>Nej, de förnyas varje period och sparas inte till nästa.</p></details>
       </section>`,
@@ -764,19 +774,25 @@
       if (!document.contains(buy)) return;
       // the thank-you is only for someone who really has the subscription; right after paying it can take a moment to show
       const th = $("#spThanks", root);
-      if (thanks && st.plan === "plus") th.innerHTML = `<div class="sp-thanks"><b>Tack! Studio Plus är igång.</b><span>${esc(balanceLine(st))}.</span><a class="btn sm" href="#mitt-rum">Till Mitt rum</a></div>`;
+      if (thanks && paid(st)) th.innerHTML = `<div class="sp-thanks"><b>${st.plan === "pro" ? "Tack! Studio Pro är igång." : "Tack! Studio Plus är igång."}</b><span>${esc(balanceLine(st))}.</span><a class="btn sm" href="#mitt-rum">Till Mitt rum</a></div>`;
       else if (thanks && st.signed_in && !st.demo && !st.error) { th.innerHTML = `<div class="sp-thanks"><b>Vi väntar på besked om betalningen.</b><span>Det brukar ta under en minut. Har du inte betalat händer ingenting.</span><button class="btn ghost sm" type="button" id="spAgain">Titta igen</button></div>`; $("#spAgain", root).addEventListener("click", () => RQ.router()); }
-      if (st.error) { buy.innerHTML = `<p class="sp-have" role="status">${esc(errText(st.error))}</p><button class="btn ghost block" type="button" id="spRetry">Försök igen</button>`; $("#spRetry", root).addEventListener("click", () => RQ.router()); return; }
-      if (st.plan === "plus") { buy.innerHTML = `<p class="sp-have">Du har Studio Plus. ${esc(balanceLine(st))}.</p><a class="btn ghost block" href="#konto">Hantera i Konto</a>`; return; }
-      if (!st.signed_in) { buy.innerHTML = `<a class="btn block" href="#konto" data-after="studio-plus">Logga in för att teckna</a>`; return; }
-      buy.innerHTML = `<label class="check sp-consent"><input type="checkbox" id="spOk"> Starta Studio Plus direkt. Jag förstår att om jag ångrar mig inom 14 dagar betalar jag för den del jag har använt.</label>
-        <button class="btn block" type="button" id="spGo" disabled>Teckna Studio Plus</button><p class="small" id="spMsg" role="status">${st.demo ? "Förhandsversion: betalningen öppnas när butiken är i gång." : "Du betalar i Stripes säkra kassa. Vi ser aldrig ditt kort."}</p>`;
-      $("#spOk", root).addEventListener("change", (e) => ($("#spGo", root).disabled = !e.target.checked));
-      $("#spGo", root).addEventListener("click", async (e) => {
-        if (st.demo) { $("#spMsg", root).textContent = "Förhandsversion: när butiken är i gång öppnas Stripes kassa här."; return; }
-        e.currentTarget.disabled = true; $("#spMsg", root).textContent = "Öppnar kassan…";
-        try { await AI.checkout(); } catch (x) { $("#spMsg", root).textContent = errText(x.message); e.currentTarget.disabled = false; }
-      });
+      /* one box per paid plan; x is "" for Studio Plus (the ids the page has always had) and "Pro" for Studio Pro */
+      const box = (node, id, x) => {
+        const pro = id === "pro";
+        if (st.error) { node.innerHTML = `<p class="sp-have" role="status">${esc(errText(st.error))}</p><button class="btn ghost block" type="button" id="spRetry${x}">Försök igen</button>`; $("#spRetry" + x, root).addEventListener("click", () => RQ.router()); return; }
+        if (paid(st)) { node.innerHTML = `<p class="sp-have">${st.plan === id ? `${pro ? "Du har Studio Pro." : "Du har Studio Plus."} ${esc(balanceLine(st))}.` : st.plan === "pro" ? "Du har Studio Pro. Byt abonnemang under Konto." : "Du har Studio Plus. Byt abonnemang under Konto."}</p><a class="btn ghost block" href="#konto">Hantera i Konto</a>`; return; }
+        if (!st.signed_in) { node.innerHTML = `<a class="btn block" href="#konto" data-after="studio-plus">Logga in för att teckna</a>`; return; }
+        node.innerHTML = `<label class="check sp-consent"><input type="checkbox" id="spOk${x}"> ${pro ? "Starta Studio Pro direkt. Jag förstår att om jag ångrar mig inom 14 dagar betalar jag för den del jag har använt." : "Starta Studio Plus direkt. Jag förstår att om jag ångrar mig inom 14 dagar betalar jag för den del jag har använt."}</label>
+        <button class="btn block" type="button" id="spGo${x}" disabled>${pro ? "Teckna Studio Pro" : "Teckna Studio Plus"}</button><p class="small" id="spMsg${x}" role="status">${st.demo ? "Förhandsversion: betalningen öppnas när butiken är i gång." : "Du betalar i Stripes säkra kassa. Vi ser aldrig ditt kort."}</p>`;
+        const go = $("#spGo" + x, root), msg = $("#spMsg" + x, root);
+        $("#spOk" + x, root).addEventListener("change", (e) => (go.disabled = !e.target.checked));
+        go.addEventListener("click", async () => {
+          if (st.demo) { msg.textContent = "Förhandsversion: när butiken är i gång öppnas Stripes kassa här."; return; }
+          go.disabled = true; msg.textContent = "Öppnar kassan…";
+          try { await AI.checkout(id); } catch (e) { msg.textContent = errText(e.message); go.disabled = false; }
+        });
+      };
+      box(buy, "plus", ""); const buyPro = $("#spBuyPro", root); if (buyPro) box(buyPro, "pro", "Pro");
     },
   });
 
@@ -785,8 +801,10 @@
   addLegal("villkor", `<h2>AI-bilder i Mitt rum och Studio Plus</h2>
     <p><b>Utkast, ska granskas av jurist före lansering.</b></p>
     <p>Med ett konto får du ${FREE_IMAGES} AI-bilder per kalendermånad utan kostnad. Studio Plus kostar ${PRICE} kr per månad inklusive moms och ger ${PLUS_IMAGES} AI-bilder per betalningsperiod och möjlighet att prova väggfärg, golv, ljus och stil. Oanvända bilder sparas inte till nästa period. Det finns en gräns per dygn (${LIM.dailyFree} bilder utan abonnemang, ${LIM.dailyPlus} med Studio Plus).</p>
+    <p>Studio Pro kostar ${PRO_PRICE} kr per månad inklusive moms och ger samma möjlighet att prova väggfärg, golv, ljus och stil. Studio Pro har ingen gräns för antalet AI-bilder per betalningsperiod, men ett tak på ${PRO_DAILY} bilder per dygn som skydd mot automatiserad användning. Abonnemanget är för eget bruk.</p>
     <p>Abonnemanget förnyas automatiskt varje månad tills du säger upp det. Du säger upp under Konto, och abonnemanget gäller då perioden ut.</p>
     <p><b>Ångerrätt:</b> När du tecknar ber du oss uttryckligen att starta tjänsten direkt. Ångrar du dig inom 14 dagar avslutas abonnemanget omedelbart och du får tillbaka betalningen minus en proportionell del för det du har använt, räknat som antal skapade bilder av ${PLUS_IMAGES}.</p>
+    <p>För Studio Pro räknas den använda delen i stället som den del av betalningsperioden som har gått.</p>
     <p>AI-bilderna är illustrationer. Färg, storlek och detaljer kan skilja sig från de riktiga produkterna. Blev en produkt fel kan du få bilden återförd till ditt saldo, högst tre gånger per månad.</p>`);
   addLegal("integritet", `<h2>Mitt rum: AI-bilder</h2>
     <p><b>Utkast, ska granskas före lansering.</b></p>

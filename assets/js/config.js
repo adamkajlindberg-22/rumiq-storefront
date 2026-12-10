@@ -70,7 +70,7 @@ window.RQ_CONFIG = {
   // AI room pictures (Mitt rum). The founder's limits; the server enforces the same numbers in the plans table.
   // serverLibrary: true once the edge function "ai-library" is deployed (see studio-server.md): "Mina rumsbilder" then
   // comes from the private results bucket. Until then the pictures are kept on this device only, and the page says so.
-  studio: { freeImages: 5, plusImages: 100, plusPrice: 99, dailyFree: 5, dailyPlus: 30, purchaseBonus: 10, serverLibrary: false, aiLive: true }, /* aiLive: the real AI pictures are on (founder 7 dec, with the fal key on the server). false = nothing is sent and the page shows a marked preview instead */
+  studio: { freeImages: 10, plusImages: 100, plusPrice: 99, proPrice: 499, dailyFree: 10, dailyPlus: 30, dailyPro: 100, purchaseBonus: 10, serverLibrary: false, aiLive: true }, /* aiLive: the real AI pictures are on (founder 7 dec, with the fal key on the server). false = nothing is sent and the page shows a marked preview instead */
 };
 /* the founder's own try-out of the real AI before it is switched on for everyone (founder 7 dec): open the site once with
    ?ai-test=1 and this browser makes real AI pictures (signed in, counted and paid as usual); ?ai-test=0 turns it off again */

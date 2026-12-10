@@ -153,6 +153,12 @@ Grundarens beslut, "viktigt!":
   3. ~~Låt deploya.~~ Klart (7 dec).
   4. ~~Sätt `aiLive: true`.~~ Klart sedan 7 dec. Kvar: grundaren gör den första riktiga bilden och tittar på resultatet.
   Inte utlagt (valfritt): `ai-library` och `serverLibrary` (rumsbilderna sparas i kontot), bonus +10 bilder per köp.
+- Abonnemangen Studio Plus och Studio Pro (se `studio-server.md` avsnitt 17). Ingen kan teckna förrän detta är gjort:
+  1. Lägg in `STRIPE_SECRET_KEY` och `STRIPE_WEBHOOK_SECRET` som secrets i Supabase. Den 10 dec svarade betaldelen att minst en saknas.
+  2. Skapa en webhook i Stripe till `stripe-webhook` (händelserna står i avsnitt 17).
+  3. Slå på byte mellan abonnemangen i Stripes kundportal.
+  4. Gör ett provköp av varje abonnemang, först i Stripes testläge.
+  5. Bestäm kostnadstaket: 190 dollar i månaden gäller alla kunder tillsammans, och en flitig Studio Pro-kund kan använda det mesta.
 - Shopify:
   - riktiga produkter
   - mått som metafields (`rumiq.width_cm`, `height_cm`, `depth_cm`, `surface`, `pack_count`)
@@ -163,7 +169,7 @@ Grundarens beslut, "viktigt!":
 - Butiken visar bara riktiga produkter. Rumsläget är borttaget ur butiken. "Prova i Mitt rum" leder till Studio.
 - Studio har gratis verktyg som skapar glädje, unikhet, trygghet och köplust.
 - Eget rumsfoto kräver inloggning; exempelrum är fria.
-- AI: 5 gratis bilder per månad. Studio Plus kostar 99 kr/mån och ger 100 bilder, ett dagstak och +10 bilder per köp.
+- AI: 10 gratis bilder per månad (grundaren 10 dec, tidigare 5). Studio Plus kostar 99 kr/mån och ger 100 bilder, ett dagstak och +10 bilder per köp. Studio Pro kostar 499 kr/mån och har ingen månadsgräns, bara ett tak på 100 bilder per dygn (grundaren 10 dec).
 - Presentkortet gäller i 1 år. "Önska" finns i mobilmenyn.
 - Studio 2:
   - byt och jämför
