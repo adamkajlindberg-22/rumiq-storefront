@@ -158,7 +158,7 @@ with sync_playwright() as p:
     # ------------------------------------------------------------ the top menu marks the place
     ctx, pg, errs = new(b, False)
     go(pg, "", 800)
-    for route, want in (("studio-stylist", "Upptäck"), ("studio-stil", "Upptäck"), ("rum-kok", "Butik"), ("for-dig", "Upptäck"), ("rosta", "Upptäck")):
+    for route, want in (("studio-stylist", "Studio"), ("studio-stil", "Studio"), ("rum-kok", "Butik"), ("for-dig", "Studio"), ("rosta", "Studio")):
         pg.evaluate(f"location.hash = '#{route}'"); pg.wait_for_timeout(300)
         got = pg.evaluate("[...document.querySelectorAll('#nav .menu > li > .active')].map(a => a.textContent.trim())")
         ok(got == [want], f"top menu: #{route} marks {want}: {got}")

@@ -4106,3 +4106,10 @@ footer.site .fold-btn:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var
   #utvalt .grid > :nth-child(n+7){display:none}
   #ditt-rum .rh-steps{display:none}
 }
+
+/* the product page, calmer (founder 10 dec): Prova i Mitt rum is the one box beside the picture. Leveranskoll is a plain
+   block between two lines, and 3D is a quiet button in the row with Spara, Lägg i lista and Dela */
+.lk-plain{border:0;border-top:1px solid var(--line2);border-radius:0;background:none;padding:1.1rem 0 0;margin:1.2rem 0 .2rem}
+.lk-plain li i{background:var(--bg)}
+.pactions .p3d-btn{margin-top:0}
+@media (max-width:480px){.pactions{gap:.3rem .8rem}}

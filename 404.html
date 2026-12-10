@@ -39,7 +39,7 @@ document.body.insertAdjacentHTML("afterbegin",'<div id="splash" aria-hidden="tru
 var go=function(){var el=document.getElementById("splash");if(!el||el.className==="out")return;el.className="out";r.classList.remove("splash");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},450);};
 var min=function(){setTimeout(go,Math.max(0,1800-(Date.now()-(window.RQ_SPLASH||0))));};
 if(document.readyState==="complete")min();else addEventListener("load",min);setTimeout(go,3200);});}}catch(e){}})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=9c329a3f">
+<link rel="stylesheet" href="assets/css/site.min.css?v=6a2e83ec">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -54,7 +54,6 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
   <div class="nav-in">
     <a class="nav-logo" href="./" aria-label="RumIQ, till startsidan"><img class="logo-day" src="assets/brand/rumiq-grafit-288.webp" alt="RumIQ" width="195" height="84"><img class="logo-night" src="assets/brand/rumiq-vit-288.webp" alt="" aria-hidden="true" width="195" height="84" loading="lazy"></a>
     <nav class="menu-nav" aria-label="Huvudmeny"><ul class="menu">
-      <li><a href="upptack/">Upptäck</a></li>
       <li><button type="button" data-mega="megaShop" aria-expanded="false" aria-controls="megaShop">Butik <svg viewBox="0 0 12 8"><path d="M1 1l5 5 5-5"/></svg></button>
   <div class="mega" id="megaShop" role="region" aria-label="Butik">
     <div class="mega-in">
@@ -182,6 +181,6 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
 <script src="assets/js/config.js?v=e1ad965c"></script>
 <script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=2604dd7f"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=673b7bb8"; window.RQ_HEADS_SRC = "assets/heads.json?v=446ddcb6";</script>
 <script src="assets/js/i18n.min.js?v=97645047"></script>
-<script src="assets/js/site.min.js?v=f533d7a7"></script>
+<script src="assets/js/site.min.js?v=e125b519"></script>
 </body>
 </html>

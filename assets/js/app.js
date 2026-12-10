@@ -438,14 +438,13 @@
             <p class="small qty-note" id="qtyNote" role="status"></p><p class="sr" id="qtySaid" role="status"></p>
             <p class="buy-alt">Vill du handla direkt? <button type="button" class="tlink" id="buyNow">Gå till kassan</button></p>${part("pay", () => RQ.payRow())}
             <a class="roomcta" href="#mitt-rum-${p.handle}"><span class="rc-img">${hasRoom ? part("room", () => RQ.room.thumb(), RQ.roomIco) : RQ.roomIco}</span><span><b>Prova i Mitt rum</b><small>${hasRoom ? "Se den hemma hos dig och handla hela rummet på en gång." : "I ett exempelrum eller i en bild av ditt eget rum."}</small></span><svg class="rc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
-            ${RQ.p3d ? part("3d", () => RQ.p3d.card(p)) : ""}
             <div class="pactions">
               <button type="button" data-wish="${p.handle}" aria-pressed="${S.isWished(p.handle)}" aria-label="Spara ${esc(p.name)}">${I.heart}<span aria-hidden="true">${S.isWished(p.handle) ? "Sparad" : "Spara"}</span></button>
               <button type="button" id="saveRoomBtn" aria-expanded="false" aria-controls="listPanel">${ic.list}<span>Lägg i lista${part("lists", () => S.listsWith(p.handle).length, 0) ? ` (${S.listsWith(p.handle).length})` : ""}</span></button>
-              <button type="button" id="shareBtn">${ic.share}<span>Dela</span></button>
+              <button type="button" id="shareBtn">${ic.share}<span>Dela</span></button>${RQ.p3d ? part("3d", () => RQ.p3d.card(p, true)) : ""}
             </div>
             <div class="panel" id="listPanel" hidden style="margin-top:1rem">${part("lists", () => listPanel(p))}</div>
-            ${RQ.delivery ? part("delivery", () => RQ.delivery.html(p)) : ""}
+            ${RQ.delivery ? part("delivery", () => RQ.delivery.html(p, true)) : ""}
             ${RQ.homeFit ? part("homefit", () => RQ.homeFit.html(p)) : ""}
             <div class="example-note"><span>●</span><div><p><b>Exempelprodukt.</b> Den går inte att köpa än. Du kan prova varukorgen och kassan, men inget betalas. Bilderna är skapade med AI, så färg och detaljer kan skilja sig.</p>${RQ.notify ? part("notify", () => RQ.notify.html(p)) : ""}</div></div>
             <div class="ptabs" data-ptabs>
@@ -1315,7 +1314,8 @@
     li.addEventListener("focusout", (e) => { if (b.getAttribute("aria-expanded") === "true" && e.relatedTarget && !li.contains(e.relatedTarget)) closeMega(); });
   });
   /* the menu shows where you are, and every icon in the bar says what it is when the mouse rests on it */
-  const NAV_AT = [[/^(upptack|svep|magasin|artikel-|inspiration|hitta-ratt|onska|rosta|ideer|for-dig|presentguiden|studio-(?:stylist|sok|hemurval|stil)$)/, 0], [/^(butik|kategori-|produkt-|rum$|rum-|nyheter|favoriter|erbjudanden|kollektion-|presentkort)/, 1], [/^(looks$|look-|kollektioner)/, 2], [/^(studio$|mitt-rum)/, 3]];
+  /* the top menu is Butik, Looks and Studio (founder 10 dec: Upptäck left it, its page is still there); the tools and what they lead to mark Studio */
+  const NAV_AT = [[/^(butik|kategori-|produkt-|rum$|rum-|nyheter|favoriter|erbjudanden|kollektion-|presentkort)/, 0], [/^(looks$|look-|kollektioner)/, 1], [/^(studio$|studio-(?:stylist|sok|hemurval|stil)$|mitt-rum|svep|hitta-ratt|onska|rosta|for-dig|presentguiden)/, 2]];
   const navMark = () => {
     const r = location.hash.slice(1) || location.pathname.replace(/\/$/, "").split("/").pop() || "", hit = NAV_AT.find(([re]) => re.test(r));
     $$(".menu > li > a, .menu > li > button").forEach((el, i) => { const on = !!hit && hit[1] === i; el.classList.toggle("active", on); if (el.tagName === "A") { if (on) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); } });

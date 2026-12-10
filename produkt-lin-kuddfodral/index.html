@@ -46,7 +46,7 @@ document.body.insertAdjacentHTML("afterbegin",'<div id="splash" aria-hidden="tru
 var go=function(){var el=document.getElementById("splash");if(!el||el.className==="out")return;el.className="out";r.classList.remove("splash");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},450);};
 var min=function(){setTimeout(go,Math.max(0,1800-(Date.now()-(window.RQ_SPLASH||0))));};
 if(document.readyState==="complete")min();else addEventListener("load",min);setTimeout(go,3200);});}}catch(e){}})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=9c329a3f">
+<link rel="stylesheet" href="assets/css/site.min.css?v=6a2e83ec">
 </head>
 <body class="on-product">
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -61,7 +61,6 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
   <div class="nav-in">
     <a class="nav-logo" href="./" aria-label="RumIQ, till startsidan"><img class="logo-day" src="assets/brand/rumiq-grafit-288.webp" alt="RumIQ" width="195" height="84"><img class="logo-night" src="assets/brand/rumiq-vit-288.webp" alt="" aria-hidden="true" width="195" height="84" loading="lazy"></a>
     <nav class="menu-nav" aria-label="Huvudmeny"><ul class="menu">
-      <li><a href="upptack/">Upptäck</a></li>
       <li><button type="button" data-mega="megaShop" aria-expanded="false" aria-controls="megaShop">Butik <svg viewBox="0 0 12 8"><path d="M1 1l5 5 5-5"/></svg></button>
   <div class="mega" id="megaShop" role="region" aria-label="Butik">
     <div class="mega-in">
@@ -129,7 +128,6 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
             <p class="small qty-note" id="qtyNote" role="status"></p><p class="sr" id="qtySaid" role="status"></p>
             <p class="buy-alt">Vill du handla direkt? <button type="button" class="tlink" id="buyNow">Gå till kassan</button></p>
             <a class="roomcta" href="mitt-rum-lin-kuddfodral/"><span class="rc-img"><svg viewBox="0 0 24 24"><path d="M3.5 20V10l8.5-6 8.5 6v10"></path><path d="M9 20v-5.5h6V20"></path></svg></span><span><b>Prova i Mitt rum</b><small>I ett exempelrum eller i en bild av ditt eget rum.</small></span><svg class="rc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
-            
             <div class="pactions">
               <button type="button" data-wish="lin-kuddfodral" aria-pressed="false" aria-label="Spara Lin kuddfodral"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg><span aria-hidden="true">Spara</span></button>
               <button type="button" id="saveRoomBtn" aria-expanded="false" aria-controls="listPanel"><svg viewBox="0 0 24 24"><path d="M5 5h14v15l-7-4-7 4z"></path></svg><span>Lägg i lista</span></button>
@@ -139,12 +137,12 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
       <div style="display:grid;gap:.45rem"></div>
       <div class="chips" style="margin-top:.8rem"><button type="button" class="chip" data-newlist="Vardagsrum">+ Vardagsrum</button><button type="button" class="chip" data-newlist="Sovrum">+ Sovrum</button><button type="button" class="chip" data-newlist="Uteliv">+ Uteliv</button></div>
       <form id="newList" style="display:flex;gap:.5rem;margin-top:.8rem"><label class="sr" for="nl">Ny lista</label><input id="nl" placeholder="Ny lista, till exempel Sommarstugan" maxlength="40"><button class="btn sm" type="submit">Skapa</button></form></div>
-            <div class="lk" role="group" aria-label="Leveranskoll"><p class="lk-h">Leveranskoll</p>
-        <ol><li class="on"><i></i><b>Beställ</b><span>Idag</span></li><li class="on"><i></i><b>Skickas från</b><span>Lager i EU</span></li><li class="on"><i></i><b>Målet: hos dig</b><span>fre 11 dec. – ons 16 dec.</span></li></ol>
+            <div class="lk lk-plain" role="group" aria-label="Leveranskoll"><p class="lk-h">Leveranskoll</p>
+        <ol><li class="on"><i></i><b>Beställ</b><span>Idag</span></li><li class="on"><i></i><b>Skickas från</b><span>Lager i EU</span></li><li class="on"><i></i><b>Målet: hos dig</b><span>tis 15 dec. – fre 18 dec.</span></li></ol>
         <p class="lk-x">Hemma före jul om du beställer senast onsdag 16 december.</p>
         <p class="lk-note">Tiderna är vårt mål och bekräftas med leverantören innan vi öppnar.</p>
         <p class="lk-g">Som present: inga priser på följesedeln och en hälsning på ett kort. Du väljer det i kassan.</p>
-        <p class="lk-f">30 dagars öppet köp. Returen skickas till en adress i Sverige. Fri frakt till ombud och paketskåp från 799 kr.</p></div>
+        </div>
             
             <div class="example-note"><span>●</span><div><p><b>Exempelprodukt.</b> Den går inte att köpa än. Du kan prova varukorgen och kassan, men inget betalas. Bilderna är skapade med AI, så färg och detaljer kan skilja sig.</p><form class="notify" data-notify="lin-kuddfodral" novalidate="">
         <button type="button" class="tlink nt-open">Säg till när den finns</button>
@@ -255,6 +253,6 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
 <script src="assets/js/config.js?v=e1ad965c"></script>
 <script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=2604dd7f"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=673b7bb8"; window.RQ_HEADS_SRC = "assets/heads.json?v=446ddcb6";</script>
 <script src="assets/js/i18n.min.js?v=97645047"></script>
-<script src="assets/js/site.min.js?v=f533d7a7"></script>
+<script src="assets/js/site.min.js?v=e125b519"></script>
 </body>
 </html>

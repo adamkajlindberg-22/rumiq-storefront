@@ -123,10 +123,10 @@ with sync_playwright() as p:
         ok(not radii, f"{tag} every photo frame has the one image corner: {radii[:3]}")
         ok(fields <= {44, 52}, f"{tag} fields are 52 px (as a button) or 44 px (compact): {sorted(fields)}")
 
-        # the product page: the room and 3D boxes share the panel line, the buy button is the strong thing
+        # the product page: Prova i Mitt rum is the one box beside the picture; Leveranskoll is a plain block (founder 10 dec)
         pg.goto(BASE + "produkt-lysa-keramiklampa/", wait_until="load"); pg.wait_for_timeout(200)
-        same = pg.evaluate("() => { const a = document.querySelector('#view .roomcta'), l = document.querySelector('#view .lk'); return a && l && getComputedStyle(a).borderTopColor === getComputedStyle(l).borderTopColor && getComputedStyle(a).borderTopLeftRadius === getComputedStyle(l).borderTopLeftRadius; }")
-        ok(same, f"{tag} Se den i ditt rum has the same line and corner as Leveranskoll")
+        same = pg.evaluate("() => { const a = document.querySelector('#view .roomcta'), l = document.querySelector('#view .lk'); return a && l && parseFloat(getComputedStyle(a).borderLeftWidth) > 0 && parseFloat(getComputedStyle(l).borderLeftWidth) === 0 && getComputedStyle(l).borderTopLeftRadius === '0px' && !document.querySelector('#view .pinfo .roomcta.p3d-btn'); }")
+        ok(same, f"{tag} Prova i Mitt rum is the one box, Leveranskoll and 3D are plain")
 
         # Mitt rum: the toast after choosing a room covers no control
         pg.goto(BASE + "mitt-rum/", wait_until="load"); pg.wait_for_timeout(300)

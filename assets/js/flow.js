@@ -129,14 +129,14 @@
       let last = null; for (let i = now.getHours() >= (c.cutoffHour || 14) ? 1 : 0; i < 62; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 10); if (end(d) <= eve) last = d; else if (last) break; } /* after the cut-off hour today no longer counts (review) */
       return last && last.getFullYear() === now.getFullYear() ? last : null;
     },
-    html(p) {
+    html(p, plain) { /* plain: the product page, where the Frakt och retur tab says the rest */
       const c = this.cfg(p), r = this.range(c);
-      return `<div class="lk" role="group" aria-label="Leveranskoll"><p class="lk-h">Leveranskoll</p>
+      return `<div class="lk${plain ? " lk-plain" : ""}" role="group" aria-label="Leveranskoll"><p class="lk-h">Leveranskoll</p>
         <ol><li class="on"><i></i><b>Beställ</b><span>Idag</span></li><li class="${c.fromCountry ? "on" : ""}"><i></i><b>Skickas från</b><span>${c.fromCountry ? esc(c.fromCountry) : PENDING}</span></li><li class="${r ? "on" : ""}"><i></i><b>Målet: hos dig</b><span>${r || PENDING}</span></li></ol>
         ${(() => { const d = this.xmas(c); return d ? `<p class="lk-x">Hemma före jul om du beställer senast ${d.toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { weekday: "long", day: "numeric", month: "long" })}.</p>` : ""; })()}
         <p class="lk-note">Tiderna är vårt mål och bekräftas med leverantören innan vi öppnar.</p>
         <p class="lk-g">Som present: inga priser på följesedeln och en hälsning på ett kort. Du väljer det i kassan.</p>
-        <p class="lk-f">${c.openPurchaseDays ? `${c.openPurchaseDays} dagars öppet köp.` : "14 dagars ångerrätt."} ${c.returnText ? esc(c.returnText) : "Hur returen går till står här när den är bekräftad."}${(window.RQ_CONFIG || {}).freeShippingFrom ? ` Fri frakt till ombud och paketskåp från ${kr(window.RQ_CONFIG.freeShippingFrom)}.` : ""}</p></div>`;
+        ${plain ? "" : `<p class="lk-f">${c.openPurchaseDays ? `${c.openPurchaseDays} dagars öppet köp.` : "14 dagars ångerrätt."} ${c.returnText ? esc(c.returnText) : "Hur returen går till står här när den är bekräftad."}${(window.RQ_CONFIG || {}).freeShippingFrom ? ` Fri frakt till ombud och paketskåp från ${kr(window.RQ_CONFIG.freeShippingFrom)}.` : ""}</p>`}</div>`;
     },
   };
 
@@ -620,8 +620,9 @@
   let mvLoad = null;
   RQ.p3d = {
     has: (h) => !!(RQ.MODELS || {})[h],
-    card(p) {
+    card(p, small) { /* small: a quiet button in the product page's row of actions */
       if (!this.has(p.handle)) return "";
+      if (small) return `<button type="button" class="p3d-btn" data-3d="${p.handle}">${CUBE}<span>Visa i 3D</span></button>`;
       return `<button type="button" class="roomcta p3d-btn" data-3d="${p.handle}"><span class="rc-img">${CUBE}</span><span><b>Visa i 3D</b><small>Snurra och zooma. På mobilen kan du ställa den i rummet med kameran.</small></span>${RQ.plus}</button>`;
     },
     load() { return mvLoad || (mvLoad = import(new URL("assets/vendor/model-viewer.min.js", document.baseURI).href)); },
