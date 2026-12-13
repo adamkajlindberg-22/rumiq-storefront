@@ -4114,3 +4114,6 @@ footer.site .fold-btn:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var
 .pactions .p3d-btn{margin-top:0}
 @media (max-width:480px){.pactions{gap:.3rem .8rem}}
 .sp-plan ul{align-content:start}
+
+/* the table banner carries its own gap below; Varför RumIQ follows it on the home page (13 dec) */
+.hduk + .sec.why{padding-top:0}
