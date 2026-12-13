@@ -70,8 +70,8 @@
           <canvas id="dust" aria-hidden="true"></canvas>
           <div class="scrim" aria-hidden="true"></div>
           <div class="bands">
-            <div class="band settle"><h1>Ditt hem.<br>Din vision.<br>Din stil.</h1><p class="sub"><b>Se ditt hem innan du köper.</b> Noga utvald belysning, textil och förvaring, och verktyg som visar allt i ditt eget rum.</p>
-              <div class="row"><a class="btn" href="#mitt-rum">Prova i Mitt rum</a><a class="btn ghost" href="#butik">Upptäck butiken</a></div></div>
+            <div class="band settle"><h1>Ditt hem.<br>Din vision.<br>Din stil.</h1><p class="sub"><b>Se ditt hem innan du köper.</b> Ta en bild av ditt rum, så visar vi sakerna på plats och vad som passar där.</p>
+              <div class="row"><button class="btn" type="button" data-room-setup="#mitt-rum">Börja med ditt rum</button><a class="btn ghost" href="#butik">Upptäck butiken</a></div></div>
           </div>
           <div class="hero-add" id="heroAdd"></div>
           <div class="cue" id="cue" aria-hidden="true"><span>Scrolla</span><i></i></div>
@@ -84,17 +84,6 @@
         <div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">${forYou ? "Utvalt för dig" : "Våra favoriter just nu"}</h2><p>${forYou ? "Sorterat efter det du sparat i Svep, med skälet under varje sak." : "Saker vi tycker gör skillnad i vardagen. Valda av oss, inte efter försäljning."}</p></div><a class="link" href="${forYou ? "#for-dig" : "#butik"}">${forYou ? "Hela butiken för dig" : "Alla produkter"}</a></div>
           ${RQ.grid(featured, "feat", false, forYou && RQ.why ? RQ.why.shop() : null)}</div>
       </section>
-
-      <section class="hduk" aria-label="Nytt: Dukning"><a class="hduk-in" href="#kategori-kok-matplats">
-        <img src="assets/img/duk/r4-1920.webp" srcset="assets/img/duk/r4-960.webp 960w, assets/img/duk/r4-1920.webp 1920w, assets/img/duk/r4-2880.webp 2880w" sizes="100vw" alt="Ett dukat bord sett uppifrån, med tallrikar, bestick, servetter, fat och tända ljus" loading="lazy" decoding="async" width="1920" height="1080">
-        <span class="hduk-card"><span class="eyebrow">Nytt</span><span class="hduk-h">Duka bordet, steg för steg.</span><span class="hduk-p">Tallrikar i stengods, bestick, linne och jute som hör ihop. Se bordet bli dukat när du scrollar.</span><span class="btn sm">Se dukningen</span></span>
-      </a></section>
-
-      ${RQ.svepHome ? RQ.svepHome.html() : ""}
-
-
-
-      ${weekly()}
 
       <section class="sec roomhero dark" id="ditt-rum">
         <div class="wrap"><p class="say" id="say"><span>Se lampan på ditt bord. Mattan på ditt golv. Tavlan på din vägg. Innan du köper.</span></p></div>
@@ -120,6 +109,17 @@
         <div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Looks</h2><p>Tre eller fyra saker som hör ihop. Ett tryck, så ligger allt i varukorgen.</p></div><span class="sec-end">${RQ.rowNav("homeLooks", "looks")}<a class="link" href="#looks">Alla looks</a></span></div>
           <div class="looks-row" id="homeLooks">${RQ.LOOKS.filter((x, i, L) => i !== isoWeek() % L.length).map(RQ.lookCard).join("")}</div></div>
       </section>
+
+      ${RQ.svepHome ? RQ.svepHome.html() : ""}
+
+
+
+      ${weekly()}
+
+      <section class="hduk" aria-label="Nytt: Dukning"><a class="hduk-in" href="#kategori-kok-matplats">
+        <img src="assets/img/duk/r4-1920.webp" srcset="assets/img/duk/r4-960.webp 960w, assets/img/duk/r4-1920.webp 1920w, assets/img/duk/r4-2880.webp 2880w" sizes="100vw" alt="Ett dukat bord sett uppifrån, med tallrikar, bestick, servetter, fat och tända ljus" loading="lazy" decoding="async" width="1920" height="1080">
+        <span class="hduk-card"><span class="eyebrow">Nytt</span><span class="hduk-h">Duka bordet, steg för steg.</span><span class="hduk-p">Tallrikar i stengods, bestick, linne och jute som hör ihop. Se bordet bli dukat när du scrollar.</span><span class="btn sm">Se dukningen</span></span>
+      </a></section>
 
       ${RQ.whyHtml()}
 

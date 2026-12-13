@@ -139,6 +139,13 @@ Andra genomgången 9 dec (fart och sortiment):
   rum, så riktiga produkter bör främst vara lampor, textil, tavlor, förvaring och småmöbler.
 - **Bilderna är ett löfte:** leverantörens produkter måste se ut som bilderna. Gör en provbeställning före lansering.
 
+## 2e. Rummet först (13 december)
+Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens rum, och sidor som få använder lämnar menyerna.
+- Förstasidans huvudknapp är "Börja med ditt rum" (öppnar Lägg in ditt rum: ta en bild eller välj ett exempelrum). "Upptäck butiken" är kvar bredvid.
+- Ordningen efter toppfilmen: favoriter, Mitt rum, rum, Looks, Svep, veckans rum, dukning.
+- Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
+- Inte gjort: förstasidan är fortfarande cirka tolv skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
+
 ## 3. Efter v15.7
 
 Grundarens beslut, "viktigt!":
