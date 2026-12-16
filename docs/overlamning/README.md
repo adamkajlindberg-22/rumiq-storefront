@@ -146,6 +146,22 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Inte gjort: förstasidan är fortfarande cirka tolv skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2f. Saken syns direkt i rummet (16 december)
+Genomgången 16 december visade att en ny besökare på telefon aldrig fick se saken i ett rum utan konto: Placera och skapa
+visade bara en numrerad punkt, och "Skapa bilden" krävde inloggning. Grundaren: "bygg det du tycker blir bäst".
+- **Placera och skapa ritar nu sakerna själva** där punkterna står (`#plThings`, samma urklipp, ordning, ljus och färg som
+  Justera själv). Det syns direkt, utan inloggning. Fortfarande inga val per sak.
+- **Punkten** är en liten numrerad bricka strax under saken. Tryckytan är fortfarande 44 px.
+- **Tryck på en sak** väljer den (matta och gardin släpper igenom trycket, eftersom de täcker stora ytor). Med mus kan
+  man dra saken själv; med finger drar man punkten, så att svep i bilden fortfarande panorerar.
+- **"Köp allt"** står bredvid "Skapa bilden" och lägger sakerna i varukorgen utan AI-bild och utan konto.
+- AI-bilden är steg två. Inloggningsrutan vid "Skapa bilden" är oförändrad.
+- **Förstasidan på telefon:** fyra favoriter (förut sex), och Veckans rum är första kortet under Looks i stället för en
+  egen del. Efter toppfilmen är sidan 7,5 skärmar (förut 8,9). På dator är inget ändrat.
+- **Inte gjort, med flit:** Mitt rum i menyraden längst ner. Grundaren bestämde 28 nov ett namn och en knapp (i
+  sidhuvudet); två knappar med samma namn till olika ställen blir förvirrande. Ta upp det med grundaren om det ska ändras.
+- Tester: `test/place_rum.py` har nya kontroller ("[things …]").
+
 ## 3. Efter v15.7
 
 Grundarens beslut, "viktigt!":
@@ -186,7 +202,7 @@ Grundarens beslut, "viktigt!":
   - Mitt hem
   - kärnflödet: Hitta min stil → rumsförslag → Se det i ditt rum → Mitt hem → Köp allt i bilden, plus "Vad tycker du?"
 - Svep 2 är en satsning för delning, trafik och köp.
-- Placera och skapa är huvudvägen i Studio. Grundaren 3 dec: bara numrerade punkter, inga val för yta, läge eller riktning och ingen länk till Justera själv; AI:n bestämmer storlek och läge (se studio-server.md 12.6). Testbilderna är godkända (`testbilder/`).
+- Placera och skapa är huvudvägen i Studio. Grundaren 3 dec: bara numrerade punkter, inga val för yta, läge eller riktning och ingen länk till Justera själv; AI:n bestämmer storlek och läge (se studio-server.md 12.6). Grundaren 16 dec: sakerna själva ritas där punkterna står, före inloggning (se 2f); fortfarande inga val per sak. Testbilderna är godkända (`testbilder/`).
 - Inloggning: bara Google och Apple. Microsoft är borttaget.
 - Ribban är medvetet hög: "vår hemsida ska ha en helt egen höjd i funktioner, kvalitet och användarvänlighet".
 

@@ -155,7 +155,7 @@ with sync_playwright() as p:
         sizes = pg.evaluate("[...document.querySelectorAll('[data-pin], #pl .pl-li, #pl .pl-x, #plAdd, #plCreate, .pl-steps .tlink')].filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })")
         ok(all(w >= 44 and h >= 44 for w, h in sizes), f"{tag} every tap target is at least 44 px: {[s for s in sizes if min(s) < 44][:3]}")
         # founder 3 dec: numbered points only; no footprints, no surface, pose or direction to choose, no editor link
-        ok(pg.evaluate("[...document.querySelectorAll('#plMarks [data-pin]')].map((b) => b.textContent)") == ["1", "2", "3", "4"] and not pg.evaluate("!!document.querySelector('.pl-foot, #plPin, #plSelf, [data-surf], [data-pose], [data-face], [data-ord]')"), f"{tag} only numbered points in the picture, nothing else to set")
+        ok(pg.evaluate("[...document.querySelectorAll('#plMarks [data-pin]')].map((b) => b.textContent)") == ["1", "2", "3", "4"] and not pg.evaluate("!!document.querySelector('.pl-foot, #plPin, #plSelf, [data-surf], [data-pose], [data-face], [data-ord]')"), f"{tag} numbered points in the picture, nothing to set per thing (the things themselves are drawn under them since 16 dec)")
         st = pg.evaluate(STAGE); ok(st[1] + st[3] <= Hh + 2 or mob and st[3] > 120, f"{tag} the picture is on the first screen: {st}")
         # choose a pin, change its surface, move it with a tap
         x0, y0, bw, bh = pg.evaluate(BTN, "glob-bordslampa-opalglas")
@@ -226,6 +226,36 @@ with sync_playwright() as p:
     tx = st[0] + st[2] * 0.80; pg.touchscreen.tap(tx, st[1] + st[3] * 0.66); pg.wait_for_timeout(400)
     g = next(x for x in pg.evaluate(PINS) if x["h"] == "glob-bordslampa-opalglas")
     ok(abs(g["x"] - 80) < 4 and g["surface"] == "bord", f"[zoom 360] and a tap on the side table puts the lamp there: {g}")
+    c.close()
+
+    # founder 16 dec: the things themselves stand where their points are, at once and without a login; Köp allt needs no AI
+    THINGS = "(() => { const P = RQ.room.pins(), s = document.getElementById('plIn').getBoundingClientRect(); return P.map((x) => { const e = document.querySelector(`#plThings [data-thing='${x.h}']`); if (!e) return null; const r = e.getBoundingClientRect(), im = e.querySelector('img'); return [Math.abs((r.left + r.width / 2 - s.left) / s.width * 100 - x.x) < 1, Math.abs((r.bottom - s.top) / s.height * 100 - x.y) < 1, r.width > 8 && r.height > 8, im.complete && im.naturalWidth > 0]; }); })()"
+    for W, Hh, mob in ((390, 844, True), (1280, 720, False)):
+        tag = f"[things {W}]"; c = ctx_for(b, W, Hh, mob); pg = new_page(c); place(pg)
+        pg.wait_for_function("[...document.querySelectorAll('#plThings img')].length === 4 && [...document.querySelectorAll('#plThings img')].every((i) => i.complete)", timeout=8000)
+        th = pg.evaluate(THINGS)
+        ok(len(th) == 4 and all(t and all(t) for t in th), f"{tag} each thing is drawn where its point is, foot on the point, picture loaded: {th}")
+        ok(not pg.evaluate("!!document.querySelector('.ai-sheet.open')") and pg.evaluate("getComputedStyle(document.getElementById('plThings')).opacity") == "1", f"{tag} they show at once, with no login asked")
+        over = pg.evaluate("[...document.querySelectorAll('#plMarks [data-pin]')].every((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight || e === b; })")
+        ok(over, f"{tag} every point lies over the things, so it can be tapped")
+        (pg.tap if mob else pg.click)("#plThings [data-thing='affisch-linje-ekram']"); pg.wait_for_timeout(350)
+        ok(pg.evaluate("document.querySelector(\"[data-pin='affisch-linje-ekram']\").getAttribute('aria-pressed')") == "true" and "Punkt 3 är vald" in pg.evaluate("document.getElementById('plHint').textContent") and pg.evaluate("document.querySelector(\"#plThings [data-thing='affisch-linje-ekram']\").classList.contains('sel')"), f"{tag} a tap on a thing chooses it and frames it")
+        before = pg.evaluate(PINS)
+        (pg.tap if mob else pg.click)("#plThings [data-thing='affisch-linje-ekram']"); pg.wait_for_timeout(350)
+        ok(pg.evaluate("document.querySelector(\"[data-pin='affisch-linje-ekram']\").getAttribute('aria-pressed')") == "false" and pg.evaluate(PINS) == before, f"{tag} a second tap lets go of it, and nothing moves")
+        if not mob:
+            r = pg.evaluate("(() => { const r = document.querySelector(\"#plThings [data-thing='affisch-linje-ekram']\").getBoundingClientRect(), s = document.getElementById('plIn').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, s.width]; })()")
+            x0 = next(x for x in before if x["h"] == "affisch-linje-ekram")
+            pg.mouse.move(r[0], r[1]); pg.mouse.down(); pg.mouse.move(r[0] + 30, r[1] + 5, steps=4); pg.mouse.move(r[0] + 60, r[1] + 10, steps=4); pg.mouse.up(); pg.wait_for_timeout(400)
+            x1 = next(x for x in pg.evaluate(PINS) if x["h"] == "affisch-linje-ekram")
+            ok(abs((x1["x"] - x0["x"]) - 60 / r[2] * 100) < 1 and x1["y"] > x0["y"] and all(t and all(t) for t in pg.evaluate(THINGS)), f"{tag} a mouse drags the thing itself, and it keeps the place it was let go at: {x0['x']} -> {x1['x']}")
+        n0 = pg.evaluate("RQ.shop.cartCount()"); kr = pg.evaluate("document.getElementById('plBuyKr').textContent").replace("\xa0", " ")
+        ok(n0 == 0 and kr == pg.evaluate("document.querySelector('#plSum b').textContent").replace("\xa0", " ") and pg.evaluate("(() => { const r = document.getElementById('plBuyAll').getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && r.right <= innerWidth && r.bottom <= innerHeight; })()"), f"{tag} Köp allt is in reach and shows the sum of the things: {kr}")
+        pg.evaluate("document.getElementById('plBuyAll').click()"); pg.wait_for_timeout(500)
+        ok(pg.evaluate("RQ.shop.cartCount()") == 4 and not pg.evaluate("!!document.querySelector('.ai-sheet.open')"), f"{tag} Köp allt puts the four things in the cart, with no AI picture and no login")
+        c.close()
+    c = ctx_for(b, 390, 844, True); pg = new_page(c); place(pg, [])
+    ok(pg.evaluate("document.getElementById('plBuyAll').disabled && getComputedStyle(document.getElementById('plBuyAll')).display === 'none'") and pg.evaluate("document.querySelectorAll('#plThings .rm-item').length") == 0, "[things] an empty room has no Köp allt and no things")
     c.close()
 
     # at most five in the picture; the rest is said
