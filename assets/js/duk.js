@@ -2,7 +2,10 @@
    bare oak table, the runner and the placemats, the plates with cutlery and napkins, and the serving in evening light. Every
    thing on the table is a product in the shop, and a small card names what came on at each rest. A computer scrubs the film
    with the scroll; a phone plays forward to the next rest and fades back when you scroll up (seeking is slow there). Reduced
-   motion, Save-Data and slow lines get the four pictures fading into each other. The sharp still lies over the film at rest. */
+   motion, Save-Data and slow lines get the four pictures fading into each other. The sharp still lies over the film at rest.
+   16 dec (founder: smoother and sharper): the film is 48 frames a second (the phone cut is full 1080 wide); on a computer the
+   shown time follows the scroll with a time-based glide, a new seek waits for the last one, the motion eases in and out of
+   each rest, and the four sharp stills dissolve into the film by distance instead of snapping on and off. */
 (function () {
   const RQ = window.RQ, $ = RQ.$, $$ = RQ.$$, esc = RQ.esc;
   const SEG = 3, STEPS = 3, TOP = 0.04, END = 0.08, PART = (1 - TOP - END) / STEPS, MOVE = 0.7;
@@ -14,7 +17,8 @@
   const still = (i, phone) => { const d = window.devicePixelRatio || 1;
     if (phone) return `assets/img/duk/m${i + 1}-${innerWidth * d > 620 ? 1080 : 540}.webp`;
     const px = Math.max(innerWidth, innerHeight * 16 / 9) * d; return `assets/img/duk/r${i + 1}-${px <= 1000 ? 960 : px <= 1950 ? 1920 : px <= 2900 ? 2880 : 3840}.webp`; };
-  const filmU = (p) => { if (p <= TOP) return 0; if (p >= 1 - END) return STEPS; const q = (p - TOP) / PART, i = Math.floor(q); return Math.min(STEPS, i + Math.min(1, (q - i) / MOVE)); };
+  const ease = (f) => 0.5 - Math.cos(Math.PI * f) / 2;
+  const filmU = (p) => { if (p <= TOP) return 0; if (p >= 1 - END) return STEPS; const q = (p - TOP) / PART, i = Math.floor(q); return Math.min(STEPS, i + ease(Math.min(1, (q - i) / MOVE))); };
 
   const html = () => { const phone = isPhone();
     return `<section class="dk" id="dk" aria-label="Bordet dukas, steg för steg"><div class="dk-stage" id="dkStage">
@@ -44,18 +48,28 @@
     const prog = () => { const r = sec.getBoundingClientRect(), room = r.height - stage.offsetHeight, t = parseFloat(getComputedStyle(stage).top) || 0; return room > 0 ? Math.max(0, Math.min(1, (t - r.top) / room)) : 0; };
     const load = () => { if (asked || plain) return; asked = true;
       fetch(phone ? "assets/video/duk-m.mp4" : "assets/video/duk.mp4").then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => { if (gone) return; blobUrl = URL.createObjectURL(b); v.src = blobUrl;
-        v.addEventListener("loadeddata", () => { ready = true; tick(); }, { once: true }); v.load(); }).catch(() => {}); };
-    /* computer: the film follows the scroll; the shown time glides toward where the scroll is and the loop rests when it is there */
-    const scrub = () => { raf = 0; if (gone) return; const u = filmU(prog()), want = u * SEG, d = want - shownT;
-      if (Math.abs(d) > 0.004) { shownT += d * 0.22; if (Math.abs(want - shownT) < 0.004) shownT = want; try { v.currentTime = Math.min(shownT, (v.duration || STEPS * SEG) - 0.02); } catch (e) { /* not seekable yet */ } raf = requestAnimationFrame(scrub); }
-      const rest = Number.isInteger(u) && Math.abs(want - shownT) < 0.05;
-      if (rest) { show(u); stage.classList.remove("mov"); } else { stage.classList.add("mov"); const near = Math.round(u); if (near !== cur) { cur = near; card(near); } } };
+        v.addEventListener("loadeddata", () => { ready = true; if (!phone) { shownT = filmU(prog()) * SEG; makeRests(); } tick(); }, { once: true }); v.load(); }).catch(() => {}); };
+    /* computer: the film follows the scroll. The shown time glides toward the scroll's (a time constant, so the same feel at
+       60 and 120 Hz), a seek is sent only when the last one is done, and each rest's sharp still fades by how far the film is
+       from it, so film and still dissolve into each other. The four stills are made once the film is in. */
+    let rests = null, lastTs = 0;
+    const FADE = 0.14, TAU = 0.11;
+    const makeRests = () => { if (rests) return; rests = [0, 1, 2, 3].map((k) => { const im = new Image(); im.className = "dk-img dk-rest"; im.alt = ""; im.setAttribute("aria-hidden", "true"); im.decoding = "async"; im.src = still(k, false); stage.insertBefore(im, v.nextSibling); return im; });
+      stage.classList.add("scrub"); };
+    const paintRests = (u) => { if (!rests) return; rests.forEach((im, k) => { const o = Math.max(0, 1 - Math.abs(u - k) / FADE); im.style.opacity = o > 0.995 ? "1" : o.toFixed(3); }); };
+    const scrub = (ts) => { raf = 0; if (gone) return; const dt = lastTs ? Math.min(0.1, (ts - lastTs) / 1000) : 1 / 60; lastTs = ts;
+      const u = filmU(prog()), want = u * SEG, d = want - shownT;
+      if (Math.abs(d) > 0.002) shownT = Math.abs(d) < 0.004 ? want : shownT + d * (1 - Math.exp(-dt / TAU));
+      if (!v.seeking) { const t = Math.min(shownT, (v.duration || STEPS * SEG) - 0.02); if (Math.abs(v.currentTime - t) > 0.008) { try { v.currentTime = t; } catch (e) { /* not seekable yet */ } } }
+      const su = shownT / SEG; paintRests(su); const near = Math.round(su);
+      if (near !== cur) { cur = near; card(near); const a = $("#dkA", sec), b = $("#dkB", sec); [a, b].forEach((x) => x.classList.remove("on")); a.alt = ALTS[near]; }
+      if (Math.abs(want - shownT) > 0.002 || v.seeking) raf = requestAnimationFrame(scrub); else lastTs = 0; };
     /* phone: forward one rest = that part of the film plays; anything else = the still fades in */
     const stopAt = () => { if (playTo < 0) return; if (v.currentTime >= playTo * SEG - 0.06 || v.ended) { v.pause(); const i = playTo; playTo = -1; cur = -1; show(i); stage.classList.remove("mov"); } };
     const step = () => { const i = Math.floor(filmU(prog()) + 0.4); if (i === (playTo >= 0 ? playTo : cur)) return;
       if (ready && playTo < 0 && i === cur + 1) { playTo = i; card(i); try { v.currentTime = cur * SEG; } catch (e) {} const p = v.play(); stage.classList.add("mov"); if (p && p.catch) p.catch(() => { playTo = -1; stage.classList.remove("mov"); cur = -1; show(i); }); }
       else { if (playTo >= 0) { v.pause(); playTo = -1; stage.classList.remove("mov"); } cur = -1; show(i); } };
-    const tick = () => { if (gone) return; if (plain || !ready) { const i = Math.floor(filmU(prog()) + 0.4); if (i !== cur) show(i); return; } if (phone) step(); else if (!raf) raf = requestAnimationFrame(scrub); };
+    const tick = () => { if (gone) return; if (plain || !ready) { const i = Math.floor(filmU(prog()) + 0.4); if (i !== cur) show(i); return; } if (phone) step(); else if (!raf) { lastTs = 0; raf = requestAnimationFrame(scrub); } };
     const onScroll = () => { load(); tick(); };
     v.addEventListener("timeupdate", stopAt); v.addEventListener("ended", stopAt);
     addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", tick);
@@ -63,7 +77,7 @@
     const skip = () => { const t = sec.nextElementSibling; if (t) t.scrollIntoView({ behavior: mq("(prefers-reduced-motion: reduce)") ? "auto" : "smooth", block: "start" }); };
     $("#dkSkip", sec).addEventListener("click", skip);
     card(0); tick();
-    return () => { gone = true; clearTimeout(idle); cancelAnimationFrame(raf); removeEventListener("scroll", onScroll); removeEventListener("resize", tick); try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} if (blobUrl) URL.revokeObjectURL(blobUrl); };
+    return () => { gone = true; clearTimeout(idle); cancelAnimationFrame(raf); removeEventListener("scroll", onScroll); removeEventListener("resize", tick); try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} if (blobUrl) URL.revokeObjectURL(blobUrl); if (rests) rests.forEach((im) => im.remove()); };
   };
   RQ.dukFilm = { html, mount, cat: "kok-matplats" };
 })();

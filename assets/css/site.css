@@ -4001,13 +4001,17 @@ select:not(.select){-webkit-appearance:none;appearance:none;background-image:url
 .kuv .ctrl-row{margin-top:.6rem;gap:.5rem}.kuv #kuvSum{margin-top:.55rem;min-height:1.3em}
 
 /* Dukning: the table is laid as you scroll (top of "Dukning & kök") */
-.dk{position:relative;height:320vh}
+.dk{position:relative;height:360vh}
 .dk-stage{position:sticky;top:var(--nav-h);height:calc(100vh - var(--nav-h));height:calc(100svh - var(--nav-h));overflow:hidden;background:#C59A5F}
 .dk-img,.dk-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .dk-v{z-index:1}
 .dk-img{z-index:2;opacity:0;transition:opacity .45s var(--ease)}
 .dk-img.on{opacity:1}
 .dk-stage.mov .dk-img{opacity:0;transition-duration:.18s}
+/* a computer with the film in: the four rest stills are faded by the script, by distance (16 dec) */
+.dk-stage.scrub .dk-img{transition:none}
+.dk-stage.scrub #dkA,.dk-stage.scrub #dkB{opacity:0}
+.dk-rest{will-change:opacity}
 .dk-copy{position:absolute;left:max(var(--gutter), calc((100vw - 1360px)/2));top:2rem;z-index:6;max-width:min(27rem,84vw);padding:1.1rem 1.25rem 1.2rem;border-radius:var(--r);background:#F7F7F4;background:rgba(247,247,244,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#22252A;box-shadow:0 10px 30px -18px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .3s var(--ease),transform .3s var(--ease),visibility 0s .3s}
 .dk-copy.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s var(--ease),transform .35s var(--ease)}
 .dk-copy .eyebrow{color:inherit;opacity:.65;margin:0 0 .35rem}
