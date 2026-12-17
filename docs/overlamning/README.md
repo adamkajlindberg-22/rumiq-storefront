@@ -146,6 +146,15 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Inte gjort: förstasidan är fortfarande cirka tolv skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2h. Min profil = kontot, tydligare abonnemang (17 december)
+
+Grundaren 17 dec: "Mitt konto" och "Min profil" ska vara en sida. Kontot (abonnemang, beställningar, uppgifter och adress,
+inställningar) ligger nu i Min profil (`mitt-hem`, `RQ.accountParts`/`RQ.accountMount` i `account.js`, ritas av `hemsida.js`).
+`#konto` och `#skapa-konto` leder inloggad kund till Min profil och hoppar till abonnemanget; utloggad ser inloggningen som förut.
+Studio Plus-sidan: för vem varje abonnemang är, pris per bild, "Vårt tips" på Plus, en trygghetsrad och köpknappar som syns
+före inloggning ("Välj Studio Plus" leder till inloggning och tillbaka). Gratiskunder ser Plus och Pro som två kort i profilen.
+Engelska i `tools/i18n-add/konto-profil.json`.
+
 ## 2g. Slutgranskning (17 december)
 
 - **Maskinell runda:** alla 167 sidor och 404-sidan på dator (1440) och telefon (390): inga skriptfel, inga trasiga

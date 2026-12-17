@@ -245,8 +245,8 @@
   /* #konto: signed out the sign-in page; signed in Min profil, opened at the account part */
   V.account = () => {
     if (!S.customer()) return authView("logga");
-    setTimeout(() => { if (RQ.currentRoute() !== "konto") return; /* signing in elsewhere sends the customer on (data-after): only an open Konto page moves to Min profil */ RQ.ss.set("rumiq-hem-jump", "mh-abo"); RQ.go("mitt-hem", true); }, 0);
-    return { title: "Min profil · RumIQ", html: '<section class="wrap" style="min-height:40vh"></section>' };
+    setTimeout(() => { if (!/^(konto|skapa-konto)$/.test(RQ.currentRoute())) return; /* signing in elsewhere sends the customer on (data-after): only an open Konto page moves to Min profil */ RQ.ss.set("rumiq-hem-jump", "mh-abo"); RQ.go("mitt-hem", true); }, 0);
+    return { title: "Min profil · RumIQ", html: '<section class="wrap" style="min-height:40vh"><h1 class="h1">Min profil</h1></section>' };
   };
 
   /* ---------------- Kassa (test mode) */
