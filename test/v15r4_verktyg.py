@@ -121,7 +121,7 @@ with sync_playwright() as p:
     a = A("Jag flyttar snart, vad behöver jag?")
     ok("Grattis till flytten" in a["text"] and "grafit" not in a["text"].lower(), f"stylist: moving is not read as 'svart': {a['text'][:60]!r}")
     a = A("Vad ska jag ge min mamma på födelsedagen?")
-    ok(not a["unknown"] and a["picks"] and "uppskattade" in a["text"], f"stylist: a birthday gift question is understood: {a['text'][:60]!r}")
+    ok(not a["unknown"] and a["picks"] and "uppskattas" in a["text"], f"stylist: a birthday gift question is understood: {a['text'][:60]!r}")
     a = A("Mina barn har för mycket leksaker överallt")
     ok(not a["unknown"] and a["picks"], f"stylist: toys everywhere is a storage question: {a['names']}")
     a = A("Badrummet ser tråkigt ut")

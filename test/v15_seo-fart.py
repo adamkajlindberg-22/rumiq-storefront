@@ -259,7 +259,7 @@ with sync_playwright() as p:
         cfg = pg.evaluate("window.RQ_CONFIG")
         ok(facts["openDays"] == cfg["delivery"]["openPurchaseDays"] and facts["freeFrom"] == cfg["freeShippingFrom"], f"{tag} the facts come from the settings")
         for r, must, never in (("faq", ["30 dagars öppet köp från att du tog emot varan", "Målet är 2–5 arbetsdagar", "Vad kostar frakten?"], ["inte bekräftad än", "veckogräns", "jämföra upp till", "laddas inte upp någonstans"]),
-                               ("sa-fungerar-det", ["30 dagars öppet köp", "Studio Plus är ett tillval"], ["upp till tre", "alla gratis", "jämföra två"]),
+                               ("sa-fungerar-det", ["30 dagars öppet köp", "Studio Plus och Studio Pro är tillval"], ["upp till tre", "alla gratis", "jämföra två"]),
                                ("frakt", ["Målet är 2–5 arbetsdagar", "49 kr", "89 kr", "799 kr"], ["Vi skickar från lager inom EU"]),
                                ("om", ["Vi har inget eget lager"], ["inga leverantörer eller leveransregler är bekräftade"]),
                                ("returer", ["30 dagars öppet köp från att du tog emot varan. Lagen ger alltid 14 dagars ångerrätt."], []),

@@ -201,7 +201,7 @@ with sync_playwright() as p:
     ts = pg.evaluate("[...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' ')")
     # device review R5: from its product page a lamp that does not fit takes the place of a lamp on the table (Ångra brings it back), and says so
     sc = pg.evaluate("RQ.room.scene().map((i) => [i.h, i.on || ''])")
-    ok(any(h == "glob-bordslampa-opalglas" and on != "floor" for h, on in sc) and len(sc) == 2 and "står där" in ts and "Ångra" in ts, f"[P5 vardagsrum] a lamp that does not fit takes the place of a lamp on the table, also coming from its product page, and says so: {sc} {ts[:90]}")
+    ok(any(h == "glob-bordslampa-opalglas" and on != "floor" for h, on in sc) and len(sc) == 2 and "står där" in ts and "ångra" in ts.lower(), f"[P5 vardagsrum] a lamp that does not fit takes the place of a lamp on the table, also coming from its product page, and says so: {sc} {ts[:90]}")
     ok(not pg.evaluate("!document.getElementById('rmFirst').hidden"), "[P5] and no second message on top of it")
     ok(not pg.errs, f"[P5] no script errors: {pg.errs[:2]}")
     c.close()

@@ -171,7 +171,7 @@ with sync_playwright() as p:
     pg.add_init_script("localStorage.setItem('rumiq-lang', JSON.stringify('en'));")
     pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(1100)
     t = pg.evaluate("document.querySelector('.rm-empty').innerText")
-    ok("How would you like to start?" in t and "Start with the things" in t and "Let us suggest" in t, f"en: the three ways to begin in English: {t[:120]!r}")
+    ok("How would you like to start?" in t and "Start with the things" in t and "Get a suggestion" in t, f"en: the three ways to begin in English: {t[:120]!r}")
     pg.click("[data-room-prepick]"); pg.wait_for_timeout(500)
     ok("0 of 5 chosen" in pg.evaluate("document.getElementById('pickCount').textContent") and "Choose things" in pg.evaluate("document.getElementById('pickTitle').textContent"), "en: the picker in English")
     pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(600)

@@ -119,7 +119,7 @@ with sync_playwright() as p:
     a = A("Hur många dagar tar leveransen?")
     ok(a["first"].startswith("Målet är"), f"stylist: a delivery time question still gets the time first: {a['first'][:40]!r}")
     for q, want in (("Har ni en tv-bänk?", "Tv-bänkar"), ("Har ni speglar?", "Speglar har vi inte"), ("Jag letar efter en golvlampa", "golvlampor har vi inte"), ("Har ni växter?", "Växter"),
-                    ("Det billigaste ni har", "billigaste"), ("Vad är populärast?", "precis börjat"), ("Kan jag hämta i butik?", "ingen butik"), ("Har ni rea?", "erbjudanden"),
+                    ("Det billigaste ni har", "billigaste"), ("Vad är populärast?", "precis börjat"), ("Kan jag hämta i butik?", "ingen fysisk butik"), ("Har ni rea?", "erbjudanden"),
                     ("Är det här en riktig butik?", "förhandsversion"), ("Kan du rita mitt rum?", "Mitt rum"), ("Är du en AI?", "AI-tjänst"), ("Har ni presentkort?", "Presentkorten"),
                     ("Är lampan dimbar?", "inte svara säkert"), ("Hur stor är jutemattan?", "160 × 230"), ("Jag hyr och får inte borra i väggarna", "hyr"),
                     ("Barnrummet är alltid stökigt", "barnen"), ("Tips för en liten etta på 25 kvadrat", "litet hem"), ("Jag gillar japandi", "Japandi"),
