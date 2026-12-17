@@ -43,7 +43,7 @@ document.body.insertAdjacentHTML("afterbegin",'<div id="splash" aria-hidden="tru
 var go=function(){var el=document.getElementById("splash");if(!el||el.className==="out")return;el.className="out";r.classList.remove("splash");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},450);};
 var min=function(){setTimeout(go,Math.max(0,1800-(Date.now()-(window.RQ_SPLASH||0))));};
 if(document.readyState==="complete")min();else addEventListener("load",min);setTimeout(go,3200);});}}catch(e){}})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=7bd457e0">
+<link rel="stylesheet" href="assets/css/site.min.css?v=519a56f9">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -110,19 +110,20 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
 <main id="view" class="view first" tabindex="-1"><section class="wrap sp-hero"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><a href="mitt-rum/">Mitt rum</a></li><li><span aria-current="page">Studio Plus</span></li></ol></nav>
         <div id="spThanks" role="status"></div>
         <div class="sp-top"><div><span class="eyebrow">Mitt rum</span><h1 class="display">Se allt hemma hos dig, i en verklighetstrogen bild.</h1>
-        <p class="lead">Peka ut var produkterna ska stå i ditt eget rum och få en verklighetstrogen bild med rätt ljus och skuggor. Med Studio Plus kan du också prova väggfärg, golv, ljus och stil.</p></div>
+        <p class="lead">Peka ut var produkterna ska stå i ditt eget rum och få en verklighetstrogen bild med rätt ljus och skuggor. Med Studio Plus eller Studio Pro kan du också prova väggfärg, golv, ljus och stil.</p><a class="btn ghost sp-jump" href="#spPlans" data-sp-jump="">Se abonnemangen</a></div>
         <figure class="sp-pair"><div><img src="assets/img/rum/sovrum-fore-900.webp" srcset="assets/img/rum/sovrum-fore-600.webp 600w, assets/img/rum/sovrum-fore-900.webp 900w, assets/img/rum/sovrum-fore-1344.webp 1344w, assets/img/rum/sovrum-fore-2016.webp 2016w, assets/img/rum/sovrum-fore-2688.webp 2688w" sizes="(max-width: 700px) 46vw, 24rem" alt="Ett sovrum med tomt nattduksbord och bar säng" width="900" height="504" decoding="async"><span>Ditt foto</span></div><div><img src="assets/img/rum/sovrum-efter-900.webp" srcset="assets/img/rum/sovrum-efter-600.webp 600w, assets/img/rum/sovrum-efter-900.webp 900w, assets/img/rum/sovrum-efter-1344.webp 1344w, assets/img/rum/sovrum-efter-2016.webp 2016w, assets/img/rum/sovrum-efter-2688.webp 2688w" sizes="(max-width: 700px) 46vw, 24rem" alt="Samma sovrum med lampa, pläd och korg på plats" width="900" height="504" decoding="async"><span>Med sakerna på plats</span></div><figcaption>Exempel: samma rum före och efter.</figcaption></figure></div></section>
-      <section class="wrap sp-plans">
-        <article class="sp-plan"><span class="eyebrow">Gratis</span><h2>0 kr</h2><ul><li>10 AI-bilder i månaden</li><li>Produkterna så nära dina punkter som möjligt</li><li>Kräver ett konto</li></ul><a class="btn ghost block" href="mitt-rum/">Börja i Mitt rum</a></article>
-        <article class="sp-plan plus"><span class="eyebrow">Studio Plus</span><h2>99 kr <small>/ månad</small></h2><ul><li>100 AI-bilder i månaden</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
-          <div id="spBuy"><a class="btn block" href="konto/" data-after="studio-plus">Logga in för att starta abonnemanget</a></div></article>
-        <article class="sp-plan pro"><span class="eyebrow">Studio Pro</span><h2>499 kr <small>/ månad</small></h2><ul><li>Ingen månadsgräns för AI-bilder</li><li>Upp till 100 bilder per dygn</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
-          <div id="spBuyPro"><a class="btn block" href="konto/" data-after="studio-plus">Logga in för att starta abonnemanget</a></div></article></section>
+      <section class="wrap sp-plans" id="spPlans">
+        <article class="sp-plan"><span class="eyebrow">Gratis</span><h2>0 kr</h2><p class="sp-for">För att prova. Ett gratis konto räcker.</p><ul><li>10 AI-bilder i månaden</li><li>Produkterna så nära dina punkter som möjligt</li><li>Kräver ett konto</li></ul><a class="btn ghost block" href="mitt-rum/">Börja i Mitt rum</a></article>
+        <article class="sp-plan plus"><span class="sp-tip">Vårt tips</span><span class="eyebrow">Studio Plus</span><h2>99 kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder ett rum i taget. 0,99 kr per bild.</p><ul><li>100 AI-bilder i månaden</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
+          <div id="spBuy"><a class="btn block" href="konto/" data-after="studio-plus">Välj Studio Plus</a><p class="small">Du loggar in eller skapar ett gratis konto först, sedan kommer du tillbaka hit.</p></div></article>
+        <article class="sp-plan pro"><span class="eyebrow">Studio Pro</span><h2>499 kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder hela hemmet, eller jobbar med inredning.</p><ul><li>Ingen månadsgräns för AI-bilder</li><li>Upp till 100 bilder per dygn</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
+          <div id="spBuyPro"><a class="btn block" href="konto/" data-after="studio-plus">Välj Studio Pro</a><p class="small">Du loggar in eller skapar ett gratis konto först, sedan kommer du tillbaka hit.</p></div></article></section>
+      <section class="wrap"><ul class="sp-trust" aria-label="Tryggt att välja"><li>Ingen bindningstid</li><li>Säg upp med ett klick</li><li>14 dagars ångerrätt</li><li>Säker betalning med Stripe</li></ul></section>
       <section class="wrap sp-steps"><ol><li><b>Ta en bild av ditt rum</b><span>Eller välj ett exempelrum.</span></li><li><b>Peka ut</b><span>Visa var sakerna ska stå, upp till fem på en gång.</span></li><li><b>Skapa bilden</b><span>AI:n gör ljus, skuggor och perspektiv verkliga.</span></li></ol></section>
       <section class="wrap sp-faq"><h2 class="h2">Frågor</h2>
         <details><summary>Blir bilden exakt?</summary><p>Nästan. AI:n håller platserna och produkternas form så nära som möjligt, men färg och storlek kan skilja sig något. Blev en produkt fel får du tillbaka bilden till ditt saldo, upp till tre gånger i månaden.</p></details>
         <details><summary>Hur många bilder kan jag göra?</summary><p>10 i månaden utan kostnad, eller 100 i månaden med Studio Plus, högst 30 på ett dygn. Med Studio Pro finns ingen månadsgräns, upp till 100 bilder per dygn. En bild rymmer upp till 6 produkter.</p></details>
-        <details><summary>Hur säger jag upp?</summary><p>Under Konto, med ett klick. Abonnemanget gäller perioden ut, och bilderna du har gjort finns kvar.</p></details>
+        <details><summary>Hur säger jag upp?</summary><p>Under Min profil, med ett klick. Abonnemanget gäller perioden ut, och bilderna du har gjort finns kvar.</p></details>
         <details><summary>Kan jag ångra köpet?</summary><p>Ja, inom 14 dagar. Abonnemanget avslutas direkt och du får tillbaka betalningen minus den del du har använt. Har du använt 10 av 100 bilder får du tillbaka 90 procent. Med Studio Pro räknas den del av månaden som har gått.</p></details>
         <details><summary>Vad händer med mina bilder?</summary><p>Rumsfotot raderas efter 30 dagar. AI-bilderna sparas i ditt konto, och i din profil på den här enheten, tills du tar bort dem. Vi tränar ingen AI på dem.</p></details>
         <details><summary>Sparas oanvända bilder?</summary><p>Nej. Varje period börjar med nya bilder, och de som blev över följer inte med.</p></details>
@@ -134,7 +135,7 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
       <div class="brand"><img class="logo-day" src="assets/brand/rumiq-grafit-288.webp" alt="RumIQ" width="195" height="84" loading="lazy"><img class="logo-night" src="assets/brand/rumiq-vit-288.webp" alt="" aria-hidden="true" width="195" height="84" loading="lazy"><p>Färre, bättre saker för hemmet. Utvalda i Sverige.</p>
         <form class="news" id="newsForm" novalidate><label for="newsEmail">Nyhetsbrev</label><div class="field"><input type="email" id="newsEmail" name="email" placeholder="Din e-post"><button class="btn sm" type="submit">Prenumerera</button></div></form></div>
       <div><h2>Butik</h2><ul><li><a href="butik/">Alla produkter</a></li><li><a href="favoriter/">Våra favoriter</a></li><li data-show="news"><a href="nyheter/">Nyheter</a></li><li data-show="offers"><a href="erbjudanden/">Erbjudanden</a></li><li><a href="hitta-ratt/">Hitta rätt</a></li><li><a href="presentkort/">Presentkort</a></li></ul></div>
-      <div><h2>Inspiration</h2><ul><li><a href="studio/">Studio</a></li><li><a href="looks/">Looks</a></li><li><a href="rum/">Handla efter rum</a></li><li><a href="mitt-rum/">Mitt rum</a></li><li><a href="onska/">Önska</a></li><li><a href="om/">Om RumIQ</a></li><li><a href="app/">RumIQ som app</a></li></ul></div>
+      <div><h2>Inspiration</h2><ul><li><a href="studio/">Studio</a></li><li><a href="looks/">Looks</a></li><li><a href="rum/">Handla efter rum</a></li><li><a href="mitt-rum/">Mitt rum</a></li><li><a href="studio-plus/">Studio Plus och Pro</a></li><li><a href="onska/">Önska</a></li><li><a href="om/">Om RumIQ</a></li><li><a href="app/">RumIQ som app</a></li></ul></div>
       <div><h2>Kundservice</h2><ul><li><a href="kontakt/">Kontakt</a></li><li><a href="faq/">Vanliga frågor</a></li><li><a href="spara-order/">Spåra min beställning</a></li><li><a href="frakt/">Frakt & leverans</a></li><li><a href="returer/">Returer & återbetalning</a></li><li><a href="angra/">Ångra avtalet här</a></li><li><a href="betalning/">Betalning</a></li></ul></div>
       <div><h2>Juridisk information</h2><ul><li><a href="juridik-villkor/">Köpvillkor</a></li><li><a href="juridik-integritet/">Integritetspolicy</a></li><li><a href="juridik-cookies/">Cookiepolicy</a></li><li><a href="juridik-angerratt/">Ångerrätt</a></li><li><a href="juridik-garanti/">Reklamation & garanti</a></li><li><a href="juridik-produktsakerhet/">Produktsäkerhet</a></li><li><a href="juridik-sakerhet/">Säkerhet</a></li><li><a href="juridik-foretag/">Företagsinformation</a></li></ul></div>
     </div>
@@ -167,8 +168,8 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=7e2b6a99"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=14a141b5"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=962269e2"; window.RQ_HEADS_SRC = "assets/heads.json?v=446ddcb6";</script>
-<script src="assets/js/i18n.min.js?v=e5459fa0"></script>
-<script src="assets/js/site.min.js?v=55946349"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=d02b1d41"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=1912c160"; window.RQ_HEADS_SRC = "assets/heads.json?v=446ddcb6";</script>
+<script src="assets/js/i18n.min.js?v=55538bd7"></script>
+<script src="assets/js/site.min.js?v=4090ff7d"></script>
 </body>
 </html>

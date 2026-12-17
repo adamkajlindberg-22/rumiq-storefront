@@ -4156,3 +4156,25 @@ footer.site .fold-btn:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var
 .pl-show[hidden],.pl-edit[hidden],.pl-scale[hidden]{display:none}
 .pl-show:disabled{opacity:.5}
 .pl-scale{color:var(--muted);margin:.6rem 0 0}
+
+/* founder 17 dec: Mitt konto inside Min profil, and the subscriptions made clearer */
+.mh-acc-part{scroll-margin-top:6rem}
+.mh-acc-part .mh-acc-why{margin:-.4rem 0 1rem}
+.sp-plan{position:relative}
+.sp-for{color:var(--ink2,#3A3E44);margin-top:-.4rem;font-size:.98rem;line-height:1.45}
+.sp-tip{position:absolute;top:-.75rem;left:1.4rem;background:#2C4A3E;background:var(--accent);color:#F7F7F4;color:var(--accent-ink);font-size:.78rem;font-weight:600;letter-spacing:.01em;padding:.28rem .7rem;border-radius:999px;line-height:1.2}
+.sp-jump{margin-top:1.4rem}
+.sp-trust{list-style:none;padding:0;margin:-1.6rem 0 3rem;display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;justify-content:center;color:var(--muted);font-size:.95rem}
+.sp-trust li{padding-left:1.4rem;position:relative}
+.sp-trust li::before{content:"";position:absolute;left:0;top:.5em;width:.55rem;height:.3rem;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.ai-up{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.9rem;margin-top:1.2rem}
+.ai-up-c{position:relative;display:grid;gap:.35rem;align-content:start;padding:1.25rem 1.2rem 1.1rem;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:inherit;text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s}
+.ai-up-c.plus{border-color:var(--accent)}
+.ai-up-c .sp-tip{top:-.7rem;left:1rem}
+.ai-up-c b{font-size:1.05rem}
+.ai-up-c > span:not(.sp-tip):not(.link){color:var(--muted);font-size:.93rem;line-height:1.45}
+.ai-up-c .link{margin-top:.35rem;justify-self:start}
+.ai-up-c:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.ai-up-c:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent)}
+.ai-up-t{grid-column:1/-1;margin:0}
+@media (prefers-reduced-motion:reduce){.ai-up-c{transition:none}.ai-up-c:hover{transform:none}}

@@ -159,10 +159,10 @@
     };
   }
   V.signup = () => (S.customer() ? V.account() : authView("skapa"));
-  /* the phone menu follows the sign-in (review 3 dec): signed in it says Mitt konto and Logga ut, not Logga in and Skapa konto */
+  /* the phone menu follows the sign-in (review 3 dec): signed in it says Min profil and Logga ut, not Logga in and Skapa konto */
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".seg[role=\"tablist\"] a[role=\"tab\"]")) RQ.stayPut = true; }, true);
   const acctLinks = () => { const a = document.querySelector('#mnav [data-acct="in"]'), b = document.querySelector('#mnav [data-acct="up"]'), inn = !!S.customer(); if (!a || !b) return;
-    a.textContent = inn ? "Mitt konto" : "Logga in"; b.textContent = inn ? "Logga ut" : "Skapa konto"; b.setAttribute("href", inn ? "konto/" : "skapa-konto/"); if (inn) b.setAttribute("data-acct-out", ""); else b.removeAttribute("data-acct-out"); };
+    a.textContent = inn ? "Min profil" : "Logga in"; a.setAttribute("href", inn ? "mitt-hem/" : "konto/"); b.textContent = inn ? "Logga ut" : "Skapa konto"; b.setAttribute("href", inn ? "konto/" : "skapa-konto/"); if (inn) b.setAttribute("data-acct-out", ""); else b.removeAttribute("data-acct-out"); };
   document.addEventListener("click", (e) => {
     if (e.target.closest("#burger")) { acctLinks(); return; }
     const out = e.target.closest("[data-acct-out]"); if (!out) return;
@@ -202,59 +202,51 @@
     return () => removeEventListener("scroll", onScroll);
   };
 
-  V.account = () => {
-    const c = S.customer();
-    if (!c) return authView("logga");
-    const orders = S.orders(), lists = S.lists();
+  /* founder 17 dec: one page for the customer. Mitt konto lives inside Min profil (address mitt-hem): after the rooms and
+     what you saved come your subscription, orders, details and settings. #konto signed in leads there; signed out it is
+     the sign-in page, as before (links with data-after still bring you back to where you were). */
+  RQ.accountParts = () => {
+    const c = S.customer(); if (!c) return [];
+    const orders = S.orders();
     const prov = c.provider && c.provider !== "email" && c.provider !== "password" ? RQ.auth.providerName(c.provider) : null;
     const addr = c.address || {};
-    return {
-      title: "Mitt konto · RumIQ",
-      html: `<header class="page-head wrap" style="padding-bottom:1.5rem">${RQ.crumbs([["Hem", "hem"], ["Mitt konto"]])}<h1 class="h1">${c.name ? "Hej, " + esc(c.name) : "Mitt konto"}</h1>
-          <p class="lead">${prov ? `<span class="provider">${RQ.providerLogo(c.provider)} Inloggad med ${prov}</span> · ` : ""}${esc(c.email)}</p></header>
-        <section class="wrap acct" style="padding-bottom:5rem">
-          <nav class="acct-nav" aria-label="Konto"><a href="#acc-oversikt" class="on" aria-current="true">Översikt</a><a href="#acc-studio">Mitt rum</a><a href="#acc-order">Beställningar</a><a href="#acc-listor">Mina listor</a><a href="#acc-profil">Profil och adress</a><a href="#acc-installningar">Inställningar</a><a href="#mitt-hem">Min profil</a></nav>
-          <div style="display:grid;gap:3.2rem;min-width:0">
-            <section id="acc-oversikt"><div class="stat-grid">
-              <a class="stat" href="#acc-order"><b>${orders.length}</b><span>Beställningar</span></a>
-              <a class="stat" href="#onskelista"><b>${S._wish.length}</b><span>Favoriter</span></a>
-              <a class="stat" href="#acc-listor"><b>${lists.length}</b><span>Listor</span></a>
-              <a class="stat" href="#mitt-hem"><b>${S.projects().length}</b><span>Rumsprojekt</span></a></div></section>
-            <section id="acc-studio"><div class="sec-row" style="margin-bottom:1.2rem"><h2 class="h3">Mitt rum och AI-bilder</h2><a class="link arrow" href="#studio-plus">Om Studio Plus</a></div><div data-ai-account><p class="small">Laddar…</p></div></section>
-            <section id="acc-order"><h2 class="h3" style="margin-bottom:1.2rem">Beställningar</h2>${orders.length ? orders.map(orderCard).join("") : `<div class="empty"><h3>Inga beställningar än</h3><p>När du beställer hamnar ordern här.</p><a class="btn ghost" href="#butik">Till butiken</a></div>`}</section>
-            <section id="acc-listor"><div class="sec-row" style="margin-bottom:1.2rem"><h2 class="h3">Mina listor</h2><a class="link arrow" href="#onskelista">Öppna listorna</a></div>${lists.length ? `<div class="chips">${lists.map((l) => `<a class="chip" href="#onskelista">${esc(l.name)} (${l.handles.length})</a>`).join("")}</div>` : `<p class="small">Inga egna listor än. Spara produkter i ett rum från produktsidan.</p>`}</section>
-            <section id="acc-profil"><h2 class="h3" style="margin-bottom:1.2rem">Profil och adress</h2>
+    return [
+      ["abo", true, `<a href="#mh-abo">Abonnemang</a>`, `<section id="mh-abo" class="mh-acc-part"><div class="sec-row"><div class="sec-head"><h2 class="h3">Ditt abonnemang</h2></div><a class="link arrow" href="#studio-plus">Jämför abonnemangen</a></div><div data-ai-account><p class="small">Laddar…</p></div></section>`],
+      ["order", true, `<a href="#mh-order">Beställningar (${orders.length})</a>`, `<section id="mh-order" class="mh-acc-part"><div class="sec-head"><h2 class="h3">Beställningar</h2></div>${orders.length ? orders.map(orderCard).join("") : `<div class="mh-none"><p><b>Inga beställningar än.</b> <span>När du beställer hamnar ordern här, med leverans och ångerrätt.</span></p><a class="link" href="#butik">Till butiken</a></div>`}</section>`],
+      ["uppg", true, `<a href="#mh-uppg">Uppgifter och adress</a>`, `<section id="mh-uppg" class="mh-acc-part"><div class="sec-head"><h2 class="h3">Uppgifter och adress</h2></div><p class="small mh-acc-why">${prov ? `<span class="provider">${RQ.providerLogo(c.provider)} Inloggad med ${prov}</span> · ` : ""}${esc(c.email)}</p>
               <form id="profForm" class="form-grid panel" novalidate><label>Förnamn<input name="name" value="${esc(c.name || "")}" autocomplete="given-name"></label><label>E-post<input value="${esc(c.email)}" disabled></label>
                 <label class="full">Gatuadress<input name="street" value="${esc(addr.street || "")}" autocomplete="street-address"></label><label>Postnummer<input name="zip" value="${esc(addr.zip || "")}" inputmode="numeric" autocomplete="postal-code"></label><label>Ort<input name="city" value="${esc(addr.city || "")}" autocomplete="address-level2"></label>
                 <label class="full">Telefon (valfritt)<input name="phone" type="tel" value="${esc(c.phone || "")}" autocomplete="tel"></label>
-                <button class="btn" type="submit">Spara</button><p class="status full" id="profStatus"></p></form></section>
-            <section id="acc-installningar"><h2 class="h3" style="margin-bottom:1.2rem">Inställningar</h2><div class="panel" style="display:grid;gap:1rem">
+                <button class="btn" type="submit">Spara</button><p class="status full" id="profStatus"></p></form></section>`],
+      ["inst", true, `<a href="#mh-inst">Inställningar</a>`, `<section id="mh-inst" class="mh-acc-part"><div class="sec-head"><h2 class="h3">Inställningar</h2></div><div class="panel" style="display:grid;gap:1rem">
               <label class="switch"><input type="checkbox" id="mkt" ${c.marketing ? "checked" : ""}><span></span>Nyheter och inspiration via e-post</label>
               <p class="small">Inloggning: ${prov ? `${prov}` : "e-post med kod"}. ${RQ.auth.mode === "demo" ? "Kontot finns bara i den här webbläsaren i förhandsversionen." : ""}</p>
-              <div class="ctrl-row"><button class="btn ghost sm" type="button" id="out">Logga ut</button><button class="btn ghost sm" type="button" id="wipe">Ta bort konto och sparad data</button></div><p class="status" id="wipeStatus"></p></div></section>
-          </div>
-        </section>`,
-      mount(root) {
-        $("#out", root).addEventListener("click", async () => { await RQ.auth.signOut(); RQ.toast("Du är utloggad."); RQ.router(); });
-        let armed = false;
-        $("#wipe", root).addEventListener("click", async (e) => {
-          if (!armed) { armed = true; e.currentTarget.textContent = "Tryck igen för att ta bort allt"; $("#wipeStatus", root).textContent = "Det går inte att ångra."; return; }
-          try { await RQ.auth.deleteAccount(); } catch (er) { $("#wipeStatus", root).textContent = "Kontot kunde inte tas bort just nu. Försök igen eller kontakta oss."; return; }
-          S.clearAll(); RQ.toast("Kontot och all sparad data är borttagna."); location.hash = "#hem";
-        });
-        $("#mkt", root).addEventListener("change", (e) => { S.setProfile({ marketing: e.target.checked }); RQ.toast(e.target.checked ? "Du får nyheter via e-post." : "Du får inga nyhetsmejl."); });
-        $("#profForm", root).addEventListener("submit", (e) => { e.preventDefault(); const f = e.currentTarget; const zip = f.zip.value.trim();
-          if (zip && !/^\d{3}\s?\d{2}$/.test(zip)) { $("#profStatus", root).textContent = "Postnumret ska ha fem siffror."; f.zip.focus(); return; }
-          const tel = f.phone.value.trim();
-          if (tel && !/^\+?[\d\s()-]{6,20}$/.test(tel)) { $("#profStatus", root).textContent = "Skriv telefonnumret med siffror, eller lämna fältet tomt."; f.phone.focus(); return; }
-          S.setProfile({ name: f.name.value.trim(), phone: f.phone.value.trim(), address: { street: f.street.value.trim(), zip, city: f.city.value.trim() } }); $("#profStatus", root).textContent = "Sparat. Kassan fylls i automatiskt nästa gång."; });
-        root.addEventListener("click", (e) => {
-          const t = e.target.closest("[data-track],[data-wd]"); if (t) RQ.ss.set("rumiq-prefill", t.dataset.track || t.dataset.wd);
-          const a = e.target.closest(".stat[href^='#acc-']"); if (a) { e.preventDefault(); const el = document.getElementById(a.getAttribute("href").slice(1)); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
-        });
-        return RQ.jumpSpy($(".acct-nav", root), root);
-      },
-    };
+              <div class="ctrl-row"><button class="btn ghost sm" type="button" id="out">Logga ut</button><button class="btn ghost sm" type="button" id="wipe">Ta bort konto och sparad data</button></div><p class="status" id="wipeStatus"></p></div></section>`],
+    ];
+  };
+  RQ.accountMount = (root) => {
+    if (!$("#out", root)) return;
+    $("#out", root).addEventListener("click", async () => { await RQ.auth.signOut(); RQ.toast("Du är utloggad."); RQ.go("hem"); });
+    let armed = false;
+    $("#wipe", root).addEventListener("click", async (e) => {
+      if (!armed) { armed = true; e.currentTarget.textContent = "Tryck igen för att ta bort allt"; $("#wipeStatus", root).textContent = "Det går inte att ångra."; return; }
+      try { await RQ.auth.deleteAccount(); } catch (er) { $("#wipeStatus", root).textContent = "Kontot kunde inte tas bort just nu. Försök igen eller kontakta oss."; return; }
+      S.clearAll(); RQ.toast("Kontot och all sparad data är borttagna."); location.hash = "#hem";
+    });
+    $("#mkt", root).addEventListener("change", (e) => { S.setProfile({ marketing: e.target.checked }); RQ.toast(e.target.checked ? "Du får nyheter via e-post." : "Du får inga nyhetsmejl."); });
+    $("#profForm", root).addEventListener("submit", (e) => { e.preventDefault(); const f = e.currentTarget; const zip = f.zip.value.trim();
+      if (zip && !/^\d{3}\s?\d{2}$/.test(zip)) { $("#profStatus", root).textContent = "Postnumret ska ha fem siffror."; f.zip.focus(); return; }
+      const tel = f.phone.value.trim();
+      if (tel && !/^\+?[\d\s()-]{6,20}$/.test(tel)) { $("#profStatus", root).textContent = "Skriv telefonnumret med siffror, eller lämna fältet tomt."; f.phone.focus(); return; }
+      S.setProfile({ name: f.name.value.trim(), phone: f.phone.value.trim(), address: { street: f.street.value.trim(), zip, city: f.city.value.trim() } }); $("#profStatus", root).textContent = "Sparat. Kassan fylls i automatiskt nästa gång."; });
+    root.addEventListener("click", (e) => { const t = e.target.closest("[data-track],[data-wd]"); if (t) RQ.ss.set("rumiq-prefill", t.dataset.track || t.dataset.wd); });
+  };
+  document.addEventListener("click", (e) => { const j = e.target.closest && e.target.closest("[data-hem-jump]"); if (j) RQ.ss.set("rumiq-hem-jump", j.dataset.hemJump); }, true);
+  /* #konto: signed out the sign-in page; signed in Min profil, opened at the account part */
+  V.account = () => {
+    if (!S.customer()) return authView("logga");
+    setTimeout(() => { if (RQ.currentRoute() !== "konto") return; /* signing in elsewhere sends the customer on (data-after): only an open Konto page moves to Min profil */ RQ.ss.set("rumiq-hem-jump", "mh-abo"); RQ.go("mitt-hem", true); }, 0);
+    return { title: "Min profil · RumIQ", html: '<section class="wrap" style="min-height:40vh"></section>' };
   };
 
   /* ---------------- Kassa (test mode) */

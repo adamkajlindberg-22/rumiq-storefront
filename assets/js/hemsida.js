@@ -96,19 +96,27 @@
     // the overview first (the room cards, or "Skapa ditt första rum"), then Alla bilder and the parts that hold something, the empty ones last
     const order = other ? [...parts.filter((x) => x[0] === "bilder" && x[1]), ...parts.filter((x) => x[0] !== "rum" && x[0] !== "bilder" && x[1]), ...parts.filter((x) => x[0] === "rum"), ...parts.filter((x) => x[0] !== "rum" && !x[1])]
       : [...parts.filter((x) => x[0] === "rum"), ...parts.filter((x) => x[0] === "bilder" && x[1]), ...parts.filter((x) => x[0] !== "rum" && x[0] !== "bilder" && x[1]), ...parts.filter((x) => x[0] !== "rum" && !x[1])];
+    /* founder 17 dec: Mitt konto is part of this page. Ditt abonnemang right after the first part, orders, details and
+       settings at the end (account.js) */
+    const acc = RQ.accountParts ? RQ.accountParts() : [], abo = acc.filter((x) => x[0] === "abo"), accRest = acc.filter((x) => x[0] !== "abo");
+    const shown = order.filter((x) => x[0] === "rum" || x[1]), k = shown[1] && shown[1][0] === "bilder" ? 2 : 1, seen = [...shown.slice(0, k), ...abo, ...shown.slice(k)]; /* the overview and the customer's own pictures first, then the plan */
     return {
       title: "Min profil · RumIQ",
       html: `<header class="page-head wrap">${RQ.crumbs([["Hem", "hem"], ["Min profil"]])}<span class="eyebrow">Min profil</span><h1 class="h1">${S.customer() && S.customer().name ? `Hej, ${esc(String(S.customer().name).split(" ")[0])}` : "Min profil"}</h1><p class="lead">Dina rum, bilderna, det du gillar och din stil, samlat så att du kan fortsätta där du slutade. Allt du sparar här är privat.</p>
-          ${toolsRow()}${S.customer() ? `<p class="small mh-acc"><a class="link" href="#konto">Mitt konto, beställningar och profil</a></p>` : ""}
-          <nav class="jump-nav" aria-label="På sidan">${order.filter((x) => x[0] === "rum" || x[1]).map((x) => x[2]).join("")}</nav></header>
+          ${toolsRow()}
+          <nav class="jump-nav" aria-label="På sidan">${[...seen, ...accRest].map((x) => x[2]).join("")}</nav></header>
         <section class="wrap mh" style="padding-bottom:5rem;display:grid;gap:3.2rem">
-          ${order.filter((x) => x[0] === "rum" || x[1]).map((x) => x[3]).join("\n          ")}
-          ${order.some((x) => x[0] !== "rum" && !x[1]) ? `<details class="mh-quiet"><summary><span class="h3">Här hamnar också</span><span class="small">${order.filter((x) => x[0] !== "rum" && !x[1]).map((x) => ({ bilder: "Alla bilder", fav: "Produkter", stil: "Min stil", chat: "Stylistsamtal", looks: "Looks och moodboards", art: "Artiklar" })[x[0]]).filter(Boolean).join(", ")}</span></summary><div class="mh-quiet-in">${order.filter((x) => x[0] !== "rum" && !x[1]).map((x) => x[3]).join("")}</div></details>` : ""}
-          <div class="panel"><h3 class="h3">Dina uppgifter</h3><p class="small" style="margin-top:.5rem">${RQ.vault.where() === "account" ? "Det du sparar följer med ditt konto. Du kan ta bort allt när du vill." : RQ.auth && RQ.auth.mode === "firebase" && S.customer() ? "Dina favoriter, listor och din stil följer med ditt konto. Rum och bilder finns bara i den här webbläsaren. Du kan ta bort allt när du vill." : "I förhandsversionen finns allt du sparat bara i den här webbläsaren. Inget skickas till oss. Du kan ta bort allt när du vill."}</p><button class="btn ghost sm" type="button" id="clearAll" style="margin-top:1rem">Rensa allt sparat</button><p class="small" id="clearNote" role="status" style="margin-top:.6rem"></p></div>
+          ${seen.map((x) => x[3]).join("\n          ")}
+          ${order.some((x) => x[0] !== "rum" && !x[1]) ? `<details class="mh-quiet"><summary><span class="h3">Här hamnar också</span><span class="small">${order.filter((x) => x[0] !== "rum" && !x[1]).map((x) => ({ bilder: "Alla bilder", fav: "Produkter", stil: "Min stil", chat: "Stylistsamtal", looks: "Looks och moodboards", art: "Artiklar" })[x[0]]).filter(Boolean).map((t) => `<span>${t}</span>`).join(", ")}</span></summary><div class="mh-quiet-in">${order.filter((x) => x[0] !== "rum" && !x[1]).map((x) => x[3]).join("")}</div></details>` : ""}
+          ${accRest.map((x) => x[3]).join("\n          ")}
+          <div class="panel"><h3 class="h3">Det du har sparat</h3><p class="small" style="margin-top:.5rem">${RQ.vault.where() === "account" ? "Det du sparar följer med ditt konto. Du kan ta bort allt när du vill." : RQ.auth && RQ.auth.mode === "firebase" && S.customer() ? "Dina favoriter, listor och din stil följer med ditt konto. Rum och bilder finns bara i den här webbläsaren. Du kan ta bort allt när du vill." : "I förhandsversionen finns allt du sparat bara i den här webbläsaren. Inget skickas till oss. Du kan ta bort allt när du vill."}</p><button class="btn ghost sm" type="button" id="clearAll" style="margin-top:1rem">Rensa allt sparat</button><p class="small" id="clearNote" role="status" style="margin-top:.6rem"></p></div>
         </section>`,
       mount(root) {
         RQ.homeRooms && RQ.homeRooms.mount(root);
         RQ.aiLib && RQ.aiLib.mount(root);
+        if (RQ.accountMount) RQ.accountMount(root);
+        if (RQ.ai && RQ.ai.hydrate) RQ.ai.hydrate();
+        { const j = RQ.ss.get("rumiq-hem-jump"); if (j) { RQ.ss.set("rumiq-hem-jump", ""); if (document.getElementById(j)) { let moved = false; const mv = () => { moved = true; }; ["wheel", "touchstart", "keydown"].forEach((k) => window.addEventListener(k, mv, { once: true, passive: true })); /* the page can still grow above the part (pictures, the subscription box), so the jump is checked again until the customer moves */ let want = null; [120, 600, 1300].forEach((ms) => setTimeout(() => { const t = document.getElementById(j); /* looked up each time: the page can be drawn again meanwhile */ if (moved || !t) return; if (want === null || Math.abs(t.getBoundingClientRect().top - want) > 40) { t.scrollIntoView({ block: "start" }); want = t.getBoundingClientRect().top; } }, ms)); } } }
         // the newest after-picture on each room card, and its progress with the picture count
         // (again when a picture moves to another room: the card it left shows its own state again)
         const cards = () => RQ.aiLib && RQ.aiLib.pics().then((pics) => { if (!root.isConnected) return; H.rooms().forEach((r) => { const mine = pics.filter((p) => p.roomId === r.id), im = $(`[data-room-pic="${r.id}"]`, root), pr = $(`[data-room-prog="${r.id}"]`, root), nx = $(`[data-hem-next="${r.id}"]`, root);

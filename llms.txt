@@ -104,7 +104,7 @@ De som visas i kassan. Vilka det är beror på butikens inställningar och var d
 Betalningen sker i Shopifys kassa. Vi ser eller sparar aldrig dina fullständiga kortuppgifter.
 
 ### Var hittar jag mitt kvitto?
-Kvittot kommer i orderbekräftelsen via e-post. Är du inloggad ser du dina beställningar under Mitt konto.
+Kvittot kommer i orderbekräftelsen via e-post. Är du inloggad ser du dina beställningar under Min profil.
 
 ### Hur ångrar jag ett köp?
 Använd Ångra avtalet här. Du behöver inte logga in och inte ange något skäl.

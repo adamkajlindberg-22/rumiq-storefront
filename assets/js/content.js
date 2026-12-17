@@ -138,7 +138,7 @@
         ["Betalning", [
           ["Vilka betalningsmetoder accepterar ni?", "De som visas i kassan. Vilka det är beror på butikens inställningar och var du handlar ifrån."],
           ["Är min betalning säker?", "Betalningen sker i Shopifys kassa. Vi ser eller sparar aldrig dina fullständiga kortuppgifter."],
-          ["Var hittar jag mitt kvitto?", "Kvittot kommer i orderbekräftelsen via e-post. Är du inloggad ser du dina beställningar under Mitt konto."],
+          ["Var hittar jag mitt kvitto?", "Kvittot kommer i orderbekräftelsen via e-post. Är du inloggad ser du dina beställningar under Min profil."],
         ]],
         ["Returer", [
           ["Hur ångrar jag ett köp?", "Använd <a href='#angra'>Ångra avtalet här</a>. Du behöver inte logga in och inte ange något skäl."],
@@ -215,7 +215,7 @@
       <h2>Nödvändiga</h2><p>Varukorg, inloggning, språk och dina cookieval. Krävs för att butiken ska fungera och kan inte stängas av.</p>
       <h2>Statistik</h2><p>Hjälper oss att förstå vilka sidor som används. Bara med ditt samtycke.</p>
       <h2>Marknadsföring</h2><p>Gör annonser mer relevanta. Bara med ditt samtycke.</p>
-      <h2>Lagring i webbläsaren</h2><p>Varukorg, det du sparat och din stilprofil sparas i din webbläsares lokala lagring i den här versionen. Du kan rensa allt under Mitt konto.</p>
+      <h2>Lagring i webbläsaren</h2><p>Varukorg, det du sparat och din stilprofil sparas i din webbläsares lokala lagring i den här versionen. Du kan rensa allt under Min profil.</p>
       <p><button class="btn ghost" type="button" data-action="cookies">Ändra mina cookieval</button></p>` },
     angerratt: { title: "Ångerrätt", lead: "Din rätt att ångra ett köp på nätet.", html: () => `${draft}
       <p>Enligt lagen om distansavtal har du rätt att ångra köpet inom 14 dagar från den dag du, eller någon du utsett, tog emot varan. Vid flera varor i samma beställning räknas fristen från dagen du fick den sista.</p>${F.openDays ? `

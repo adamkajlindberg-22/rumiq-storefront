@@ -789,6 +789,7 @@
             ${more("svep-ihop", "Svep tillsammans", "Skicka korten till dem du bor med och se vad ni gillar tillsammans.")}
             ${more("looks", "Looks", +(window.RQ_CONFIG || {}).lookDiscount ? `Färdiga uppställningar som hör ihop, ${Math.round(window.RQ_CONFIG.lookDiscount * 100)} % lägre när du tar hela looken.` : "Färdiga uppställningar som hör ihop.")}
             ${more("studio-stylist", "Stylisten", "Beskriv rummet med egna ord och få förslag.")}
+            ${more("studio-plus", "Studio Plus och Pro", `Fler AI-bilder av ditt rum, och väggfärg, golv, ljus och stil. Från ${((window.RQ_CONFIG || {}).studio || {}).plusPrice || 99} kr i månaden.`)}
           </div></section>`,
     };
   };

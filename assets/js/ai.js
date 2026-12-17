@@ -15,6 +15,7 @@
   /* two paid plans (founder 10 dec): Studio Plus has a count per period; Studio Pro has none, only a ceiling per day.
      The server says which one a customer has (plan) and whether it has a count (unlimited). */
   const paid = (st) => !!st && !!st.plan && st.plan !== "free";
+  const perPic = (price, n) => `${(price / n).toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr`;
   const planName = (st) => (st && st.plan === "pro" ? "Studio Pro" : "Studio Plus");
 
   const EDITS = {
@@ -733,7 +734,8 @@
     const finishing = st.sub_status === "withdrawing";
     const canWithdraw = finishing || (paid(st) && st.withdraw_until && new Date(st.withdraw_until) > new Date());
     node.innerHTML = `<div class="panel ai-acct"><div class="ai-acct-h"><div><span class="eyebrow">${paid(st) ? planName(st) : "Gratis"}</span><b>${esc(balanceLine(st))}</b></div>${st.period_end && !st.demo ? `<span class="small">${paid(st) ? (st.sub_status === "canceled" ? "Gäller till" : "Förnyas") : "Nya bilder"} ${esc(d(st.period_end))}</span>` : ""}</div>
-      <div class="ctrl-row">${paid(st) ? `<button class="btn ghost sm" type="button" id="aiPortal">Hantera abonnemang</button>${canWithdraw && !finishing ? `<button class="btn ghost sm" type="button" id="aiWithdraw">Ångra inom 14 dagar</button>` : ""}` : finishing ? `<button class="btn sm" type="button" id="aiWithdraw" data-q="1">Slutför ångern</button>` : `<a class="btn sm" href="#studio-plus">Studio Plus · ${PRICE} kr/mån</a>`}<button class="btn ghost sm" type="button" data-ai-create>Skapa AI-bild</button></div>
+      <div class="ctrl-row">${paid(st) ? `<button class="btn ghost sm" type="button" id="aiPortal">Hantera abonnemang</button>${st.plan === "plus" ? `<a class="btn ghost sm" href="#studio-plus">Se Studio Pro</a>` : ""}${canWithdraw && !finishing ? `<button class="btn ghost sm" type="button" id="aiWithdraw">Ångra inom 14 dagar</button>` : ""}` : finishing ? `<button class="btn sm" type="button" id="aiWithdraw" data-q="1">Slutför ångern</button>` : ""}<button class="btn ghost sm" type="button" data-ai-create>Skapa AI-bild</button></div>
+      ${!paid(st) && !finishing ? `<div class="ai-up"><a class="ai-up-c plus" href="#studio-plus"><span class="sp-tip">Vårt tips</span><b>Studio Plus · ${PRICE} kr/mån</b><span>${PLUS_IMAGES} AI-bilder i månaden, ${perPic(PRICE, PLUS_IMAGES)} per bild. Prova väggfärg, golv, ljus och stil.</span><span class="link arrow">Välj Studio Plus</span></a><a class="ai-up-c" href="#studio-plus"><b>Studio Pro · ${PRO_PRICE} kr/mån</b><span>Ingen månadsgräns, upp till ${PRO_DAILY} bilder per dygn.</span><span class="link arrow">Välj Studio Pro</span></a><p class="small ai-up-t">Ingen bindningstid. Säg upp med ett klick. 14 dagars ångerrätt.</p></div>` : ""}
       <p class="small" id="aiAcctMsg" role="status">${st.demo ? "Förhandsversion: abonnemang och AI-bilder fungerar när butiken öppnar." : ""}</p></div>`;
     const msg = $("#aiAcctMsg", node);
     const p = $("#aiPortal", node); if (p) p.addEventListener("click", async () => { try { await AI.portal(); } catch (e) { msg.textContent = errText(e.message); } });
@@ -752,24 +754,26 @@
     html: `<section class="wrap sp-hero">${RQ.crumbs([["Hem", "hem"], ["Mitt rum", "mitt-rum"], ["Studio Plus"]])}
         <div id="spThanks" role="status"></div>
         <div class="sp-top"><div><span class="eyebrow">Mitt rum</span><h1 class="display">Se allt hemma hos dig, i en verklighetstrogen bild.</h1>
-        <p class="lead">Peka ut var produkterna ska stå i ditt eget rum och få en verklighetstrogen bild med rätt ljus och skuggor. Med Studio Plus kan du också prova väggfärg, golv, ljus och stil.</p></div>
+        <p class="lead">Peka ut var produkterna ska stå i ditt eget rum och få en verklighetstrogen bild med rätt ljus och skuggor. Med Studio Plus eller Studio Pro kan du också prova väggfärg, golv, ljus och stil.</p><a class="btn ghost sp-jump" href="#spPlans" data-sp-jump>Se abonnemangen</a></div>
         <figure class="sp-pair"><div><img src="assets/img/rum/sovrum-fore-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-fore-900.webp")}" sizes="(max-width: 700px) 46vw, 24rem" alt="Ett sovrum med tomt nattduksbord och bar säng" width="900" height="504" decoding="async"><span>Ditt foto</span></div><div><img src="assets/img/rum/sovrum-efter-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-efter-900.webp")}" sizes="(max-width: 700px) 46vw, 24rem" alt="Samma sovrum med lampa, pläd och korg på plats" width="900" height="504" decoding="async"><span>Med sakerna på plats</span></div><figcaption>Exempel: samma rum före och efter.</figcaption></figure></div></section>
-      <section class="wrap sp-plans">
-        <article class="sp-plan"><span class="eyebrow">Gratis</span><h2>0 kr</h2><ul><li>${FREE_IMAGES} AI-bilder i månaden</li><li>Produkterna så nära dina punkter som möjligt</li><li>Kräver ett konto</li></ul><a class="btn ghost block" href="#mitt-rum">Börja i Mitt rum</a></article>
-        <article class="sp-plan plus"><span class="eyebrow">Studio Plus</span><h2>${PRICE} kr <small>/ månad</small></h2><ul><li>${PLUS_IMAGES} AI-bilder i månaden</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
+      <section class="wrap sp-plans" id="spPlans">
+        <article class="sp-plan"><span class="eyebrow">Gratis</span><h2>0 kr</h2><p class="sp-for">För att prova. Ett gratis konto räcker.</p><ul><li>${FREE_IMAGES} AI-bilder i månaden</li><li>Produkterna så nära dina punkter som möjligt</li><li>Kräver ett konto</li></ul><a class="btn ghost block" href="#mitt-rum">Börja i Mitt rum</a></article>
+        <article class="sp-plan plus"><span class="sp-tip">Vårt tips</span><span class="eyebrow">Studio Plus</span><h2>${PRICE} kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder ett rum i taget. ${perPic(PRICE, PLUS_IMAGES)} per bild.</p><ul><li>${PLUS_IMAGES} AI-bilder i månaden</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
           <div id="spBuy"></div></article>
-        <article class="sp-plan pro"><span class="eyebrow">Studio Pro</span><h2>${PRO_PRICE} kr <small>/ månad</small></h2><ul><li>Ingen månadsgräns för AI-bilder</li><li>Upp till ${PRO_DAILY} bilder per dygn</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
+        <article class="sp-plan pro"><span class="eyebrow">Studio Pro</span><h2>${PRO_PRICE} kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder hela hemmet, eller jobbar med inredning.</p><ul><li>Ingen månadsgräns för AI-bilder</li><li>Upp till ${PRO_DAILY} bilder per dygn</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
           <div id="spBuyPro"></div></article></section>
+      <section class="wrap"><ul class="sp-trust" aria-label="Tryggt att välja"><li>Ingen bindningstid</li><li>Säg upp med ett klick</li><li>14 dagars ångerrätt</li><li>Säker betalning med Stripe</li></ul></section>
       <section class="wrap sp-steps"><ol><li><b>Ta en bild av ditt rum</b><span>Eller välj ett exempelrum.</span></li><li><b>Peka ut</b><span>Visa var sakerna ska stå, upp till fem på en gång.</span></li><li><b>Skapa bilden</b><span>AI:n gör ljus, skuggor och perspektiv verkliga.</span></li></ol></section>
       <section class="wrap sp-faq"><h2 class="h2">Frågor</h2>
         <details><summary>Blir bilden exakt?</summary><p>Nästan. AI:n håller platserna och produkternas form så nära som möjligt, men färg och storlek kan skilja sig något. Blev en produkt fel får du tillbaka bilden till ditt saldo, upp till tre gånger i månaden.</p></details>
         <details><summary>Hur många bilder kan jag göra?</summary><p>${FREE_IMAGES} i månaden utan kostnad, eller ${PLUS_IMAGES} i månaden med Studio Plus, högst ${LIM.dailyPlus} på ett dygn. Med Studio Pro finns ingen månadsgräns, upp till ${PRO_DAILY} bilder per dygn. En bild rymmer upp till ${MAXP} produkter.</p></details>
-        <details><summary>Hur säger jag upp?</summary><p>Under Konto, med ett klick. Abonnemanget gäller perioden ut, och bilderna du har gjort finns kvar.</p></details>
+        <details><summary>Hur säger jag upp?</summary><p>Under Min profil, med ett klick. Abonnemanget gäller perioden ut, och bilderna du har gjort finns kvar.</p></details>
         <details><summary>Kan jag ångra köpet?</summary><p>Ja, inom 14 dagar. Abonnemanget avslutas direkt och du får tillbaka betalningen minus den del du har använt. Har du använt 10 av 100 bilder får du tillbaka 90 procent. Med Studio Pro räknas den del av månaden som har gått.</p></details>
         <details><summary>Vad händer med mina bilder?</summary><p>${keepText(true)} Vi tränar ingen AI på dem.</p></details>
         <details><summary>Sparas oanvända bilder?</summary><p>Nej. Varje period börjar med nya bilder, och de som blev över följer inte med.</p></details>
       </section>`,
     async mount(root) {
+      const j = $("[data-sp-jump]", root); if (j) j.addEventListener("click", (e) => { e.preventDefault(); $("#spPlans", root).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); });
       const buy = $("#spBuy", root), st = await AI.status(true);
       if (!document.contains(buy)) return;
       // the thank-you is only for someone who really has the subscription; right after paying it can take a moment to show
@@ -780,8 +784,8 @@
       const box = (node, id, x) => {
         const pro = id === "pro";
         if (st.error) { node.innerHTML = `<p class="sp-have" role="status">${esc(errText(st.error))}</p><button class="btn ghost block" type="button" id="spRetry${x}">Försök igen</button>`; $("#spRetry" + x, root).addEventListener("click", () => RQ.router()); return; }
-        if (paid(st)) { node.innerHTML = `<p class="sp-have">${st.plan === id ? `${pro ? "Du har Studio Pro." : "Du har Studio Plus."} ${esc(balanceLine(st))}.` : st.plan === "pro" ? "Du har Studio Pro. Byt abonnemang under Konto." : "Du har Studio Plus. Byt abonnemang under Konto."}</p><a class="btn ghost block" href="#konto">Hantera i Konto</a>`; return; }
-        if (!st.signed_in) { node.innerHTML = `<a class="btn block" href="#konto" data-after="studio-plus">Logga in för att starta abonnemanget</a>`; return; }
+        if (paid(st)) { node.innerHTML = `<p class="sp-have">${st.plan === id ? `${pro ? "Du har Studio Pro." : "Du har Studio Plus."} ${esc(balanceLine(st))}.` : st.plan === "pro" ? "Du har Studio Pro. Byt abonnemang under Min profil." : "Du har Studio Plus. Byt abonnemang under Min profil."}</p><a class="btn ghost block" href="#mitt-hem" data-hem-jump="mh-abo">Hantera i Min profil</a>`; return; }
+        if (!st.signed_in) { node.innerHTML = `<a class="btn block" href="#konto" data-after="studio-plus">${pro ? "Välj Studio Pro" : "Välj Studio Plus"}</a><p class="small">Du loggar in eller skapar ett gratis konto först, sedan kommer du tillbaka hit.</p>`; return; }
         node.innerHTML = `<label class="check sp-consent"><input type="checkbox" id="spOk${x}"> ${pro ? "Starta Studio Pro direkt. Jag förstår att om jag ångrar mig inom 14 dagar betalar jag för den del jag har använt." : "Starta Studio Plus direkt. Jag förstår att om jag ångrar mig inom 14 dagar betalar jag för den del jag har använt."}</label>
         <button class="btn block" type="button" id="spGo${x}" disabled>${pro ? "Teckna Studio Pro" : "Teckna Studio Plus"}</button><p class="small" id="spMsg${x}" role="status">${st.demo ? "Förhandsversion: betalningen öppnas när butiken är i gång." : "Du betalar i Stripes säkra kassa. Vi ser aldrig ditt kort."}</p>`;
         const go = $("#spGo" + x, root), msg = $("#spMsg" + x, root);
@@ -802,7 +806,7 @@
     <p><b>Utkast, ska granskas av jurist före lansering.</b></p>
     <p>Med ett konto får du ${FREE_IMAGES} AI-bilder per kalendermånad utan kostnad. Studio Plus kostar ${PRICE} kr per månad inklusive moms och ger ${PLUS_IMAGES} AI-bilder per betalningsperiod och möjlighet att prova väggfärg, golv, ljus och stil. Oanvända bilder sparas inte till nästa period. Det finns en gräns per dygn (${LIM.dailyFree} bilder utan abonnemang, ${LIM.dailyPlus} med Studio Plus).</p>
     <p>Studio Pro kostar ${PRO_PRICE} kr per månad inklusive moms och ger samma möjlighet att prova väggfärg, golv, ljus och stil. Studio Pro har ingen gräns för antalet AI-bilder per betalningsperiod, men ett tak på ${PRO_DAILY} bilder per dygn som skydd mot automatiserad användning. Abonnemanget är för eget bruk.</p>
-    <p>Abonnemanget förnyas automatiskt varje månad tills du säger upp det. Du säger upp under Konto, och abonnemanget gäller då perioden ut.</p>
+    <p>Abonnemanget förnyas automatiskt varje månad tills du säger upp det. Du säger upp under Min profil, och abonnemanget gäller då perioden ut.</p>
     <p><b>Ångerrätt:</b> När du tecknar ber du oss uttryckligen att starta tjänsten direkt. Ångrar du dig inom 14 dagar avslutas abonnemanget omedelbart och du får tillbaka betalningen minus en proportionell del för det du har använt, räknat som antal skapade bilder av ${PLUS_IMAGES}.</p>
     <p>För Studio Pro räknas den använda delen i stället som den del av betalningsperioden som har gått.</p>
     <p>AI-bilderna är illustrationer. Färg, storlek och detaljer kan skilja sig från de riktiga produkterna. Blev en produkt fel kan du få bilden återförd till ditt saldo, högst tre gånger per månad.</p>`);
