@@ -160,6 +160,10 @@ visade bara en numrerad punkt, och "Skapa bilden" krävde inloggning. Grundaren:
   egen del. Efter toppfilmen är sidan 7,5 skärmar (förut 8,9). På dator är inget ändrat.
 - **Inte gjort, med flit:** Mitt rum i menyraden längst ner. Grundaren bestämde 28 nov ett namn och en knapp (i
   sidhuvudet); två knappar med samma namn till olika ställen blir förvirrande. Ta upp det med grundaren om det ska ändras.
+- **17 dec, "Visa någon"** finns nu också i Placera och skapa: en bild med före och efter att dela eller ladda ner, utan
+  AI-bild och utan konto (samma bild som i Justera själv, `showSomeone` i room.js). Under listan står "Saker utan mått visas
+  i ungefärlig storlek." när det gäller. Eget foto är provat: sakerna ritas, i ungefärlig storlek.
+- Riktiga telefoner är inte provade efter 16 dec: BrowserStack behöver loggas in igen (grundaren).
 - Tester: `test/place_rum.py` har nya kontroller ("[things …]").
 
 ## 3. Efter v15.7

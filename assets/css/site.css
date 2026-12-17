@@ -4147,3 +4147,12 @@ footer.site .fold-btn:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var
   .pl-buyall b{font-size:.82rem;font-weight:500}
   .pl-buyall b:not(:empty)::before{content:none}
 }
+
+/* Mitt rum (17 dec): Visa någon beside Justera själv, and an honest word when the sizes are estimates */
+.pl-more{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.4rem;margin-top:.5rem}
+.pl-more .pl-edit{margin-top:0;display:inline-flex;align-items:center}
+.pl-show{min-height:2.75rem;display:inline-flex;align-items:center;gap:.4rem}
+.pl-show svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pl-show[hidden],.pl-edit[hidden],.pl-scale[hidden]{display:none}
+.pl-show:disabled{opacity:.5}
+.pl-scale{color:var(--muted);margin:.6rem 0 0}

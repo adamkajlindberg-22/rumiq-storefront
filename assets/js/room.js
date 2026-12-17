@@ -928,6 +928,21 @@
         <a class="rm-way" href="#studio-stylist"><span class="rm-way-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 6.5h15v9h-8l-4 3.5v-3.5h-3z"/></svg></span><span><b>Fråga stylisten</b><small>Beskriv rummet och vad du vill ändra. Du får råd och saker ur sortimentet.</small><em>Med egna ord</em></span></a>
       </div></section>`;
 
+  /* "Visa någon": before and after side by side (or one above the other for an upright photo), to share or keep. One maker
+     for Justera själv and for Placera och skapa (16 dec: the room can be shown to someone without an AI picture or a login) */
+  const showSomeone = async (bg, after) => {
+    const W = after.width, H = after.height, up = H > W * 1.05, g = 16, pad = 0;
+    const cv = document.createElement("canvas"); cv.width = up ? W * 2 + g : W; cv.height = up ? H : H * 2 + g; const cx = cv.getContext("2d");
+    cx.fillStyle = "#F7F7F4"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bg, pad, pad, W, H); cx.drawImage(after, up ? W + g : 0, up ? 0 : H + g);
+    const tag = (t, x, y) => { cx.font = "600 30px 'Familjen Grotesk', system-ui, sans-serif"; const w = cx.measureText(t).width + 40; cx.fillStyle = "rgba(34,37,42,.78)"; cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, 52, 26) : cx.rect(x, y, w, 52); cx.fill(); cx.fillStyle = "#fff"; cx.fillText(t, x + 20, y + 36); };
+    tag("Före", 24, 24); tag("Efter", (up ? W + g : 0) + 24, (up ? 0 : H + g) + 24);
+    cx.font = "500 26px 'Familjen Grotesk', system-ui, sans-serif"; cx.fillStyle = "rgba(255,255,255,.92)"; cx.shadowColor = "rgba(0,0,0,.45)"; cx.shadowBlur = 8; cx.textAlign = "right"; cx.fillText("RumIQ · Mitt rum", cv.width - 28, cv.height - 28);
+    const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.88)), file = new File([blob], "mitt-rum-fore-efter.jpg", { type: "image/jpeg" });
+    if (navigator.canShare && window.isSecureContext && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Mitt rum, före och efter" }); } catch (x) {} return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    RQ.toast("Bilden med före och efter är nedladdad. Visa den för vem du vill.");
+  };
+
   /* ================================================================ Placera och skapa (founder, 26 nov): the main way.
      Choose a room, choose up to five things, put a numbered point where each goes, then "Skapa bilden". Founder 3 dec: only
      the points; no surface, pose or direction to choose and no editor link here. The AI fits each thing (standing, lying,
@@ -1032,7 +1047,7 @@
             <button type="button" class="tlink pl-zoom" id="plZoom" aria-pressed="false">Förstora bilden</button>
             <div class="pl-hintrow"><p class="pl-hint" id="plHint" role="status"></p><button type="button" class="tlink pl-undo" id="plUndo" hidden>Ångra</button></div>
           </div><div class="pl-right">
-            <div class="pl-list"><div class="pl-list-h"><h2 class="h3" id="plListT">Dina saker</h2><span class="small" id="plCount"></span></div><ol id="plList" aria-labelledby="plListT"></ol><p class="pl-sum" id="plSum" hidden></p><p class="small pl-out" id="plOut" hidden></p><button type="button" class="btn ghost sm" id="plAdd">${ICO.plus}<span>Lägg till en sak</span></button><button type="button" class="tlink pl-edit" id="plEdit" hidden>Justera storlek och läge själv</button></div>
+            <div class="pl-list"><div class="pl-list-h"><h2 class="h3" id="plListT">Dina saker</h2><span class="small" id="plCount"></span></div><ol id="plList" aria-labelledby="plListT"></ol><p class="pl-sum" id="plSum" hidden></p><p class="small pl-out" id="plOut" hidden></p><button type="button" class="btn ghost sm" id="plAdd">${ICO.plus}<span>Lägg till en sak</span></button><p class="small pl-scale" id="plScale" hidden>Saker utan mått visas i ungefärlig storlek.</p><div class="pl-more"><button type="button" class="tlink pl-show" id="plShow" hidden>${ICO.share}<span>Visa någon</span></button><button type="button" class="tlink pl-edit" id="plEdit" hidden>Justera storlek och läge själv</button></div></div>
             <div class="pl-go" data-toast-above><div class="pl-go-b"><button type="button" class="btn block pl-create" id="plCreate">${ICO.spark}<span>Skapa bilden</span></button><button type="button" class="btn ghost pl-buyall" id="plBuyAll"><span>Köp allt</span><b id="plBuyKr"></b></button></div><p class="small" id="plGoNote"></p></div>
           </div></div>
           <div class="pl-result" id="plResult" role="region" aria-label="Bilden" hidden></div>
@@ -1086,7 +1101,7 @@
             + (lt.length ? `<span>Väntar: ${esc(lt.map(name).join(", "))}.</span> <button type="button" class="tlink" id="plLater">Lägg till ${lt.length === 1 ? "den" : "dem"}</button>` : ""); /* your own photo starts calm; what waits is one tap away here too */
           if (undoKey != null && !undoB.hidden && undoKey !== pinKey()) { undoKey = null; undoB.hidden = true; hint.textContent = ""; }
           if (sugKey && sugKey !== pins.map((x) => x.h).join()) { sugKey = ""; hint.textContent = ""; undoB.hidden = true; } /* the suggestion's sum no longer tells the truth once the things change (QA) */
-          stepNow(pins.length ? 3 : 2); $("#plZoom", root).hidden = !pins.length; $("#plEdit", root).hidden = !pins.length;
+          stepNow(pins.length ? 3 : 2); $("#plZoom", root).hidden = !pins.length; $("#plEdit", root).hidden = !pins.length; $("#plShow", root).hidden = !pins.length; $("#plScale", root).hidden = !pins.length || R.pins().every((x) => x.scale.sure);
           $("#plCreate", root).disabled = !pins.length; $("#plBuyAll", root).disabled = !pins.length; $("#plBuyKr", root).textContent = pins.length ? kr(pins.reduce((t, it) => t + (RQ.byHandle(it.h).price || 0), 0)) : ""; $("#plAdd", root).disabled = false; $(".pl-go", root).classList.toggle("none", !pins.length);
           $("#plEmpty", root).hidden = !!pins.length;
           if (pins.length !== lastN) { const was = lastN; lastN = pins.length; if (was >= 0 || pins.length) requestAnimationFrame(() => panTo(pins)); } /* new things: the picture pans to them (review N3) */
@@ -1123,6 +1138,9 @@
           { const l = R.scene(), i = l.findIndex((x) => x.h === b.dataset.pick); if (i >= PLACE_MAX) { const out = l[PLACE_MAX - 1]; const [it] = l.splice(i, 1); l.splice(PLACE_MAX - 1, 0, it); R.saveScene(l, true); sel = it.h; paint(); say(`${name(it.h)} är med i bilden nu. ${name(out.h)} väntar.`); const f = $(`[data-pick="${it.h}"]`, root); if (f) f.focus({ preventScroll: true }); return; } }
           select(b.dataset.pick, false, true); if (innerWidth <= 900) stage.scrollIntoView({ block: "nearest", behavior: calmNow() ? "auto" : "smooth" }); });
         $("#plAdd", root).addEventListener("click", () => R.openPicker());
+        $("#plShow", root).addEventListener("click", async (e) => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
+          try { const bg = await imgOf(R.url()); await showSomeone(bg, await drawScene(bg, R.scene().slice(0, PLACE_MAX), 1200, lightFilter, true)); }
+          catch (x) { RQ.toast("Bilden gick inte att göra i den här webbläsaren."); } b.disabled = false; });
         $("#plBuyAll", root).addEventListener("click", (e) => { const pins = R.pins(); if (pins.length && RQ.addMany) RQ.addMany(pins.map((x) => x.h + "::" + (x.v || 0)), e.currentTarget, "Allt i rummet"); });
         undoB.addEventListener("click", () => { if (!R.undo()) return; say("Klart, den är tillbaka."); const f = $("[data-pin]", marks); if (f) f.focus({ preventScroll: true }); });
         $("#plOut", root).addEventListener("click", (e) => { if (!e.target.closest("#plLater")) return; const lt = (R._later || []).filter((h) => RQ.byHandle(h) && !R.inScene(h)); R._later = [];
@@ -1756,18 +1774,8 @@
         $("#rmLib", root).addEventListener("click", () => { RQ.ss.set("rumiq-ai-jump", "1"); location.hash = "#mitt-hem"; }); // Sparat opens at Alla bilder (the same jump as the AI sheet's link)
         $("#rmShow", root).addEventListener("click", async () => {
           if (!R.scene().length) { RQ.toast("Ställ in något i rummet först, så finns det något att visa."); return; }
-          try {
-            const W = 1200, after = await picture(W), H = after.height, up = H > W * 1.05, g = 16, pad = 0;
-            const cv = document.createElement("canvas"); cv.width = up ? W * 2 + g : W; cv.height = up ? H : H * 2 + g; const cx = cv.getContext("2d");
-            cx.fillStyle = "#F7F7F4"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage($(".rm-bg", root), pad, pad, W, H); cx.drawImage(after, up ? W + g : 0, up ? 0 : H + g);
-            const tag = (t, x, y) => { cx.font = "600 30px 'Familjen Grotesk', system-ui, sans-serif"; const w = cx.measureText(t).width + 40; cx.fillStyle = "rgba(34,37,42,.78)"; cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, 52, 26) : cx.rect(x, y, w, 52); cx.fill(); cx.fillStyle = "#fff"; cx.fillText(t, x + 20, y + 36); };
-            tag("Före", 24, 24); tag("Efter", (up ? W + g : 0) + 24, (up ? 0 : H + g) + 24);
-            cx.font = "500 26px 'Familjen Grotesk', system-ui, sans-serif"; cx.fillStyle = "rgba(255,255,255,.92)"; cx.shadowColor = "rgba(0,0,0,.45)"; cx.shadowBlur = 8; cx.textAlign = "right"; cx.fillText("RumIQ · Mitt rum", cv.width - 28, cv.height - 28);
-            const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.88)), file = new File([blob], "mitt-rum-fore-efter.jpg", { type: "image/jpeg" });
-            if (navigator.canShare && window.isSecureContext && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Mitt rum, före och efter" }); } catch (x) {} return; }
-            const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-            RQ.toast("Bilden med före och efter är nedladdad. Visa den för vem du vill.");
-          } catch (e) { RQ.toast("Bilden gick inte att göra i den här webbläsaren."); }
+          try { await showSomeone($(".rm-bg", root), await picture(1200)); }
+          catch (e) { RQ.toast("Bilden gick inte att göra i den här webbläsaren."); }
         });
         $("#rmSave", root).addEventListener("click", async () => {
           try {

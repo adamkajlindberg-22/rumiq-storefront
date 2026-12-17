@@ -249,12 +249,19 @@ with sync_playwright() as p:
             pg.mouse.move(r[0], r[1]); pg.mouse.down(); pg.mouse.move(r[0] + 30, r[1] + 5, steps=4); pg.mouse.move(r[0] + 60, r[1] + 10, steps=4); pg.mouse.up(); pg.wait_for_timeout(400)
             x1 = next(x for x in pg.evaluate(PINS) if x["h"] == "affisch-linje-ekram")
             ok(abs((x1["x"] - x0["x"]) - 60 / r[2] * 100) < 1 and x1["y"] > x0["y"] and all(t and all(t) for t in pg.evaluate(THINGS)), f"{tag} a mouse drags the thing itself, and it keeps the place it was let go at: {x0['x']} -> {x1['x']}")
+        # 17 dec: Visa någon makes the before-and-after picture here too, with no AI picture and no login; an honest word about size
+        ok(pg.evaluate("(() => { const b = document.getElementById('plShow'), r = b.getBoundingClientRect(); return !b.hidden && r.height >= 44 && b.textContent.trim() === 'Visa någon'; })()") and pg.evaluate("(() => { const n = document.getElementById('plScale'); return !n.hidden && /ungefärlig/.test(n.textContent); })()"), f"{tag} Visa någon is offered, and the page says that things without measurements are approximate")
+        with pg.expect_download(timeout=15000) as dl: pg.evaluate("document.getElementById('plShow').click()")
+        from PIL import Image as _I
+        fp = dl.value.path(); im = _I.open(fp); pg.wait_for_timeout(400)
+        ok(dl.value.suggested_filename == "mitt-rum-fore-efter.jpg" and im.size[0] == 1200 and im.size[1] > 1200 and "nedladdad" in pg.evaluate("document.getElementById('toast').textContent") and not pg.evaluate("!!document.querySelector('.ai-sheet.open')"), f"{tag} Visa någon: one picture with before above after, {im.size}")
         n0 = pg.evaluate("RQ.shop.cartCount()"); kr = pg.evaluate("document.getElementById('plBuyKr').textContent").replace("\xa0", " ")
         ok(n0 == 0 and kr == pg.evaluate("document.querySelector('#plSum b').textContent").replace("\xa0", " ") and pg.evaluate("(() => { const r = document.getElementById('plBuyAll').getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && r.right <= innerWidth && r.bottom <= innerHeight; })()"), f"{tag} Köp allt is in reach and shows the sum of the things: {kr}")
         pg.evaluate("document.getElementById('plBuyAll').click()"); pg.wait_for_timeout(500)
         ok(pg.evaluate("RQ.shop.cartCount()") == 4 and not pg.evaluate("!!document.querySelector('.ai-sheet.open')"), f"{tag} Köp allt puts the four things in the cart, with no AI picture and no login")
         c.close()
     c = ctx_for(b, 390, 844, True); pg = new_page(c); place(pg, [])
+    ok(pg.evaluate("document.getElementById('plShow').hidden && document.getElementById('plScale').hidden"), "[things] an empty room has no Visa någon and no word about size")
     ok(pg.evaluate("document.getElementById('plBuyAll').disabled && getComputedStyle(document.getElementById('plBuyAll')).display === 'none'") and pg.evaluate("document.querySelectorAll('#plThings .rm-item').length") == 0, "[things] an empty room has no Köp allt and no things")
     c.close()
 
