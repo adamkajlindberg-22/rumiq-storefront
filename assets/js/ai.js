@@ -32,7 +32,7 @@
     free_play_locked: "Väggfärg, golv, ljus och stil ingår i Studio Plus.",
     too_many_products: `Högst ${MAXP} produkter per bild. Ta bort någon och försök igen.`,
     empty_scene: "Ställ in minst en produkt i rummet först.",
-    provider_failed: "Bilden kunde inte skapas just nu. Bilden drogs inte från ditt saldo.",
+    provider_failed: "Bilden kunde inte skapas just nu. Den har inte dragits från ditt saldo.",
     not_configured: "Bildskaparen är inte påslagen än.",
     in_progress: "Bilden skapas redan. Vänta en stund.",
     network: "Ingen kontakt med servern. Kontrollera uppkopplingen och försök igen.",
@@ -344,7 +344,7 @@
     show(`<div class="ai-pad"><span class="eyebrow">Innan första bilden</span><h2 id="aiTitle" class="ai-h">${smp ? "Så används bilden." : "Så används din bild."}</h2>
       <ul class="ai-list">
         <li><b>Det här skickas:</b> ${smp ? "exempelrummets foto och hur du har ställt produkterna. Ett eget foto skickas först när du använder ett." : "fotot av ditt rum och hur du har ställt produkterna."}</li>
-        <li><b>Hit:</b> RumIQ:s server i EU och bildtjänsten som skapar bilden.</li>
+        <li><b>Hit:</b> RumIQs server i EU och bildtjänsten som skapar bilden.</li>
         <li><b>Så länge:</b> ${smp ? `AI-bilderna sparas ${remoteLib() ? "privat i ditt konto" : "i din profil på den här enheten"} tills du tar bort dem. Ett eget rumsfoto raderas efter 30 dagar.` : keepText()}</li>
         <li><b>Aldrig:</b> vi använder inte dina bilder för att träna AI och visar dem inte för någon annan.</li>
       </ul>
@@ -755,19 +755,19 @@
         <p class="lead">Peka ut var produkterna ska stå i ditt eget rum och få en verklighetstrogen bild med rätt ljus och skuggor. Med Studio Plus kan du också prova väggfärg, golv, ljus och stil.</p></div>
         <figure class="sp-pair"><div><img src="assets/img/rum/sovrum-fore-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-fore-900.webp")}" sizes="(max-width: 700px) 46vw, 24rem" alt="Ett sovrum med tomt nattduksbord och bar säng" width="900" height="504" decoding="async"><span>Ditt foto</span></div><div><img src="assets/img/rum/sovrum-efter-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-efter-900.webp")}" sizes="(max-width: 700px) 46vw, 24rem" alt="Samma sovrum med lampa, pläd och korg på plats" width="900" height="504" decoding="async"><span>Med sakerna på plats</span></div><figcaption>Exempel: samma rum före och efter.</figcaption></figure></div></section>
       <section class="wrap sp-plans">
-        <article class="sp-plan"><span class="eyebrow">Gratis</span><h2>0 kr</h2><ul><li>${FREE_IMAGES} AI-bilder i månaden</li><li>Dina produkter så nära dina platser som möjligt</li><li>Kräver ett konto</li></ul><a class="btn ghost block" href="#mitt-rum">Börja i Mitt rum</a></article>
+        <article class="sp-plan"><span class="eyebrow">Gratis</span><h2>0 kr</h2><ul><li>${FREE_IMAGES} AI-bilder i månaden</li><li>Produkterna så nära dina punkter som möjligt</li><li>Kräver ett konto</li></ul><a class="btn ghost block" href="#mitt-rum">Börja i Mitt rum</a></article>
         <article class="sp-plan plus"><span class="eyebrow">Studio Plus</span><h2>${PRICE} kr <small>/ månad</small></h2><ul><li>${PLUS_IMAGES} AI-bilder i månaden</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
           <div id="spBuy"></div></article>
         <article class="sp-plan pro"><span class="eyebrow">Studio Pro</span><h2>${PRO_PRICE} kr <small>/ månad</small></h2><ul><li>Ingen månadsgräns för AI-bilder</li><li>Upp till ${PRO_DAILY} bilder per dygn</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
           <div id="spBuyPro"></div></article></section>
       <section class="wrap sp-steps"><ol><li><b>Ta en bild av ditt rum</b><span>Eller välj ett exempelrum.</span></li><li><b>Peka ut</b><span>Visa var sakerna ska stå, upp till fem på en gång.</span></li><li><b>Skapa bilden</b><span>AI:n gör ljus, skuggor och perspektiv verkliga.</span></li></ol></section>
       <section class="wrap sp-faq"><h2 class="h2">Frågor</h2>
-        <details><summary>Blir bilden exakt?</summary><p>Nästan. AI:n håller platserna och produkternas form så nära som möjligt, men färg och storlek kan skilja sig något. Blev en produkt fel får du bilden tillbaka, upp till tre gånger i månaden.</p></details>
+        <details><summary>Blir bilden exakt?</summary><p>Nästan. AI:n håller platserna och produkternas form så nära som möjligt, men färg och storlek kan skilja sig något. Blev en produkt fel får du tillbaka bilden till ditt saldo, upp till tre gånger i månaden.</p></details>
         <details><summary>Hur många bilder kan jag göra?</summary><p>${FREE_IMAGES} i månaden utan kostnad, eller ${PLUS_IMAGES} i månaden med Studio Plus, högst ${LIM.dailyPlus} på ett dygn. Med Studio Pro finns ingen månadsgräns, upp till ${PRO_DAILY} bilder per dygn. En bild rymmer upp till ${MAXP} produkter.</p></details>
-        <details><summary>Hur säger jag upp?</summary><p>Under Konto, med ett klick. Du behåller bilderna perioden ut.</p></details>
+        <details><summary>Hur säger jag upp?</summary><p>Under Konto, med ett klick. Abonnemanget gäller perioden ut, och bilderna du har gjort finns kvar.</p></details>
         <details><summary>Kan jag ångra köpet?</summary><p>Ja, inom 14 dagar. Abonnemanget avslutas direkt och du får tillbaka betalningen minus den del du har använt. Har du använt 10 av 100 bilder får du tillbaka 90 procent. Med Studio Pro räknas den del av månaden som har gått.</p></details>
         <details><summary>Vad händer med mina bilder?</summary><p>${keepText(true)} Vi tränar ingen AI på dem.</p></details>
-        <details><summary>Sparas oanvända bilder?</summary><p>Nej, de förnyas varje period och sparas inte till nästa.</p></details>
+        <details><summary>Sparas oanvända bilder?</summary><p>Nej. Varje period börjar med nya bilder, och de som blev över följer inte med.</p></details>
       </section>`,
     async mount(root) {
       const buy = $("#spBuy", root), st = await AI.status(true);
@@ -781,7 +781,7 @@
         const pro = id === "pro";
         if (st.error) { node.innerHTML = `<p class="sp-have" role="status">${esc(errText(st.error))}</p><button class="btn ghost block" type="button" id="spRetry${x}">Försök igen</button>`; $("#spRetry" + x, root).addEventListener("click", () => RQ.router()); return; }
         if (paid(st)) { node.innerHTML = `<p class="sp-have">${st.plan === id ? `${pro ? "Du har Studio Pro." : "Du har Studio Plus."} ${esc(balanceLine(st))}.` : st.plan === "pro" ? "Du har Studio Pro. Byt abonnemang under Konto." : "Du har Studio Plus. Byt abonnemang under Konto."}</p><a class="btn ghost block" href="#konto">Hantera i Konto</a>`; return; }
-        if (!st.signed_in) { node.innerHTML = `<a class="btn block" href="#konto" data-after="studio-plus">Logga in för att teckna</a>`; return; }
+        if (!st.signed_in) { node.innerHTML = `<a class="btn block" href="#konto" data-after="studio-plus">Logga in för att starta abonnemanget</a>`; return; }
         node.innerHTML = `<label class="check sp-consent"><input type="checkbox" id="spOk${x}"> ${pro ? "Starta Studio Pro direkt. Jag förstår att om jag ångrar mig inom 14 dagar betalar jag för den del jag har använt." : "Starta Studio Plus direkt. Jag förstår att om jag ångrar mig inom 14 dagar betalar jag för den del jag har använt."}</label>
         <button class="btn block" type="button" id="spGo${x}" disabled>${pro ? "Teckna Studio Pro" : "Teckna Studio Plus"}</button><p class="small" id="spMsg${x}" role="status">${st.demo ? "Förhandsversion: betalningen öppnas när butiken är i gång." : "Du betalar i Stripes säkra kassa. Vi ser aldrig ditt kort."}</p>`;
         const go = $("#spGo" + x, root), msg = $("#spMsg" + x, root);
@@ -808,6 +808,6 @@
     <p>AI-bilderna är illustrationer. Färg, storlek och detaljer kan skilja sig från de riktiga produkterna. Blev en produkt fel kan du få bilden återförd till ditt saldo, högst tre gånger per månad.</p>`);
   addLegal("integritet", `<h2>Mitt rum: AI-bilder</h2>
     <p><b>Utkast, ska granskas före lansering.</b></p>
-    <p>När du väljer att skapa en AI-bild, och först efter att du har godkänt det, skickar vi fotot av ditt rum och din uppställning till vår server i EU (Supabase) och till bildtjänsten som skapar bilden. Rumsfotot raderas automatiskt efter 30 dagar. AI-bilderna sparas i ditt konto tills du tar bort dem eller tar bort kontot. Vi använder inte bilderna för att träna AI och visar dem inte för någon annan. Rättslig grund: ditt samtycke och avtalet om tjänsten. Betalningar för Studio Plus hanteras av Stripe.</p>`);
+    <p>När du väljer att skapa en AI-bild, och först efter att du har godkänt det, skickar vi fotot av ditt rum och din uppställning till vår server i EU (Supabase) och till bildtjänsten som skapar bilden. Rumsfotot raderas automatiskt efter 30 dagar. AI-bilderna sparas i ditt konto tills du tar bort dem eller tar bort kontot. Vi använder inte bilderna för att träna AI och visar dem inte för någon annan. Rättslig grund: ditt samtycke och avtalet om tjänsten. Betalningar för Studio Plus och Studio Pro hanteras av Stripe.</p>`);
 
 })();

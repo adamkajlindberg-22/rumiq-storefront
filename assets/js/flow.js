@@ -132,7 +132,7 @@
     html(p, plain) { /* plain: the product page, where the Frakt och retur tab says the rest */
       const c = this.cfg(p), r = this.range(c);
       return `<div class="lk${plain ? " lk-plain" : ""}" role="group" aria-label="Leveranskoll"><p class="lk-h">Leveranskoll</p>
-        <ol><li class="on"><i></i><b>Beställ</b><span>Idag</span></li><li class="${c.fromCountry ? "on" : ""}"><i></i><b>Skickas från</b><span>${c.fromCountry ? esc(c.fromCountry) : PENDING}</span></li><li class="${r ? "on" : ""}"><i></i><b>Målet: hos dig</b><span>${r || PENDING}</span></li></ol>
+        <ol><li class="on"><i></i><b>Beställ</b><span>Idag</span></li><li class="${c.fromCountry ? "on" : ""}"><i></i><b>Skickas från</b><span>${c.fromCountry ? esc(c.fromCountry) : PENDING}</span></li><li class="${r ? "on" : ""}"><i></i><b>Målet: framme hos dig</b><span>${r || PENDING}</span></li></ol>
         ${(() => { const d = this.xmas(c); return d ? `<p class="lk-x">Hemma före jul om du beställer senast ${d.toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { weekday: "long", day: "numeric", month: "long" })}.</p>` : ""; })()}
         <p class="lk-note">Tiderna är vårt mål och bekräftas med leverantören innan vi öppnar.</p>
         <p class="lk-g">Som present: inga priser på följesedeln och en hälsning på ett kort. Du väljer det i kassan.</p>
@@ -555,7 +555,7 @@
         <p class="vote-left" id="voteLeft" aria-live="polite"></p>
         <div class="vote-grid">${RQ.CANDIDATES.map((c) => `<button type="button" class="vote" data-vote="${c.id}" aria-pressed="false">${c.img ? `<img class="vote-img" src="${c.img}" alt="" loading="lazy" width="400" height="400">` : `<span class="sw" style="background:${c.tone}"></span>`}<b>${esc(c.name)}</b><span>${esc(c.line)}</span><i aria-hidden="true">${VOTE_ICO}<em class="v-off">Rösta</em><em class="v-on">Röstad</em></i></button>`).join("")}</div>
         <p class="small" style="margin-top:1.4rem">Vi räknar rösterna när butiken öppnar. Din röst sparas i den här webbläsaren.</p>
-        <form class="vote-mail" id="voteMail" novalidate><label for="voteEmail">Vill du veta vad som vann?</label><div class="field"><input id="voteEmail" type="email" autocomplete="email" placeholder="Din e-post"><button class="btn sm" type="submit">Mejla mig</button></div><p class="nt-err" role="alert"></p><p class="nt-ok" role="status">Tack. Ett mejl när resultatet är klart. Inget annat.</p></form>
+        <form class="vote-mail" id="voteMail" novalidate><label for="voteEmail">Vill du veta vad som vann?</label><div class="field"><input id="voteEmail" type="email" autocomplete="email" placeholder="Din e-post"><button class="btn sm" type="submit">Mejla mig</button></div><p class="nt-err" role="alert"></p><p class="nt-ok" role="status">Tack! Vi mejlar när resultatet är klart. Inget annat.</p></form>
       </section>
       <section class="wrap onska" id="ideer" style="padding-bottom:6rem">${ideasHtml()}</section>`,
     mount(root) {
@@ -570,7 +570,7 @@
       $("#voteMail", root).addEventListener("submit", (e) => {
         e.preventDefault(); const f = e.currentTarget, val = $("input", f).value.trim();
         if (!emailOk(val)) return RQ.badField($("input", f), $(".nt-err", f), "Skriv en e-postadress, till exempel namn@exempel.se.");
-        $(".nt-err", f).textContent = ""; RQ.once(f, () => post({ email: val, lista: "Rösta", roster: ls.get("rumiq-votes", []).join(", ") }).then((res) => afterPost(f, res, "Tack. Ett mejl när resultatet är klart. Inget annat.")));
+        $(".nt-err", f).textContent = ""; RQ.once(f, () => post({ email: val, lista: "Rösta", roster: ls.get("rumiq-votes", []).join(", ") }).then((res) => afterPost(f, res, "Tack! Vi mejlar när resultatet är klart. Inget annat.")));
       });
       paint();
       root.addEventListener("click", (e) => { const b = e.target.closest("[data-idea-vote]"); if (b) { S.voteIdea(b.dataset.ideaVote); $("#ideer", root).innerHTML = ideasHtml(); } });

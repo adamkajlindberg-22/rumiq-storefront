@@ -87,7 +87,7 @@ with sync_playwright() as p:
 
         # 3. a product: Leveranskoll and labels
         pg.goto(BASE + "produkt-glob-bordslampa-opalglas/", wait_until="networkidle"); pg.wait_for_timeout(500)
-        ok("Målet: hos dig" in pg.evaluate(TEXT, ".lk"), f"{tag} Leveranskoll calls the date a goal")
+        ok("Målet: framme hos dig" in pg.evaluate(TEXT, ".lk"), f"{tag} Leveranskoll calls the date a goal")
         view = pg.evaluate(TEXT, "#view") + " " + pg.evaluate(ATTRS, "#view")
         ok(not re.search(r"[öÖ]nskelist|i mitt rum\b", view), f"{tag} product page uses Sparat and Mitt rum")
         ok("Listorna finns i din profil" in pg.evaluate("document.getElementById('view').textContent"), f"{tag} the list popover points to Sparat")

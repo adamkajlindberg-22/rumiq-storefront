@@ -33,10 +33,10 @@
           <li><h3>Se det i ditt rum</h3><p>Lägg till ett foto av ditt rum eller välj ett exempelrum. Välj produkter och placera dem där du vill ha dem. Resultatet är en bild att inspireras av, så storlek och färg kan skilja sig från verkligheten. Kontrollera alltid produktsidan.</p></li>
           <li><h3>Spara det du gillar</h3><p>I din profil samlar du produkter, dina rumsprojekt och din stil, så att du kan fortsätta där du slutade.</p></li>
           <li><h3>Beställ tryggt</h3><p>Lägg enskilda produkter eller en hel look i varukorgen och betala i Shopifys säkra kassa. Leveranssätt, kostnad och beräknad leveranstid visas innan du betalar. Vi ser aldrig dina kortuppgifter.</p></li>
-          <li><h3>Leverans och hjälp</h3><p>Följ din beställning, tänk på att varor kan komma i olika paket och hör av dig om något inte stämmer. ${openBuy}</p></li>
+          <li><h3>Leverans och hjälp</h3><p>Följ din beställning. Tänk på att varor kan komma i olika paket, och hör av dig om något inte stämmer. ${openBuy}</p></li>
         </ol>
         <h2>Verktygen</h2>
-        <p>Alla verktyg är gratis och fungerar utan konto. Studio Plus är ett tillval för dig som vill ha fler AI-bilder.</p>
+        <p>Verktygen är gratis och det mesta fungerar utan konto. AI-bilder kräver ett konto. Studio Plus och Studio Pro är tillval för dig som vill ha fler AI-bilder.</p>
         <table class="tbl"><thead><tr><th>Verktyg</th><th>Vad det gör</th></tr></thead><tbody>
           <tr><td><a href="#svep">Svep</a></td><td>Svep tio kort eller gör fyra snabba val och få din stilprofil.</td></tr>
           <tr><td><a href="#mitt-rum">Mitt rum</a></td><td>Se produkterna i ett foto av ditt rum, dag som kväll, och se vad som passar färgerna där.</td></tr>
@@ -69,7 +69,7 @@
     },
     returer: {
       title: "Returer & återbetalning", kicker: "Kundservice",
-      lead: "Ångrat dig eller blivit något fel? Så här gör du.",
+      lead: "Har du ångrat dig, eller är något fel på varan? Så här gör du.",
       html: () => `${draft}
         <h2>${F.openDays ? `${F.openDays} dagars öppet köp` : "Ångerrätt"}</h2>
         <p>${openBuy} Du behöver inte ange något skäl. Det enklaste sättet att ångra är <a href="#angra">Ångra avtalet här</a>, som finns i sidfoten och under varje beställning i ditt konto.</p>
@@ -90,7 +90,7 @@
       lead: "Betalning och slutlig totalsumma hanteras i Shopifys kassa.",
       html: () => `
         <h2>Betalsätt</h2>
-        <p>De betalsätt som går att använda är de som visas i kassan. Vilka kort, fakturor och plånböcker som finns beror på butikens inställningar och var du handlar ifrån.</p>
+        <p>De betalsätt som går att använda är de som visas i kassan. Vilka kort, fakturor och digitala plånböcker som finns beror på butikens inställningar och var du handlar ifrån.</p>
         <h2>Priser och moms</h2>
         <p>Priserna anges i svenska kronor. Moms, andra skatter och fraktkostnad visas innan du betalar, och den slutliga summan ser du i kassan.</p>
         <h2>Säker betalning</h2>
@@ -130,10 +130,10 @@
           ["Kan jag avbryta min beställning?", "Ja. Skriv till oss innan den har skickats. Har den redan skickats kan du använda din ångerrätt i stället."],
         ]],
         ["Leverans", [
-          ["Hur lång tid tar leveransen?", `${goal} De datum paketet beräknas komma visas på varje produktsida och i kassan innan du betalar.`],
+          ["Hur lång tid tar leveransen?", `${goal} Datumet då paketet beräknas komma visas på varje produktsida och i kassan innan du betalar.`],
           ["Vad kostar frakten?", `${shipCost} Du ser fraktkostnaden i kassan innan du betalar.`],
           ["Hur spårar jag mitt paket?", "Använd länken i orderbekräftelsen eller <a href='#spara-order'>Spåra min beställning</a>."],
-          ["Vad gör jag om leveransen är försenad?", "Hör av dig med ditt ordernummer. Om ingen leveranstid avtalades ska varan normalt komma inom 30 dagar, och du har rättigheter enligt lag om den dröjer."],
+          ["Vad gör jag om leveransen är försenad?", "Hör av dig med ditt ordernummer. Om ingen leveranstid har avtalats ska varan normalt komma inom 30 dagar, och du har rättigheter enligt lag om den dröjer."],
         ]],
         ["Betalning", [
           ["Vilka betalningsmetoder accepterar ni?", "De som visas i kassan. Vilka det är beror på butikens inställningar och var du handlar ifrån."],
@@ -153,11 +153,11 @@
           ["Varför kan jag inte köpa vissa produkter?", "RumIQ är i en tidig fas. Produkter märkta Exempel visar hur butiken kommer att se ut men går inte att köpa än."],
         ]],
         ["Mitt rum och verktygen", [
-          ["Vad kostar verktygen?", "Ingenting. Mitt rum, Svep, Hitta rätt och stylisten är gratis. Studio Plus är ett tillval för dig som vill ha fler AI-bilder."],
+          ["Vad kostar verktygen?", "Ingenting. Mitt rum, Svep, Hitta rätt och stylisten är gratis. Studio Plus och Studio Pro är tillval för dig som vill ha fler AI-bilder."],
           ["Hur många rumsbilder kan jag skapa?", "Hur många du vill när du själv ställer in produkterna i ditt foto. Det sker direkt i webbläsaren. AI-bilder är något annat: med ett konto får du 10 i månaden utan kostnad, och fler med Studio Plus."],
           ["Räknas det om en bild misslyckas?", "Nej. Försök som inte ger något resultat räknas aldrig."],
-          ["Är AI-bilderna exakta?", "Nej. Bilderna är illustrationer och storlek, färg och detaljer kan skilja sig från den riktiga produkten. Kontrollera produktsidan innan du köper."],
-          ["Vad händer med mitt foto?", "Fotot stannar i din webbläsare så länge du själv ställer in produkterna. Väljer du att skapa en AI-bild skickas fotot till en server för att bilden ska kunna skapas, först efter att du har godkänt det, och rumsfotot raderas där efter 30 dagar."],
+          ["Är AI-bilderna exakta?", "Nej. Bilderna är illustrationer, och storlek, färg och detaljer kan skilja sig från den riktiga produkten. Kontrollera produktsidan innan du köper."],
+          ["Vad händer med mitt foto?", "Fotot stannar i din webbläsare så länge du själv ställer in produkterna. Väljer du att skapa en AI-bild skickas fotot till vår server, men först när du har godkänt det. Där raderas det efter 30 dagar."],
           ["Är bilderna på sajten riktiga foton?", "Nej. Bilderna på produkter och rum är skapade med AI medan vi väntar på de första produkterna. När produkterna finns byter vi till riktiga foton."],
         ]],
       ],
@@ -172,9 +172,9 @@
       html: () => `
         <p class="big">RumIQ är en skandinavisk webbutik för hemmet. Ett noga utvalt sortiment, inspiration för varje rum och verktyg som låter dig se produkterna hemma hos dig innan du köper.</p>
         <h2>Vad RumIQ är</h2>
-        <p>Vi säljer belysning, textil, förvaring, saker för kök och badrum och smarta saker för vardagen. Kvaliteten ska kännas premium, priset ska kännas rimligt. Till det kommer ett magasin med idéer och verktyg som hjälper dig att välja: Mitt rum, Svep och Hitta rätt.</p>
+        <p>Vi säljer belysning, textil, förvaring, allt för kök och badrum och smarta lösningar för vardagen. Kvaliteten ska kännas premium, priset ska kännas rimligt. Till det kommer ett magasin med idéer och verktyg som hjälper dig att välja: Mitt rum, Svep och Hitta rätt.</p>
         <h2>Det här vill vi göra</h2>
-        <h3>Välja rätt, inte mer</h3>
+        <h3>Rätt saker, inte fler</h3>
         <p>Vi vill hjälpa dig att välja färre och bättre saker. Varje produkt ska fylla en funktion i ett verkligt hem, hålla länge och fungera ihop med resten.</p>
         <h3>Mindre gissande före köpet</h3>
         <p>I Mitt rum ser du produkterna i ditt eget rum innan du köper. Målet är färre felköp, för en retur är det sämsta för både plånboken och miljön.</p>
@@ -224,7 +224,7 @@
       <h2>Undantag</h2><p>Ångerrätten gäller inte bland annat varor som tillverkats efter dina specifikationer, förseglade hygienvaror som brutits efter leverans och varor som snabbt kan försämras.</p>
       <h2>Återbetalning</h2><p>Se <a href="#returer">Returer & återbetalning</a>.</p>` },
     garanti: { title: "Reklamation & garanti", lead: "Om något är fel på varan.", html: () => `${draft}
-      <h2>Reklamationsrätt</h2><p>Du har rätt att reklamera ursprungliga fel i tre år från att du tog emot varan, enligt konsumentköplagen. Fel som visar sig inom två år antas ha funnits från början, om inte vi kan visa något annat.</p>
+      <h2>Reklamationsrätt</h2><p>Du har rätt att reklamera ursprungliga fel i tre år från att du tog emot varan, enligt konsumentköplagen. Fel som visar sig inom två år antas ha funnits från början, om vi inte kan visa något annat.</p>
       <h2>Så reklamerar du</h2><p>Skriv till ${mail} inom skälig tid efter att du upptäckt felet. Två månader räknas alltid som skälig tid. Ange ordernummer, vad som är fel och bifoga gärna en bild.</p>
       <h2>Vad som händer sedan</h2><p>Vi rättar felet, byter varan, sänker priset eller betalar tillbaka, beroende på felet och vad du vill. Vi står för kostnaden för att skicka tillbaka en felaktig vara.</p>
       <h2>Garanti</h2><p>En garanti från tillverkaren är ett tillägg och begränsar aldrig din reklamationsrätt. Om en produkt har garanti står det på produktsidan.</p>` },
@@ -284,7 +284,7 @@
         <h2>Gör testet</h2><p>Vill du ha hjälp att sätta ord på stilen? <a href="#svep">Svep fram din stil</a> tar en minut och ger förslag ur sortimentet.</p>`,
       picks: ["plad-ullblandning-havre", "vila-paslakanset-linne", "glob-bordslampa-opalglas"] },
     { slug: "harmoniskt-hem", img: "assets/img/mag/harmoniskt-1200.webp", minutes: 5, rooms: ["vardagsrum", "hall", "sovrum"],
-      title: "7 sätt att skapa ett mer harmoniskt hem",
+      title: "Sju sätt att skapa ett mer harmoniskt hem",
       lead: "Ett lugnare hem börjar med hur du använder det, inte med hur mycket du köper.",
       body: `<ol class="numbered">
         <li><h3>Ge varje sak en adress</h3><p>Det som saknar en fast plats blir liggande. Bestäm var nycklarna, laddaren och fjärrkontrollen bor.</p></li>
@@ -339,7 +339,7 @@
       body: `<p>Många vill inte, eller får inte, borra i väggarna. Det mesta som gör ett hem personligt går ändå att lösa utan verktyg, och allt följer med när du flyttar.</p>
         <h2>Ställ tavlorna i stället för att hänga dem</h2><p>Luta en affisch med ram mot väggen på en hylla, en byrå eller direkt på golvet. Flera ramar i olika storlek som lutar mot varandra ser genomtänkt ut, och du kan byta när du vill.</p>
         <h2>Ljus utan sladdar</h2><p>En uppladdningsbar lampa kan stå där det saknas uttag: på hyllan i hallen, på balkongbordet eller i bokhyllan. Ladda den på dagen och låt den lysa på kvällen.</p>
-        <h2>En matta som ramar in</h2><p>En matta under soffbordet eller i hallen gör att ytan känns som en egen plats. Jute och ull tål vardag och syns på ett bra sätt.</p>
+        <h2>En matta som ramar in</h2><p>En matta under soffbordet eller i hallen gör att ytan känns som en egen plats. Jute och ull tål vardag och blir finare med åren.</p>
         <h2>Textil gör mest</h2><p>Gardiner, kuddar och en pläd ändrar ett rum mer än man tror, och det är det första du packar när du flyttar.</p>`,
       picks: ["affisch-linje-ekram", "svamp-uppladdningsbar-lampa", "strand-jutematta", "lin-kuddfodral"] },
   ];

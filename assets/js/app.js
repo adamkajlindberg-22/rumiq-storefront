@@ -239,7 +239,7 @@
     const chips = () => (nActive() ? FKEYS.flatMap((k) => st[k].map((id) => `<button type="button" class="chip f-chip" data-f-off="${k}:${id}"><span class="sr">Ta bort filtret</span> <span>${esc(label(k, id))}</span>${xIco}</button>`)).join("") + `<button type="button" class="tlink" data-f-clear>Rensa filter</button>` : "");
     /* the end of a list is never a dead end: a quiet closing line, and for short lists a few things that go with them */
     const tail = (list) => {
-      if (!list.length) return `<div class="empty"><h3>Inget matchar de filtren</h3><p>Ta bort ett filter, eller rensa alla och börja om.</p><button class="btn ghost" type="button" data-f-clear>Rensa filter</button></div>`;
+      if (!list.length) return `<div class="empty"><h3>Inget matchar dina filter</h3><p>Ta bort ett filter, eller rensa alla och börja om.</p><button class="btn ghost" type="button" data-f-clear>Rensa filter</button></div>`;
       const seen = new Set(list.map((p) => p.handle)), rooms = new Set(list.flatMap((p) => p.rooms));
       const cats = new Set(list.map((p) => p.cat)), more = list.length < 4 && !nActive() ? RQ.PRODUCTS.filter((p) => !seen.has(p.handle) && p.rooms.some((r) => rooms.has(r))).sort((a, b) => (cats.has(b.cat) ? 1 : 0) - (cats.has(a.cat) ? 1 : 0)).slice(0, 3) : [];
       return `<div class="list-end"><p>${list.length === all.length ? `Du har sett alla ${nProd(list.length)}.` : `Du har sett ${list.length} av ${nProd(all.length)}.`}</p><span class="chips"><a class="chip" href="#looks">Looks</a><a class="chip" href="#hitta-ratt">Hitta rätt</a></span></div>
@@ -312,7 +312,7 @@
 
   RQ.shopView = shopView;
   V.butik = () => shopView({ title: "Alla produkter", kicker: "", lead: "Färre, bättre saker för hemmets alla rum.", trail: [["Hem", "hem"], ["Butik"]] });
-  V.nyheter = () => shopView({ title: "Nyheter", lead: "Allt i sortimentet är nytt, eftersom butiken precis har börjat. Här visas det senast tillagda först.", sort: "new", trail: [["Hem", "hem"], ["Butik", "butik"], ["Nyheter"]] });
+  V.nyheter = () => shopView({ title: "Nyheter", lead: "Allt i sortimentet är nytt, eftersom butiken är ny. Här visas det senast tillagda först.", sort: "new", trail: [["Hem", "hem"], ["Butik", "butik"], ["Nyheter"]] });
   V.favoriter = () => shopView({ title: "Våra favoriter", lead: "Det vi själva tycker extra mycket om.", only: (p) => p.featured, noSort: true, trail: [["Hem", "hem"], ["Butik", "butik"], ["Våra favoriter"]] });
   V.erbjudanden = () => ({
     html: `${head(crumbs([["Hem", "hem"], ["Butik", "butik"], ["Erbjudanden"]]), "Erbjudanden", "Här samlar vi kampanjer och erbjudanden när de finns.")}
@@ -450,7 +450,7 @@
             <div class="ptabs" data-ptabs>
               <div class="ptab-bar" role="tablist" aria-label="Mer om produkten"><button type="button" role="tab" id="ptb-om" aria-controls="pt-om" aria-selected="true">Om</button><button type="button" role="tab" id="ptb-matt" aria-controls="pt-matt" aria-selected="false" tabindex="-1">Mått och skötsel</button><button type="button" role="tab" id="ptb-frakt" aria-controls="pt-frakt" aria-selected="false" tabindex="-1">Frakt och retur</button></div>
               <div class="ptab" role="tabpanel" id="pt-om" aria-labelledby="ptb-om"><p>${esc(p.story)}</p><h2>Så använder du den</h2><ul>${p.use.map((u) => `<li>${esc(u)}</li>`).join("")}</ul>${RQ.LOOKS && RQ.LOOKS.some((l) => l.items.includes(p.handle)) ? `<div class="p-looks"><span class="eyebrow">Ingår i looks</span><div class="chips">${RQ.LOOKS.filter((l) => l.items.includes(p.handle)).map((l) => `<a class="chip" href="#look-${l.id}">${esc(l.name)}</a>`).join("")}</div></div>` : ""}<div class="p-reviews"><span class="eyebrow">Omdömen</span><p>Inga omdömen ännu. Kunder som köpt får en fråga om produkten när de haft den i tio dagar, och svaren visas här, även de kritiska.</p></div></div>
-              <div class="ptab" role="tabpanel" id="pt-matt" aria-labelledby="ptb-matt" hidden><h2>Passar den hemma?</h2>${p.size && p.size.w ? `<p><b>Mått:</b> ${p.size.w} × ${p.size.h || p.size.d} cm${p.size.d && !p.size.h ? " (bredd × längd)" : ""}.</p>${RQ.sizeFig(p)}<p>Så kan du göra:</p>` : "<p>Exakta mått visas här när produkten är verifierad. Till dess kan du:</p>"}<ul><li>Mäta platsen där den ska stå, både bredd, djup och höjd.</li><li>Prova produkten i ett foto av ditt rum i <a href="#mitt-rum-${p.handle}">Mitt rum</a>.</li><li>Fråga <a href="#studio-stylist">stylisten</a> om vad som passar ihop.</li></ul><h2>Material och skötsel</h2><p><b>Material:</b> ${esc(p.material)}</p><p style="margin-top:.6rem">${esc(care)}</p><p class="small" style="margin-top:.6rem">Allmänna råd för materialet. Följ alltid tillverkarens skötselråd när produkten levereras.</p><h2>Mått och fakta</h2><ul class="facts" style="margin-top:0;border-top:0">
+              <div class="ptab" role="tabpanel" id="pt-matt" aria-labelledby="ptb-matt" hidden><h2>Passar den hemma?</h2>${p.size && p.size.w ? `<p><b>Mått:</b> ${p.size.w} × ${p.size.h || p.size.d} cm${p.size.d && !p.size.h ? " (bredd × längd)" : ""}.</p>${RQ.sizeFig(p)}<p>Så kan du göra:</p>` : "<p>Exakta mått visas här när produkten är verifierad. Till dess kan du:</p>"}<ul><li>Mäta platsen där den ska stå: bredd, djup och höjd.</li><li>Prova produkten i ett foto av ditt rum i <a href="#mitt-rum-${p.handle}">Mitt rum</a>.</li><li>Fråga <a href="#studio-stylist">stylisten</a> om vad som passar ihop.</li></ul><h2>Material och skötsel</h2><p><b>Material:</b> ${esc(p.material)}</p><p style="margin-top:.6rem">${esc(care)}</p><p class="small" style="margin-top:.6rem">Allmänna råd för materialet. Följ alltid tillverkarens skötselråd när produkten levereras.</p><h2>Mått och fakta</h2><ul class="facts" style="margin-top:0;border-top:0">
                 <li><span>Artikel</span><span>${esc(p.sku || "RQ-" + (1001 + RQ.PRODUCTS.indexOf(p)))}</span></li>
                 <li><span>Mått</span>${p.size && p.size.w ? `<span>${p.size.w} × ${p.size.h || p.size.d} cm</span>` : `<span class="pending">Bekräftas när produkten är verifierad</span>`}</li>
                 <li><span>Vikt</span><span class="pending">Bekräftas</span></li>
@@ -458,9 +458,9 @@
                 ${p.variants ? `<li><span>Färger</span><span>${esc(p.variants.join(", "))}</span></li>` : ""}
                 <li><span>Passar i</span><span>${p.rooms.map((r) => `<a href="#rum-${r}">${esc(RQ.roomById(r).name)}</a>`).join(", ")}</span></li>
                 <li><span>Stil</span><span>${p.styles.map((s) => RQ.STYLES[s].name).join(", ")}</span></li>
-                <li><span>Tillverkare</span><span class="pending">Anges innan försäljning</span></li>
+                <li><span>Tillverkare</span><span class="pending">Anges innan försäljningen börjar</span></li>
                 ${(() => { const c = RQ.delivery ? RQ.delivery.cfg(p) : {}, r = RQ.delivery ? RQ.delivery.range(c) : ""; /* the same target as Leveranskoll, said as a target */
-                  return `<li><span>Skickas från</span><span${c.fromCountry ? "" : " class=\"pending\""}>${c.fromCountry ? `${esc(c.fromCountry)} <small>(vårt mål)</small>` : "Anges innan försäljning"}</span></li>
+                  return `<li><span>Skickas från</span><span${c.fromCountry ? "" : " class=\"pending\""}>${c.fromCountry ? `${esc(c.fromCountry)} <small>(vårt mål)</small>` : "Anges innan försäljningen börjar"}</span></li>
                 <li><span>Leveranstid</span><span${r ? "" : " class=\"pending\""}>${r ? `${c.minDays}–${c.maxDays} vardagar <small>(vårt mål)</small>` : "Visas när leverantören bekräftat"}</span></li>`; })()}
               </ul></div>
               <div class="ptab" role="tabpanel" id="pt-frakt" aria-labelledby="ptb-frakt" hidden><ul class="pfacts">
@@ -685,7 +685,7 @@
   V.app = () => {
     const ua = navigator.userAgent || "", ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     const iosSafari = ios && !/CriOS|FxiOS|EdgiOS/.test(ua);
-    const body = PWA.standalone() ? `<div class="app-done"><h2>Du använder redan appen</h2><p>RumIQ är öppnat från din hemskärm. Allt du sparar finns kvar här och på sajten.</p><a class="btn" href="#butik">Till butiken</a></div>` : `
+    const body = PWA.standalone() ? `<div class="app-done"><h2>Du använder redan appen</h2><p>Du har öppnat RumIQ från hemskärmen. Allt du sparar finns kvar här och på sajten.</p><a class="btn" href="#butik">Till butiken</a></div>` : `
       <p class="app-lead">Lägg RumIQ på hemskärmen, så öppnas butiken i helskärm med ett tryck, precis som en app. Den tar nästan ingen plats och uppdateras av sig själv.</p>
       <div class="app-cta"><button class="btn" type="button" id="appInstall"${PWA.ev ? "" : " hidden"}>Installera RumIQ</button></div>
       <h2>På iPhone och iPad</h2>
@@ -781,12 +781,12 @@
         <section class="wrap st"><h2 class="h3 st-h">Var ska jag börja?</h2>
           <div class="st-steps">
             ${step(1, "Vet du inte riktigt vad du gillar?", "Svep tio kort så ser du din stil, dina färger och vad som passar.", "svep", "Svep", I.heart, "d/dagsljus-linnegardin-2-pack", 1200)}
-            ${step(2, "Vet du vad du behöver?", "Säg vilket rum, vad det ska vara och budget, så får du förslag.", "hitta-ratt", "Hitta rätt", I.search, "rum/kok", 900)}
+            ${step(2, "Vet du vad du behöver?", "Berätta vilket rum, vad du letar efter och din budget, så får du förslag.", "hitta-ratt", "Hitta rätt", I.search, "rum/kok", 900)}
             ${step(3, "Har du hittat något?", "Ställ det i ett exempelrum eller i ett foto av ditt eget rum och se storleken.", "mitt-rum", "Mitt rum", RQ.roomIco, "rum/sovrum-efter", 900)}
           </div>
           <h2 class="h3 st-h">Mer i Studio</h2>
           <div class="st-mores">
-            ${more("svep-ihop", "Svep tillsammans", "Skicka korten till den du bor med och se vad ni båda gillar.")}
+            ${more("svep-ihop", "Svep tillsammans", "Skicka korten till dem du bor med och se vad ni gillar tillsammans.")}
             ${more("looks", "Looks", +(window.RQ_CONFIG || {}).lookDiscount ? `Färdiga uppställningar som hör ihop, ${Math.round(window.RQ_CONFIG.lookDiscount * 100)} % lägre när du tar hela looken.` : "Färdiga uppställningar som hör ihop.")}
             ${more("studio-stylist", "Stylisten", "Beskriv rummet med egna ord och få förslag.")}
           </div></section>`,
@@ -1629,7 +1629,7 @@
     if (!MAIL_OK.test(v)) { say(v ? "Skriv en giltig e-postadress, till exempel namn@exempel.se." : "Skriv din e-postadress.", true); f.email.setAttribute("aria-invalid", "true"); f.email.setAttribute("aria-describedby", "newsStatus"); f.email.focus(); return; }
     f.email.removeAttribute("aria-invalid"); if (btn.disabled) return; btn.disabled = true; say("");
     const res = await RQ.subscribe({ email: v, lista: "Nyhetsbrev" }); btn.disabled = false;
-    say(res === "sent" ? (((window.RQ_CONFIG || {}).waitlist || {}).offer ? `Tack. Du får nyhetsbrevet och ${RQ_CONFIG.waitlist.offer}.` : "Tack. Du får nyhetsbrevet.") : res === "preview" ? "Förhandsversion: adressen sparades inte här." : "Det gick inte att skicka just nu. Försök igen om en stund.", res === "error"); if (res === "sent") f.reset(); });
+    say(res === "sent" ? (((window.RQ_CONFIG || {}).waitlist || {}).offer ? `Tack. Du får nyhetsbrevet och ${RQ_CONFIG.waitlist.offer}.` : "Tack. Du får nyhetsbrevet.") : res === "preview" ? "Förhandsversion: adressen sparades inte. Skriv gärna upp dig igen när butiken har öppnat." : "Det gick inte att skicka just nu. Försök igen om en stund.", res === "error"); if (res === "sent") f.reset(); });
   // company details in the footer (RQ_CONFIG.company)
   (() => { const c = (window.RQ_CONFIG || {}).company || {}, el = $("#coInfo"); if (!el) return; const parts = [c.name, c.orgnr && "Org.nr " + c.orgnr, c.address, c.phone].filter(Boolean);
     el.textContent = parts.length ? parts.join(" · ") : "Företagsnamn, organisationsnummer, adress och telefon visas här när bolaget är registrerat."; })();

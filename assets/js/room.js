@@ -493,7 +493,7 @@
       const word = score >= 72 ? "Samspelt" : score >= 40 ? "Hänger ihop" : "Spretigt";
       const top = Object.keys(RQ.STYLES).map((k) => [k, ps.filter((p) => p.styles.includes(k)).length]).sort((a, b) => b[1] - a[1])[0][0];
       let tip = `Lutar mot ${RQ.STYLES[top].name.toLowerCase()} stil.`;
-      if (!ps.some((p) => p.cat === "belysning-atmosfar")) tip += " Lägg gärna till en lampa, ljuset får allt annat att synas.";
+      if (!ps.some((p) => p.cat === "belysning-atmosfar")) tip += " Lägg gärna till en lampa. Ljuset får allt annat att synas.";
       else if (!ps.some((p) => /lin|ull/.test(S.norm(p.material)))) tip += " En textil i lin eller ull gör helheten mjukare.";
       else if (score < 40) tip += " Färgerna drar åt olika håll. Byt en sak mot något i samma ton som resten.";
       else if (score >= 72) tip += " Färgerna och stilarna går fint ihop.";
@@ -912,7 +912,7 @@
         <div class="rm-starts">
           <div class="rm-start"><div><h3 class="h3">Börja med ditt rum</h3><p class="small">Ta en bild med telefonen, eller välj ett av sju exempelrum. Exempelrummen är fria, utan konto.</p><div class="ctrl-row rm-empty-acts">${acts}</div></div></div>
           <div class="rm-start"><div><h3 class="h3">Börja med sakerna</h3><p class="small">Välj upp till fem saker först, i den färg du vill ha. Sedan väljer du rummet.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-prepick>${pre.length ? "Ändra sakerna" : "Välj saker"}</button>${pre.length ? `<button class="btn" type="button" data-room-pregp>Välj rum</button>` : ""}</div></div></div>
-          <div class="rm-start"><div><h3 class="h3">Låt oss föreslå</h3><p class="small">Välj ett rum, så föreslår vi saker ur sortimentet som passar dess färger. Allt i förslaget går att köpa.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-suggestgo>Föreslå åt mig</button></div></div></div>
+          <div class="rm-start"><div><h3 class="h3">Få ett förslag</h3><p class="small">Välj ett rum, så föreslår vi saker ur sortimentet som passar rummets färger. Allt i förslaget går att köpa.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-suggestgo>Föreslå åt mig</button></div></div></div>
         </div>
       </div>${RQ.demoFig ? RQ.demoFig({ bare: true }) : ""}
       <div class="rm-how"><p class="rm-how-h">Så går det till</p>
@@ -1039,7 +1039,7 @@
     const live = !!(window.RQ_CONFIG && RQ_CONFIG.studio && RQ_CONFIG.studio.aiLive);
     return {
       title: "Placera och skapa · RumIQ",
-      html: `<section class="wrap rm-top has-room pl-top">${RQ.crumbs([["Hem", "hem"], ["Mitt rum"]])}<div class="rm-title"><h1 class="h1">Placera och skapa</h1>${projChips()}<p class="lead">${room.sample ? "Här står sakerna i rummet. Flytta dem dit du vill. Sedan gör AI:n ett riktigt foto av rummet åt dig." : "Här står sakerna i ditt rum. Flytta dem dit du vill. Sedan gör AI:n ett riktigt foto av rummet åt dig."}</p></div></section>
+      html: `<section class="wrap rm-top has-room pl-top">${RQ.crumbs([["Hem", "hem"], ["Mitt rum"]])}<div class="rm-title"><h1 class="h1">Placera och skapa</h1>${projChips()}<p class="lead">${room.sample ? "Här står sakerna i rummet. Flytta dem dit du vill. Sedan gör AI:n en verklighetstrogen bild av rummet åt dig." : "Här står sakerna i ditt rum. Flytta dem dit du vill. Sedan gör AI:n en verklighetstrogen bild av rummet åt dig."}</p></div></section>
         <section class="wrap pl" id="pl">
           <ol class="pl-steps" aria-label="Så går det till"><li data-step="1"><b>1</b> ${room.sample ? esc(room.name || "Exempelrummet") : "Ditt rum"} <button type="button" class="tlink" data-room-setup>Byt rum</button></li><li data-step="2"><b>2</b> Välj saker</li><li data-step="3"><b>3</b> Sätt ut</li><li data-step="4"><b>4</b> Skapa bilden</li></ol>
           <div class="pl-grid"><div class="pl-left">
@@ -1093,7 +1093,7 @@
           { const sm = $("#plSum", root), tot = pins.reduce((t, it) => t + (RQ.byHandle(it.h).price || 0), 0); sm.hidden = !pins.length; sm.innerHTML = pins.length ? `<span>${pins.length === 1 ? "1 sak" : pins.length + " saker"} i bilden</span><b>${kr(tot)}</b>` : ""; } /* the sum of what the picture will show (founder 29 nov) */ /* the room bar and the badge count the whole room (review P8) */
           $("#plList", root).innerHTML = list.map((it, i) => { const p = RQ.byHandle(it.h), z = measures(p);
             return `<li class="${i >= PLACE_MAX ? "out" : ""}${sel === it.h ? " on" : ""}"><button type="button" class="pl-li" data-pick="${it.h}" aria-pressed="${sel === it.h}"><span class="pl-n">${i < PLACE_MAX ? i + 1 : "–"}</span><img src="${RQ.cut(p)}" alt=""><span class="pl-li-t"><b>${esc(p.name)}</b><span class="small">${i < PLACE_MAX ? "" : "Väntar, tryck för att ta med · "}${z ? esc(z) : "Mått kommer"}</span></span></button><button type="button" class="iconbtn pl-x" data-del="${it.h}" aria-label="Ta bort ${esc(p.name)}" title="Ta bort"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }).join("") || `<li class="pl-empty"><span class="small">Inga saker än. Lägg till en, eller låt oss föreslå några som passar rummet.</span><button type="button" class="btn ghost sm" id="plSuggest">${ICO.wand}<span>Föreslå saker</span></button></li>`;
-          const over = list.length - PLACE_MAX; $("#plGoNote", root).textContent = !pins.length ? "Lägg till minst en sak först." : over > 0 ? `Bilden tar fem saker åt gången, de fem första. ${over === 1 ? "En till" : over + " till"} väntar.` : live ? "AI:n gör ett riktigt foto av rummet. Det tar en liten stund." : "AI-bilden slås på snart. Nu ser du en förhandsvisning.";
+          const over = list.length - PLACE_MAX; $("#plGoNote", root).textContent = !pins.length ? "Lägg till minst en sak först." : over > 0 ? `Bilden tar fem saker åt gången, de fem första. ${over === 1 ? "En till" : over + " till"} väntar.` : live ? "AI:n gör en verklighetstrogen bild av rummet. Det tar en liten stund." : "AI-bilden slås på snart. Nu ser du en förhandsvisning.";
           const lo = list.some((it) => it.sg) ? R.leftOut().filter((h) => RQ.byHandle(h) && !R.inScene(h)) : [], out = $("#plOut", root); out.hidden = !lo.length;
           const lt = list.some((it) => it.sg) ? (R._later || []).filter((h) => RQ.byHandle(h) && !R.inScene(h)) : [];
           out.hidden = !lo.length && !lt.length;
@@ -1145,7 +1145,7 @@
         undoB.addEventListener("click", () => { if (!R.undo()) return; say("Klart, den är tillbaka."); const f = $("[data-pin]", marks); if (f) f.focus({ preventScroll: true }); });
         $("#plOut", root).addEventListener("click", (e) => { if (!e.target.closest("#plLater")) return; const lt = (R._later || []).filter((h) => RQ.byHandle(h) && !R.inScene(h)); R._later = [];
           R.group(() => lt.forEach((h) => R.add(h, true))); say(`${lt.map(name).join(", ")} är med nu.`); const f = $("[data-pin]", marks); if (f) f.focus({ preventScroll: true }); });
-        /* "Låt oss föreslå" on the empty Mitt rum: the room is chosen, so the suggestion comes by itself */
+        /* "Få ett förslag" on the empty Mitt rum: the room is chosen, so the suggestion comes by itself */
         if (RQ.ss && RQ.ss.get("rumiq-room-suggest")) { RQ.ss.set("rumiq-room-suggest", ""); setTimeout(() => { if (!root.isConnected || R.scene().length) return; const s2 = $("#plSuggest", root); if (s2) s2.click(); }, 450); }
         $("#plEmpty", root).addEventListener("click", (e) => { if (e.target.closest("[data-pl-add]")) R.openPicker(); else if (e.target.closest("[data-pl-suggest]")) { const s2 = $("#plSuggest", root); if (s2) s2.click(); } });
         $("#plList", root).addEventListener("click", (e) => { if (!e.target.closest("#plSuggest")) return; const set = R.suggestSet(); const hs = set.items.slice(0, PLACE_MAX).map((x) => x.h);
@@ -1180,7 +1180,7 @@
         const nw = RQ.ss && RQ.ss.get("rumiq-room-new"); if (nw && R.inScene(nw)) { RQ.ss.set("rumiq-room-new", ""); sel = nw;
           const l = R.scene(), i = l.findIndex((x) => x.h === nw); if (i >= PLACE_MAX) { const [it] = l.splice(i, 1); l.splice(PLACE_MAX - 1, 0, it); R.saveScene(l, true); } } // the five are full: the one you came with takes the fifth place
         paint(); requestAnimationFrame(() => { const l = R.scene().slice(0, PLACE_MAX); if (!l.length || stage.scrollWidth <= stage.clientWidth + 2) return; if (sel) return zoomTo(sel, true); const mid = l.reduce((t, x) => t + x.x, 0) / l.length; stage.scrollLeft = Math.max(0, inner.offsetWidth * mid / 100 - stage.clientWidth / 2); }); /* where the things are */
-        if (sel) say(`Punkt ${R.scene().findIndex((x) => x.h === sel) + 1} är vald. Tryck i bilden där saken ska vara.`); else if (R.scene().length) say(narrow.matches && inner.offsetWidth > stage.clientWidth + 2 ? "Tryck på en sak och sedan där du vill ha den, eller dra dess punkt. Svep för att se hela rummet." : "Dra en sak dit du vill ha den, eller tryck på den och sedan i bilden."); /* a first instruction (review P5, N3) */
+        if (sel) say(`Punkt ${R.scene().findIndex((x) => x.h === sel) + 1} är vald. Tryck i bilden där saken ska vara.`); else if (R.scene().length) say(narrow.matches && inner.offsetWidth > stage.clientWidth + 2 ? "Tryck på en sak och sedan där du vill ha den, eller dra i punkten. Svep för att se hela rummet." : "Dra en sak dit du vill ha den, eller tryck på den och sedan i bilden."); /* a first instruction (review P5, N3) */
         return () => { document.removeEventListener("rq-room", onRoom); if (ro) ro.disconnect(); };
       },
     };
@@ -1288,7 +1288,7 @@
         let sel = fresh0 && R.inScene(fresh0) ? fresh0 : null;
         const paintCart = []; // the add-all buttons follow the cart and the room (addAllBtn)
         if (fresh0) setTimeout(() => RQ.ss.set("rumiq-room-new", ""), 1600); // kept a moment: the view may be drawn twice on the way in
-        if (R._tookPlace && R.inScene(R._tookPlace.by)) { const tp = R._tookPlace; R._tookPlace = null; ls.set("rumiq-room-landed", true); setTimeout(() => RQ.toast(`${esc(RQ.byHandle(tp.by).name)} står där ${esc(RQ.byHandle(tp.of).name)} stod. Ångra finns på rummet.`), 700); } // R5: it took the place of one of its sort
+        if (R._tookPlace && R.inScene(R._tookPlace.by)) { const tp = R._tookPlace; R._tookPlace = null; ls.set("rumiq-room-landed", true); setTimeout(() => RQ.toast(`${esc(RQ.byHandle(tp.by).name)} står där ${esc(RQ.byHandle(tp.of).name)} stod. Du kan ångra i rummet.`), 700); } // R5: it took the place of one of its sort
         if (fresh0 && R.lastMoved === fresh0 && R.inScene(fresh0)) { R.lastMoved = null; ls.set("rumiq-room-landed", true); setTimeout(() => RQ.toast(`Där var det fullt, så ${esc(RQ.byHandle(fresh0).name)} står på golvet. Dra den dit du vill.`), 700); } // it came from a product page: say why it is not on the table
         const colsHtml = () => { const c = R.read(); return c && c.pal.length ? `<div class="rm-colors"><div class="palette" role="img" aria-label="Färgerna i ${room.sample ? "rummet" : "ditt rum"}">${c.pal.map((t) => `<i style="background:${t}"></i>`).join("")}</div><div><h3>Färgerna i ${room.sample ? "rummet" : "ditt rum"}</h3><p>${c.text} ${c.tip}</p></div></div>` : ""; };
         const fits = () => { $("#rmCols", root).innerHTML = colsHtml(); const t = room.type; const list = RQ.PRODUCTS.map((p) => ({ p, m: (match(p) || 0) + (t && p.rooms.includes(t) ? 100 : 0) })).sort((a, b) => b.m - a.m).slice(0, 6).map((x) => x.p); $("#rmFits", root).innerHTML = RQ.grid(list, "three"); RQ.markImages && RQ.markImages(root); };
@@ -1720,7 +1720,7 @@
           const v = e.target.closest("[data-swv]"); if (v) { const nv = +v.dataset.swv; v.focus({ preventScroll: true }); R.swapWith(swap.h, swap.h, nv); said(`${RQ.byHandle(swap.h).variants[nv]}.`); showSel(); return; }
           const a = e.target.closest("[data-alt]");
           if (a && swap.cmp) { const h = a.dataset.alt; swap.pick = swap.pick.includes(h) ? swap.pick.filter((x) => x !== h) : [...swap.pick, h].slice(-2); paintSwap(); const f = $(`[data-alt="${h}"]`, swapBox); if (f) f.focus({ preventScroll: true }); return; }
-          if (a) { const from = swap.h, to = a.dataset.alt; a.focus({ preventScroll: true }); if (R.swapWith(from, to)) { sel = to; swap.h = to; said(`Bytt till ${RQ.byHandle(to).name}.`); RQ.toast(`Bytt till ${esc(RQ.byHandle(to).name)}. Ångra finns på rummet.`); const f = $(`[data-alt="${from}"]`, swapBox) || $(".rm-alt, #rmSwapX", swapBox); if (f) f.focus({ preventScroll: true }); showSel(); } return; }
+          if (a) { const from = swap.h, to = a.dataset.alt; a.focus({ preventScroll: true }); if (R.swapWith(from, to)) { sel = to; swap.h = to; said(`Bytt till ${RQ.byHandle(to).name}.`); RQ.toast(`Bytt till ${esc(RQ.byHandle(to).name)}. Du kan ångra i rummet.`); const f = $(`[data-alt="${from}"]`, swapBox) || $(".rm-alt, #rmSwapX", swapBox); if (f) f.focus({ preventScroll: true }); showSel(); } return; }
           if (e.target.closest("#rmCmpGo")) compare([swap.h, ...swap.pick]);
         });
         /* Jämför: the same room picture with each one in place, side by side (a swipe on a phone), one tap keeps one */
@@ -1737,7 +1737,7 @@
           cmpEl.classList.add("open"); document.documentElement.style.overflow = "hidden"; setTimeout(() => $(".sheet-x", cmpEl).focus(), 60); };
         const closeCmp = () => { cmpEl.classList.remove("open"); document.documentElement.style.overflow = ""; if (cmpBack && document.contains(cmpBack)) cmpBack.focus({ preventScroll: true }); };
         cmpEl.addEventListener("click", (e) => { if (e.target.closest("[data-cmp-close]")) { closeCmp(); return; }
-          const k = e.target.closest("[data-keep]"); if (!k) return; const to = k.dataset.keep; closeCmp(); if (to !== swap.h && R.swapWith(swap.h, to)) { sel = to; swap.h = to; RQ.toast(`${esc(RQ.byHandle(to).name)} står nu i rummet. Ångra finns på rummet.`); } swap.cmp = false; swap.pick = []; paintSwap(); showSel(); });
+          const k = e.target.closest("[data-keep]"); if (!k) return; const to = k.dataset.keep; closeCmp(); if (to !== swap.h && R.swapWith(swap.h, to)) { sel = to; swap.h = to; RQ.toast(`${esc(RQ.byHandle(to).name)} står nu i rummet. Du kan ångra i rummet.`); } swap.cmp = false; swap.pick = []; paintSwap(); showSel(); });
         const escCmp = (e) => { if (e.key === "Escape" && cmpEl.classList.contains("open")) { e.stopImmediatePropagation(); closeCmp(); } else if (e.key === "Escape" && swap.h && !meas) closeSwap(); };
         document.addEventListener("keydown", escCmp, true);
 
@@ -1932,8 +1932,8 @@
     e.preventDefault();
     if (b.matches("[data-room-prepick]")) { R.openPicker({ pre: true }); return; }
     if (b.matches("[data-room-pregp]")) { R.goPre(); return; }
-    /* Låt oss föreslå: a room first (the free sample room or your own photo), then the suggestion opens by itself */
-    if (b.matches("[data-room-suggestgo]")) { if (RQ.ss) RQ.ss.set("rumiq-room-suggest", "1"); R.setWay("place"); R.openSetup(() => { if (RQ.currentRoute && RQ.currentRoute() === "mitt-rum") RQ.router(); else location.hash = "#mitt-rum"; }, { go: "#mitt-rum" }); mode("main", ["Välj rummet du vill ha förslag till", "Ett exempelrum eller ett foto av ditt eget. Sedan föreslår vi saker som passar dess färger."]); return; }
+    /* Få ett förslag: a room first (the free sample room or your own photo), then the suggestion opens by itself */
+    if (b.matches("[data-room-suggestgo]")) { if (RQ.ss) RQ.ss.set("rumiq-room-suggest", "1"); R.setWay("place"); R.openSetup(() => { if (RQ.currentRoute && RQ.currentRoute() === "mitt-rum") RQ.router(); else location.hash = "#mitt-rum"; }, { go: "#mitt-rum" }); mode("main", ["Välj rummet du vill ha förslag till", "Ett exempelrum eller ett foto av ditt eget. Sedan föreslår vi saker som passar rummets färger."]); return; }
     if (b.matches("[data-room-all]")) { // several things at once (a saved look, a wish list): into the room, then open it
       const hs = b.dataset.roomAll.split(",").filter((h) => RQ.byHandle(h)); if (!hs.length) return;
       const put = () => { hs.forEach((h) => R.add(h, true)); if (RQ.currentRoute && /^mitt-rum/.test(RQ.currentRoute())) RQ.router(); else location.hash = "#mitt-rum"; };

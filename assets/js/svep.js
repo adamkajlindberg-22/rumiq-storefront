@@ -680,7 +680,7 @@
       <li><kbd aria-hidden="true">→</kbd><i class="sv-ti" aria-hidden="true">${ICO.heart}</i><div><b>Spara</b><span><em class="sv-tc">Svep åt höger. </em>Hamnar i din profil och lär oss din stil.</span></div></li>
       <li><kbd aria-hidden="true">L</kbd><i class="sv-ti" aria-hidden="true">${LOVE_ICO}</i><div><b>Älskar</b><span><em class="sv-tc">Dubbeltryck på kortet. </em>Sparas överst i din profil och väger tyngre för din stil.</span></div></li>
       <li><kbd aria-hidden="true">←</kbd><i class="sv-ti" aria-hidden="true">${ICO.x}</i><div><b>Hoppa över</b><span><em class="sv-tc">Svep åt vänster. </em>Du får se mindre av sådant framöver.</span></div></li>
-      <li><kbd aria-hidden="true">↑</kbd><i class="sv-ti" aria-hidden="true">${SV.bag}</i><div><b>Lägg i varukorgen</b><span><em class="sv-tc">Svep uppåt. </em>Direkt, utan att lämna svepet. Väskan under kortet gör samma sak.</span></div></li>
+      <li><kbd aria-hidden="true">↑</kbd><i class="sv-ti" aria-hidden="true">${SV.bag}</i><div><b>Lägg i varukorgen</b><span><em class="sv-tc">Svep uppåt. </em>Direkt, utan att lämna svepet. Varukorgsknappen under kortet gör samma sak.</span></div></li>
       <li><kbd aria-hidden="true">⌫</kbd><i class="sv-ti" aria-hidden="true">${SV.undo}</i><div><b>Ångra</b><span>Ändrade du dig? Backa ett steg.</span></div></li>
       <li class="sv-tip">Pilarna fungerar direkt, så länge du inte har markerat en annan knapp.</li>
     </ul>`;
@@ -832,7 +832,7 @@
     const title = alone ? "Dina svar är klara." : c.all.length ? (n === 2 ? `Ni gillar båda ${nSaker(c.all.length)}` : `Ni gillar alla ${nSaker(c.all.length)}`) : c.most.length ? `De flesta av er gillar ${nSaker(c.most.length)}` : "Ni gillade olika saker den här gången";
     // the result goes back to the others first: right under the meter, named ("Skicka tillbaka till Anna"), for a full group too
     const sendT = alone ? "Skicka korten" : full ? "Skicka resultatet till gruppen" : n === 2 ? (named.length ? `Skicka tillbaka till <b class="sv-name">${esc(named[0].n)}</b>` : "Skicka tillbaka") : "Skicka till gruppen";
-    const sendP = alone ? "Länken har dina svar. De du skickar den till sveper samma kort, och sen ser ni vad ni gillar gemensamt."
+    const sendP = alone ? "Länken har dina svar. De du skickar den till sveper samma kort, och sedan ser ni vad ni gillar gemensamt."
       : full ? "Alla sex har svept. Länken visar resultatet för alla."
       : n === 2 ? `${named.length ? `<span>Då ser</span> <b class="sv-name">${esc(named[0].n)}</b> <span>samma resultat.</span>` : "<span>Då ser ni samma resultat.</span>"} <span>Fler kan också svepa samma kort, upp till sex.</span>`
       : "Då ser alla samma resultat. Fler kan svepa samma kort, upp till sex.";
@@ -845,7 +845,7 @@
         <details class="gr-fold gr-mix"${matchMedia("(min-width:1100px)").matches ? " open" : ""}><summary>Så fördelar sig er stil</summary><div class="gr-fold-in"><div class="sp-mix" role="group" aria-label="Er stil i procent">${c.mix.map((m) => `<div class="sp-row"><span>${esc(m.name)}</span><span class="sp-bar"><i style="width:${m.pct}%"></i></span><b>${m.pct} %</b></div>`).join("")}</div></div></details>
         ${c.look ? `<a class="sp-look" href="#look-${c.look.id}"><span class="sp-look-ims">${c.look.items.slice(0, 4).map((h) => `<img src="${RQ.cut(RQ.byHandle(h))}" alt="">`).join("")}</span><span><span class="eyebrow">En look för er</span><b>${esc(c.look.name)}</b><small>${esc(c.look.lead)}</small></span></a>` : ""}</div>` : "";
     const each = n < 2 ? "" : fold("gr-each", "Vad var och en gillade", n === 2
-      ? [0, 1].map((i) => { const only = c.per[i].filter((h) => !c.all.includes(h)); return `<div class="sp-saved"><span class="eyebrow">${isMe(g, i) ? "Bara du" : `Bara <b class="sv-name">${esc(who(g, i))}</b>`} · ${only.length}</span>${only.length ? savedTiles(P(only), false) : `<p class="small">Inget mer än det ni båda gillar.</p>`}</div>`; }).join("")
+      ? [0, 1].map((i) => { const only = c.per[i].filter((h) => !c.all.includes(h)); return `<div class="sp-saved"><span class="eyebrow">${isMe(g, i) ? "Bara du" : `Bara <b class="sv-name">${esc(who(g, i))}</b>`} · ${only.length}</span>${only.length ? savedTiles(P(only), false) : `<p class="small">Inget utöver det ni gillar gemensamt.</p>`}</div>`; }).join("")
       : g.ppl.map((p, i) => `<div class="sp-saved"><span class="eyebrow"><b class="sv-name">${esc(who(g, i))}</b> · ${c.per[i].length}</span>${c.per[i].length ? savedTiles(P(c.per[i]), false) : `<p class="small">Inget den här gången.</p>`}</div>`).join(""));
     const first = alone ? "" : c.all.length ? block(n === 2 ? "Det ni båda gillar" : "Det ni alla gillar", c.all, "", true) : block("Det de flesta gillar", c.most, "", true);
     const most = !alone && c.all.length && c.most.length ? fold("gr-most", `Det de flesta gillar · ${c.most.length}`, savedTiles(P(c.most), false)) : "";
@@ -920,7 +920,7 @@
     // someone sent you the cards: first an invitation (who asks, the cards, one button), "Är du Anna?" only as a small way back
     const invite = n > 0 && !join, ns = g.ppl.map((p) => p.n).filter(Boolean);
     const asks = ns.length ? `${namesHtml(ns.slice(0, 3))}${ns.length > 3 ? ` <span>och ${ns.length - 3} till</span>` : ""} <span>vill veta vad du tycker.</span>` : "<span>Någon vill veta vad du tycker.</span>";
-    const line = n === 0 ? "Sen skickar du dem vidare, så ser ni vad ni gillar gemensamt." : `Svep ${g.hs.length} kort, så ser ni vad ni ${n === 1 ? "båda" : "alla"} gillar.`;
+    const line = n === 0 ? "Sedan skickar du dem vidare, så ser ni vad ni gillar gemensamt." : `Svep ${g.hs.length} kort, så ser ni vad ni ${n === 1 ? "båda" : "alla"} gillar.`;
     const strip = g.hs.slice(0, 3).map(RQ.byHandle).filter(Boolean);
     const known = n === 1 ? `<button class="tlink" type="button" data-gr-known>${g.ppl[0].n ? `<span>Är du</span> <b class="sv-name">${esc(g.ppl[0].n)}</b><span>? Visa resultatet</span>` : "Har du redan svept? Visa resultatet"}</button>`
       : `<button class="tlink" type="button" data-gr-known aria-expanded="false" aria-controls="grKnown">Har du redan svept? Visa resultatet</button>

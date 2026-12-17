@@ -256,7 +256,7 @@
   const BUDGET = /(?:^| )(?:jag har|har jag|har bara|bara har|budget|budgeten|budgeten är|have|spend|got)(?: (?:på|of|about|ungefär|runt|max))? \d/;
   const COLOR_YES = { salvia: "Ja, den finns i salvia, vårt gröna.", vit: "Ja, den finns i vitt.", beige: "Ja, den finns i en ljus beige ton.", gra: "Ja, den finns i grått.", grafit: "Ja, den finns i grafit, vårt svarta.", terrakotta: "Ja, den finns i terrakotta.", ek: "Ja, den finns i ek." };
   const SMALL_SAY = { room: "I ett litet rum gör ljust och luftigt mest: få saker framme, förvaring som samlar småsakerna och gardiner som hänger högt, så ser fönstret större ut.", home: "I ett litet hem gör ljust och luftigt mest: få saker framme, förvaring som samlar småsakerna och gardiner som hänger högt, så ser fönstret större ut.", badrum: "I ett litet badrum: samla småsakerna i en korg och häll över tvålen i en pump, så blir ytorna lugnare och rummet känns större." };
-  const GIFT_SAY = "Här är saker som brukar bli uppskattade att få.", FITS_SAY = "Det här ur sortimentet passar det du beskriver.";
+  const GIFT_SAY = "Här är saker som brukar uppskattas.", FITS_SAY = "Det här ur sortimentet passar det du beskriver.";
   const KIDS_SAY = "Låga korgar och lådor som barnen själva når gör det lättare att plocka undan, och det som har en fast plats blir inte liggande.";
   const ROOM_WARM = { kok: "Ge köket värme med trä och keramik: en skärbräda i ek som får stå framme, en vas med en kvist och ljus på bordet." };
   const STYLE_SAY = { japandi: "Japandi blandar skandinaviskt och japanskt: få saker, naturmaterial och lugna toner. Det ligger nära vår minimalistiska stil.", hygge: "Hygge handlar om varmt ljus och mjuka textilier, och det är precis vad vår mjuka stil är gjord av." };
@@ -370,7 +370,7 @@
     const raw = S.norm(text).replace(/[.,!?;:()"]/g, " ").split(/\s+/).filter(Boolean); // as written: "bord" is a table, not a typo for "board"
     const rt = " " + raw.join(" ") + " ", word = (list) => list.some((w) => rt.includes(" " + w + " ")); // whole words only ("rea" is not "realistisk")
     // the shop itself: what the site already says, and the page
-    if (word(STORE)) return none(["Vi har ingen butik att besöka just nu, RumIQ finns på nätet.", helpFacts.frakt(true)[0]], { help: { route: "frakt", label: "Frakt & leverans" } });
+    if (word(STORE)) return none(["Vi har ingen fysisk butik just nu. RumIQ finns på nätet.", helpFacts.frakt(true)[0]], { help: { route: "frakt", label: "Frakt & leverans" } });
     if (word(SALE)) return none(["Kampanjer och erbjudanden samlar vi på en egen sida när de finns."], { help: { route: "erbjudanden", label: "Erbjudanden" } });
     if (word(COUNT)) return none([`Just nu har vi ${RQ.PRODUCTS.length} produkter, utvalda för hemmets alla rum.`], { help: { route: "butik", label: "Se alla produkter" } });
     if (word(REAL)) return none(["Det här är en förhandsversion av RumIQ. Kassan är i testläge, så inga riktiga köp görs än."], { help: { route: "om", label: "Om RumIQ" } });
@@ -403,7 +403,7 @@
       return none([...dims.map((p) => p.short), ...(dims.length < ps.length ? [dims.length ? "För övriga visas exakta mått på produktsidan när produkten är verifierad." : "Exakta mått visas på produktsidan när produkten är verifierad. Prova den gärna i ett foto av ditt rum i Mitt rum."] : [])], { picks: ps });
     }
     // details we cannot vouch for yet: said plainly, with the page where they will be
-    if (word(SPEC) && (namedHit || q.words.some((w) => LAMP.test(w)))) return none(["Det kan jag inte svara säkert på än. Tekniska uppgifter som det visas på produktsidan när produkten är verifierad."], { picks: (RQ.PRODUCTS.filter((p) => raw.includes(firstName(p))).length ? RQ.PRODUCTS.filter((p) => raw.includes(firstName(p))) : RQ.PRODUCTS.filter((p) => q.named.some((w) => namesIt(p, w)) || (/lampa/.test(S.norm(p.name)) && q.words.some((w) => LAMP.test(w))))).slice(0, 3) });
+    if (word(SPEC) && (namedHit || q.words.some((w) => LAMP.test(w)))) return none(["Det kan jag inte svara säkert på än. Sådana tekniska uppgifter visas på produktsidan när produkten är verifierad."], { picks: (RQ.PRODUCTS.filter((p) => raw.includes(firstName(p))).length ? RQ.PRODUCTS.filter((p) => raw.includes(firstName(p))) : RQ.PRODUCTS.filter((p) => q.named.some((w) => namesIt(p, w)) || (/lampa/.test(S.norm(p.name)) && q.words.some((w) => LAMP.test(w))))).slice(0, 3) });
     // a product you named: what it is made of, how to use it, which colours it comes in
     const solo = one.length === 1 ? one[0] : null, byCat = q.cats.length === 1 ? RQ.PRODUCTS.filter((p) => p.cat === q.cats[0]) : [];
     if (word(MAT_ASK) && (solo || namedHit)) {
@@ -512,7 +512,7 @@
     else if (colorAsk && !colors.length) parts.push("Välj en bas, en varm ton och en kontrast. Till exempel havre som bas, ek för värmen och salvia eller grafit som kontrast.");
     else if (ok.length && !q.needs.length) parts.push((COLOR_SAY[ok[0].k] && !q.words.includes(ok[0].k) ? COLOR_SAY[ok[0].k] + " " : "") + COLOR_GOES[ok[0].k][0]);
     else if (gone.length || furn || craft || miss) { /* already said what matters */ }
-    else if (reader) parts.push(`Att läsa vid är ${reader.name} bäst av våra lampor.`, readUse(reader));
+    else if (reader) parts.push(`Av våra lampor är ${reader.name} bäst att läsa vid.`, readUse(reader));
     else if (word(SMALLSPACE) || (q.words.some((w) => /^(liten|litet|lilla|små|small)$/.test(w)) && word(["större", "bigger", "larger"]))) parts.push(room0 === "badrum" ? SMALL_SAY.badrum : SMALL_SAY.home);
     else if (q.words.some((w) => /^(liten|litet|lilla|små|small|tiny)$/.test(w)) && LIVING.includes(room0)) parts.push(SMALL_SAY.room);
     else if (word(KIDS)) parts.push(KIDS_SAY);

@@ -33,8 +33,8 @@
     ["Bilderna", "Alla bilder från Mitt rum, före och efter, och de du har delat."],
     ["Det du gillar", "Allt du sparat, från Svep och med hjärtat. Det du älskar ligger överst."],
     ["Din stil", "Svep lär sig vad du gillar, och butiken sorteras efter dig."],
-    ["Tillsammans", "Skicka korten till den du bor med och se vad ni båda gillar."],
-    ["Dina köp", "Beställningar, leverans och ångra med en knapp."],
+    ["Tillsammans", "Skicka korten till dem du bor med och se vad ni gillar tillsammans."],
+    ["Dina köp", "Beställningar, leveranser och ångerrätt på ett ställe."],
   ];
   const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
   function authView(tab, why) {
@@ -240,7 +240,7 @@
         $("#wipe", root).addEventListener("click", async (e) => {
           if (!armed) { armed = true; e.currentTarget.textContent = "Tryck igen för att ta bort allt"; $("#wipeStatus", root).textContent = "Det går inte att ångra."; return; }
           try { await RQ.auth.deleteAccount(); } catch (er) { $("#wipeStatus", root).textContent = "Kontot kunde inte tas bort just nu. Försök igen eller kontakta oss."; return; }
-          S.clearAll(); RQ.toast("Kontot och all sparad data är borttagen."); location.hash = "#hem";
+          S.clearAll(); RQ.toast("Kontot och all sparad data är borttagna."); location.hash = "#hem";
         });
         $("#mkt", root).addEventListener("change", (e) => { S.setProfile({ marketing: e.target.checked }); RQ.toast(e.target.checked ? "Du får nyheter via e-post." : "Du får inga nyhetsmejl."); });
         $("#profForm", root).addEventListener("submit", (e) => { e.preventDefault(); const f = e.currentTarget; const zip = f.zip.value.trim();

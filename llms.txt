@@ -86,7 +86,7 @@ Hör av dig så snart som möjligt med ditt ordernummer. Har beställningen inte
 Ja. Skriv till oss innan den har skickats. Har den redan skickats kan du använda din ångerrätt i stället.
 
 ### Hur lång tid tar leveransen?
-Målet är 2–5 arbetsdagar. De datum paketet beräknas komma visas på varje produktsida och i kassan innan du betalar.
+Målet är 2–5 arbetsdagar. Datumet då paketet beräknas komma visas på varje produktsida och i kassan innan du betalar.
 
 ### Vad kostar frakten?
 Hämta hos ombud eller i paketskåp kostar 49 kr och hemleverans 89 kr. Handlar du för 799 kr eller mer är frakten till ombud och paketskåp fri. Du ser fraktkostnaden i kassan innan du betalar.
@@ -95,7 +95,7 @@ Hämta hos ombud eller i paketskåp kostar 49 kr och hemleverans 89 kr. Handlar 
 Använd länken i orderbekräftelsen eller Spåra min beställning.
 
 ### Vad gör jag om leveransen är försenad?
-Hör av dig med ditt ordernummer. Om ingen leveranstid avtalades ska varan normalt komma inom 30 dagar, och du har rättigheter enligt lag om den dröjer.
+Hör av dig med ditt ordernummer. Om ingen leveranstid har avtalats ska varan normalt komma inom 30 dagar, och du har rättigheter enligt lag om den dröjer.
 
 ### Vilka betalningsmetoder accepterar ni?
 De som visas i kassan. Vilka det är beror på butikens inställningar och var du handlar ifrån.
@@ -131,7 +131,7 @@ Skriv till oss med ordernummer och gärna en bild, så löser vi det. Läs mer o
 RumIQ är i en tidig fas. Produkter märkta Exempel visar hur butiken kommer att se ut men går inte att köpa än.
 
 ### Vad kostar verktygen?
-Ingenting. Mitt rum, Svep, Hitta rätt och stylisten är gratis. Studio Plus är ett tillval för dig som vill ha fler AI-bilder.
+Ingenting. Mitt rum, Svep, Hitta rätt och stylisten är gratis. Studio Plus och Studio Pro är tillval för dig som vill ha fler AI-bilder.
 
 ### Hur många rumsbilder kan jag skapa?
 Hur många du vill när du själv ställer in produkterna i ditt foto. Det sker direkt i webbläsaren. AI-bilder är något annat: med ett konto får du 10 i månaden utan kostnad, och fler med Studio Plus.
@@ -140,10 +140,10 @@ Hur många du vill när du själv ställer in produkterna i ditt foto. Det sker 
 Nej. Försök som inte ger något resultat räknas aldrig.
 
 ### Är AI-bilderna exakta?
-Nej. Bilderna är illustrationer och storlek, färg och detaljer kan skilja sig från den riktiga produkten. Kontrollera produktsidan innan du köper.
+Nej. Bilderna är illustrationer, och storlek, färg och detaljer kan skilja sig från den riktiga produkten. Kontrollera produktsidan innan du köper.
 
 ### Vad händer med mitt foto?
-Fotot stannar i din webbläsare så länge du själv ställer in produkterna. Väljer du att skapa en AI-bild skickas fotot till en server för att bilden ska kunna skapas, först efter att du har godkänt det, och rumsfotot raderas där efter 30 dagar.
+Fotot stannar i din webbläsare så länge du själv ställer in produkterna. Väljer du att skapa en AI-bild skickas fotot till vår server, men först när du har godkänt det. Där raderas det efter 30 dagar.
 
 ### Är bilderna på sajten riktiga foton?
 Nej. Bilderna på produkter och rum är skapade med AI medan vi väntar på de första produkterna. När produkterna finns byter vi till riktiga foton.
