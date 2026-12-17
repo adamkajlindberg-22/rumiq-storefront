@@ -146,6 +146,19 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Inte gjort: förstasidan är fortfarande cirka tolv skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2g. Slutgranskning (17 december)
+
+- **Maskinell runda:** alla 167 sidor och 404-sidan på dator (1440) och telefon (390): inga skriptfel, inga trasiga
+  bilder eller länkar, inga "undefined", ingen sida som spiller över kanten. Provsidorna (mitt-rum-*, svep-rum-*,
+  hitta-ratt-*) delar titel men är noindex med canonical till huvudsidan, så det är rätt.
+- **Korrläsning:** cirka 1 400 svenska texter ur koden lästes av två oberoende granskare. Rättat: drygt 60 ställen
+  (stavning, kongruens, kommatering, klumpiga meningar, Studio Pro saknades i texterna, "riktigt foto" blev
+  "verklighetstrogen bild", nyhetsbrevet lovade en plats på en lista fast adressen inte sparas). Engelska för de nya
+  texterna i `tools/i18n-add/slutgranskning.json`.
+- **Medvetet kvar:** "linne" om tyget (rätt svenska), "din profil" (beslut, se uppgift 35), "Visa någon",
+  "Justera storlek och läge själv", "Utkast, ska granskas av jurist" i villkoren (ärligt tills juristen läst).
+- **Färger:** paletten är kvar. Sajten har redan en mörkgrön accent (#2C4A3E) i knappar, val och leveranskollen.
+
 ## 2f. Saken syns direkt i rummet (16 december)
 Genomgången 16 december visade att en ny besökare på telefon aldrig fick se saken i ett rum utan konto: Placera och skapa
 visade bara en numrerad punkt, och "Skapa bilden" krävde inloggning. Grundaren: "bygg det du tycker blir bäst".
