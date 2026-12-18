@@ -632,7 +632,10 @@
     let picks = k.e.site || a.unknown ? [] : a.picks || [];
     if (!k.e.site && k.cats.length) { const own = picks.filter((p) => k.cats.includes(p.cat)); picks = own.length ? own : RQ.PRODUCTS.filter((p) => k.cats.includes(p.cat) && priceOk(p, max)).sort((x, y) => (y.featured ? 1 : 0) - (x.featured ? 1 : 0)); }
     picks = picks.slice(0, 3);
-    return { ...a, text: k.text, picks, tags: null, help: k.go, unknown: false, general: false, soft: false, kb: k.e.id, cheaper: picks.length ? a.cheaper : null };
+    /* two more questions on the same subject, to ask next: the same topic first ("matta-..."), then the same kind of thing */
+    const head = k.e.id.split("-")[0], near = (RQ.KB_INREDNING || []).filter((e) => e.id !== k.e.id && /\?$/.test(e.q || ""));
+    const more = k.e.site ? [] : [...near.filter((e) => e.id.split("-")[0] === head), ...near.filter((e) => e.id.split("-")[0] !== head && (e.cats || []).some((c) => k.cats.includes(c)))].slice(0, 2).map((e) => e.q);
+    return { ...a, text: k.text, picks, tags: null, help: k.go, unknown: false, general: false, soft: false, kb: k.e.id, more, cheaper: picks.length ? a.cheaper : null };
   };
 
   // a question written in English gets its answer in English, also on the Swedish site
@@ -673,7 +676,7 @@
       const follow = (a) => { const ps = prods(a); if (!ps.length) return "";
         return `<div class="follow"><button class="chip" type="button" data-inroom="${ps.map((p) => p.handle).join(",")}">Ställ in i Mitt rum</button>${a.cheaper ? `<button class="chip" type="button" data-cheaper="${+a.cheaper}" data-q="${esc(a.q || "")}">Billigare förslag</button>` : ""}</div>`; };
       const answerHtml = (a) => { const text = Array.isArray(a.text) ? a.text : [a.text];
-        return `${text.map((p) => `<p>${esc(p)}</p>`).join("")}${a.help ? `<p><a class="msg-help" href="#${esc(a.help.route)}">${esc(a.help.label)}</a></p>` : ""}${a.unknown || a.hi ? `<div class="follow">${starters.slice(0, 2).map((q) => `<button class="chip" type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}${a.unknown ? '<a class="chip" href="#kontakt">Kontakta oss</a>' : ""}</div>` : ""}${mini(handles(a.picks), a.tags)}${follow(a)}${proposal(a)}`; };
+        return `${text.map((p) => `<p>${esc(p)}</p>`).join("")}${a.help ? `<p><a class="msg-help" href="#${esc(a.help.route)}">${esc(a.help.label)}</a></p>` : ""}${a.unknown || a.hi ? `<div class="follow">${starters.slice(0, 2).map((q) => `<button class="chip" type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}${a.unknown ? '<a class="chip" href="#kontakt">Kontakta oss</a>' : ""}</div>` : ""}${mini(handles(a.picks), a.tags)}${follow(a)}${proposal(a)}${(a.more || []).length ? `<div class="follow more"><span class="more-l">Fråga vidare</span>${a.more.map((q) => `<button class="chip" type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}`; };
       // a question about a style ends in a ready room proposal (studio2 ai: hem.js)
       const proposal = (a) => { if (!RQ.hem || !a.q) return ""; const q = RQ.parseNeed(a.q); return q.styles && q.styles.length ? RQ.hem.slot({ type: (q.rooms || [])[0] || "vardagsrum", style: q.styles[0], budget: q.max || null, from: "stylist" }) : ""; };
       // an answer to an English question is shown in English (the dictionary is loaded the first time it is needed)
@@ -687,10 +690,10 @@
         if (!text.trim()) { inp.focus(); return; } if (st && st.isConnected) st.remove();
         if (!document.activeElement || document.activeElement === document.body) inp.focus({ preventScroll: true }); // the starter that had the focus is gone: the focus goes to the field, the answer is read from the log
         busy = true; armed = false; if (clr) clr.textContent = "Rensa samtalet";
-        const q = opt.q || text;
+        const q = opt.q || (el.about ? el.about(text) : text);
         const me = add("me", esc(text)); const typing = add("ai", '<span class="typing"><i></i><i></i><i></i></span>');
         const a = RQ.stylistAnswer(q, opt.max || (el.maxP ? maxOf(el.maxP) : null));
-        const stored = { q, text: a.text, picks: a.picks.map((p) => p.handle), tags: a.tags || null, hi: !!a.hi, help: a.help, unknown: a.unknown, cheaper: a.cheaper, en: RQ.isEnglish(q) };
+        const stored = { q, text: a.text, picks: a.picks.map((p) => p.handle), tags: a.tags || null, hi: !!a.hi, help: a.help, unknown: a.unknown, cheaper: a.cheaper, en: RQ.isEnglish(q), more: a.more || [] };
         if (toEn(stored)) window.RQ_toEn(opt.q ? me : null).catch(() => {}); // start loading the English words while the dots show ("Billigare förslag" in English too)
         const entry = { who: "ai", a: stored };
         const done = () => { busy = false; if (!typing.isConnected) return; show(typing, entry.a, () => { RQ.toHashLinks && RQ.toHashLinks(typing); log.scrollTop += me.getBoundingClientRect().top - log.getBoundingClientRect().top - 10; }); };

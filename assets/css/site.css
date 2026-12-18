@@ -4217,3 +4217,7 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.ask-in,.ask-scrim,.ask-btn{transition:none}}
 @media print{.ask-btn,.ask{display:none!important}}
+/* Fråga RumIQ: questions to ask next under an answer from the knowledge bank */
+.msg .follow.more{align-items:center}
+.msg .follow.more .more-l{flex-basis:100%;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:#6b6f73;margin-bottom:.1rem}
+.msg .follow.more .chip{background:transparent}

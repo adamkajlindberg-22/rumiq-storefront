@@ -137,6 +137,11 @@ with sync_playwright() as p:
     a = ask(pg, "Vilken färgtemperatur passar i sovrummet?")
     ok("K" in a and ("2 700" in a or "2700" in a or "varm" in a.lower()), f"[dator] interiors, colour temperature: {a[:160]}")
     html = pg.evaluate(LASTHTML)
+    more = pg.evaluate("[...document.querySelectorAll('#ask .msg.ai')].pop().querySelectorAll('.follow.more [data-try]').length")
+    ok(more == 2, f"[dator] an answer from the knowledge bank offers two questions to ask next: {more}")
+    n0 = pg.evaluate("document.querySelectorAll('#ask .msg.me').length")
+    pg.click("#ask .msg.ai:last-child .follow.more [data-try] >> nth=0"); pg.wait_for_timeout(1300)
+    ok(pg.evaluate("document.querySelectorAll('#ask .msg.me').length") == n0 + 1 and len(pg.evaluate(LAST)) > 80, "[dator] a question to ask next is asked with one click")
     a = ask(pg, "Kan jag ladda ner appen?")
     ok("hemskärmen" in a, f"[dator] the app: {a[:120]}")
     link = pg.evaluate("(() => { const m = [...document.querySelectorAll('#ask .msg.ai')]; const a = m[m.length - 1].querySelector('a.msg-help'); return a ? a.getAttribute('href') : ''; })()")
@@ -147,6 +152,13 @@ with sync_playwright() as p:
     if prod:
         pg.click("#ask .msg.ai .mini a >> nth=-1"); pg.wait_for_timeout(1200)
         ok(not pg.evaluate("document.getElementById('ask').classList.contains('open')") and pg.evaluate("RQ.currentRoute()").startswith("produkt-"), "[dator] a product link closes the panel and opens the product")
+        # on the product page, "den" is that product
+        h = pg.evaluate("RQ.currentRoute()").replace("produkt-", "")
+        pg.click("#askBtn"); pg.wait_for_timeout(700)
+        a = ask(pg, "Vad är den gjord av?")
+        mat = pg.evaluate("(h) => RQ.byHandle(h).material", h)
+        ok(mat and mat in a, f"[dator] on a product page 'den' is that product: {a[:120]} / {mat}")
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
     # the conversation is kept in the tab, and on the next page
     go(pg, "looks/")
     pg.click("#askBtn"); pg.wait_for_function("() => document.getElementById('askIn')", timeout=8000); pg.wait_for_timeout(500)

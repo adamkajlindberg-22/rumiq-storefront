@@ -24,6 +24,11 @@
     if (en) return [...(p ? [`What is ${first} made of?`, `How do I care for ${first}?`] : []), "What light suits a bedroom?", "How big a rug do I need?", "What does Studio Plus cost?", "How does My room work?"].slice(0, 4); /* questions written in English are answered in English */
     return [...(p ? [`Vad är ${first} gjord av?`, `Hur sköter jag ${first}?`] : []), "Vilket ljus passar i sovrummet?", "Hur stor matta behöver jag?", "Vad kostar Studio Plus?", "Hur fungerar Mitt rum?"].slice(0, 4);
   };
+  /* on a product page, "den", "lampan" or "hur sköter jag den?" means that product: the question is asked about it by name */
+  const about = (t) => { const m = /^produkt-(.+)$/.exec(here), p = m && RQ.byHandle(m[1]); if (!p || window.RQ_LANG === "en") return t;
+    const n = " " + String(t).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, " ") + " ", first = p.name.split(/[ ,]/)[0];
+    if (n.includes(" " + first.toLowerCase() + " ")) return t;
+    return /( den | det | denna | detta | dess | den här | det här | produkten )/.test(n) ? t.replace(/[?.!]*\s*$/, "") + " – " + p.name + "?" : t; };
   const draw = () => {
     if (un) { try { un(); } catch (e) {} un = null; }
     const list = starters();
@@ -31,7 +36,7 @@
         <div class="starters" role="group" aria-label="Frågor att börja med">${list.map((q) => `<button class="chip" type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>
       <form class="ask-form"><label class="sr" for="askIn">Din fråga</label><input id="askIn" type="text" placeholder="Skriv din fråga" autocomplete="off" enterkeyhint="send" maxlength="400"><button class="btn" type="submit">Fråga</button></form></div>
       <p class="small ask-note"><span data-ask-note></span> <button class="tlink" type="button" data-ask-clear>Rensa samtalet</button></p>`;
-    un = RQ.chatMount({ log: $(".log", body), inp: $("#askIn", body), form: $(".ask-form", body), starters: $(".starters", body), list, note: $("[data-ask-note]", body), clear: $("[data-ask-clear]", body), chat: $(".chat", body), fit: false, reset: () => { draw(); $("#askIn", body).focus(); } });
+    un = RQ.chatMount({ log: $(".log", body), inp: $("#askIn", body), form: $(".ask-form", body), starters: $(".starters", body), list, note: $("[data-ask-note]", body), clear: $("[data-ask-clear]", body), chat: $(".chat", body), fit: false, about: about, reset: () => { draw(); $("#askIn", body).focus(); } });
   };
   const show = () => {
     if (open) return; open = true; back = document.activeElement;
