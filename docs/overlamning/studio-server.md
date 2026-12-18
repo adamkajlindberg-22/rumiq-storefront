@@ -961,3 +961,50 @@ means `STRIPE_WEBHOOK_SECRET` or `STRIPE_SECRET_KEY` (or both) is missing among 
 - `monthly_cap_usd` (190) is for everyone together. One heavy Studio Pro customer can use most of it, and then nobody gets
   pictures until the next month. Raise it when the first Studio Pro customers come; `daily_cap` for `pro` is the other knob.
 - The day's ceiling (100) is said on the page and in the terms, and the page does not use the word "obegränsat".
+
+## 18. Fråga RumIQ med riktig AI (förslag 18 dec, inget är deployat)
+
+Grundaren 18 dec: chatten ska svara på allt inom inredning och allt om RumIQ, "som i Skål & Co och Tufsa".
+Det som är byggt och publiceras med sajten:
+
+- **Knappen "Fråga RumIQ"** finns på alla sidor utom kassan, Mitt rum, Svep, inloggningen och stylistens egen sida (`assets/js/ask.js`).
+- **Samma motor och samma samtal som stylisten** (`RQ.chatMount` i `studio.js`).
+- **Kunskapsbanken** (`assets/js/kunskap.js`) svarar utan server och utan kostnad:
+  - sajten, verktygen, abonnemangen, frakt, retur och konto (siffrorna läses från `config.js`)
+  - inredningsråd
+- Texten säger ärligt att svaren kommer från RumIQs egen kunskapsbank, inte från en AI-tjänst.
+
+Förberett, men avstängt:
+
+1. **Serverfunktionen `supabase/functions/stylist-chat`** (kopiera `shared.ts` bredvid som för de andra).
+   - Den läser vad AI:n får veta från butikens egen adress, `assets/chat-kb.json`. Filen skrivs av det fulla bygget med fakta, råd, sidor och katalog.
+   - Webbläsaren skickar bara samtalet. Ingen kan alltså använda funktionen som en gratis allmän AI.
+   - Svaren valideras: bara produkter som finns och bara sidor som finns.
+   - Faller tillbaka på en annan modell vid avböjd fråga (`fallbacks: "default"`).
+2. **Klienten** frågar servern bara när `RQ_CONFIG.studio.chatLive` är `true` i `config.js`. Är servern av, långsam (25 s) eller trasig svarar kunskapsbanken som i dag. Med AI på står det "Svaren skrivs av en AI. Den kan ta fel ...".
+
+### 18.1 Att slå på (grundaren bestämmer)
+1. Skapa en API-nyckel hos Anthropic och lägg den själv som hemlighet `ANTHROPIC_API_KEY` i Supabase (Edge Functions > Secrets). Klistra aldrig in den i chatt eller kod.
+2. Deploya `stylist-chat` med `verify_jwt` av, eftersom gäster också får fråga. Kopiera `shared.ts` med.
+3. Sätt `chatLive: true` i `assets/js/config.js`, kör ett fullt bygge och publicera.
+
+### 18.2 Kostnad (uppskattning, priser 2026-11)
+Modellen är `claude-opus-5-5` med låg tankenivå (`effort: low`), och kunskapen cachas. Den kan bytas med hemligheten `CHAT_MODEL`.
+
+| Modell | Kostnad per fråga |
+|---|---|
+| `claude-opus-5-5` (förvald) | cirka 0,02–0,03 USD, alltså runt 25 öre |
+| `claude-haiku-5-5` | cirka 1 öre, men svaren blir enklare |
+
+Underlaget för uppskattningen:
+- Kunskapen är cirka 25 000 token (`chat-kb.json` är cirka 80 kB med 164 inredningsråd och 33 produkter), cachad till 0,20 USD per miljon. Första frågan efter fem minuters tystnad skriver cachen och kostar cirka 0,13 USD.
+- Samtalet är cirka 1 000 token.
+- Svaret är cirka 800 token, till 20 USD per miljon.
+
+Taken:
+- 30 frågor per adress och timme (`CHAT_PER_HOUR`).
+- 500 frågor per dygn för hela butiken (`CHAT_PER_DAY`). Med Opus blir det högst cirka 15 USD per dygn.
+
+### 18.3 Inte gjort
+- Taken räknas i minnet och nollställs när funktionen startar om. En riktig spärr behöver en tabell i Postgres, och den skrivs först när grundaren säger till.
+- Svaren loggas inte. Ska frågorna sparas för att förbättra butiken behövs ett beslut om samtycke och lagringstid.

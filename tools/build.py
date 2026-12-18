@@ -38,8 +38,8 @@ LAUNCH = False
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "assets/js"
-SITE_FILES = ["data", "content", "commerce", "app", "room", "flow", "svep", "myhome", "auth", "account", "ai", "hem", "home", "duk", "seo"]
-TOOLS_FILES = ["studio", "hemsida"]
+SITE_FILES = ["data", "content", "commerce", "app", "room", "flow", "svep", "myhome", "auth", "account", "ai", "hem", "home", "duk", "seo", "ask"]
+TOOLS_FILES = ["kunskap", "inredning", "studio", "hemsida"]
 ESBUILD = os.environ.get("ESBUILD", "npx --yes esbuild").split()
 
 # routes that show another page (tools that were merged, old names): they point their canonical
@@ -629,6 +629,9 @@ def prerender(v):
                 if len(got["main"]) < 150:
                     problems.append((r, ["empty view"]))
                 got_all[r] = got
+            # what the real AI chat may say (supabase/functions/stylist-chat reads it from the shop's own address)
+            kb = pg.evaluate("RQ.loadTools().then(() => RQ.chatKb())")
+            (ROOT / "assets/chat-kb.json").write_text(json.dumps(kb, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             b.close()
     finally:
         srv.shutdown()

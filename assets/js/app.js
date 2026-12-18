@@ -942,6 +942,7 @@
     document.body.classList.toggle("on-studio", /^(mitt-rum|studio)/.test(raw)); // the cookie choice is a slim strip there (site.css)
     document.body.classList.toggle("on-checkout", /^kassa$/.test(raw));
     if (RQ.dockMark) RQ.dockMark(raw);
+    if (RQ.askMark) RQ.askMark(raw);
     root.innerHTML = view.html;
     toPathLinks(root);
     paintHead(raw, view, root, found && !view.crashed);

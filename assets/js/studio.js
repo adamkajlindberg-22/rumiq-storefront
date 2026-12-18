@@ -360,7 +360,7 @@
   };
   const DEAR = ["dyrast", "dyraste", "dyrare", "högsta pris", "mest exklusiv", "mest exklusiva", "most expensive", "priciest", "highest price", "dearest"];
   const HOWMANY = /(?:^| )(?:hur många|how many|fler än|more than)(?: |$)/;
-  RQ.stylistAnswer = (text, max) => {
+  const answer0 = (text, max) => {
     const q = RQ.parseNeed(text); if (max) q.max = max;
     const t = " " + q.words.join(" ") + " ";
     const has = (list) => list.some((w) => t.includes(" " + w));
@@ -374,7 +374,7 @@
     if (word(SALE)) return none(["Kampanjer och erbjudanden samlar vi på en egen sida när de finns."], { help: { route: "erbjudanden", label: "Erbjudanden" } });
     if (word(COUNT)) return none([`Just nu har vi ${RQ.PRODUCTS.length} produkter, utvalda för hemmets alla rum.`], { help: { route: "butik", label: "Se alla produkter" } });
     if (word(REAL)) return none(["Det här är en förhandsversion av RumIQ. Kassan är i testläge, så inga riktiga köp görs än."], { help: { route: "om", label: "Om RumIQ" } });
-    if (word(WHO)) return none(["Jag är RumIQs stylist. Jag svarar med enkla regler och RumIQs sortiment, inte med en AI-tjänst än."]);
+    if (word(WHO)) return none(["Jag är RumIQs stylist och chatt. Jag svarar med RumIQs egen kunskapsbank om inredning och om allt på RumIQ, inte med en AI-tjänst än. Jag är ingen människa, men du når oss på kontaktsidan."]);
     if (word(ABOUT)) return none(["Mer om oss och företaget står på sidan Om RumIQ."], { help: { route: "om", label: "Om RumIQ" } });
     if (word(CARD)) return none(["Presentkorten kommer när butiken öppnar. På sidan kan du få ett mejl när de går att köpa."], { help: { route: "presentkort", label: "Presentkort" } });
     if (word(DRAW)) return none(["Rita kan jag inte, men i Mitt rum laddar du upp ett foto av ditt rum och ställer in produkterna där. Fotot stannar i din webbläsare."], { help: { route: "mitt-rum", label: "Mitt rum" } });
@@ -508,6 +508,7 @@
     const reader = lamp && raw.some((w) => /^(läs|read)/.test(w)) && RQ.PRODUCTS.find((p) => /lampa/.test(S.norm(p.name)) && readUse(p) && priceOk(p, q.max));
     const lampOk = RQ.PRODUCTS.some((p) => /lampa/.test(S.norm(p.name)) && priceOk(p, q.max) && inRoom(p));
     const room0 = q.rooms[0], roomFirst = room0 && ROOM_ADVICE[room0] && !LIVING.includes(room0) && !lamp;
+    const n0 = parts.length;
     if (base) parts.push(COLOR_GOES[base.k][0]);
     else if (colorAsk && !colors.length) parts.push("Välj en bas, en varm ton och en kontrast. Till exempel havre som bas, ek för värmen och salvia eller grafit som kontrast.");
     else if (ok.length && !q.needs.length) parts.push((COLOR_SAY[ok[0].k] && !q.words.includes(ok[0].k) ? COLOR_SAY[ok[0].k] + " " : "") + COLOR_GOES[ok[0].k][0]);
@@ -526,6 +527,10 @@
     else if (q.needs[0]) parts.push(ADVICE[lampOk || q.needs.length < 2 ? q.needs[0] : q.needs.find((n) => n !== "ljus")]); // lamp advice only when a lamp can be shown
     else if (room0 && ROOM_ADVICE[room0]) parts.push(ROOM_ADVICE[room0]);
     else if (q.styles.length) parts.push(RQ.STYLES[q.styles[0]].text);
+    /* soft: only the general advice for a room, a need or a style. firm: something read from the question (colours, reading, a small home, a gift ...) */
+    const SOFT = [...Object.values(ROOM_WARM), ...Object.values(ROOM_ADVICE), ...Object.values(ADVICE), ...Object.values(RQ.STYLES).map((x) => x.text), FITS_SAY];
+    const colourLed = !!(base || (colorAsk && !colors.length) || (ok.length && !q.needs.length));
+    const firm = !!furn || craft || (!colourLed && parts.length > n0 && !SOFT.includes(parts[n0]));
     let ranked = fitting(q.max);
     // the thing you named comes alone ("har ni gardiner?" shows the curtains, not a vase next to them); "ljus" is light, not only candles
     const own = ranked.filter((x) => q.named.some((w) => !/^(ljus|light|lights)$/.test(w) && namesIt(x.p, w)) && (!only || only.includes(x.p)));
@@ -590,7 +595,44 @@
     // "Billigare förslag" is only offered when there really is something cheaper that fits
     const low = picks.length && !tags ? Math.min(...picks.map((p) => p.price)) : 0;
     const cheaper = low && fitting(low - 1).some((x) => !own.length || own.some((o) => o.p === x.p) || q.named.some((w) => namesIt(x.p, w)));
-    return { q: text, text: parts, picks, tags, help: null, unknown: false, cheaper: cheaper ? low - 1 : null };
+    const soft = SOFT.includes(parts[0]) || /^Just ”/.test(parts[0] || "");
+    return { q: text, text: parts, picks, tags, help: null, unknown: false, general: true, soft, firm, cheaper: cheaper ? low - 1 : null };
+  };
+  /* the knowledge bank (kunskap.js, founder 18 dec): a question the rules cannot answer, or a general one the bank knows better
+     (materials, light, sizes, care, the shop's own tools and plans), gets the bank's answer. A named product, a price or a
+     delivery question keeps the rules' own answer. Products: those of the topic's categories, under your limit. */
+  RQ.stylistAnswer = (text, max) => {
+    const a = answer0(text, max);
+    if (!RQ.kbAnswer || a.hi || (RQ.isEnglish(text) && !a.unknown)) return a; /* the knowledge bank is in Swedish; English questions keep the answers that have English */
+    const k = RQ.kbAnswer(text); if (!k) return a;
+    /* a product named by its name ("Lysa", "Glob"): the rules answer from the product itself */
+    const t = " " + S.norm(text).replace(/[^\p{L}\p{N} ]/gu, " ") + " ", named = RQ.PRODUCTS.some((p) => { const w = S.norm(p.name.split(/[ ,]/)[0]); return w.length >= 4 && t.includes(" " + w + " "); });
+    /* "lampan", "jutemattan", "vasen": one of ours, in the definite form, so a question about it ("hur stor är jutemattan?") is a fact about the product */
+    const ours = t.trim().split(" ").some((w) => { const m = w.length >= 5 && w.match(/^(.{3,}?)(en|an|et|n)$/); if (!m) return false;
+      return RQ.PRODUCTS.some((p) => S.norm(p.name).split(/[^\p{L}]+/u).some((n) => n.length >= 3 && (n === m[1] || n.endsWith(m[1]) || n === w.slice(0, -1) || n.endsWith(w.slice(0, -1))))); });
+    /* "en lampa till hallen": a kind of product is asked for, and the advice is about something else (the hall's hooks) */
+    const want = /( ge mig | visa | tips på | förslag på | jag vill ha | jag behöver | jag söker | letar efter )/.test(t);
+    const shop = /( har ni | finns det | säljer ni | letar efter | jag söker | billigast| dyrast| köpa | köper )/.test(t);
+    /* a price, or a colour for a room or a kind of thing ("något grönt till hallen", "vit vas"): a shopping question, and the rules find the
+       things and say what is nearest. A colour alone ("vilken vit färg ska jag välja?") is a question for the bank. */
+    const need = RQ.parseNeed(text), lacks = /^[A-ZÅÄÖ][a-zåäö]+t har vi inte/.test((a.text || [])[0] || "");
+    /* only the room matched ("mitt sovrum är för mörkt"): the rules read what is wrong in it, the bank's room advice is for "hur inreder jag ..." */
+    const roomOnly = ["sovrum-inreda", "vardagsrum-moblering", "hall", "badrum-spa", "barnrum", "balkong", "hemmakontor", "kok-styling"].includes(k.e.id) && k.score < 3 && !/( hur | tips | inred| råd | idé| ide | vad ska | vad behöver | ordna| mysig)/.test(t);
+    if (!a.unknown && roomOnly && (a.picks || []).length) return a;
+    if (!a.unknown && !k.e.site && (need.max || (((need.colors || []).length || lacks) && ((need.rooms || []).length || (need.cats || []).length)))) return a;
+    const asked = want ? need.cats || [] : [], other = k.score < 4 && k.cats.length && asked.length && !asked.some((c) => k.cats.includes(c));
+    const take = k.e.site ? a.unknown || (a.general && k.strong) || (k.strong && !a.help && !(a.picks || []).length)
+      : a.unknown || (!shop && !other && (a.soft || (!named && (!ours || k.score >= 5.5) && (a.general ? !a.firm : !a.help) && k.score >= 2)));
+    /* the advice on interiors: when the rules had only general advice to give, or something the bank knows well. A shopping question
+       ("har ni", "letar efter", "billigast"), something the rules read from the question (reading, a small home, a gift) and a fact
+       about one of ours ("hur stor är jutemattan?", "är lampan dimbar?") keep the rules' answer. */
+    /* a gift or a holiday: the bank's advice first, then the rules' gifts ("Här är saker som brukar uppskattas.") */
+    if (!take && !k.e.site && !shop && !named && k.score >= 2 && (a.text || [])[0] === GIFT_SAY && (a.picks || []).length) return { ...a, text: [...k.text, GIFT_SAY], kb: k.e.id };
+    if (!take) return a;
+    let picks = k.e.site || a.unknown ? [] : a.picks || [];
+    if (!k.e.site && k.cats.length) { const own = picks.filter((p) => k.cats.includes(p.cat)); picks = own.length ? own : RQ.PRODUCTS.filter((p) => k.cats.includes(p.cat) && priceOk(p, max)).sort((x, y) => (y.featured ? 1 : 0) - (x.featured ? 1 : 0)); }
+    picks = picks.slice(0, 3);
+    return { ...a, text: k.text, picks, tags: null, help: k.go, unknown: false, general: false, soft: false, kb: k.e.id, cheaper: picks.length ? a.cheaper : null };
   };
 
   // a question written in English gets its answer in English, also on the Swedish site
@@ -598,32 +640,31 @@
   const SV_W = new Set(["jag", "du", "ni", "vi", "och", "eller", "är", "har", "vad", "hur", "vilken", "vilka", "vilket", "till", "för", "med", "min", "mitt", "mina", "en", "ett", "det", "den", "som", "kan", "ska", "vill", "något", "någon", "passar", "finns", "mellan", "kostar", "rum", "rummet", "att", "på", "av", "inte", "hej", "tack", "mig", "dig", "oss", "sig", "lite", "mycket", "bra", "fin", "när", "var", "varför", "om", "hem", "hemma", "bara", "också", "nu", "så", "sen", "efter", "utan", "lägenhet", "barn", "hund", "katt"]);
   RQ.isEnglish = (text) => { const w = S.norm(text).replace(/[.,!?;:()"]/g, " ").split(/\s+/).filter(Boolean); let en = 0, sv = /[åäö]/.test(S.norm(text)) ? 2 : 0; w.forEach((x) => { if (EN_W.has(x)) en++; if (SV_W.has(x)) sv++; }); return en > sv; };
   const STARTERS = ["Mitt vardagsrum känns kalt, hur gör jag det mysigare?", "Jag behöver mjukare ljus vid läsfåtöljen", "Hur får jag en liten hall att kännas mer ordnad?", "Vad passar i ett litet sovrum?", "En present till en inflyttning under 500 kr"];
-  V.studioStylist = () => {
-    const mine = RQ.room && RQ.room.has() && RQ.room.get().type && RQ.roomById(RQ.room.get().type);
-    const starters = [...(mine ? [`Vad saknas i mitt ${mine.name.toLowerCase()}?`] : []), ...STARTERS];
-    return {
-    title: "Stylisten · Hitta rätt · RumIQ",
-    html: `<header class="page-head wrap stylist-head">${crumbs("Stylisten", ["Hitta rätt", "hitta-ratt"])}<h1 class="h1">Fråga stylisten</h1><p class="lead">Beskriv ditt rum och vad du vill förändra. Du får praktiska råd och, när det passar, produkter ur sortimentet.</p></header>
-      <section class="wrap tool-shell" style="padding-bottom:5rem">
-        <div class="chat" id="chat"><div class="log" id="log" aria-live="polite"><div class="msg ai">Hej! Vad vill du förändra hemma? Välj en fråga att börja med, eller skriv en egen. Jag svarar med enkla regler och RumIQs sortiment, inte med en AI-tjänst än.</div>
-            <div class="starters" id="starters" role="group" aria-label="Frågor att börja med">${starters.map((q) => `<button class="chip" type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>
-          <form id="chatForm"><label class="sr" for="chatIn">Din fråga</label><input id="chatIn" type="text" placeholder="Skriv din fråga" autocomplete="off" enterkeyhint="send" maxlength="400"><button class="btn" type="submit">Fråga</button></form></div>
-        <aside><div class="panel"><label>Högsta pris per produkt (kr, valfritt)<input type="number" id="maxP" min="1" step="50" inputmode="numeric" placeholder="Inget maxpris"></label></div>
-          <p class="note">Råden är inspiration, inte verifierade produktuppgifter.</p><p class="small" id="chatNote" style="margin-top:.8rem"></p><button class="btn ghost sm" type="button" id="chatClear" style="margin-top:.8rem">Rensa samtalet</button></aside>
-      </section>`,
-    mount(root) {
-      const log = $("#log", root), inp = $("#chatIn", root), chat = $("#chat", root);
+  /* the chat itself, for the stylist page and for Fråga RumIQ on every page (ask.js): one engine, one conversation.
+     el: { log, inp, form, starters (the element), list (the starter questions), maxP, note, clear, chat, reset } */
+  RQ.chatOn = () => !!(window.RQ_CONFIG && window.RQ_CONFIG.studio && window.RQ_CONFIG.studio.chatLive);
+  RQ.chatLive = (hist) => {
+    const C = (window.RQ_CONFIG && window.RQ_CONFIG.auth) || {};
+    if (!C.supabaseUrl || !window.fetch) return Promise.resolve(null);
+    const messages = hist.slice(-12).map((m) => (m.who === "me" ? { role: "user", content: m.q || m.text } : { role: "assistant", content: [].concat(m.a.text || []).join("\n") }));
+    const ctrl = window.AbortController ? new AbortController() : null, t = setTimeout(() => ctrl && ctrl.abort(), 25000);
+    return fetch(C.supabaseUrl.replace(/\/$/, "") + "/functions/v1/stylist-chat", { method: "POST", signal: ctrl ? ctrl.signal : undefined, headers: { apikey: C.supabaseAnonKey, Authorization: "Bearer " + C.supabaseAnonKey, "Content-Type": "application/json" }, body: JSON.stringify({ messages, page: RQ.currentRoute ? RQ.currentRoute() || "" : "" }) })
+      .then((r) => (r.ok ? r.json() : null)).then((d) => (d && Array.isArray(d.text) && d.text.length ? { text: d.text, picks: (d.picks || []).filter((h) => RQ.byHandle(h)), go: d.go && d.go.route ? d.go : null } : null))
+      .catch(() => null).then((x) => { clearTimeout(t); return x; });
+  };
+  RQ.chatMount = (el) => {
+      const log = el.log, inp = el.inp, chat = el.chat, starters = el.list || STARTERS;
       // the conversation fills what is left of the screen, so the field you write in is always in view
-      const fit = () => chat.style.setProperty("--chat-top", Math.round(chat.getBoundingClientRect().top + scrollY) + "px");
-      fit(); addEventListener("resize", fit);
+      const fit = () => chat && chat.style.setProperty("--chat-top", Math.round(chat.getBoundingClientRect().top + scrollY) + "px");
+      if (el.fit !== false) { fit(); addEventListener("resize", fit); }
       const signed = !!S.customer();
       const load = () => { if (signed) return S.store.get("rumiq-chat-saved", []); try { return JSON.parse(RQ.ss.get("rumiq-chat") || "[]"); } catch (e) { return []; } };
       const save = (h) => (signed ? S.store.set("rumiq-chat-saved", h.slice(-40)) : RQ.ss.set("rumiq-chat", JSON.stringify(h.slice(-40))));
       let hist = load(); if (!Array.isArray(hist)) hist = [];
       hist = hist.filter((m) => m && (m.who === "me" ? typeof m.text === "string" : m.a && Array.isArray(m.a.picks)));
-      const note = $("#chatNote", root); if (note) note.textContent = signed ? "Du är inloggad, så samtalet sparas i ditt konto. Du kan rensa det när du vill." : "Som gäst finns samtalet bara kvar i den här fliken. Logga in för att spara det.";
+      const note = el.note; if (note) note.textContent = signed ? "Du är inloggad, så samtalet sparas i ditt konto. Du kan rensa det när du vill." : "Som gäst finns samtalet bara kvar i den här fliken. Logga in för att spara det.";
       let armed = false;
-      const clr = $("#chatClear", root); if (clr) clr.addEventListener("click", () => { if (hist.length && !armed) { armed = true; clr.textContent = "Tryck igen för att rensa samtalet"; return; } hist = []; save(hist); RQ.router(); });
+      const clr = el.clear; if (clr) clr.addEventListener("click", () => { if (hist.length && !armed) { armed = true; clr.textContent = "Tryck igen för att rensa samtalet"; return; } hist = []; save(hist); (el.reset || RQ.router)(); });
       const add = (who, html) => { const d = document.createElement("div"); d.className = "msg " + who; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
       const handles = (l) => (l || []).map((x) => (typeof x === "string" ? RQ.byHandle(x) : x)).filter(Boolean);
       const prods = (a) => handles(a.picks);
@@ -639,23 +680,28 @@
       const toEn = (a) => a.en && window.RQ_LANG !== "en" && window.RQ_toEn;
       const show = (el, a, then) => { const html = answerHtml(a); if (!toEn(a)) { el.innerHTML = html; return then && then(); } const d = document.createElement("div"); d.innerHTML = html; window.RQ_toEn(d).then(() => { el.lang = "en"; el.innerHTML = d.innerHTML; }, () => { el.innerHTML = html; }).then(() => then && then()); };
       hist.forEach((m) => { if (m.who === "me") add("me", esc(m.text)); else show(add("ai", ""), m.a); });
-      const st = $("#starters", root); if (hist.length) st.remove();
+      const st = el.starters; if (hist.length && st) st.remove();
       let busy = false;
       const ask = (text, opt = {}) => {
         if (busy) return; // one question at a time
-        if (!text.trim()) { inp.focus(); return; } if (st.isConnected) st.remove();
+        if (!text.trim()) { inp.focus(); return; } if (st && st.isConnected) st.remove();
         if (!document.activeElement || document.activeElement === document.body) inp.focus({ preventScroll: true }); // the starter that had the focus is gone: the focus goes to the field, the answer is read from the log
         busy = true; armed = false; if (clr) clr.textContent = "Rensa samtalet";
         const q = opt.q || text;
         const me = add("me", esc(text)); const typing = add("ai", '<span class="typing"><i></i><i></i><i></i></span>');
-        const a = RQ.stylistAnswer(q, opt.max || maxOf($("#maxP", root)));
+        const a = RQ.stylistAnswer(q, opt.max || (el.maxP ? maxOf(el.maxP) : null));
         const stored = { q, text: a.text, picks: a.picks.map((p) => p.handle), tags: a.tags || null, hi: !!a.hi, help: a.help, unknown: a.unknown, cheaper: a.cheaper, en: RQ.isEnglish(q) };
         if (toEn(stored)) window.RQ_toEn(opt.q ? me : null).catch(() => {}); // start loading the English words while the dots show ("Billigare förslag" in English too)
-        setTimeout(() => { busy = false; if (!typing.isConnected) return; show(typing, stored, () => { RQ.toHashLinks && RQ.toHashLinks(typing); log.scrollTop += me.getBoundingClientRect().top - log.getBoundingClientRect().top - 10; }); }, 700);
-        hist.push({ who: "me", text, q }, { who: "ai", a: stored });
+        const entry = { who: "ai", a: stored };
+        const done = () => { busy = false; if (!typing.isConnected) return; show(typing, entry.a, () => { RQ.toHashLinks && RQ.toHashLinks(typing); log.scrollTop += me.getBoundingClientRect().top - log.getBoundingClientRect().top - 10; }); };
+        hist.push({ who: "me", text, q });
+        /* the real AI (stylist-chat) when it is switched on; the knowledge bank answers if it is off, slow or fails */
+        if (RQ.chatOn() && !opt.max) RQ.chatLive(hist).then((r) => { if (r) entry.a = { ...stored, text: r.text, picks: r.picks, tags: null, hi: false, help: r.go, unknown: false, cheaper: null, ai: true }; }).then(done);
+        else setTimeout(done, 700);
+        hist.push(entry);
         save(hist);
       };
-      $("#chatForm", root).addEventListener("submit", (e) => { e.preventDefault(); if (busy) return; const v = inp.value; inp.value = ""; ask(v); });
+      el.form.addEventListener("submit", (e) => { e.preventDefault(); if (busy) return; const v = inp.value; inp.value = ""; ask(v); });
       log.addEventListener("click", (e) => {
         const t = e.target.closest("[data-try]"); if (t) { ask(t.dataset.try); return; }
         const c = e.target.closest("[data-cheaper]"); if (c) { ask(`Billigare förslag, högst ${kr(+c.dataset.cheaper)}`, { q: c.dataset.q || "detaljer", max: +c.dataset.cheaper }); return; }
@@ -669,6 +715,23 @@
         if (R.has()) put(); else R.openSetup(put, { add: hs });
       });
       return () => removeEventListener("resize", fit);
+  };
+
+  V.studioStylist = () => {
+    const mine = RQ.room && RQ.room.has() && RQ.room.get().type && RQ.roomById(RQ.room.get().type);
+    const starters = [...(mine ? [`Vad saknas i mitt ${mine.name.toLowerCase()}?`] : []), ...STARTERS];
+    return {
+    title: "Stylisten · Hitta rätt · RumIQ",
+    html: `<header class="page-head wrap stylist-head">${crumbs("Stylisten", ["Hitta rätt", "hitta-ratt"])}<h1 class="h1">Fråga stylisten</h1><p class="lead">Beskriv ditt rum och vad du vill förändra. Du får praktiska råd och, när det passar, produkter ur sortimentet.</p></header>
+      <section class="wrap tool-shell" style="padding-bottom:5rem">
+        <div class="chat" id="chat"><div class="log" id="log" aria-live="polite"><div class="msg ai">Hej! Vad vill du förändra hemma? Välj en fråga att börja med, eller skriv en egen. ${RQ.chatOn() ? "Svaren skrivs av en AI. Den kan ta fel, så kontrollera mått och skötsel på produktsidan." : "Jag svarar med RumIQs egen kunskapsbank, inte med en AI-tjänst än."}</div>
+            <div class="starters" id="starters" role="group" aria-label="Frågor att börja med">${starters.map((q) => `<button class="chip" type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>
+          <form id="chatForm"><label class="sr" for="chatIn">Din fråga</label><input id="chatIn" type="text" placeholder="Skriv din fråga" autocomplete="off" enterkeyhint="send" maxlength="400"><button class="btn" type="submit">Fråga</button></form></div>
+        <aside><div class="panel"><label>Högsta pris per produkt (kr, valfritt)<input type="number" id="maxP" min="1" step="50" inputmode="numeric" placeholder="Inget maxpris"></label></div>
+          <p class="note">Råden är inspiration, inte verifierade produktuppgifter.</p><p class="small" id="chatNote" style="margin-top:.8rem"></p><button class="btn ghost sm" type="button" id="chatClear" style="margin-top:.8rem">Rensa samtalet</button></aside>
+      </section>`,
+    mount(root) {
+      return RQ.chatMount({ log: $("#log", root), inp: $("#chatIn", root), form: $("#chatForm", root), starters: $("#starters", root), list: starters, maxP: $("#maxP", root), note: $("#chatNote", root), clear: $("#chatClear", root), chat: $("#chat", root) });
     },
   }; };
 
