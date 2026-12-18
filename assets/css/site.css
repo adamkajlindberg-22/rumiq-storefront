@@ -4221,3 +4221,41 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 .msg .follow.more{align-items:center}
 .msg .follow.more .more-l{flex-basis:100%;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:#6b6f73;margin-bottom:.1rem}
 .msg .follow.more .chip{background:transparent}
+/* Svep v16 (founder 18 dec): the style persona, today's round, days in a row and the marks */
+.sv-persona{display:flex;gap:.8rem;align-items:flex-start;width:100%;max-width:34rem;margin:1rem auto 0;padding:.95rem 1.1rem;border:1px solid var(--line);border-radius:16px;background:var(--paper);text-align:left}
+.sv-persona-ic{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)}
+.sv-persona-ic svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.sv-persona b{display:block;font-size:1.3rem;font-weight:600;line-height:1.2;margin:.1rem 0 .25rem}
+.sv-persona p{margin:0;color:var(--ink2);font-size:.95rem}
+.sv-daily{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;margin:.9rem 0 .2rem;padding:.7rem .95rem;border-radius:14px;background:var(--sunk);font-size:.95rem}
+.sv-daily>span:nth-child(2){flex:1 1 14rem}
+.sv-daily b{font-weight:600}
+.sv-daily-ic{flex:none;width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--accent)}
+.sv-daily-ic svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sv-daily.on{background:var(--paper);border:1px solid var(--accent)}
+.sv-daily.done .sv-daily-ic{background:var(--accent);color:var(--accent-ink)}
+.sv-daily .sv-ds{display:none}
+@media (max-width:600px){
+.sv-daily{flex-wrap:nowrap;margin:.5rem 0 0;padding:.3rem .35rem .3rem .45rem;font-size:.88rem;gap:.55rem}
+.sv-daily>span:nth-child(2){flex:1 1 auto;min-width:0;line-height:1.25}
+.sv-daily>span:nth-child(2)>span{display:none}
+.sv-daily-ic{width:1.7rem;height:1.7rem}
+.sv-daily .btn.sm{flex:none;min-height:40px;padding:.4rem .9rem}
+.sv-daily .sv-dl{display:none}
+.sv-daily .sv-ds{display:inline}
+.sv-daily .tlink{flex:none}
+.sv-daily.done{padding:.5rem .6rem}
+}
+.sv-badges{width:100%;max-width:34rem;margin:1.1rem auto 0;text-align:left}
+.sv-badges-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem}
+.sv-streak{font-size:.82rem;font-weight:600;padding:.2rem .6rem;border-radius:999px;background:var(--glow);color:#22252A}
+.sv-badges ul{list-style:none;margin:.55rem 0 .3rem;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.sv-badges li{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .7rem .3rem .35rem;border-radius:999px;border:1px dashed var(--line);color:var(--muted);font-size:.86rem}
+.sv-bd{width:1.3rem;height:1.3rem;border-radius:50%;display:grid;place-items:center;background:var(--sunk);flex:none}
+.sv-bd svg{width:.85rem;height:.85rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sv-badges li.got{border-style:solid;border-color:var(--accent);color:var(--ink)}
+.sv-badges li.got .sv-bd{background:var(--accent);color:var(--accent-ink)}
+.sv-badges li em{font-style:normal;font-size:.72rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;padding:.05rem .4rem;border-radius:999px;background:var(--glow);color:#22252A}
+.sv-badges li.new{animation:sv-pop .6s ease-out both}
+@keyframes sv-pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.sv-badges li.new{animation:none}}

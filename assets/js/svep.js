@@ -480,7 +480,7 @@
   document.addEventListener("click", (e) => { if (!e.target.closest("[data-style-save]") || !styleBlob) return; const a = document.createElement("a"); a.href = URL.createObjectURL(styleBlob); a.download = "stil-rumiq.png"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); RQ.track && RQ.track("style_share", { method: "download" }); });
   const shareStyle = async (st, liked, opts = {}) => {
     const prof = opts.prof || RQ.styleProfile(), url = opts.url || new URL("svep/", document.baseURI).href, label = opts.label || "Min stil";
-    const txt = `${tr(label + " på RumIQ")}: ${st.map((s) => `${tr(s.name)} ${s.pct} %`).join(", ")}. ${tr("Se ditt hem innan du köper.")}`;
+    const txt = `${opts.who ? `${tr("Jag är")} ${tr(opts.who)}. ` : ""}${tr(label + " på RumIQ")}: ${st.map((s) => `${tr(s.name)} ${s.pct} %`).join(", ")}. ${tr("Se ditt hem innan du köper.")}`;
     let blob = null; try { blob = await RQ.styleImage(prof, liked, label); } catch (e) {}
     const file = blob && typeof File === "function" ? new File([blob], "min-stil-rumiq.png", { type: "image/png" }) : null;
     try {
@@ -643,7 +643,71 @@
   const perKind = (t) => { const g = {}; likedOf(t).forEach((p) => { const k = kindOf(p); (g[k] = g[k] || []).push(p); });
     return Object.entries(g).sort((a, b) => b[1].length - a[1].length).slice(0, 4).map(([k, ps]) => { const mats = [...new Set(ps.map(matOf).filter(Boolean))].slice(0, 2), tone = nearestTone(ps[0].tone[0]).name;
       return { k, name: KIND_NAME[k] || "Annat", words: [mats.map(tr).join(` ${tr("och")} `), mats.includes(tone.toLocaleLowerCase("sv")) ? "" : tr(tone).toLocaleLowerCase(window.RQ_LANG === "en" ? "en" : "sv")].filter(Boolean).join(" · ") }; }).filter((x) => x.words); };
-  const resultHtml = (st, scope) => {
+  /* ---------------------------------------------------------------- v16 (founder 18 dec): more fun, and a reason to come back.
+     Who you are as a style (a persona), today's round with a theme, days in a row, and marks you collect. All kept in this browser. */
+  const PERSONA = {
+    skandinavisk: ["Ljusjägaren", "Du dras till ljust trä, linne och dagsljus. Hemma ska det kännas luftigt och lätt att andas."],
+    minimalistisk: ["Renodlaren", "Du väljer hellre en riktigt bra sak än tre halvbra. Lugna ytor och tydliga platser ger dig ro."],
+    klassisk: ["Den tidlösa", "Du gillar saker som blir vackrare med åren och former som aldrig går ur tiden."],
+    mjuk: ["Myskännaren", "Du bygger värme med textil i lager, dämpat ljus och sådant som är skönt att ta på."],
+  };
+  const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const TOUCH = { skandinavisk: "skandinaviskt ljus", minimalistisk: "minimalismens lugn", klassisk: "det klassiska", mjuk: "mjukt och ombonat" };
+  const personaHtml = (top) => { const a = top[0], P = a && PERSONA[a.id]; if (!P) return ""; const b = top[1];
+    return `<div class="sv-persona"><span class="sv-persona-ic" aria-hidden="true">${LOVE_ICO}</span><div><span class="eyebrow">Du är</span><b>${esc(P[0])}</b><p><span>${esc(P[1])}</span>${b && TOUCH[b.id] ? ` <span>${esc("Med inslag av " + TOUCH[b.id] + ".")}</span>` : ""}</p></div></div>`; };
+  /* today's round: a theme a day, from the filters, only themes with enough cards */
+  const THEMES = [
+    { id: "kvall", name: "Mysig kväll", line: "Lampor och ljus för mörka kvällar", f: { type: "lampa" } },
+    { id: "mjukt", name: "Mjukt och varmt", line: "Textil att krypa upp i", f: { type: "textil" } },
+    { id: "fynd", name: "Fynd under 600 kr", line: "Små saker som gör stor skillnad", f: { max: 600 } },
+    { id: "lugn", name: "Lugn och ren", line: "Få saker, tydliga platser", f: { style: "minimalistisk" } },
+    { id: "vagg", name: "Väggen", line: "Det som gör en vägg personlig", f: { type: "vagg" } },
+    { id: "ordning", name: "Ordning och reda", line: "Förvaring som får synas", f: { type: "forvaring" } },
+    { id: "tidlost", name: "Tidlöst", line: "Saker som blir vackrare med åren", f: { style: "klassisk" } },
+    { id: "bord", name: "Duka fint", line: "Kök, bord och bad", f: { type: "kok" } },
+    { id: "detalj", name: "Små detaljer", line: "Vaser, skålar och annat som gör hemmet", f: { type: "detalj" } },
+    { id: "ljust", name: "Ljust och naturligt", line: "Trä, linne och dagsljus", f: { style: "skandinavisk" } },
+  ];
+  const dayNo = (d) => { d = d || new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
+  const dayKey = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+  const asF = (x) => ({ type: x.f.type || "", style: x.f.style || "", max: x.f.max || 0 });
+  RQ.svepTheme = () => { const ok = THEMES.filter((x) => RQ.PRODUCTS.filter((p) => fits(p, asF(x))).length >= 5); return ok.length ? ok[dayNo() % ok.length] : null; };
+  const themeOn = (x) => { const f = filt(), g = x && asF(x); return !!g && f.type === g.type && f.style === g.style && f.max === g.max; };
+  const DAYS = "rumiq-svep-days", DAILY = "rumiq-svep-daily", ROUNDS = "rumiq-svep-rounds", BKEY = "rumiq-svep-badges";
+  /* days in a row with a finished round, up to today (or yesterday, so the row is still alive in the morning) */
+  const streak = () => { const set = new Set(ls.get(DAYS, []) || []); let n = dayNo(); if (!set.has(dayKey(n))) n--; let k = 0; while (set.has(dayKey(n))) { k++; n--; } return k; };
+  const dailyDone = () => (ls.get(DAILY, {}) || {}).last === dayKey(dayNo());
+  const dailyHtml = () => { const x = RQ.svepTheme(); if (!x) return "";
+    if (dailyDone()) return `<p class="sv-daily done"><span class="sv-daily-ic" aria-hidden="true">${CHECK}</span><span><b>Dagens runda är klar.</b> <span>En ny kommer i morgon.</span></span></p>`;
+    return themeOn(x) ? `<p class="sv-daily on"><span class="sv-daily-ic" aria-hidden="true">${ICO.spark}</span><span><b>${esc("Dagens runda: " + x.name)}</b> <span>${esc(x.line)}.</span></span> <button type="button" class="tlink" data-svf="clear:">Hela butiken</button></p>`
+      : `<p class="sv-daily"><span class="sv-daily-ic" aria-hidden="true">${ICO.spark}</span><span><b>${esc("Dagens runda: " + x.name)}</b> <span>${esc(x.line)}.</span></span> <button type="button" class="btn sm" data-svday="${x.id}"><span class="sv-dl">Svep dagens runda</span><span class="sv-ds">Starta</span></button></p>`; };
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-svday]"); if (!b) return; const x = THEMES.find((y) => y.id === b.dataset.svday); if (!x) return;
+    ls.set(FKEY, asF(x)); ss.del(KEEP); ss.del("rumiq-svep-carry"); RQ.track && RQ.track("svep_daily_start", { theme: x.id }); RQ.router(); });
+  /* marks: what you have done, and the next one to reach */
+  const BADGES = [
+    { id: "forsta", name: "Första rundan", of: (s) => [s.rounds, 1] },
+    { id: "kort25", name: "25 kort", of: (s) => [s.cards, 25] },
+    { id: "alskar3", name: "Tre älskade", of: (s) => [s.loves, 3] },
+    { id: "dagens", name: "Dagens runda", of: (s) => [s.daily, 1] },
+    { id: "dagar3", name: "Tre dagar i rad", of: (s) => [s.streak, 3] },
+    { id: "kort100", name: "100 kort", of: (s) => [s.cards, 100] },
+    { id: "ihop", name: "Svept tillsammans", of: (s) => [s.group, 1] },
+    { id: "alla", name: "Hela butiken", of: (s) => [s.cards, RQ.PRODUCTS.length] },
+  ];
+  const stats = () => { const t = RQ.taste.get();
+    return { rounds: +ls.get(ROUNDS, 0) || 0, cards: Object.keys(t.seen).length, loves: Object.values(RQ.wishSrc.all()).filter((v) => v === "love").length,
+      daily: +((ls.get(DAILY, {}) || {}).n || 0), streak: streak(), group: G.all().some((g) => g.ppl.length >= 2) ? 1 : 0 }; };
+  const earned = (s) => BADGES.filter((b) => { const v = b.of(s); return v[0] >= v[1]; });
+  /* a finished round: count it, mark the day, and say which marks are new */
+  const noteRound = (daily) => { ls.set(ROUNDS, (+ls.get(ROUNDS, 0) || 0) + 1); const d = dayKey(dayNo()), days = (ls.get(DAYS, []) || []).filter((x) => x !== d); ls.set(DAYS, [d, ...days].slice(0, 60));
+    if (daily && !dailyDone()) { const o = ls.get(DAILY, {}) || {}; ls.set(DAILY, { last: d, n: (+o.n || 0) + 1 }); }
+    const had = new Set(ls.get(BKEY, []) || []), now = earned(stats()), fresh = now.filter((b) => !had.has(b.id)); ls.set(BKEY, now.map((b) => b.id)); return fresh; };
+  const badgesHtml = (fresh) => { const s = stats(), got = earned(s), ids = new Set(got.map((b) => b.id)), nf = new Set((fresh || []).map((b) => b.id));
+    const next = BADGES.find((b) => !ids.has(b.id)), nv = next && next.of(s), k = streak();
+    return `<div class="sv-badges"><div class="sv-badges-h"><span class="eyebrow">${esc(`Dina märken · ${got.length} av ${BADGES.length}`)}</span>${k >= 2 ? `<span class="sv-streak">${esc(`${k} dagar i rad`)}</span>` : ""}</div>
+      <ul>${BADGES.map((b) => `<li class="${ids.has(b.id) ? "got" : ""}${nf.has(b.id) ? " new" : ""}"><span class="sv-bd" aria-hidden="true">${ids.has(b.id) ? CHECK : ""}</span><span>${esc(b.name)}</span>${nf.has(b.id) ? `<em>${esc("Nytt")}</em>` : ""}<span class="sr">${ids.has(b.id) ? esc("klart") : esc("inte än")}</span></li>`).join("")}</ul>
+      ${next ? `<p class="small"><span>${esc(`Nästa märke: ${next.name}`)}</span>${nv[1] > 1 && nv[0] < nv[1] ? ` · <span>${esc(`${nv[1] - nv[0]} kvar`)}</span>` : ""}</p>` : `<p class="small">${esc("Du har alla märken. Snyggt jobbat!")}</p>`}</div>`; };
+  const resultHtml = (st, scope, nb) => {
     const t = RQ.taste.get(), prof = RQ.styleProfile(t), top = prof.mix.filter((m) => m.pct >= 25).slice(0, 2);
     const more = RQ.PRODUCTS.some((p) => inScope(p, scope) && !(p.handle in t.seen));
     const room = scope ? RQ.roomById(scope) : null;
@@ -654,12 +718,14 @@
       <span class="eyebrow">Din stilprofil</span>
       <h2 class="h2">${top.length ? styleTitle(top) : "Vi lär oss fortfarande"}</h2>
       <p class="lead">${top.length ? esc(RQ.STYLES[top[0].id].text) : "Spara några saker du gillar, så kan butiken sortera efter dig."}</p>
+      ${personaHtml(top)}
       ${allDone}
       ${!S.customer() ? `<div class="sv-login"><div><b>Spara din stil och det du gillade.</b><span>Logga in så finns allt i din profil, på mobilen och på datorn.</span></div><a class="btn sm" href="#logga-in" data-after="svep${scope ? "-rum-" + scope : ""}">Logga in</a></div>` : ""}
       ${top.length && RQ.hem ? RQ.hem.slot({ type: scope || "vardagsrum", style: top[0].id, from: "svep", compact: true, prefer: saved.map((p) => p.handle) }) : ""}
       ${prof.mix.length ? `<div class="sp-grid"><div class="sp-mix" role="group" aria-label="Din stil i procent">${prof.mix.map((m) => `<div class="sp-row"><span>${esc(m.name)}</span><span class="sp-bar"><i style="width:${m.pct}%"></i></span><b>${m.pct} %</b></div>`).join("")}</div>
         ${prof.tones.length ? `<div class="sp-tones"><span class="eyebrow">Dina färger</span><div>${prof.tones.map((x) => `<span class="sp-tone"><i style="background:${x.hex}"></i>${esc(x.name)}</span>`).join("")}</div></div>` : ""}</div>` : ""}
       ${perKind(t).length ? `<div class="sp-kinds"><span class="eyebrow">Din stil per typ</span><ul>${perKind(t).map((x) => `<li><b>${esc(x.name)}</b><span>${esc(x.words)}</span></li>`).join("")}</ul></div>` : ""}
+      ${badgesHtml(nb)}
       ${saved.length ? `<div class="sp-saved"><span class="eyebrow">Sparat i den här rundan · ${saved.length}</span>${savedTiles(saved, true)}
 </div>` : ""}
       ${st.bagged.length ? `<p class="small">${st.bagged.length} ${st.bagged.length === 1 ? "vara ligger" : "varor ligger"} redan i varukorgen. <a href="#kassa">Till kassan</a></p>` : ""}
@@ -713,6 +779,7 @@
       title: room ? `Svep · ${room.name} · RumIQ` : "Svep · RumIQ",
       html: `<section class="wrap svep" aria-label="Svep">
         <div class="sv-head has-filter">${RQ.crumbs(room ? [["Hem", "hem"], ["Upptäck", "upptack"], ["Svep", "svep"], [room.name]] : [["Hem", "hem"], ["Upptäck", "upptack"], ["Svep"]])}<h1 class="h1">Svep fram din stil.</h1><p class="lead">Höger sparar, vänster hoppar över. Tryck på kortet för att läsa mer.</p>
+          ${scope ? "" : dailyHtml()}
           ${scopeNav(scope)}
           ${filterHtml(scope)}
           ${legend}
@@ -748,11 +815,13 @@
           // a true reason on the top card: what it is like that you liked, or your style; none on the cards picked for variety
           why: (p, t) => seedWhy[p.handle] || (t.likes >= 2 && !EXPLORED.has(p.handle) ? RQ.why.of(p, { t, mine: false }) : ""),
           onFinish: (st, deckEl) => {
-            const r = resultHtml(st, scope); deckEl.outerHTML = r.html;
+            const fresh = !(keep && keep.done.length === st.done.length), x = RQ.svepTheme();
+            const nb = fresh && st.done.length ? noteRound(!scope && themeOn(x)) : [];
+            const r = resultHtml(st, scope, nb); deckEl.outerHTML = r.html;
+            if (nb.length) setTimeout(() => RQ.toast(esc(nb.length === 1 ? `Nytt märke: ${nb[0].name}` : `Nya märken: ${nb.map((b) => b.name).join(", ")}`)), 600);
             const res = $(".svep-result", root); res.focus({ preventScroll: true });
             { const see = $("[data-hem-see]", res); if (see && see.getBoundingClientRect().bottom > innerHeight - 90) see.scrollIntoView({ block: "nearest" }); } // a short phone: the room proposal's first button above the dock (D4)
             const tl = $(".sv-two-link", root); if (tl) tl.hidden = true; // the result asks "Inreder ni tillsammans?" itself, once
-            const fresh = !(keep && keep.done.length === st.done.length);
             if (st.done.length) ss.set(KEEP, { scope: scope || "", done: st.done, answers: st.answers, saved: st.saved, bagged: st.bagged, soonDone: st.soonDone, lookDone: st.lookDone, duelDone: st.duelDone });
             if (fresh && r.top.length) RQ.styleLog.add(RQ.styleProfile(), scope);
             if (fresh) RQ.track && RQ.track("swipe_round", { saved: r.saved.length, bagged: st.bagged.length, style: r.top.length ? r.top[0].id : "", scope: scope || "" });
@@ -766,7 +835,7 @@
             const m = $("#svMore", root); m && m.addEventListener("click", again);
             const all = $("#svAll", root); all && all.addEventListener("click", () => { S.addBundle(r.saved.map((p) => p.handle), "Svep-paket"); RQ.addMany(r.saved.map((p) => p.handle), all, "Din runda"); }); RQ.addAllBtn(all, () => r.saved.map((p) => p.handle), () => `Lägg de sparade i varukorgen (${r.saved.length})`); /* one total on the page: the proposal's (review) */
             const ra = $("#svRoomAll", root); ra && ra.addEventListener("click", () => toRoom(r.saved.map((p) => p.handle)));
-            const sh = $("#svShare", root); sh && sh.addEventListener("click", () => shareStyle(r.top, (r.saved.length ? r.saved : RQ.styleProfile().liked.map(RQ.byHandle)).filter(Boolean)));
+            const sh = $("#svShare", root); sh && sh.addEventListener("click", () => shareStyle(r.top, (r.saved.length ? r.saved : RQ.styleProfile().liked.map(RQ.byHandle)).filter(Boolean), { who: r.top.length && PERSONA[r.top[0].id] ? PERSONA[r.top[0].id][0] : "" }));
             const ans = roundAnswers(st);
             // the form for a name opens only for those who want to send the cards, so the result page stays short
             const to = $("#svTwoOpen", root); to && to.addEventListener("click", () => { if (!RQ.needLogin("group")) return; const f = $("#svTwo", root); f.hidden = false; to.hidden = true; to.setAttribute("aria-expanded", "true"); $("#svTwoN", root).focus(); });

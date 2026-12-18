@@ -146,6 +146,13 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Inte gjort: förstasidan är fortfarande cirka tolv skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2i. Svep v16: roligare och mer att komma tillbaka till (18 december)
+- **Dagens runda:** varje dag föreslås ett tema (till exempel "Mysig kväll", "Fynd under 600 kr", "Tidlöst"). Tio teman finns i `THEMES` i `assets/js/svep.js`; ett tema används bara om minst fem produkter passar.
+- **Din stilpersona** på resultatet: "Du är Ljusjägaren/Renodlaren/Den tidlösa/Myskännaren", med inslag av din andra stil. Den följer med i delningstexten.
+- **Dagar i rad och åtta märken** (Första rundan, 25 kort, Tre älskade, Dagens runda, Tre dagar i rad, 100 kort, Svept tillsammans, Hela butiken), med "Nästa märke" och en ruta när man får ett nytt.
+- Allt sparas i webbläsaren (`rumiq-svep-days`, `-daily`, `-rounds`, `-badges`), inget skickas till servern.
+- Test: `test/v16_svep.py`. Engelska: `tools/i18n-add/svep3.json`.
+
 ## 2h. Min profil = kontot, tydligare abonnemang (17 december)
 
 Grundaren 17 dec: "Mitt konto" och "Min profil" ska vara en sida. Kontot (abonnemang, beställningar, uppgifter och adress,
