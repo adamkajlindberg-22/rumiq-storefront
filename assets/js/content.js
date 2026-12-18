@@ -200,7 +200,7 @@
       <h2>6. Ångerrätt</h2><p>Du har 14 dagars ångerrätt enligt lagen om distansavtal.${F.openDays ? ` Hos oss har du dessutom ${F.openDays} dagars öppet köp från att du tog emot varan.` : ""} Se <a href="#juridik-angerratt">Ångerrätt</a> och <a href="#angra">Ångra avtalet här</a>.</p>
       <h2>7. Reklamation</h2><p>Du har rätt att reklamera fel i tre år enligt konsumentköplagen. Se <a href="#juridik-garanti">Reklamation & garanti</a>.</p>
       <h2>8. Personuppgifter</h2><p>Se <a href="#juridik-integritet">Integritetspolicy</a>.</p>
-      <h2>9. Tvister</h2><p>Vi följer Allmänna reklamationsnämndens (ARN) rekommendationer. Du kan också använda EU:s plattform för tvistlösning online.</p>` },
+      <h2>9. Tvister</h2><p>Vi följer Allmänna reklamationsnämndens (ARN) rekommendationer. Kommer vi inte överens kan du vända dig till ARN, arn.se, eller till konsumentvägledningen i din kommun.</p>` },
     integritet: { title: "Integritetspolicy", lead: "Vilka uppgifter vi behandlar, varför och hur länge.", html: () => `${draft}
       <h2>Personuppgiftsansvarig</h2><p>${seller()}. Frågor om personuppgifter: ${mail}.</p>
       <h2>Vad vi behandlar</h2><ul>

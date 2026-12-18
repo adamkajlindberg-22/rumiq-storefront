@@ -680,9 +680,16 @@
   const dailyHtml = () => { const x = RQ.svepTheme(); if (!x) return "";
     if (dailyDone()) return `<p class="sv-daily done"><span class="sv-daily-ic" aria-hidden="true">${CHECK}</span><span><b>Dagens runda är klar.</b> <span>En ny kommer i morgon.</span></span></p>`;
     return themeOn(x) ? `<p class="sv-daily on"><span class="sv-daily-ic" aria-hidden="true">${ICO.spark}</span><span><b>${esc("Dagens runda: " + x.name)}</b> <span>${esc(x.line)}.</span></span> <button type="button" class="tlink" data-svf="clear:">Hela butiken</button></p>`
-      : `<p class="sv-daily"><span class="sv-daily-ic" aria-hidden="true">${ICO.spark}</span><span><b>${esc("Dagens runda: " + x.name)}</b> <span>${esc(x.line)}.</span></span> <button type="button" class="btn sm" data-svday="${x.id}"><span class="sv-dl">Svep dagens runda</span><span class="sv-ds">Starta</span></button></p>`; };
+      : `<p class="sv-daily"><span class="sv-daily-ic" aria-hidden="true">${ICO.spark}</span><span><b>${esc("Dagens runda: " + x.name)}</b> <span>${esc(x.line)}.</span></span> <button type="button" class="btn sm" data-svday="${x.id}">Svep dagens runda</button></p>`; };
+  /* phones: the same round as the first chip in the room row, so it costs the card no height (founder's iPhone SE, 320 px) */
+  const dayChip = () => { const x = RQ.svepTheme(); if (!x) return "";
+    if (dailyDone()) return `<span class="chip sv-daychip done"><span class="sv-dc-ic" aria-hidden="true">${CHECK}</span><span>Dagens runda</span> <span class="sr">klart</span></span>`;
+    return themeOn(x) ? `<button type="button" class="chip sv-daychip on" data-svdayoff><span class="sv-dc-ic" aria-hidden="true">${ICO.spark}</span><span>${esc("Dagens runda: " + x.name)}</span><span class="sv-dc-x" aria-hidden="true">×</span> <span class="sr">Avsluta</span></button>`
+      : `<button type="button" class="chip sv-daychip" data-svday="${x.id}"><span class="sv-dc-ic" aria-hidden="true">${ICO.spark}</span><span>Dagens runda</span></button>`; };
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-svdayoff]"); if (!b) return; ls.set(FKEY, {}); ss.del(KEEP); ss.del("rumiq-svep-carry"); RQ.router(); dayRow(); });
+  const dayRow = () => setTimeout(() => requestAnimationFrame(() => { const n = document.querySelector(".sv-scope"); if (n && n.querySelector(".sv-daychip")) n.scrollLeft = 0; }), 60);
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-svday]"); if (!b) return; const x = THEMES.find((y) => y.id === b.dataset.svday); if (!x) return;
-    ls.set(FKEY, asF(x)); ss.del(KEEP); ss.del("rumiq-svep-carry"); RQ.track && RQ.track("svep_daily_start", { theme: x.id }); RQ.router(); });
+    ls.set(FKEY, asF(x)); ss.del(KEEP); ss.del("rumiq-svep-carry"); RQ.track && RQ.track("svep_daily_start", { theme: x.id }); RQ.router(); dayRow(); });
   /* marks: what you have done, and the next one to reach */
   const BADGES = [
     { id: "forsta", name: "Första rundan", of: (s) => [s.rounds, 1] },
@@ -740,7 +747,7 @@
         ${more ? `<a class="tlink" href="#for-dig">Butiken för dig</a>` : ""}${top.length ? `<button class="tlink" type="button" id="svShare">Dela min stil</button>` : ""}<button class="tlink" type="button" id="svAgain">Börja om från början</button></div></details>
       <p class="small" id="svAgainNote" role="status"></p></div>` }; // few actions: two buttons, two quiet links
   };
-  const scopeNav = (scope) => `<nav class="sv-scope" aria-label="Vad vill du svepa?"><a class="chip" href="#svep"${scope ? "" : ' aria-current="true"'}>Hela butiken</a>${RQ.ROOMS.map((r) => `<a class="chip" href="#svep-rum-${r.id}"${scope === r.id ? ' aria-current="true"' : ""}>${esc(r.name)}</a>`).join("")}</nav>`;
+  const scopeNav = (scope) => `<nav class="sv-scope" aria-label="Vad vill du svepa?">${scope ? "" : dayChip()}<a class="chip" href="#svep"${scope ? "" : ' aria-current="true"'}>Hela butiken</a>${RQ.ROOMS.map((r) => `<a class="chip" href="#svep-rum-${r.id}"${scope === r.id ? ' aria-current="true"' : ""}>${esc(r.name)}</a>`).join("")}</nav>`;
   // keys where there is a keyboard and a mouse; on touch screens the same rows show the gesture and the button's own icon
   const legend = `<ul class="sv-legend">
       <li><kbd aria-hidden="true">→</kbd><i class="sv-ti" aria-hidden="true">${ICO.heart}</i><div><b>Spara</b><span><em class="sv-tc">Svep åt höger. </em>Hamnar i din profil och lär oss din stil.</span></div></li>

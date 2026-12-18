@@ -49,7 +49,6 @@
  "Det du har sparat, dina listor, rum och mått, din stil, ditt rumsfoto och dina rumsbilder, samtalet med stylisten, varukorgen och testbeställningarna tas bort från den här webbläsaren, och du loggas ut. Det går inte att ångra.": "What you have saved, your lists, rooms and measurements, your style, your room photo and your room images, the conversation with the stylist, the cart and the test orders are removed from this browser, and you are signed out. This cannot be undone.",
  "version {0}": "version {0}",
  "Efter · RumIQ AI-bild": "After · RumIQ AI image",
- "Efter · RumIQ Demo": "After · RumIQ Demo",
  "RumIQ · Demo": "RumIQ · Demo",
  "rumsfotot som skickas till bildtjänsten raderas efter 30 dagar. AI-bilderna och bilden före sparas privat i ditt konto tills du tar bort dem.": "the room photo sent to the image service is deleted after 30 days. The AI images and the before image are kept privately in your account until you delete them.",
  "Rumsfotot som skickas till bildtjänsten raderas efter 30 dagar. AI-bilderna och bilden före sparas privat i ditt konto tills du tar bort dem.": "The room photo sent to the image service is deleted after 30 days. The AI images and the before image are kept privately in your account until you delete them.",
@@ -63,5 +62,6 @@
  "AI-bilderna du har skapat i Mitt rum, med bilden före. De sparas på den här enheten, och ingen annan kan se dem.": "The AI images you have created in My room, with the before image. They are kept on this device, and nobody else can see them.",
  "Förhandsvisning: {0} AI-bilder gratis i månaden med konto, när sajten är live": "Preview: {0} free AI images a month with an account, once the site is live",
  "Uppställningar du har sparat med Spara i Mitt rum, så att du kan fortsätta senare. AI-bilderna finns under Mina rumsbilder.": "Arrangements you have saved with Save in My room, so you can continue later. The AI images are under My room images.",
- "Tryck på Spara i Mitt rum, så hamnar rummet här.": "Tap Save in My room, and the room ends up here."
+ "Tryck på Spara i Mitt rum, så hamnar rummet här.": "Tap Save in My room, and the room ends up here.",
+ "Efter · RumIQ Förhandsvisning": "After · RumIQ Preview"
 }

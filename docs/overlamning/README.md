@@ -146,8 +146,14 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Inte gjort: förstasidan är fortfarande cirka tolv skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2j. Regler inför lansering (18 december)
+- EU:s plattform för tvistlösning online stängdes 20 juli 2025. Köpvillkoren hänvisar nu till ARN och den kommunala konsumentvägledningen.
+- Produktsidan har rader för tillverkare, ansvarig i EU och säkerhetsinformation (EU:s GPSR). De fylls från Shopify, se `studio-server.md` avsnitt 10.
+- Den delade bilden före/efter sa "RumIQ Demo" när AI:n är av; nu står det "Förhandsvisning".
+- Redan på plats sedan tidigare: knappen "Ångra avtalet här", AI-märkning på bilder och i chatten, villkor för Studio Plus och Pro, cookieval, omdömen bara från köpare.
+
 ## 2i. Svep v16: roligare och mer att komma tillbaka till (18 december)
-- **Dagens runda:** varje dag föreslås ett tema (till exempel "Mysig kväll", "Fynd under 600 kr", "Tidlöst"). Tio teman finns i `THEMES` i `assets/js/svep.js`; ett tema används bara om minst fem produkter passar.
+- **Dagens runda:** varje dag föreslås ett tema (till exempel "Mysig kväll", "Fynd under 600 kr", "Tidlöst"). Tio teman finns i `THEMES` i `assets/js/svep.js`; ett tema används bara om minst fem produkter passar. På telefon är dagens runda det första valet i raden med rum, så Svep-kortet blir inte mindre; på dator är det en egen rad.
 - **Din stilpersona** på resultatet: "Du är Ljusjägaren/Renodlaren/Den tidlösa/Myskännaren", med inslag av din andra stil. Den följer med i delningstexten.
 - **Dagar i rad och åtta märken** (Första rundan, 25 kort, Tre älskade, Dagens runda, Tre dagar i rad, 100 kort, Svept tillsammans, Hela butiken), med "Nästa märke" och en ruta när man får ett nytt.
 - Allt sparas i webbläsaren (`rumiq-svep-days`, `-daily`, `-rounds`, `-badges`), inget skickas till servern.
@@ -219,6 +225,7 @@ Grundarens beslut, "viktigt!":
   - riktiga produkter
   - mått som metafields (`rumiq.width_cm`, `height_cm`, `depth_cm`, `surface`, `pack_count`)
   - företagsuppgifter, villkor och betalning (Stripe)
+  - produktsäkerhet per produkt (EU:s GPSR, krav för att få sälja): tillverkare med adress och e-post, ansvarig person i EU när tillverkaren finns utanför EU, och varningar på svenska. Fälten heter `rumiq.maker`, `rumiq.eu_responsible` och `rumiq.safety` (se `studio-server.md` avsnitt 10). Lampor ska vara CE-märkta, och doftljus behöver ofta varningsetikett för doftämnen. Fråga leverantören om underlagen innan produkten läggs upp.
 - Kontrollera säkerhetsreglerna (RLS) i Supabase.
 
 ## 5. Beslut som gäller (grundaren, 25–26 november)

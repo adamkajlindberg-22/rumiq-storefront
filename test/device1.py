@@ -213,7 +213,7 @@ with sync_playwright() as p:
     c.close()
     for W in (1024, 1180, 1280, 1440):
         c = new(W, 800, False); pg = c.new_page(); go(pg, BASE + "svep/"); pg.wait_for_timeout(700)
-        rows = pg.evaluate("() => { const r = {}; document.querySelectorAll('.sv-scope .chip').forEach(c => { const t = Math.round(c.getBoundingClientRect().top); r[t] = (r[t] || 0) + 1; }); return Object.values(r); }")
+        rows = pg.evaluate("() => { const r = {}; document.querySelectorAll('.sv-scope .chip').forEach(c => { if (!c.offsetParent) return; const t = Math.round(c.getBoundingClientRect().top); r[t] = (r[t] || 0) + 1; }); return Object.values(r); }")
         ok(min(rows) >= 2 or len(rows) == 1, f"[p7 {W}] no room chip alone on its row: {rows}")
         c.close()
 

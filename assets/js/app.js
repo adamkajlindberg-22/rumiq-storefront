@@ -458,7 +458,9 @@
                 ${p.variants ? `<li><span>Färger</span><span>${esc(p.variants.join(", "))}</span></li>` : ""}
                 <li><span>Passar i</span><span>${p.rooms.map((r) => `<a href="#rum-${r}">${esc(RQ.roomById(r).name)}</a>`).join(", ")}</span></li>
                 <li><span>Stil</span><span>${p.styles.map((s) => RQ.STYLES[s].name).join(", ")}</span></li>
-                <li><span>Tillverkare</span><span class="pending">Anges innan försäljningen börjar</span></li>
+                <li><span>Tillverkare</span>${p.maker ? `<span>${esc(p.maker)}</span>` : `<span class="pending">Anges innan försäljningen börjar</span>`}</li>
+                ${p.euRep ? `<li><span>Ansvarig i EU</span><span>${esc(p.euRep)}</span></li>` : ""}
+                <li><span>Säkerhetsinformation</span>${p.safety ? `<span>${esc(p.safety)}</span>` : `<span class="pending">Anges innan försäljningen börjar</span>`}</li>
                 ${(() => { const c = RQ.delivery ? RQ.delivery.cfg(p) : {}, r = RQ.delivery ? RQ.delivery.range(c) : ""; /* the same target as Leveranskoll, said as a target */
                   return `<li><span>Skickas från</span><span${c.fromCountry ? "" : " class=\"pending\""}>${c.fromCountry ? `${esc(c.fromCountry)} <small>(vårt mål)</small>` : "Anges innan försäljningen börjar"}</span></li>
                 <li><span>Leveranstid</span><span${r ? "" : " class=\"pending\""}>${r ? `${c.minDays}–${c.maxDays} vardagar <small>(vårt mål)</small>` : "Visas när leverantören bekräftat"}</span></li>`; })()}

@@ -498,6 +498,16 @@ used; there is no standard width/height/depth field on products, so metafields a
 Storefront API: `product { metafields(identifiers: [{namespace:"rumiq", key:"width_cm"}, …]) { key value } }`.
 A product without them keeps today's behaviour: drawn at an approximate size, and the editor says "Storleken är ungefärlig".
 
+Product safety (EU GPSR, required on every product page before sale; added 18 dec). Text metafields, same namespace:
+
+| Metafield | Meaning | Client field |
+|---|---|---|
+| `rumiq.maker` (single_line_text) | manufacturer: name, postal address, e-mail | `maker` |
+| `rumiq.eu_responsible` (single_line_text, when the maker is outside the EU) | responsible person in the EU: name, address, e-mail | `euRep` |
+| `rumiq.safety` (multi_line_text) | warnings and safety information in Swedish | `safety` |
+
+Without them the product page shows "Anges innan försäljningen börjar" in those rows.
+
 ## 11. Svep tillsammans, live group sessions (svep2, proposal only, nothing deployed)
 
 Today a group lives in its link: `#svep-ihop-g<group>.<cards>.<person>_<person>…` (group id 4 chars, each card's

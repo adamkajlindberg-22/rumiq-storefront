@@ -283,7 +283,7 @@
     const cx = cv.getContext("2d"); cx.fillStyle = "#F7F7F4"; cx.fillRect(0, 0, cv.width, cv.height);
     cx.drawImage(b, 0, 0, W, H); const ox = stack ? 0 : W + gap, oy = stack ? H + gap : 0; cx.drawImage(a, ox, oy, W, H);
     const fs = Math.max(13, Math.round(Math.max(W, H) * 0.02));
-    pill(cx, "Före", fs, fs, fs); pill(cx, v.demo ? "Efter · RumIQ Demo" : "Efter · RumIQ AI-bild", ox + fs, oy + fs, fs);
+    pill(cx, "Före", fs, fs, fs); pill(cx, v.demo ? "Efter · RumIQ Förhandsvisning" : "Efter · RumIQ AI-bild", ox + fs, oy + fs, fs);
     return toBlob(cv, 0.9);
   };
   const download = async (v) => { try { saveFile(await labelled(v), `rumiq-ai-bild-${stamp()}${v.n > 1 ? "-v" + v.n : ""}.jpg`); } catch (e) { RQ.toast("Bilden gick inte att ladda ner. Försök igen."); } };
