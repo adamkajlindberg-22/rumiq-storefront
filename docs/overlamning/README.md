@@ -228,7 +228,7 @@ Grundarens beslut, "viktigt!":
 2. **Appen.** Steg 1 klart 9 dec: sajten går att installera på hemskärmen (PWA). Delarna är `manifest.webmanifest` (byggs i `tools/build.py`, `display: standalone`), `sw.js` (först från nätet, sparar sidor för läsning utan nät, rör aldrig andra sajter), sidan `app/` med installeraknapp och instruktioner, och en länk i sidfoten. Service workern registreras inte i tester (`navigator.webdriver`). Steg 2, en app i App Store och Google Play, kräver utvecklarkonton som grundaren skapar (Apple cirka 1 000 kr/år, Google cirka 250 kr en gång). Den görs närmare lansering, på samma grund (Expo eller Capacitor).
 
 ## 4. Grundarens egna uppgifter (Claude ska inte göra dessa)
-- Aktivera inloggning med Google och Apple i Supabase (Authentication → Providers).
+- ~~Aktivera inloggning med Google i Supabase.~~ Klart: Google-inloggningen fungerar (provad 18 dec). Ingen Apple-knapp (grundaren 7 dec).
 - AI-servern:
   1. ~~Lägg in fal-nyckeln som secret.~~ Klart: ny nyckel inlagd i Supabase (grundaren 8 dec). Den gamla, som klistrades in i chatten, är ersatt.
   2. ~~Granska förslaget~~ Granskat 8 dec: `generate` version 6 ligger ute och är samma kod som `supabase/functions/generate/`.
@@ -265,7 +265,7 @@ Grundarens beslut, "viktigt!":
   - kärnflödet: Hitta min stil → rumsförslag → Se det i ditt rum → Mitt hem → Köp allt i bilden, plus "Vad tycker du?"
 - Svep 2 är en satsning för delning, trafik och köp.
 - Placera och skapa är huvudvägen i Studio. Grundaren 3 dec: bara numrerade punkter, inga val för yta, läge eller riktning och ingen länk till Justera själv; AI:n bestämmer storlek och läge (se studio-server.md 12.6). Grundaren 16 dec: sakerna själva ritas där punkterna står, före inloggning (se 2f); fortfarande inga val per sak. Testbilderna är godkända (`testbilder/`).
-- Inloggning: bara Google och Apple. Microsoft är borttaget.
+- Inloggning: Google, och e-post med lösenord som extraval. Ingen Apple- eller Microsoft-knapp (grundaren 7 dec).
 - Ribban är medvetet hög: "vår hemsida ska ha en helt egen höjd i funktioner, kvalitet och användarvänlighet".
 
 ## 6. Filer i den här mappen
