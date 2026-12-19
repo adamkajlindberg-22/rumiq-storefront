@@ -146,6 +146,10 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Inte gjort: förstasidan är fortfarande cirka tolv skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2l. Lanseringslistan (19 december)
+- **`docs/overlamning/lansering.md`** samlar allt som återstår till att RumIQ säljer på riktigt, i ordning och med vem som gör vad. Börja där.
+- Egen domän: `SITE` överst i `tools/build.py` är enda stället i koden. Bygget skriver `CNAME` för en egen domän, och mejlbyggaren läser adressen därifrån.
+
 ## 2k. Mejl i RumIQ-stil och nyhetsbrev till Shopify (19 december)
 - Åtta aviseringar för Shopify (orderbekräftelse, leverans, ute för leverans, levererad, avbruten, återbetalning, övergiven kassa) och tre utskick (välkommen med `VALKOMMEN10`, tack för köpet, nyheter) i `docs/overlamning/mejl/`. Guiden för att klistra in dem: `docs/overlamning/mejl.md`.
 - Allt byggs av `tools/mejl/build_mejl.py` (förhandsvisningar med exempeldata, `--shots` för bilder). Loggan som PNG och rumsbilder som JPG i `assets/brand/mejl/`.

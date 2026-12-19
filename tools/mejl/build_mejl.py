@@ -6,14 +6,21 @@ Writes
   docs/overlamning/mejl/utskick/*.liquid   Marketing blocks for Shopify Messaging (section "Anpassad Liquid")
   docs/overlamning/mejl/forhandsvisning/*.html   Previews rendered with example data (python-liquid)
 Run:  python3 tools/mejl/build_mejl.py            (add --shots for phone and desktop screenshots in the scratch folder)
-Nothing here is sent anywhere. Change the site address in SITE when RumIQ gets its own domain, then run again.
+Nothing here is sent anywhere. The site address comes from SITE in tools/build.py; after changing it there, run this again.
 """
 import os, sys, json, html as H, datetime as dt
 from decimal import Decimal
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "docs", "overlamning", "mejl")
-SITE = "https://adamkajlindberg-22.github.io/rumiq-storefront"
+def _site():
+    """The site address from tools/build.py (the ONE place it is changed), without the last slash."""
+    import re
+    m = re.search(r'^SITE = "([^"]+)"', open(os.path.join(ROOT, "tools", "build.py"), encoding="utf-8").read(), re.M)
+    return (m.group(1) if m else "https://adamkajlindberg-22.github.io/rumiq-storefront/").rstrip("/")
+
+
+SITE = _site()
 
 C = {"bg": "#EDEDEA", "paper": "#F7F7F4", "sunk": "#E3E3DF", "ink": "#22252A", "ink2": "#3D4045", "muted": "#696B68",
      "line": "#D5D4CE", "accent": "#2C4A3E", "glow": "#E8C688"}

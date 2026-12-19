@@ -662,6 +662,12 @@ def prerender(v):
     head404 = re.sub(r'<link rel="canonical"[^>]*>\n?|<meta property="og:url"[^>]*>\n?', "", render_head("", m404, shell_head))
     head404 = head404.replace('<base href="./">', f'<base href="{base}">').replace('content="noindex,follow"', 'content="noindex"')
     (ROOT / "404.html").write_text(stamp(head404 + shell_body.replace(empty_main, nf["main"]), heads_v), encoding="utf-8")
+    # own domain (rumiq.se): GitHub Pages reads it from CNAME. The github.io address needs none, so the file only exists then.
+    host = urlparse(SITE).hostname or ""
+    if host and not host.endswith("github.io"):
+        (ROOT / "CNAME").write_text(host + "\n", encoding="utf-8")
+    elif (ROOT / "CNAME").exists():
+        (ROOT / "CNAME").unlink()
 
     n = write_sitemap(metas, data)
     write_robots()
