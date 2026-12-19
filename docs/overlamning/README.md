@@ -100,8 +100,7 @@ Kvar-listan gjord samma dag (grundaren: "gör kvar att göra listan och publicer
 - Engelska: nålarnas etiketter och "stil per typ".
 
 Inte gjort:
-- 3D-visningen: modellerna i `assets/3d` är enkla. Bättre modeller kräver riktiga produkter eller att nya modeller
-  skapas (kostar krediter); grundaren bestämmer.
+- 3D-visningen är avstängd sedan 19 december (grundarens beslut: de ungefärliga modellerna såg billiga ut). Filerna ligger kvar i `assets/3d`. Riktiga modeller av de riktiga produkternas bilder kan läggas i `RQ.MODELS` i `data.js`, men först efter ett prov med pris som grundaren godkänt.
 - Stylisten och Svep tillsammans kräver konto (medvetet).
 - 404.html har fast `<base href="/rumiq-storefront/">`; ändras när sajten får egen domän.
 - Tryckytor under 44 px finns kvar på några textlänkar (.tlink, .link).

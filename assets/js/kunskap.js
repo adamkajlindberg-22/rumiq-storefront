@@ -77,7 +77,7 @@
     { id: "nyhetsbrev", k: ["nyhetsbrev", "newsletter", "prenumerera på", "få mejl"],
       a: () => ["Nyhetsbrevet hittar du längst ner på varje sida. Där får du nyheter, inspiration och besked när butiken öppnar. Du kan avsluta när du vill."] },
     { id: "3d", k: ["3d", "vrida på", "snurra", "från alla håll"],
-      a: () => ["På produktsidan kan du öppna 3D och vrida produkten åt alla håll, när det finns en 3D-modell för den. Vill du se den i ditt rum, tryck på Prova i Mitt rum."] },
+      a: () => [Object.keys(RQ.MODELS || {}).length ? "På produktsidan kan du öppna 3D och vrida produkten åt alla håll, när det finns en 3D-modell för den. Vill du se den i ditt rum, tryck på Prova i Mitt rum." : "Vi visar inte produkterna i 3D just nu. Vill du se hur en sak passar hemma, tryck på Prova i Mitt rum på produktsidan. Då ställs den in i ett exempelrum eller i en bild av ditt eget rum."] },
     { id: "om", k: ["vem är rumiq", "om rumiq", "vilka är ni", "svenskt företag", "var finns ni", "about rumiq"],
       a: () => ["RumIQ är en skandinavisk webbutik för hemmet. Ett noga utvalt sortiment, inspiration för varje rum och verktyg som låter dig se produkterna hemma hos dig innan du köper."],
       go: ["om", "Om RumIQ"] },

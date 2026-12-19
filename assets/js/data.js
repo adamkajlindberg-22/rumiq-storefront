@@ -370,9 +370,8 @@
   RQ.FILMS = {};
   RQ.film = (p) => (p && RQ.FILMS[p.handle]) || "";
 
-  /* Approximate 3D models (assets/3d). wall: placed on a wall in AR. */
-  RQ.MODELS = {
-    "glob-bordslampa-opalglas": {}, "lysa-keramiklampa": {}, "svamp-uppladdningsbar-lampa": {}, "sand-keramikvas": {},
-    "terrakottakruka-rafflad": {}, "forradsburkar-glas-ek-3-pack": {},
-  };
+  /* 3D models (assets/3d) per handle, { wall: true } for a thing that hangs on a wall in AR. Turned off (founder 19 dec):
+     the approximate models looked cheap. The files are kept; real models made from the real products' photos can be
+     listed here again, e.g. "glob-bordslampa-opalglas": {}, and "Visa i 3D" comes back on their product pages. */
+  RQ.MODELS = {};
 })();
