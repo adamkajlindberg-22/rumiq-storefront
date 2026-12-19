@@ -133,10 +133,10 @@
     const ph = `${photo}<img class="hov fade" data-src="${print ? RQ.img(p, 600) : `assets/img/d/${p.handle}-600.webp`}" alt="" decoding="async" width="600" height="750" onerror="this.remove()">`;
     return `
     <article class="card" style="--tone:${p.tone[0]}22">
-      <a class="ph" href="#produkt-${p.handle}" tabindex="-1" aria-hidden="true">${ph}${p.was > p.price ? '<span class="tag-sale">Rea</span>' : ""}</a>
+      <a class="ph" href="#produkt-${p.handle}" tabindex="-1" aria-hidden="true">${ph}${S.isSoldOut(p) ? '<span class="tag-sale tag-out">Slut just nu</span>' : p.was > p.price ? '<span class="tag-sale">Rea</span>' : ""}</a>
       <button class="iconbtn fav" type="button" data-wish="${p.handle}" aria-pressed="${S.isWished(p.handle)}" aria-label="Spara ${esc(p.name)}">${I.heart}</button>
       <button class="qv" type="button" data-sheet="${p.handle}" tabindex="-1" aria-label="Snabbtitt på ${esc(p.name)}"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span>Snabbtitt</span></button>
-      <button class="qadd" type="button" data-add="${p.handle}::0" aria-label="Lägg till ${esc(p.name)} i varukorgen">${plus}<span>Lägg till</span></button>
+      ${S.isSoldOut(p) ? "" : `<button class="qadd" type="button" data-add="${S.vid(p.handle)}" aria-label="Lägg till ${esc(p.name)} i varukorgen">${plus}<span>Lägg till</span></button>`}
       <div class="ct"><h3><a href="#produkt-${p.handle}">${esc(p.name)}</a></h3>${RQ.priceHtml(p, "card")}</div>
       <p class="sub">${swatches(p)}</p>${why ? `<p class="card-why">${esc(why)}</p>` : ""}
     </article>`;
@@ -400,7 +400,7 @@
     const p = RQ.byHandle(handle); if (!p) return null;
     S.markSeen(handle);
     const c = RQ.catById(p.cat);
-    const vs = S.variantsOf(p);
+    const vs = S.variantsOf(p), v0 = vs.find((v) => !v.soldOut) || vs[0], out = S.isSoldOut(p), opt = p.option || "Färg", isCol = opt === "Färg";
     const care = p.care.map((k) => RQ.CARE[k]).join(" ");
     const fits = RQ.PRODUCTS.filter((x) => x.handle !== p.handle && x.cat !== p.cat && x.rooms.some((r) => p.rooms.includes(r)) && x.styles.some((s) => p.styles.includes(s)));
     const pairs = fits.filter((x, i) => fits.findIndex((y) => y.cat === x.cat) === i).concat(fits.filter((x, i) => fits.findIndex((y) => y.cat === x.cat) !== i)).slice(0, 4); /* one thing from each category first */
@@ -411,7 +411,7 @@
     const gal = RQ.gallery(p);
     const isLamp = LAMPS.includes(p.handle);
     const ld = { "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.short, image: new URL(RQ.img(p, 900), document.baseURI).href, category: c.name, brand: { "@type": "Brand", name: "RumIQ" },
-      offers: { "@type": "Offer", priceCurrency: "SEK", price: p.price, availability: "https://schema.org/PreOrder" } };
+      offers: { "@type": "Offer", priceCurrency: "SEK", price: p.price, availability: out ? "https://schema.org/OutOfStock" : "https://schema.org/PreOrder" } };
     const look = [p, ...pairs.slice(0, 3)], pairUsed = new Set();
     const shown = gal.filter((g) => g.k !== "off");
     /* the way into Studio, on the first screen next to the price: Mitt rum opens with the product in it (in your room, or
@@ -430,13 +430,13 @@
           <div class="pinfo">
             <a class="eyebrow" href="#kategori-${c.id}">${esc(c.name)}</a>
             <h1>${esc(p.name)}</h1>
-            <div class="priceline">${RQ.priceHtml(p, "pdp")}<span class="vat">inkl. moms</span>${pinroom}</div>${part("ship", () => RQ.shipNote(p))}
+            <div class="priceline">${RQ.priceHtml(p, "pdp", p.vinfo ? v0 : null)}<span class="vat">inkl. moms</span>${pinroom}</div>${part("ship", () => RQ.shipNote(p, v0.price))}
             <p class="short">${esc(p.short)}</p>
-            ${p.variants ? `<div class="opt"><span class="lbl">Färg: <b id="vname">${esc(vs[0].title)}</b></span><div class="swatch-row" role="radiogroup" aria-label="Färg">${vs.map((v, i) => `<button type="button" role="radio" aria-checked="${i === 0}" data-v="${v.id}"><i class="dotc" style="background:${p.tone[i] || "#ccc"}"></i>${esc(v.title)}</button>`).join("")}</div><p class="small vnote" id="vnote" hidden><span>Bilderna visar färgen</span> <b>${esc(vs[0].title)}</b>.</p></div>` : ""}
+            ${p.variants ? `<div class="opt"><span class="lbl">${esc(opt)}: <b id="vname">${esc(v0.title)}</b></span><div class="swatch-row" role="radiogroup" aria-label="${esc(opt)}">${vs.map((v, i) => `<button type="button" role="radio" aria-checked="${v === v0}" data-v="${v.id}"${v.soldOut ? " disabled" : ""}>${isCol ? `<i class="dotc" style="background:${p.tone[i] || "#ccc"}"></i>` : ""}${esc(v.title)}${v.soldOut ? " <small>slut</small>" : ""}</button>`).join("")}</div><p class="small vnote" id="vnote" hidden><span>Bilderna visar färgen</span> <b>${esc(v0.title)}</b>.</p></div>` : ""}
             ${p.cover ? `<div class="opt kuv"><span class="lbl">Duka för: <b id="kuvN">välj antal</b></span><div class="ctrl-row" role="group" aria-label="Antal kuvert">${[2, 4, 6, 8].map((n) => `<button class="chip" type="button" aria-pressed="false" data-kuv="${n}">${n} kuvert</button>`).join("")}</div><p class="small" id="kuvSum" role="status"></p></div>` : ""}
-            <div class="buy"><div class="qty"><button type="button" data-q="-1" aria-label="Minska">−</button><input id="qty" type="number" value="1" min="1" max="99" aria-label="Antal" inputmode="numeric"><button type="button" data-q="1" aria-label="Öka">+</button></div><button class="btn" type="button" id="add">Lägg i varukorgen</button></div>
-            <p class="small qty-note" id="qtyNote" role="status"></p><p class="sr" id="qtySaid" role="status"></p>
-            <p class="buy-alt">Vill du handla direkt? <button type="button" class="tlink" id="buyNow">Gå till kassan</button></p>${part("pay", () => RQ.payRow())}
+            <div class="buy"><div class="qty"><button type="button" data-q="-1" aria-label="Minska">−</button><input id="qty" type="number" value="1" min="1" max="99" aria-label="Antal" inputmode="numeric"><button type="button" data-q="1" aria-label="Öka">+</button></div><button class="btn" type="button" id="add"${out ? " disabled" : ""}>${out ? "Slut just nu" : "Lägg i varukorgen"}</button></div>
+            ${out && RQ.notify ? `<div class="out-note">${part("notify", () => RQ.notify.html(p))}</div>` : ""}<p class="small qty-note" id="qtyNote" role="status"></p><p class="sr" id="qtySaid" role="status"></p>
+            <p class="buy-alt"${out ? " hidden" : ""}>Vill du handla direkt? <button type="button" class="tlink" id="buyNow">Gå till kassan</button></p>${part("pay", () => RQ.payRow())}
             <a class="roomcta" href="#mitt-rum-${p.handle}"><span class="rc-img">${hasRoom ? part("room", () => RQ.room.thumb(), RQ.roomIco) : RQ.roomIco}</span><span><b>Prova i Mitt rum</b><small>${hasRoom ? "Se den hemma hos dig och handla hela rummet på en gång." : "I ett exempelrum eller i en bild av ditt eget rum."}</small></span><svg class="rc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
             <div class="pactions">
               <button type="button" data-wish="${p.handle}" aria-pressed="${S.isWished(p.handle)}" aria-label="Spara ${esc(p.name)}">${I.heart}<span aria-hidden="true">${S.isWished(p.handle) ? "Sparad" : "Spara"}</span></button>
@@ -444,9 +444,9 @@
               <button type="button" id="shareBtn">${ic.share}<span>Dela</span></button>${RQ.p3d ? part("3d", () => RQ.p3d.card(p, true)) : ""}
             </div>
             <div class="panel" id="listPanel" hidden style="margin-top:1rem">${part("lists", () => listPanel(p))}</div>
-            ${RQ.delivery ? part("delivery", () => RQ.delivery.html(p, true)) : ""}
+            ${RQ.delivery && !out ? part("delivery", () => RQ.delivery.html(p, true)) : ""}
             ${RQ.homeFit ? part("homefit", () => RQ.homeFit.html(p)) : ""}
-            <div class="example-note"><span>●</span><div><p><b>Exempelprodukt.</b> Den går inte att köpa än. Du kan prova varukorgen och kassan, men inget betalas. Bilderna är skapade med AI, så färg och detaljer kan skilja sig.</p>${RQ.notify ? part("notify", () => RQ.notify.html(p)) : ""}</div></div>
+            <div class="example-note"><span>●</span><div><p><b>Exempelprodukt.</b> Den går inte att köpa än. Du kan prova varukorgen och kassan, men inget betalas. Bilderna är skapade med AI, så färg och detaljer kan skilja sig.</p>${RQ.notify && !out ? part("notify", () => RQ.notify.html(p)) : ""}</div></div>
             <div class="ptabs" data-ptabs>
               <div class="ptab-bar" role="tablist" aria-label="Mer om produkten"><button type="button" role="tab" id="ptb-om" aria-controls="pt-om" aria-selected="true">Om</button><button type="button" role="tab" id="ptb-matt" aria-controls="pt-matt" aria-selected="false" tabindex="-1">Mått och skötsel</button><button type="button" role="tab" id="ptb-frakt" aria-controls="pt-frakt" aria-selected="false" tabindex="-1">Frakt och retur</button></div>
               <div class="ptab" role="tabpanel" id="pt-om" aria-labelledby="ptb-om"><p>${esc(p.story)}</p><h2>Så använder du den</h2><ul>${p.use.map((u) => `<li>${esc(u)}</li>`).join("")}</ul>${RQ.LOOKS && RQ.LOOKS.some((l) => l.items.includes(p.handle)) ? `<div class="p-looks"><span class="eyebrow">Ingår i looks</span><div class="chips">${RQ.LOOKS.filter((l) => l.items.includes(p.handle)).map((l) => `<a class="chip" href="#look-${l.id}">${esc(l.name)}</a>`).join("")}</div></div>` : ""}<div class="p-reviews"><span class="eyebrow">Omdömen</span><p>Inga omdömen ännu. Kunder som köpt får en fråga om produkten när de haft den i tio dagar, och svaren visas här, även de kritiska.</p></div></div>
@@ -455,9 +455,9 @@
                 <li><span>Mått</span>${p.size && p.size.w ? `<span>${p.size.w} × ${p.size.h || p.size.d} cm</span>` : `<span class="pending">Bekräftas när produkten är verifierad</span>`}</li>
                 <li><span>Vikt</span><span class="pending">Bekräftas</span></li>
                 <li><span>Material</span><span>${esc(p.material)}</span></li>
-                ${p.variants ? `<li><span>Färger</span><span>${esc(p.variants.join(", "))}</span></li>` : ""}
-                <li><span>Passar i</span><span>${p.rooms.map((r) => `<a href="#rum-${r}">${esc(RQ.roomById(r).name)}</a>`).join(", ")}</span></li>
-                <li><span>Stil</span><span>${p.styles.map((s) => RQ.STYLES[s].name).join(", ")}</span></li>
+                ${p.variants ? `<li><span>${isCol ? "Färger" : esc(opt)}</span><span>${esc(p.variants.join(", "))}</span></li>` : ""}
+                <li><span>Passar i</span><span>${p.rooms.filter((r) => RQ.roomById(r)).map((r) => `<a href="#rum-${r}">${esc(RQ.roomById(r).name)}</a>`).join(", ")}</span></li>
+                <li><span>Stil</span><span>${p.styles.filter((s) => RQ.STYLES[s]).map((s) => RQ.STYLES[s].name).join(", ")}</span></li>
                 <li><span>Tillverkare</span>${p.maker ? `<span>${esc(p.maker)}</span>` : `<span class="pending">Anges innan försäljningen börjar</span>`}</li>
                 ${p.euRep ? `<li><span>Ansvarig i EU</span><span>${esc(p.euRep)}</span></li>` : ""}
                 <li><span>Säkerhetsinformation</span>${p.safety ? `<span>${esc(p.safety)}</span>` : `<span class="pending">Anges innan försäljningen börjar</span>`}</li>
@@ -479,10 +479,10 @@
           <div class="look-sum"><div class="sum total"><span>Totalt</span><span id="lookTotal">${kr(look.reduce((s, x) => s + x.price, 0))}</span></div><button class="btn block" type="button" id="lookAdd">Lägg ${look.length} produkter i varukorgen</button></div></div></div></section>` : ""}
         ${related.length ? `<section class="sec tight"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Liknande produkter</h2></div><a class="link" href="#kategori-${c.id}">Visa alla</a></div>${RQ.grid(related.slice(0, 4), "", false, RQ.why ? RQ.why.shop() : null)}</div></section>` : ""}
         ${seen.length ? `<section class="sec tight" style="padding-top:0"><div class="wrap"><div class="sec-head"><h2 class="h3">Du har tittat på</h2></div>${RQ.grid(seen)}</div></section>` : ""}
-        <div class="buybar" id="buybar"><div class="bb-p"><img${PRINT(p) ? ' class="cutph"' : ""} src="${RQ.thumb(p)}" alt="" width="600" height="750" decoding="async"><div class="bb-t"><b>${esc(p.name)}</b><span>${kr(p.price)}<span id="bbVar"></span></span></div></div><button class="btn sm" type="button" id="add2">Lägg i varukorgen</button></div>
+        <div class="buybar" id="buybar"><div class="bb-p"><img${PRINT(p) ? ' class="cutph"' : ""} src="${RQ.thumb(p)}" alt="" width="600" height="750" decoding="async"><div class="bb-t"><b>${esc(p.name)}</b><span><span id="bbPrice">${kr(v0.price)}</span><span id="bbVar"></span></span></div></div><button class="btn sm" type="button" id="add2"${out ? " disabled" : ""}>${out ? "Slut just nu" : "Lägg i varukorgen"}</button></div>
         <script type="application/ld+json">${JSON.stringify(ld)}</script>`,
       mount(root) {
-        let variant = vs[0].id;
+        let variant = v0.id;
         /* each part starts on its own: one that fails leaves the rest of the page working (RQ.part) */
         let io2 = null, offCart = null, lookOff = null, offScroll = null;
         part("gallery", () => {
@@ -526,7 +526,11 @@
           const vt = S.variantById(variant).variant.title;
           $("#vname", root).textContent = vt;
           /* there is one set of photos: say which colour they show, and carry the choice to the buy bar */
-          $("#vnote", root).hidden = variant === vs[0].id; $("#bbVar", root).textContent = " · " + vt; paintBar();
+          $("#vnote", root).hidden = !isCol || variant === vs[0].id; $("#bbVar", root).textContent = " · " + vt; paintBar();
+          /* a variant with its own price (a bigger size): the price, the sale line and the buy bar follow the choice */
+          if (p.vinfo) { const vv = S.variantById(variant).variant, pl = $(".priceline", root), tmp = document.createElement("span"); tmp.innerHTML = RQ.priceHtml(p, "pdp", vv);
+            $$(".low30", pl).forEach((x) => x.parentNode.removeChild(x)); $(".pprice", pl).replaceWith(...tmp.childNodes); $("#bbPrice", root).textContent = kr(vv.price);
+            const sn = $(".ship-note", root); if (sn) sn.outerHTML = RQ.shipNote(p, vv.price); }
         }));
         });
         const q = $("#qty", root), qNote = $("#qtyNote", root), MAXQ = 99;
@@ -546,7 +550,7 @@
           S.addToCart(variant, n); q.value = 1; qNote.textContent = n < want ? `Max ${MAXQ} per produkt. Vi lade till ${n}.` : ""; return n; };
         /* the buy bar follows the cart: once this colour lies there, it shows the way to the cart instead of adding a second one unasked */
         const bar2 = $("#add2", root);
-        const paintBar = () => { if (bar2.classList.contains("done")) return; const inC = S.cartLines().some((l) => l.id === variant);
+        const paintBar = () => { if (out || bar2.classList.contains("done")) return; const inC = S.cartLines().some((l) => l.id === variant);
           bar2.toggleAttribute("data-open-cart", inC); bar2.classList.toggle("ghost", inC); bar2.textContent = inC ? "I varukorgen · Visa" : "Lägg i varukorgen"; };
         const add = (btn) => { if (btn.classList.contains("done") || btn.hasAttribute("data-open-cart")) return; if (put()) { RQ.confirmAdd(btn, p.name); clearTimeout(bar2._pb); bar2._pb = setTimeout(paintBar, 1850); } };
         $("#add", root).addEventListener("click", (e) => add(e.currentTarget)); $("#add2", root).addEventListener("click", (e) => add(e.currentTarget));
@@ -1196,20 +1200,22 @@
   // day/evening on a room picture: the same room after sunset, so you see how the lamps change it
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-dn]"); if (!b) return; const sec = b.closest(".rm-shop"); const st = sec && $(".hs-stage", sec); if (!st) return; st.classList.toggle("eve", b.dataset.dn === "kvall"); $$("[data-dn]", sec).forEach((x) => x.setAttribute("aria-pressed", x === b)); });
   /* the total cost up front: shipping on the product page, so nothing new appears in the checkout */
-  RQ.shipNote = (p) => {
-    const free = (window.RQ_CONFIG || {}).freeShippingFrom, ship = (S.SHIPPING || [])[0];
+  RQ.shipNote = (p, price) => { /* price: the chosen variant's, when the variants cost different */
+    const free = (window.RQ_CONFIG || {}).freeShippingFrom, ship = (S.SHIPPING || [])[0], pr = price || p.price;
     if (!ship) return "";
-    if (free && p.price >= free) return `<p class="ship-note"><b>Fri frakt</b> till ombud och paketskåp. Totalt ${S.kr(p.price)}.</p>`;
+    if (free && pr >= free) return `<p class="ship-note"><b>Fri frakt</b> till ombud och paketskåp. Totalt ${S.kr(pr)}.</p>`;
     return `<p class="ship-note">Frakt ${S.kr(ship.price)} till ombud och paketskåp${free ? `, fri frakt från ${S.kr(free)}` : ""}.</p>`;
   };
   RQ.payRow = () => { const m = (window.RQ_CONFIG || {}).payments || []; return m.length ? `<ul class="payrow" aria-label="Betalsätt">${m.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""; };
   // price with the Swedish rule for reductions: when a product is on sale (p.was = earlier price) the lowest price of
   // the last 30 days (p.low30, from Shopify price history) is shown next to the new price (prisinformationslagen 7 a §)
-  RQ.priceHtml = (p, kind) => {
-    const cls = kind === "pdp" ? "pprice" : "price";
-    if (!p.was || p.was <= p.price) return `<span class="${cls}">${kr(p.price)}</span>`;
-    const low = p.low30 || p.was;
-    const two = `<span class="${cls} sale">${kr(p.price)}</span><span class="low30">Tidigare lägsta pris (30 dagar): ${kr(low)}</span>`;
+  /* v: one variant (its own price, from p.vinfo); without one, a product whose variants cost different shows "från" the lowest */
+  RQ.priceHtml = (p, kind, v) => {
+    const cls = kind === "pdp" ? "pprice" : "price", r = !v && p.vinfo ? S.priceRange(p) : null, from = r && r.varies ? "Från " : "";
+    const price = v ? v.price : r ? r.min : p.price, was = v ? v.was : r && r.varies ? 0 : p.was, low30 = v ? v.low30 : p.low30;
+    if (!was || was <= price) return `<span class="${cls}">${from}${kr(price)}</span>`;
+    const low = low30 || was;
+    const two = `<span class="${cls} sale">${kr(price)}</span><span class="low30">Tidigare lägsta pris (30 dagar): ${kr(low)}</span>`;
     return kind === "pdp" ? two : `<span class="pblock">${two}</span>`; /* one block in the card's row (audit 3 dec): the name keeps its width */
   };
   // two things that close the gap to free shipping, picked from the rooms already in the cart

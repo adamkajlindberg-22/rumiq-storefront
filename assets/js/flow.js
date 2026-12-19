@@ -205,7 +205,7 @@
         <p class="sh-short">${esc(p.short)}</p>
         ${vs.length ? `${ask ? '<p class="sh-ask" id="shAsk">Vilken färg vill du ha?</p>' : ""}<div class="sh-v" role="radiogroup" aria-label="${ask ? "Vilken färg vill du ha?" : "Variant"}">${vs.map((v, i) => `<button type="button" class="chip" role="radio" aria-checked="${!ask && i === 0}" data-shv="${i}">${esc(v)}</button>`).join("")}</div>` : ""}
         <div class="sh-act">
-          <button class="btn" type="button" id="shAdd" data-add="${p.handle}::${ask ? "" : 0}">Lägg i varukorgen</button>
+          ${S.isSoldOut(p) ? '<button class="btn" type="button" disabled>Slut just nu</button>' : `<button class="btn" type="button" id="shAdd" data-add="${ask ? p.handle + "::" : S.vid(p.handle)}">Lägg i varukorgen</button>`}
           <button class="iconbtn sh-fav" type="button" data-wish="${p.handle}" aria-pressed="${S.isWished(p.handle)}" aria-label="Spara ${esc(p.name)}">${ICO.heart}</button>
         </div>
         <a class="btn ghost block sh-room" href="#mitt-rum-${p.handle}">${RQ.roomIco}<span>Prova i Mitt rum</span></a>
@@ -512,7 +512,7 @@
   }; };
   // a row of the look: + while the thing is not in the cart, a quiet tick and "I varukorgen" once it is
   const lpAct = (h) => { const p = RQ.byHandle(h); return inCart(h) ? `<span class="lp-have"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>I varukorgen</span>`
-    : `<button class="iconbtn qadd" type="button" data-add="${h}::0" aria-label="Lägg ${esc(p.name)} i varukorgen">${RQ.plus}</button>`; };
+    : `<button class="iconbtn qadd" type="button" data-add="${S.vid(h)}" aria-label="Lägg ${esc(p.name)} i varukorgen">${RQ.plus}</button>`; };
   V.look = (id) => {
     const l = lookById(id); if (!l) return null; const room = RQ.roomById(l.room);
     const inPhoto = RQ.hotspots.handles(l.room);

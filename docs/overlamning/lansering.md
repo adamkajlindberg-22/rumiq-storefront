@@ -11,7 +11,8 @@ Sajten själv är klar: funktioner, verktyg, utseende, texter, regler och mejl �
   - Mått som metafields (`rumiq.width_cm`, `height_cm`, `depth_cm`, `surface`, `pack_count`).
   - Uppgifterna om produktsäkerhet (`rumiq.maker`, `rumiq.eu_responsible`, `rumiq.safety`). Lampor ska vara CE-märkta.
 - [ ] **Du:** Provbeställ från leverantören och kontrollera att varan ser ut som bilden och att paketet är neutralt.
-- [ ] **Claude:** Kopplar Shopify till sajten i stället för exempelprodukterna (`assets/js/data.js`).
+- [ ] **Du:** Taggar och metafält enligt `produkter.md`, och en Storefront-nyckel.
+- [ ] **Claude:** Kopplar Shopify till sajten i stället för exempelprodukterna (`assets/js/data.js`). Kör `tools/kolla_produkter.py` och gör om looks, exempelrum, film och Svep-teman med riktiga produkter.
 
 ## 2. Betalning och frakt
 - [ ] **Du:** Slå på betalsätten i Shopify (kort, Klarna, Swish, Apple Pay, Google Pay).

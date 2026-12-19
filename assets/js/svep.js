@@ -46,7 +46,7 @@
   };
 
   /* ---------------------------------------------------------------- the cards */
-  const inScope = (p, scope) => !scope || p.rooms.includes(scope);
+  const inScope = (p, scope) => !RQ.shop.isSoldOut(p) && (!scope || p.rooms.includes(scope)); /* nothing sold out in Svep */
   /* v15.9 Svep for the whole range: what kind of thing, which style, what it may cost (founder, 27 nov). Kept for the
      browser; the room is the scope chips. A filter that leaves nothing says so and offers to clear it. */
   const FKEY = "rumiq-svep-filter";
@@ -290,7 +290,7 @@
       if (cfg.hint !== false && !t.n && !st.done.length && !reduced()) { const tc = topCard(); tc && tc.classList.add("hint"); }
     };
     const finish = () => {
-      if (st.over) return; st.over = true;
+      if (st.over || !deckEl.isConnected) return; st.over = true; /* a card's animation can end after the visitor has left Svep */
       ["Ctrl", "Count", "Chip"].forEach((n) => { const x = el(n); if (x) x.hidden = true; });
       const pr = $(".sv-prog", deckEl.parentNode); if (pr) pr.hidden = true;
       const mt = $(".sv-meta", deckEl.parentNode); if (mt) mt.hidden = true;
@@ -316,7 +316,7 @@
         const L = RQ.LOOKS.find((l) => "look:" + l.id === h), items = L ? L.items.filter((x) => RQ.byHandle(x)) : [], seen = ls.get(LKEY, []) || [];
         rec.lookSeen = seen; if (L && !seen.includes(L.id)) ls.set(LKEY, [...seen, L.id]); st.lookDone = true; label = L ? L.name : "";
         if (dir === 1) items.forEach((x) => { keep(x); RQ.taste.add(x, 0.5); });
-        else if (dir === 2) { items.forEach((x) => { S.addToCart(x + "::0", 1); rec.bags.push(x); st.bagged.push(x); RQ.taste.add(x, 0.75); }); RQ.fly && RQ.fly($(".sv-look-row img", c)); }
+        else if (dir === 2) { items.forEach((x) => { S.addToCart(S.vid(x), 1); rec.bags.push(x); st.bagged.push(x); RQ.taste.add(x, 0.75); }); RQ.fly && RQ.fly($(".sv-look-row img", c)); }
       } else if (isDuel) {
         const [a, b] = h.slice(5).split("|"); st.duelDone = true;
         if (pick) { const o = pick === a ? b : a; keep(pick); RQ.taste.add(pick, 1); RQ.taste.add(o, -0.25); st.answers[pick] = 1; st.answers[o] = 0; rec.ans = [a, b]; label = (RQ.byHandle(pick) || {}).name || ""; }
@@ -327,7 +327,7 @@
         st.soonDone = true;
       } else if (dir === 1 || dir === 3) { if (!S.isWished(h)) { S.toggleWish(h); rec.wish = true; } RQ.taste.add(h, dir === 3 ? 2 : 1); st.saved.push(h); if (dir === 3) st.loved = [...(st.loved || []), h];
         if (dir === 3 || RQ.wishSrc.get(h) !== "love") RQ.wishSrc.set(h, dir === 3 ? "love" : "svep"); }
-      else if (dir === 2) { S.addToCart(h + "::0", 1); rec.bag = true; RQ.taste.add(h, 1.5); st.bagged.push(h); RQ.fly && RQ.fly($(".sv-ims img.on", c)); }
+      else if (dir === 2) { S.addToCart(S.vid(h), 1); rec.bag = true; RQ.taste.add(h, 1.5); st.bagged.push(h); RQ.fly && RQ.fly($(".sv-ims img.on", c)); }
       else RQ.taste.add(h, -0.5);
       if (!odd) st.answers[h] = dir === -1 ? 0 : dir === 3 ? 1 : dir; /* a group link carries yes or no: Älskar counts as yes */
       const said = el("Said"), nm = isSoon || odd ? "" : (RQ.byHandle(h) || {}).name || ""; // read out by the next paint, with the next card

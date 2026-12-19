@@ -43,10 +43,19 @@
     kr: (n) => NF.format(Math.round(n)) + " kr",
 
     /* ---------------- catalogue */
+    /* Real products (Shopify): p.variants stays the list of names; p.vinfo, when there is one, holds each variant's own
+       price, earlier price (was, low30), article number and soldOut, in the same order; p.option names what the
+       variants are (Färg, Storlek); p.soldOut = the whole product is out. Every field is optional. */
     variantsOf(p) {
-      const names = p.variants && p.variants.length ? p.variants : ["Standard"];
-      return names.map((title, i) => ({ id: `${p.handle}::${i}`, title, price: p.price, availableForSale: false }));
+      const names = p.variants && p.variants.length ? p.variants : ["Standard"], info = p.vinfo || [];
+      return names.map((title, i) => { const x = info[i] || {};
+        return { id: `${p.handle}::${i}`, title, price: +x.price > 0 ? +x.price : p.price, was: +x.was || (+x.price > 0 ? 0 : +p.was || 0), low30: +x.low30 || (+x.price > 0 ? 0 : +p.low30 || 0), sku: x.sku || "", soldOut: !!(p.soldOut || x.soldOut), availableForSale: false }; });
     },
+    isSoldOut: (p) => !!p && S.variantsOf(p).every((v) => v.soldOut),
+    /* the variant a button without a choice adds: the first one that is not sold out */
+    vid: (h) => { const p = RQ.byHandle(h), i = p ? S.variantsOf(p).findIndex((v) => !v.soldOut) : 0; return `${h}::${Math.max(0, i)}`; },
+    /* the lowest price among the variants one can buy, and whether they differ ("från 1 490 kr") */
+    priceRange(p) { const vs = S.variantsOf(p), ok = vs.filter((v) => !v.soldOut), ps = (ok.length ? ok : vs).map((v) => v.price); return { min: Math.min(...ps), max: Math.max(...ps), varies: new Set(vs.map((v) => v.price)).size > 1 }; },
     variantById(id) {
       const [h, i] = String(id).split("::");
       const p = RQ.byHandle(h);
@@ -58,7 +67,7 @@
       const cat = RQ.catById(p.cat);
       const rooms = p.rooms.map((r) => (RQ.roomById(r) || {}).name).join(" ");
       const tr = window.RQ_t || (() => ""); // English words too, when the site is in English
-      return S.norm(`${p.name} ${p.en || ""} ${cat ? cat.name : ""} ${p.short} ${p.story} ${p.material} ${rooms} ${(p.variants || []).join(" ")} ${p.styles.join(" ")} ${tr(p.short) || ""} ${cat ? tr(cat.name) || "" : ""} ${tr(p.material) || ""}`);
+      return S.norm(`${p.name} ${p.en || ""} ${cat ? cat.name : ""} ${p.short} ${p.story} ${p.material} ${rooms} ${(p.variants || []).map(String).join(" ")} ${p.styles.join(" ")} ${tr(p.short) || ""} ${cat ? tr(cat.name) || "" : ""} ${tr(p.material) || ""}`);
     },
     /* ---------------- search (v15)
        Swedish as people type it: with or without å ä ö, plural or definite ("lampor", "kuddarna"), the last part of a
@@ -92,7 +101,7 @@
       const rows = RQ.PRODUCTS.map((p) => {
         const cat = RQ.catById(p.cat), rooms = p.rooms.map((r) => (RQ.roomById(r) || {}).name || "").join(" ");
         const f = [[10, tok(p.name)], [6, tok(`${p.en || ""}`)], [5, tok(`${cat ? cat.name + " " + (cat.en || "") + " " + (tr(cat.name) || "") : ""} ${rooms}`)],
-          [4, tok(`${p.material} ${(p.variants || []).join(" ")} ${p.styles.map((s) => (RQ.STYLES && RQ.STYLES[s] ? RQ.STYLES[s].name : s)).join(" ")} ${tr(p.material) || ""}`)],
+          [4, tok(`${p.material} ${(p.variants || []).map(String).join(" ")} ${p.styles.map((s) => (RQ.STYLES && RQ.STYLES[s] ? RQ.STYLES[s].name : s)).join(" ")} ${tr(p.material) || ""}`)],
           [3, tok(`${p.short} ${tr(p.short) || ""}`)], [1.2, tok(`${p.story} ${(p.use || []).join(" ")}`)]];
         f[0][1].concat(f[2][1]).forEach((w) => { if (w.length >= 4) vocab.add(w); });
         return { p, f };
@@ -153,6 +162,7 @@
       let list = RQ.PRODUCTS.filter((p) => (!cat || p.cat === cat) && (!room || p.rooms.includes(room)) && (!col || p.collections.includes(col)) && (!maxPrice || p.price <= maxPrice) && (!handles || handles.includes(p.handle)));
       // free text goes through S.search: word forms, compounds, synonyms, one slip of the finger, best hits first
       if (query.trim()) { const hit = S.search(query).list, keep = new Set(list); list = hit.filter((p) => keep.has(p)); }
+      if (list.some((p) => p.soldOut || p.vinfo)) { const out = list.filter((p) => S.isSoldOut(p)); if (out.length) list = list.filter((p) => !out.includes(p)).concat(out); } /* sold out last; a price sort below still sorts all */
       if (sort === "asc") list = [...list].sort((a, b) => a.price - b.price);
       if (sort === "desc") list = [...list].sort((a, b) => b.price - a.price);
       if (sort === "new") list = [...list].sort((a, b) => b.added - a.added);
@@ -205,7 +215,7 @@
     cartDiscount: (extra) => S.allDiscounts(extra).reduce((s, d) => s + d.amount, 0),
     cartTotalBeforeShipping: () => S.cartSubtotal() - S.cartDiscount(),
     addToCart(variantId, qty = 1) {
-      const hit = S.variantById(variantId); if (!hit || !hit.variant) return false;
+      const hit = S.variantById(variantId); if (!hit || !hit.variant || hit.variant.soldOut) return false; /* sold out: nothing is added */
       qty = qn(qty);
       { const v = S.variantById(variantId); RQ.track && RQ.track("add_to_cart", { item_id: v && v.product ? v.product.handle : variantId, quantity: qty }); }
       const it = S._cart.find((x) => x.v === variantId);

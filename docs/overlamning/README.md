@@ -146,6 +146,16 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Inte gjort: förstasidan är fortfarande cirka tolv skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2m. Redo för riktiga produkter (19 december)
+- **`docs/overlamning/produkter.md`** säger vad varje produkt behöver i Shopify (taggar, metafält, bilder) och hur de kommer in.
+- Datamodellen klarar nu det en riktig katalog har:
+  - `vinfo`: pris, tidigare pris, artikelnummer och slutsålt per variant
+  - `option`: vad varianterna heter, t.ex. "Storlek"
+  - `soldOut`: hela produkten är slutsåld
+- `test/v16_katalog.py` provar 120 påhittade, udda produkter genom hela sajten.
+- `tools/kolla_produkter.py` kollar sortimentet före publicering.
+- Kontrollen av den publicerade sajten: `python3 tools/live_check.py` (alla sidor och köpresan som kund, ändrar ingenting).
+
 ## 2l. Lanseringslistan (19 december)
 - **`docs/overlamning/lansering.md`** samlar allt som återstår till att RumIQ säljer på riktigt, i ordning och med vem som gör vad. Börja där.
 - Egen domän: `SITE` överst i `tools/build.py` är enda stället i koden. Bygget skriver `CNAME` för en egen domän, och mejlbyggaren läser adressen därifrån.
