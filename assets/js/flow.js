@@ -30,7 +30,24 @@
   };
   // one request at a time per form: the button rests while it runs, so two taps are one sign-up
   RQ.once = (f, run) => { const b = f.querySelector("button[type=submit]"); if (!b || b.disabled) return Promise.resolve(); b.disabled = true; f.setAttribute("aria-busy", "true"); const end = () => { b.disabled = false; f.removeAttribute("aria-busy"); }; return Promise.resolve().then(run).then(end, end); };
-  const post = (body) => { const u = formEndpoint(); if (!u) return toSupabase(body); return fetch(u, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => (r.ok ? "sent" : "error"), () => "error"); };
+  /* newsletter to Shopify (founder 19 dec): with RQ_CONFIG.newsletter.live the server keeps the address and marks the customer
+     in Shopify as subscribed, tagged with the list and the Svep style. The signed-in customer's own token goes along, so they can
+     also say no again from Min profil. */
+  const newsCfg = () => ((window.RQ_CONFIG || {}).newsletter || {});
+  const svepStyle = () => { try { return (RQ.taste && RQ.taste.has() && RQ.taste.top()[0]) || ""; } catch (e) { return ""; } };
+  const serverToken = async () => { try { const c = RQ.auth && RQ.auth.server ? await RQ.auth.server() : null; return c ? ((await c.auth.getSession()).data.session || {}).access_token || null : null; } catch (e) { return null; } };
+  const toServer = async (body, action) => {
+    const a = (window.RQ_CONFIG || {}).auth || {}, tok = action === "unsubscribe" ? await serverToken() : null;
+    if (action === "unsubscribe" && !tok) return "error";
+    return fetch(`${a.supabaseUrl}/functions/v1/${newsCfg().fn || "newsletter"}`, { method: "POST", headers: { apikey: a.supabaseAnonKey, Authorization: "Bearer " + (tok || a.supabaseAnonKey), "Content-Type": "application/json" },
+      body: JSON.stringify({ email: String(body.email || "").toLowerCase().slice(0, 254), list: body.lista || "Nyhetsbrev", lang: window.RQ_LANG === "en" ? "en" : "sv", style: svepStyle(), action: action || "subscribe" }) })
+      .then((r) => (r.ok ? "sent" : "error"), () => "error");
+  };
+  RQ.newsLive = () => !!(newsCfg().live && ((window.RQ_CONFIG || {}).auth || {}).supabaseUrl);
+  /* Min profil > Inställningar: yes or no to news by e-mail for the signed-in customer. Without the server the choice is kept on the
+     account (profiles.marketing) and nothing else happens. */
+  RQ.newsConsent = (on, email) => (RQ.newsLive() ? toServer({ email, lista: "Konto" }, on ? "subscribe" : "unsubscribe") : Promise.resolve("preview"));
+  const post = (body) => { if (RQ.newsLive() && /^(Nyhetsbrev|Väntelista|Konto)$/.test(body.lista || "")) return toServer(body, "subscribe"); const u = formEndpoint(); if (!u) return toSupabase(body); return fetch(u, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => (r.ok ? "sent" : "error"), () => "error"); };
   RQ.subscribe = (body) => post(body).then((res) => { if (res === "sent" && RQ.track) RQ.track("sign_up", { list: body.lista || "" }); return res; });
   const PREVIEW_NOTE = "Förhandsversion: adressen sparas inte än. När butiken öppnar fungerar det här på riktigt.";
   const afterPost = (f, res, okText) => {

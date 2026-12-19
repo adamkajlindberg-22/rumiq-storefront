@@ -66,14 +66,14 @@
                     ${signup ? `<label>Förnamn<input name="name" autocomplete="given-name"></label>` : ""}
                     <label>E-post<input type="email" name="email" autocomplete="email" required></label>
                     <label>Lösenord${signup ? ", minst 6 tecken" : ""}<input type="password" name="pass" autocomplete="${signup ? "new-password" : "current-password"}" minlength="6" required></label>
-                    ${signup ? `<label class="check"><input type="checkbox" name="terms"> <span>Jag har läst <a href="#juridik-integritet">integritetspolicyn</a> och godkänner <a href="#juridik-villkor">villkoren</a>.</span></label>` : ""}
+                    ${signup ? `<label class="check"><input type="checkbox" name="terms"> <span>Jag har läst <a href="#juridik-integritet">integritetspolicyn</a> och godkänner <a href="#juridik-villkor">villkoren</a>.</span></label><label class="check"><input type="checkbox" name="news"> <span>Ja tack, skicka nyheter och inspiration ibland. Du kan avregistrera dig när du vill.</span></label>` : ""}
                     <button class="btn block" type="submit">${signup ? "Skapa konto" : "Logga in"}</button>
                     ${signup ? "" : `<button class="link" type="button" id="pwReset" style="border:0;background:none;justify-self:start">Glömt lösenordet?</button>`}
                     <p class="status" id="pwStatus" role="alert"></p>
                   </form>` : `<form id="codeForm" novalidate>
                     ${signup ? `<label>Förnamn<input name="name" autocomplete="given-name"></label>` : ""}
                     <label>E-post<input type="email" name="email" autocomplete="email" required></label>
-                    ${signup ? `<label class="check"><input type="checkbox" name="terms"> <span>Jag har läst <a href="#juridik-integritet">integritetspolicyn</a> och godkänner <a href="#juridik-villkor">villkoren</a>.</span></label><label class="check"><input type="checkbox" name="news"> Ja tack, skicka nyheter och inspiration ibland. Avregistrera när du vill.</label>` : ""}
+                    ${signup ? `<label class="check"><input type="checkbox" name="terms"> <span>Jag har läst <a href="#juridik-integritet">integritetspolicyn</a> och godkänner <a href="#juridik-villkor">villkoren</a>.</span></label><label class="check"><input type="checkbox" name="news"> Ja tack, skicka nyheter och inspiration ibland. Du kan avregistrera dig när du vill.</label>` : ""}
                     <button class="btn block" type="submit">${signup ? "Skapa konto med e-post" : "Skicka en inloggningskod"}</button>
                     <p class="small" style="text-align:center">Vi skickar en kod på sex siffror. Inget lösenord behövs.</p>
                     <p class="status" id="codeStatus" role="alert"></p>
@@ -122,7 +122,9 @@
             if (pass.length < 6) { RQ.badField(pw.pass, st, ""); return fail(st, { message: "Lösenordet behöver minst 6 tecken." }); }
             if (signup && !pw.terms.checked) { RQ.badField(pw.terms, st, ""); return fail(st, { message: "Bekräfta integritetspolicyn och villkoren först." }); }
             busy(pw, true);
-            try { await RQ.auth.password(signup ? "up" : "in", email, pass, signup ? pw.name.value.trim() : ""); done(signup ? "Ditt konto är skapat. Vi har skickat en länk för att bekräfta e-posten." : "Välkommen tillbaka!"); }
+            try { await RQ.auth.password(signup ? "up" : "in", email, pass, signup ? pw.name.value.trim() : "");
+              if (signup && pw.news && pw.news.checked) { S.setProfile({ marketing: true }); if (RQ.newsConsent) RQ.newsConsent(true, email); }
+              done(signup ? "Ditt konto är skapat. Vi har skickat en länk för att bekräfta e-posten." : "Välkommen tillbaka!"); }
             catch (er) { busy(pw, false); fail(st, er); } });
           const rs = $("#pwReset", root); if (rs) rs.addEventListener("click", async () => { const st = $("#pwStatus", root), email = pw.email.value.trim(); if (!emailOk(email)) { st.textContent = "Skriv din e-post först, så skickar vi en länk."; st.classList.add("err"); pw.email.focus(); return; }
             try { await RQ.auth.resetPassword(email); st.classList.remove("err"); st.textContent = "Vi har skickat en länk för att välja ett nytt lösenord."; } catch (er) { fail(st, er); } });
@@ -233,7 +235,11 @@
       try { await RQ.auth.deleteAccount(); } catch (er) { $("#wipeStatus", root).textContent = "Kontot kunde inte tas bort just nu. Försök igen eller kontakta oss."; return; }
       S.clearAll(); RQ.toast("Kontot och all sparad data är borttagna."); location.hash = "#hem";
     });
-    $("#mkt", root).addEventListener("change", (e) => { S.setProfile({ marketing: e.target.checked }); RQ.toast(e.target.checked ? "Du får nyheter via e-post." : "Du får inga nyhetsmejl."); });
+    /* the yes or no is kept on the account, and with the newsletter server also in Shopify (founder 19 dec) */
+    $("#mkt", root).addEventListener("change", async (e) => { const box = e.target, on = box.checked, c = S.customer() || {}; S.setProfile({ marketing: on });
+      const res = RQ.newsConsent ? await RQ.newsConsent(on, c.email) : "preview";
+      if (res === "error") { box.checked = !on; S.setProfile({ marketing: !on }); RQ.toast("Det gick inte att spara just nu. Försök igen om en stund."); return; }
+      RQ.toast(on ? "Du får nyheter via e-post." : "Du får inga nyhetsmejl."); });
     $("#profForm", root).addEventListener("submit", (e) => { e.preventDefault(); const f = e.currentTarget; const zip = f.zip.value.trim();
       if (zip && !/^\d{3}\s?\d{2}$/.test(zip)) { $("#profStatus", root).textContent = "Postnumret ska ha fem siffror."; f.zip.focus(); return; }
       const tel = f.phone.value.trim();

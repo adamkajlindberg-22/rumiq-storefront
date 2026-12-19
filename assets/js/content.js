@@ -208,7 +208,7 @@
         <li><b>Konto:</b> e-post, favoriter, sparade rum och stilprofil, så länge du har kvar kontot.</li>
         <li><b>Mitt rum:</b> foton av ditt rum stannar i din webbläsare. Först när du själv väljer att skapa en AI-bild, och har godkänt det, skickas fotot för att skapa bilden. Se avsnittet om AI-bilder nedan.</li>
         <li><b>Kundservice:</b> det du skriver till oss, så länge ärendet pågår och därefter högst två år.</li>
-        <li><b>Väntelista och nyhetsbrev:</b> e-post, med ditt samtycke, tills du avregistrerar dig.</li></ul>
+        <li><b>Väntelista och nyhetsbrev:</b> e-post, språk och, om du har svept, din stil, med ditt samtycke, tills du avregistrerar dig. Utskicken skickas från vår e-handelsplattform. Du avslutar med länken i varje utskick eller under Min profil, Inställningar.</li></ul>
       <h2>Mottagare</h2><p>E-handelsplattform, betal- och fraktpartner samt leverantörer som skickar din beställning. ${miss("Fullständig lista över personuppgiftsbiträden")}</p>
       <h2>Dina rättigheter</h2><p>Du kan begära utdrag, rättelse och radering, invända mot behandling och få dina uppgifter flyttade. Skriv till ${mail}. Du kan också klaga hos Integritetsskyddsmyndigheten (IMY).</p>` },
     cookies: { title: "Cookiepolicy", lead: "Vi använder bara nödvändiga cookies om du inte väljer något annat.", html: () => `

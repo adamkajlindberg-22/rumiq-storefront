@@ -46,7 +46,7 @@ document.body.insertAdjacentHTML("afterbegin",'<div id="splash" aria-hidden="tru
 var go=function(){var el=document.getElementById("splash");if(!el||el.className==="out")return;el.className="out";r.classList.remove("splash");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},450);};
 var min=function(){setTimeout(go,Math.max(0,1800-(Date.now()-(window.RQ_SPLASH||0))));};
 if(document.readyState==="complete")min();else addEventListener("load",min);setTimeout(go,3200);});}}catch(e){}})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=6149fb32">
+<link rel="stylesheet" href="assets/css/site.min.css?v=4a79681d">
 </head>
 <body class="on-product">
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -115,7 +115,7 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
           <div class="pg">
             <div class="pg-grid" id="pgGrid" style="--tone:#B88A5A22"><button type="button" class="pg-item" data-gi="0"><img class="fade ok" src="assets/img/p/skrivbordsorganisator-ek-1400.webp" srcset="assets/img/p/skrivbordsorganisator-ek-600.webp 600w, assets/img/p/skrivbordsorganisator-ek-900.webp 900w, assets/img/p/skrivbordsorganisator-ek-1400.webp 1400w" sizes="(max-width:900px) 100vw, 56vw" alt="Skrivbordsorganisatör ek, miljöbild" style="view-transition-name:pimg" fetchpriority="high" decoding="async" width="1400" height="1750" onerror="this.closest('.pg-item').remove()"><span class="tag">Exempel</span><span class="zhint"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"></path></svg>Zooma</span></button><button type="button" class="pg-item" data-gi="1"><img class="fade ok" src="assets/img/d/skrivbordsorganisator-ek-1200.webp" srcset="assets/img/d/skrivbordsorganisator-ek-600.webp 600w, assets/img/d/skrivbordsorganisator-ek-1200.webp 1200w" sizes="(max-width:900px) 100vw, 56vw" alt="Skrivbordsorganisatör ek, detalj" loading="lazy" decoding="async" width="1200" height="1200" onerror="this.closest('.pg-item').remove()"><span class="zhint"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"></path></svg>Zooma</span></button><button type="button" class="pg-item cut" data-gi="2"><img class="fade ok" src="assets/img/cut/skrivbordsorganisator-ek.webp" alt="Skrivbordsorganisatör ek, frilagd" loading="lazy" decoding="async" onerror="this.closest('.pg-item').remove()"><span class="zhint"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"></path></svg>Zooma</span></button></div>
             
-            <div class="pg-dots" id="pgDots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+            <div class="pg-dots" id="pgDots" aria-hidden="true"></div>
           </div>
           <div class="pinfo">
             <a class="eyebrow" href="kategori-forvaring-organisering/">Förvaring &amp; organisering</a>
@@ -186,7 +186,7 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
   <div class="wrap">
     <div class="cols">
       <div class="brand"><img class="logo-day" src="assets/brand/rumiq-grafit-288.webp" alt="RumIQ" width="195" height="84" loading="lazy"><img class="logo-night" src="assets/brand/rumiq-vit-288.webp" alt="" aria-hidden="true" width="195" height="84" loading="lazy"><p>Färre, bättre saker för hemmet. Utvalda i Sverige.</p>
-        <form class="news" id="newsForm" novalidate><label for="newsEmail">Nyhetsbrev</label><div class="field"><input type="email" id="newsEmail" name="email" placeholder="Din e-post"><button class="btn sm" type="submit">Prenumerera</button></div></form></div>
+        <form class="news" id="newsForm" novalidate><label for="newsEmail">Nyhetsbrev</label><div class="field"><input type="email" id="newsEmail" name="email" placeholder="Din e-post"><button class="btn sm" type="submit">Prenumerera</button></div><p class="news-note">Nyheter och inspiration ibland. Avsluta när du vill. <a href="juridik-integritet/">Så hanterar vi din e-post</a>.</p></form></div>
       <div><h2>Butik</h2><ul><li><a href="butik/">Alla produkter</a></li><li><a href="favoriter/">Våra favoriter</a></li><li data-show="news"><a href="nyheter/">Nyheter</a></li><li data-show="offers"><a href="erbjudanden/">Erbjudanden</a></li><li><a href="hitta-ratt/">Hitta rätt</a></li><li><a href="presentkort/">Presentkort</a></li></ul></div>
       <div><h2>Inspiration</h2><ul><li><a href="studio/">Studio</a></li><li><a href="looks/">Looks</a></li><li><a href="rum/">Handla efter rum</a></li><li><a href="mitt-rum/">Mitt rum</a></li><li><a href="studio-plus/">Studio Plus och Pro</a></li><li><a href="onska/">Önska</a></li><li><a href="om/">Om RumIQ</a></li><li><a href="app/">RumIQ som app</a></li></ul></div>
       <div><h2>Kundservice</h2><ul><li><a href="kontakt/">Kontakt</a></li><li><a href="faq/">Vanliga frågor</a></li><li><a href="spara-order/">Spåra min beställning</a></li><li><a href="frakt/">Frakt & leverans</a></li><li><a href="returer/">Returer & återbetalning</a></li><li><a href="angra/">Ångra avtalet här</a></li><li><a href="betalning/">Betalning</a></li></ul></div>
@@ -220,9 +220,9 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/config.js?v=4ac813f5"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=b2538099"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=d4f9afac"; window.RQ_HEADS_SRC = "assets/heads.json?v=446ddcb6";</script>
-<script src="assets/js/i18n.min.js?v=1531e882"></script>
-<script src="assets/js/site.min.js?v=05dba48d"></script>
+<script src="assets/js/config.js?v=c60e63d7"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=b2538099"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=80944b38"; window.RQ_HEADS_SRC = "assets/heads.json?v=446ddcb6";</script>
+<script src="assets/js/i18n.min.js?v=1a0da21f"></script>
+<script src="assets/js/site.min.js?v=2b10df89"></script>
 </body>
 </html>

@@ -1,0 +1,49 @@
+[
+ {
+  "fil": "shopify/orderbekraftelse.liquid",
+  "amne": "Tack för din beställning {{ order_name }}"
+ },
+ {
+  "fil": "shopify/leveransbekraftelse.liquid",
+  "amne": "Din beställning {{ order_name }} är på väg"
+ },
+ {
+  "fil": "shopify/leveransuppdatering.liquid",
+  "amne": "Ny information om din leverans {{ order_name }}"
+ },
+ {
+  "fil": "shopify/ute-for-leverans.liquid",
+  "amne": "Din beställning kommer i dag"
+ },
+ {
+  "fil": "shopify/levererad.liquid",
+  "amne": "Din beställning har kommit fram"
+ },
+ {
+  "fil": "shopify/order-avbruten.liquid",
+  "amne": "Din beställning {{ order_name }} är avbruten"
+ },
+ {
+  "fil": "shopify/aterbetalning.liquid",
+  "amne": "Vi har betalat tillbaka {{ amount | money }}"
+ },
+ {
+  "fil": "shopify/overgiven-kassa.liquid",
+  "amne": "Din varukorg väntar på dig"
+ },
+ {
+  "fil": "utskick/valkommen.liquid",
+  "amne": "Välkommen till RumIQ",
+  "forhandstext": "Här är 10 % på ditt första köp."
+ },
+ {
+  "fil": "utskick/tack-for-kopet.liquid",
+  "amne": "Hur trivs den hemma?",
+  "forhandstext": "Några råd så att den håller länge."
+ },
+ {
+  "fil": "utskick/nyheter.liquid",
+  "amne": "Nytt hos RumIQ",
+  "forhandstext": "Veckans rum och det senaste vi valt ut."
+ }
+]

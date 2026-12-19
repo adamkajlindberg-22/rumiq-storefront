@@ -61,6 +61,9 @@ window.RQ_CONFIG = {
   delivery: { fromCountry: "Lager i EU", minDays: 2, maxDays: 5, cutoffHour: 14, openPurchaseDays: 30, withdrawalDays: 14, returnText: "Returen skickas till en adress i Sverige.", returnVia: ["hos ett ombud", "i ett paketskåp"] },
   company: { name: "", orgnr: "", address: "", phone: "", email: "support@rumiq.se" },
   waitlist: { table: "waitlist", offer: "10 % på första köpet när vi öppnar" },
+  /* founder 19 dec: sign-ups go to Shopify with the customer's yes. live: true once the edge function "newsletter" is deployed
+     and SHOPIFY_STORE and SHOPIFY_ADMIN_TOKEN are in Supabase (docs/overlamning/studio-server.md 19). false = the waitlist table only. */
+  newsletter: { live: false, fn: "newsletter" },
   showNews: false, // true once there are real new arrivals; until then Nyheter is hidden from the menus
   lookDiscount: 0.1,
   svepBundle: { min: 3, rate: 0.1 }, // founder 27 nov: 10 % from three things; adjusted in Shopify when it is connected

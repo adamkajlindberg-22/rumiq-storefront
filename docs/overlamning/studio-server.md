@@ -1018,3 +1018,30 @@ Taken:
 ### 18.3 Inte gjort
 - Taken räknas i minnet och nollställs när funktionen startar om. En riktig spärr behöver en tabell i Postgres, och den skrivs först när grundaren säger till.
 - Svaren loggas inte. Ska frågorna sparas för att förbättra butiken behövs ett beslut om samtycke och lagringstid.
+
+## 19. Nyhetsbrev till Shopify (förslag 19 dec, inget är deployat)
+
+Grundaren 19 dec: mejl ska kännas lyxiga och enkla, och utskick om nya produkter ska få kunder att komma tillbaka.
+Mejlen själva finns i `docs/overlamning/mejl/` (se `docs/overlamning/mejl.md`). Det här avsnittet gäller bara hur adresserna kommer till Shopify.
+
+Byggt och publiceras med sajten:
+- Sidfotens formulär, väntelistan och kryssrutan "Ja tack, skicka nyheter ..." när man skapar konto sparar som i dag i tabellen `waitlist` (`consent: true`).
+- Under formuläret i sidfoten står "Nyheter och inspiration ibland. Avsluta när du vill." med länk till integritetspolicyn. Policyn säger att utskicken går från e-handelsplattformen och hur man avslutar.
+- Min profil > Inställningar har kvar "Nyheter och inspiration via e-post" (`profiles.marketing`).
+
+Förberett, men avstängt:
+1. **Serverfunktionen `supabase/functions/newsletter`** (kopiera `shared.ts` bredvid som för de andra).
+   - `subscribe`: sparar adressen i `waitlist` och, när Shopify är kopplat, skapar eller uppdaterar kunden i Shopify med e-postmarknadsföring `SUBSCRIBED` (`SINGLE_OPT_IN`) och taggarna `rumiq-nyhetsbrev`, `lista:<lista>` och `stil:<stil>` från Svep.
+   - `unsubscribe`: bara den inloggade kunden, för sin egen adress (adressen tas från inloggningen, inte från anropet).
+   - Högst 8 anrop i timmen per adress (`NEWS_PER_HOUR`). Går Shopify inte att nå sparas adressen ändå och kunden får sitt tack.
+2. **Klienten** skickar till funktionen bara när `RQ_CONFIG.newsletter.live` är `true` i `config.js`. Annars sparas allt som i dag.
+
+### 19.1 Att slå på (grundaren bestämmer)
+1. I Shopify: Inställningar > Appar > Utveckla appar. Skapa en egen app med behörigheterna `read_customers` och `write_customers`, installera den och kopiera Admin API-nyckeln.
+2. Lägg själv in hemligheterna i Supabase (Edge Functions > Secrets): `SHOPIFY_STORE` (till exempel `rumiq.myshopify.com`) och `SHOPIFY_ADMIN_TOKEN`. Klistra aldrig in nyckeln i chatt eller kod.
+3. Deploya `newsletter` med `verify_jwt` av, eftersom gäster också skriver upp sig. Kopiera `shared.ts` med.
+4. Sätt `newsletter: { live: true }` i `assets/js/config.js`, kör ett fullt bygge och publicera.
+5. Adresser som redan finns i `waitlist`: exportera dem som CSV och importera under Kunder > Importera, med kolumnen "Accepts Email Marketing" = `yes`. Bara rader med `consent = true`.
+
+### 19.2 Kostnad
+Ingen extra kostnad för funktionen. Shopify Messaging har ett antal gratis mejl i månaden och tar sedan betalt per mejl; se priset i Shopify innan första stora utskicket.

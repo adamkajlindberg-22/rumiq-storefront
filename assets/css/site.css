@@ -788,6 +788,8 @@ footer.site .news .field{display:flex;gap:.4rem;margin-top:.6rem}
 footer.site .news input{padding:.6rem var(--field-px);font-size:.92rem}
 footer.site .news .status{margin-top:.5rem;min-height:0;font-size:.88rem}
 footer.site .news .status.err{color:var(--danger)}
+footer.site .news .news-note{margin:.5rem 0 0;font-size:.8rem;line-height:1.5;color:var(--muted)}
+footer.site .news .news-note a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 footer.site .bottom{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--line2);margin-top:3rem;padding-top:1.5rem;font-size:.86rem;color:var(--muted)}
 footer.site .bottom button{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:.2em;font-size:.86rem}
 footer.site .bottom .lang{padding-inline:0;border-radius:0;font-weight:inherit}footer.site .bottom .lang:hover{background:none} /* "English" is a link like its neighbours: it ends where the column ends */

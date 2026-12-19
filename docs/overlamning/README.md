@@ -146,6 +146,13 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Inte gjort: förstasidan är fortfarande cirka tolv skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2k. Mejl i RumIQ-stil och nyhetsbrev till Shopify (19 december)
+- Åtta aviseringar för Shopify (orderbekräftelse, leverans, ute för leverans, levererad, avbruten, återbetalning, övergiven kassa) och tre utskick (välkommen med `VALKOMMEN10`, tack för köpet, nyheter) i `docs/overlamning/mejl/`. Guiden för att klistra in dem: `docs/overlamning/mejl.md`.
+- Allt byggs av `tools/mejl/build_mejl.py` (förhandsvisningar med exempeldata, `--shots` för bilder). Loggan som PNG och rumsbilder som JPG i `assets/brand/mejl/`.
+- Sajten: kryssruta för nyhetsbrev när man skapar konto med e-post och lösenord, en rad om samtycke under sidfotens formulär, integritetspolicyn säger hur utskicken går till.
+- Förberett men av: `supabase/functions/newsletter` lägger adresserna i Shopify med kundens ja (`RQ_CONFIG.newsletter.live`). Se `studio-server.md` avsnitt 19.
+- Test: `test/v16_mejl.py`. Engelska: `tools/i18n-add/mejl.json`.
+
 ## 2j. Regler inför lansering (18 december)
 - EU:s plattform för tvistlösning online stängdes 20 juli 2025. Köpvillkoren hänvisar nu till ARN och den kommunala konsumentvägledningen.
 - Produktsidan har rader för tillverkare, ansvarig i EU och säkerhetsinformation (EU:s GPSR). De fylls från Shopify, se `studio-server.md` avsnitt 10.
@@ -226,6 +233,8 @@ Grundarens beslut, "viktigt!":
   - mått som metafields (`rumiq.width_cm`, `height_cm`, `depth_cm`, `surface`, `pack_count`)
   - företagsuppgifter, villkor och betalning (Stripe)
   - produktsäkerhet per produkt (EU:s GPSR, krav för att få sälja): tillverkare med adress och e-post, ansvarig person i EU när tillverkaren finns utanför EU, och varningar på svenska. Fälten heter `rumiq.maker`, `rumiq.eu_responsible` och `rumiq.safety` (se `studio-server.md` avsnitt 10). Lampor ska vara CE-märkta, och doftljus behöver ofta varningsetikett för doftämnen. Fråga leverantören om underlagen innan produkten läggs upp.
+- Mejl (se `mejl.md`): klistra in de åtta aviseringarna i Shopify, fyll i företagsraden, ladda upp loggan, verifiera avsändardomänen, skapa rabattkoden `VALKOMMEN10`, lägg in utskicken i Shopify Messaging och slå på kvitton i Stripe.
+- Nyhetsbrev till Shopify (valfritt, `studio-server.md` avsnitt 19): egen app med `write_customers`, hemligheterna `SHOPIFY_STORE` och `SHOPIFY_ADMIN_TOKEN`, sedan deploy av `newsletter`.
 - Kontrollera säkerhetsreglerna (RLS) i Supabase.
 
 ## 5. Beslut som gäller (grundaren, 25–26 november)
