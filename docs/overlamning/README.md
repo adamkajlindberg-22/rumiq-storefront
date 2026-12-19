@@ -145,6 +145,13 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Inte gjort: förstasidan är fortfarande cirka tolv skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2n. Startbilden även i webbläsaren (19 december)
+- Appens startbild visas nu också i webbläsaren, på telefon och dator. Den består av R:et, RumIQ, löftet och ett tunt streck.
+  - Den syns när man kommer till sajten, högst en gång per 30 minuter. Den syns inte på nästa sida.
+  - I webbläsaren är den borta efter 1,5–2,6 sekunder, i appen som förut.
+  - Sökmotorer, länkförhandsvisningar och testrobotar ser den aldrig.
+- Koden finns i `tools/shell.html`, och testet är `test/v16_splash.py`.
+
 ## 2m. Redo för riktiga produkter (19 december)
 - **`docs/overlamning/produkter.md`** säger vad varje produkt behöver i Shopify (taggar, metafält, bilder) och hur de kommer in.
 - Datamodellen klarar nu det en riktig katalog har:

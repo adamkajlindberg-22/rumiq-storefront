@@ -38,14 +38,17 @@ var d=new Date(),h=d.getHours()+d.getMinutes()/60,S=[[8.7,15],[7.6,16.3],[6.3,17
 var eve=h<S[0]||h>=Math.max(S[1],17),t=m==="dag"?"dag":m==="kvall"?"kvall":(eve?"kvall":"dag"),r=document.documentElement;
 r.setAttribute("data-light",t);r.setAttribute("data-light-mode",m);
 var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kvall"?"#191A18":"#EDEDEA";})();</script>
-<script>/* The app's start picture: only when RumIQ is opened from the home screen, once per visit (?splash shows it anywhere). */
-(function(){try{var r=document.documentElement,sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,f=/[?&]splash\b/.test(location.search);
-if((sa&&!sessionStorage.getItem("rumiq-splash"))||f){r.classList.add("splash");sessionStorage.setItem("rumiq-splash","1");window.RQ_SPLASH=Date.now();document.addEventListener("DOMContentLoaded",function(){var r=document.documentElement;if(!r.classList.contains("splash"))return;
+<script>/* The start picture: in the app once per visit; in the browser (founder 19 dec) when a visitor comes to RumIQ, at most once
+   every 30 minutes, a little shorter. Never for search engines, link previews and test robots. ?splash shows it anywhere. */
+(function(){try{var r=document.documentElement,sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,f=/[?&]splash\b/.test(location.search),
+bot=navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|pagespeed|preview|facebookexternalhit|embedly|headless/i.test(navigator.userAgent),
+last=+localStorage.getItem("rumiq-splash-at")||0,web=!sa&&!bot&&!sessionStorage.getItem("rumiq-splash")&&Date.now()-last>18e5;
+if((sa&&!sessionStorage.getItem("rumiq-splash"))||web||f){r.classList.add("splash");sessionStorage.setItem("rumiq-splash","1");localStorage.setItem("rumiq-splash-at",String(Date.now()));window.RQ_SPLASH=Date.now();document.addEventListener("DOMContentLoaded",function(){var r=document.documentElement;if(!r.classList.contains("splash"))return;
 var night=r.getAttribute("data-light")==="kvall",mark=night?"assets/brand/rumiq-r-vit.svg":"assets/brand/rumiq-r.svg";
 document.body.insertAdjacentHTML("afterbegin",'<div id="splash" aria-hidden="true"><div class="sp-in"><span class="sp-r"><img src="'+mark+'" alt="" width="120" height="117"></span><span class="sp-name">RumIQ</span><span class="sp-tag">Se ditt hem innan du köper.</span><span class="sp-bar"><i></i></span></div></div>');
 var go=function(){var el=document.getElementById("splash");if(!el||el.className==="out")return;el.className="out";r.classList.remove("splash");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},450);};
-var min=function(){setTimeout(go,Math.max(0,1800-(Date.now()-(window.RQ_SPLASH||0))));};
-if(document.readyState==="complete")min();else addEventListener("load",min);setTimeout(go,3200);});}}catch(e){}})();</script>
+var min=function(){setTimeout(go,Math.max(0,(sa?1800:1500)-(Date.now()-(window.RQ_SPLASH||0))));};
+if(document.readyState==="complete")min();else addEventListener("load",min);setTimeout(go,sa?3200:2600);});}}catch(e){}})();</script>
 <link rel="stylesheet" href="assets/css/site.min.css?v=5d110d5b">
 </head>
 <body class="on-product">
@@ -115,7 +118,7 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
           <div class="pg">
             <div class="pg-grid" id="pgGrid" style="--tone:#D8C6A822"><button type="button" class="pg-item" data-gi="0"><img class="fade ok" src="assets/img/p/plad-ullblandning-havre-1400.webp" srcset="assets/img/p/plad-ullblandning-havre-600.webp 600w, assets/img/p/plad-ullblandning-havre-900.webp 900w, assets/img/p/plad-ullblandning-havre-1400.webp 1400w" sizes="(max-width:900px) 100vw, 56vw" alt="Pläd ullblandning havre, miljöbild" style="view-transition-name:pimg" fetchpriority="high" decoding="async" width="1400" height="1750" onerror="this.closest('.pg-item').remove()"><span class="tag">Exempel</span><span class="zhint"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"></path></svg>Zooma</span></button><button type="button" class="pg-item" data-gi="1"><img class="fade ok" src="assets/img/d/plad-ullblandning-havre-1200.webp" srcset="assets/img/d/plad-ullblandning-havre-600.webp 600w, assets/img/d/plad-ullblandning-havre-1200.webp 1200w" sizes="(max-width:900px) 100vw, 56vw" alt="Pläd ullblandning havre, detalj" loading="lazy" decoding="async" width="1200" height="1200" onerror="this.closest('.pg-item').remove()"><span class="zhint"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"></path></svg>Zooma</span></button></div>
             
-            <div class="pg-dots" id="pgDots" aria-hidden="true"></div>
+            <div class="pg-dots" id="pgDots" aria-hidden="true"><i class="on"></i><i></i></div>
           </div>
           <div class="pinfo">
             <a class="eyebrow" href="kategori-sovrum-komfort/">Sovrum &amp; komfort</a>
