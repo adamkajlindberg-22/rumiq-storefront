@@ -25,7 +25,7 @@
     { id: "saga-upp", need: [["säga", "säg", "säger", "sägs", "avsluta", "avbryt", "cancel", "uppsägning", "sluta"], ["abonnemang", "plus", "pro", "prenumer", "subscription", "uppsägning"]], k: ["säga upp", "säger", "säga", "sägs", "avsluta", "avbryt", "uppsägning", "abonnemang", "upp", "cancel subscription"],
       a: () => ["Du säger upp under Min profil, med ett klick. Abonnemanget gäller perioden ut, och bilderna du har gjort finns kvar. Det finns ingen bindningstid."],
       go: ["mitt-hem", "Min profil"] },
-    { id: "svep", k: ["svep", "swipe", "hitta min stil", "vilken stil har jag", "min stil", "stilprofil", "stiltest"],
+    { id: "svep", sure: ["vilken stil har jag", "vad har jag för stil", "vad är min stil", "hitta min stil"], k: ["svep", "swipe", "hitta min stil", "vilken stil har jag", "min stil", "stilprofil", "stiltest"],
       a: () => ["I Svep ser du ett kort i taget och sveper åt höger på det du gillar. Efter en stund vet vi vilken stil du har, och du får förslag som passar den. Det tar ungefär en minut.", "Bor ni flera? Med Svep tillsammans sveper 2 till 6 personer var för sig, och ni ser vad alla gillade."],
       go: ["svep", "Öppna Svep"] },
     { id: "svep-ihop", k: ["svep tillsammans", "tillsammans", "min partner", "sambo", "vi är oense", "oense", "bestämma tillsammans", "flera personer", "familjen tycker"],
@@ -64,6 +64,12 @@
       need: [["lång tid", "leveranstid", "när kommer", "snabbt", "levereras", "delivery"], ["leverans", "kommer", "paket", "levereras", "frakt", "delivery", "beställning"]],
       a: () => { const d = D(); return [`Målet är ${d.minDays}–${d.maxDays} arbetsdagar. Beställer du före klockan ${d.cutoffHour || 14} en vardag räknas dagen med. Varje produktsida visar vilka datum paketet beräknas komma.`]; },
       go: ["frakt", "Frakt & leverans"] },
+    { id: "spara-paket", sure: ["var är mitt paket", "var är min beställning", "var är min order", "när kommer mitt paket", "spåra", "paketet har inte kommit", "har inte fått mitt paket"], k: ["spåra", "spårning", "orderstatus", "tracking"],
+      a: () => ["Öppna länken i din orderbekräftelse. Där ser du var paketet är, och du får ett mejl när det har skickats.", "Hittar du inte mejlet, titta i skräpposten eller skriv till oss med ordernumret, så hjälper vi dig."],
+      go: ["spara-order", "Spåra min beställning"] },
+    { id: "oppettider", sure: ["öppna på helgen", "öppettider", "har ni öppet", "är ni öppna", "när har ni öppet"], k: ["öppettider", "helgen", "opening hours"],
+      a: () => [`Sajten är öppen dygnet runt. Kundservice når du på ${(C().company || {}).email || "support@rumiq.se"}, och vi svarar så snart vi kan.`, "RumIQ finns bara på nätet, så det finns ingen fysisk butik att besöka."],
+      go: ["kontakt", "Kontakt"] },
     { id: "fri-frakt", k: ["fri frakt", "gratis frakt", "fraktfritt", "free shipping"],
       a: () => [C().freeShippingFrom ? `Handlar du för ${C().freeShippingFrom} kr eller mer är frakten till ombud och paketskåp fri. Varukorgen visar hur mycket som är kvar.` : "Fraktkostnaden ser du i kassan innan du betalar."],
       go: ["frakt", "Frakt & leverans"] },
@@ -102,6 +108,7 @@
   const scoreOf = (e, t, words) => {
     /* a need is met by a word or the start of one, not by a piece inside another word ("temperatur" in "färgtemperatur") */
     const met = (k) => (k.includes(" ") ? t.includes(" " + k) : k.length <= 3 ? words.includes(k) : words.some((w) => w.startsWith(k)));
+    if (e.sure && e.sure.some((k) => t.includes(" " + k))) return 20; /* the customer's own words for exactly this */
     if (e.need && !e.need.every((g) => g.some(met))) return 0;
     /* each word of the question counts once: "sovrum" and "sovrummet" both in "sovrummet" is one hit */
     let s = 0; const used = new Set(), head = e.id.split("-")[0];
@@ -121,7 +128,7 @@
     RQ.KB.forEach((e) => { const s = scoreOf(e, t, words); if (s && (!best || s > best.score)) best = { e, score: s }; });
     if (!best) return null;
     const e = best.e, a = typeof e.a === "function" ? e.a() : e.a;
-    return { e, score: best.score, strong: best.score >= 3, text: a, go: e.go ? { route: e.go[0], label: e.go[1] } : null, cats: e.cats || [] };
+    return { e, score: best.score, strong: best.score >= 3, sure: best.score >= 20, text: a, go: e.go ? { route: e.go[0], label: e.go[1] } : null, cats: e.cats || [] };
   };
   /* what the chat may say about itself and the shop, for a future AI chat's system prompt (studio-server.md) */
   RQ.kbFacts = () => SITE.map((e) => (typeof e.a === "function" ? e.a() : e.a).join(" ")).join("\n");

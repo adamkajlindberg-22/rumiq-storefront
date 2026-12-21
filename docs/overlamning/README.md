@@ -160,6 +160,7 @@ Alla viktiga sidor sedda på telefon och dator, dag, kväll och engelska, och te
 - **Studio Plus och Pro:** listorna börjar på samma höjd. Studio: fyra kort på en rad.
 - **Telefon:** chattknappen ligger aldrig på "Lägg i varukorgen", priset står direkt under namnet, raden med rum går ut till kanten.
 - **Chatten:** svaret om Mitt rum sa att inget konto behövs, men ett eget foto kräver ett gratis konto. Länken till Integritetspolicy var trasig.
+  Elva vanliga frågor som fick fel eller tunt svar har egna svar nu (var är mitt paket, ljuspunkter, fläckar på linne m.fl.). `sure` i `kunskap.js` = fraser som alltid ger just det svaret.
 - **Texter:** interna listan "Att bekräfta före försäljning" flyttad från Frakt till `lansering.md`; dubbla etiketter i Företagsinformation;
   två önskesaker som redan finns i butiken borttagna; verktygen ligger under Studio i brödsmulorna.
 - Test: `test/v16_gransk.py`.

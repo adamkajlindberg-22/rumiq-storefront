@@ -91,6 +91,9 @@ with sync_playwright() as p:
     for r in sorted(set(pg.evaluate("RQ.KB.filter((e) => e.go).map((e) => e.go[0])"))):
         c2, p2 = new(b, False); p2.goto(BASE, wait_until="load"); p2.evaluate(f"location.hash = '#{r}'"); p2.wait_for_timeout(450)
         h = p2.evaluate(TXT + "('#view h1')"); ok(h and "finns inte" not in h, f"[chat] the answer's link #{r} opens a page: {h[:40]}"); c2.close()
+    for q, kb in (("Vilken matta passar i ett litet vardagsrum?", "matta-vardagsrum"), ("Vilken stil har jag?", "svep"), ("Var är mitt paket?", "spara-paket"), ("Är ni öppna på helgen?", "oppettider"), ("Vad är skillnaden på lin och bomull?", "linne-eller-bomull"),
+                  ("Hur många ljuspunkter behöver ett vardagsrum?", "ljuspunkter-antal"), ("Vilken temperatur på glödlampan i sovrummet?", "fargtemperatur-sovrum"), ("Är doftljusen säkra för katter?", "ljus-husdjur"), ("Vilka växter passar i badrummet?", "vaxter-badrum"), ("Hur dukar jag för sex personer?", "duka-antal"), ("Hur får jag bort fläckar på linne?", "linne-flack")):
+        got = pg.evaluate("(q) => RQ.stylistAnswer(q).kb || ''", q); ok(got == kb, f"[chat] {q} -> {kb}: {got!r}")
     ok("gratis konto" in pg.evaluate("RQ.kbAnswer('Hur fungerar Mitt rum?').text.join(' ')"), "[chat] Mitt rum: your own photo needs a free account")
     c.close()
     # English

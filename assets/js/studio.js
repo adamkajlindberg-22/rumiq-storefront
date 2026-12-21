@@ -605,6 +605,7 @@
     const a = answer0(text, max);
     if (!RQ.kbAnswer || a.hi || (RQ.isEnglish(text) && !a.unknown)) return a; /* the knowledge bank is in Swedish; English questions keep the answers that have English */
     const k = RQ.kbAnswer(text); if (!k) return a;
+    if (k.sure) return { ...a, text: k.text, picks: [], tags: null, help: k.go, unknown: false, general: false, soft: false, kb: k.e.id, more: [], cheaper: null };
     /* a product named by its name ("Lysa", "Glob"): the rules answer from the product itself */
     const t = " " + S.norm(text).replace(/[^\p{L}\p{N} ]/gu, " ") + " ", named = RQ.PRODUCTS.some((p) => { const w = S.norm(p.name.split(/[ ,]/)[0]); return w.length >= 4 && t.includes(" " + w + " "); });
     /* "lampan", "jutemattan", "vasen": one of ours, in the definite form, so a question about it ("hur stor är jutemattan?") is a fact about the product */
@@ -621,7 +622,9 @@
     if (!a.unknown && roomOnly && (a.picks || []).length) return a;
     if (!a.unknown && !k.e.site && (need.max || (((need.colors || []).length || lacks) && ((need.rooms || []).length || (need.cats || []).length)))) return a;
     const asked = want ? need.cats || [] : [], other = k.score < 4 && k.cats.length && asked.length && !asked.some((c) => k.cats.includes(c));
-    const take = k.e.site ? a.unknown || (a.general && k.strong) || (k.strong && !a.help && !(a.picks || []).length)
+    /* "vilken matta passar i ett litet vardagsrum?": the small room is the setting, the rug is the question */
+    const small = (a.text || [])[0] === SMALL_SAY.room && !k.e.site && k.score >= 5 && (need.cats || []).length;
+    const take = small ? true : k.e.site ? a.unknown || (a.general && k.strong) || (k.strong && !a.help && !(a.picks || []).length)
       : a.unknown || (!shop && !other && (a.soft || (!named && (!ours || k.score >= 5.5) && (a.general ? !a.firm : !a.help) && k.score >= 2)));
     /* the advice on interiors: when the rules had only general advice to give, or something the bank knows well. A shopping question
        ("har ni", "letar efter", "billigast"), something the rules read from the question (reading, a small home, a gift) and a fact
