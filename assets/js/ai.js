@@ -751,7 +751,7 @@
   /* ------------------------------------------------------------------ Studio Plus page */
   V.studioPlus = (thanks) => ({
     title: "Studio Plus · RumIQ",
-    html: `<section class="wrap sp-hero">${RQ.crumbs([["Hem", "hem"], ["Mitt rum", "mitt-rum"], ["Studio Plus"]])}
+    html: `<section class="wrap sp-hero">${RQ.crumbs([["Hem", "hem"], ["Studio", "studio"], ["Studio Plus och Pro"]])}
         <div id="spThanks" role="status"></div>
         <div class="sp-top"><div><span class="eyebrow">Mitt rum</span><h1 class="display">Se allt hemma hos dig, i en verklighetstrogen bild.</h1>
         <p class="lead">Peka ut var produkterna ska stå i ditt eget rum och få en verklighetstrogen bild med rätt ljus och skuggor. Med Studio Plus eller Studio Pro kan du också prova väggfärg, golv, ljus och stil.</p><a class="btn ghost sp-jump" href="#spPlans" data-sp-jump>Se abonnemangen</a></div>

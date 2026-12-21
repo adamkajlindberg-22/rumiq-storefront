@@ -6,7 +6,7 @@
 
   RQ.COMPANY = { name: null, orgNr: null, vat: null, address: null, returnAddress: null, email: "support@rumiq.se" };
   const C = RQ.COMPANY;
-  const miss = (label) => `<span class="pending">${label}: fylls i innan försäljningen börjar</span>`;
+  const miss = (label) => `<span class="pending">${label ? label + ": " : ""}fylls i innan försäljningen börjar</span>`;
   /* one calm line while nothing is filled in, instead of three chips with commas between them */
   const seller = () => (!C.name && !C.orgNr && !C.address ? miss("Företagsnamn, organisationsnummer och adress") : `${C.name || miss("Företagsnamn")}, org.nr ${C.orgNr || miss("organisationsnummer")}, ${C.address || miss("adress")}`);
   const draft = `<p class="draft">Utkast. Texten kontrolleras och kompletteras med bolags- och leverantörsuppgifter innan butiken öppnar.</p>`;
@@ -63,9 +63,7 @@
         <h2>Tull och avgifter</h2>
         <p>Målet är att allt skickas från lager inom EU, och då tillkommer ingen tull eller importavgift. Priset du ser är inklusive moms.</p>
         <h2>Vårt ansvar</h2>
-        <p>RumIQ är din kontakt för leverans, ånger och reklamation, även när en leverantör skickar varan. Leverantörens villkor kan aldrig begränsa dina rättigheter som konsument.</p>
-        <h2>Att bekräfta före försäljning</h2>
-        <ul class="checklist"><li>Leverantörernas leveransregler och lagerplats</li><li>Länder vi säljer till</li><li>Fraktpriser och gränsen för fri frakt</li></ul>`,
+        <p>RumIQ är din kontakt för leverans, ånger och reklamation, även när en leverantör skickar varan. Leverantörens villkor kan aldrig begränsa dina rättigheter som konsument.</p>`,
     },
     returer: {
       title: "Returer & återbetalning", kicker: "Kundservice",
@@ -242,8 +240,8 @@
     foretag: { title: "Företagsinformation", lead: "Vem som säljer och hur du når oss.", html: () => `
       <h2>Varumärke och kundservice</h2><p>Varumärke: RumIQ. Kundservice och integritetsfrågor: ${mail}.</p>
       <h2>Säljare</h2><p>${seller()}</p>
-      <p>Momsregistreringsnummer: ${C.vat || miss("momsnummer")}</p>
-      <p>Returadress: ${C.returnAddress || miss("verifierad returadress")}</p>
+      <p>Momsregistreringsnummer: ${C.vat || miss()}</p>
+      <p>Returadress: ${C.returnAddress || miss()}</p>
       <p class="note">Supportadressen ersätter inte de obligatoriska uppgifterna om säljaren. De kompletteras innan försäljningen börjar.</p>` },
   };
 

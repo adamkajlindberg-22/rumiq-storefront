@@ -642,10 +642,13 @@
     const a = RQ.articleBySlug(slug); if (!a) return null;
     const saved = S.savedArticles().includes(slug), savedTxt = () => (S.customer() ? "Sparad i din profil" : "Sparad");
     return { title: `${a.title} · RumIQ Magasin`,
-      html: `<header class="page-head wrap" style="padding-bottom:0">${crumbs([["Hem", "hem"], ["Magasin", "magasin"], ["Artikel"]])}<h1 class="h1" style="max-width:22ch">${esc(a.title)}</h1><p class="lead">${esc(a.lead)}</p>
+      html: `<header class="page-head wrap" style="padding-bottom:0">${crumbs([["Hem", "hem"], ["Magasin", "magasin"], [a.title]])}<h1 class="h1" style="max-width:22ch">${esc(a.title)}</h1><p class="lead">${esc(a.lead)}</p>
         <div class="ctrl-row"><span class="eyebrow" style="align-self:center">${readMin(a) > 1 ? `${readMin(a)} min läsning` : "Kort läsning"}</span><button class="chip" type="button" id="saveArt" aria-pressed="${saved}">${saved ? savedTxt() : "Spara artikeln"}</button></div></header>
         <div class="wrap"><div class="article-hero reveal"><img src="${a.img.replace("-1200", "-1600")}" srcset="${RQ.srcset(a.img)}" sizes="(min-width: 1400px) 1320px, 94vw" onerror="this.removeAttribute('srcset');this.src='${a.img}'" alt=""></div></div>
-        <div class="wrap"><article class="prose art-prose" style="padding-bottom:4rem">${a.body}</article></div>
+        <div class="wrap art-body"><article class="prose art-prose">${a.body}</article>
+          <aside class="art-try" aria-labelledby="artTryH"><span class="eyebrow">Mitt rum</span><h2 id="artTryH">Se sakerna hemma hos dig</h2><p>Prova det som passar till artikeln i ett exempelrum eller i en bild av ditt eget rum.</p>
+            <div class="art-try-im" aria-hidden="true">${a.picks.map(RQ.byHandle).filter(Boolean).slice(0, 4).map((p) => `<img src="${RQ.cut(p)}" alt="" loading="lazy">`).join("")}</div>
+            <button class="btn" type="button" data-room-all="${a.picks.filter((h) => RQ.byHandle(h)).slice(0, 4).join(",")}">Prova i Mitt rum</button></aside></div>
         <section class="sec tight kalk"><div class="wrap"><div class="sec-head"><span class="eyebrow">Från artikeln</span><h2 class="h2">Saker som passar</h2></div>${RQ.grid(a.picks.map(RQ.byHandle).filter(Boolean))}</div></section>
         <section class="sec tight"><div class="wrap"><div class="sec-head"><span class="eyebrow">Läs mer</span><h2 class="h2">Fler artiklar</h2></div><div class="mag-grid">${RQ.ARTICLES.filter((x) => x.slug !== slug).slice(0, 3).map(RQ.magCard).join("")}</div></div></section>`,
       mount(root) { $("#saveArt", root).addEventListener("click", (e) => { const on = S.toggleArticle(slug); e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.textContent = on ? savedTxt() : "Spara artikeln"; }); },
@@ -660,10 +663,10 @@
   const infoNav = (active) => `<ul class="sidenav"><li><h2>Kundservice</h2></li>${[["kontakt", "Kontakt"], ["onska", "Önska en produkt"], ["faq", "Vanliga frågor"], ["spara-order", "Spåra min beställning"], ["frakt", "Frakt & leverans"], ["returer", "Returer & återbetalning"], ["angra", "Ångra avtalet här"], ["betalning", "Betalning"], ["sa-fungerar-det", "Så fungerar RumIQ"], ["om", "Om RumIQ"], ["app", "RumIQ som app"]].map(([h, t]) => `<li><a class="${h === active ? "on" : ""}" href="#${h}"${h === active ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}
     <li><h2 style="margin-top:1rem">Juridisk information</h2></li>${Object.entries(RQ.LEGAL).map(([k, v]) => `<li><a class="${"juridik-" + k === active ? "on" : ""}" href="#juridik-${k}"${"juridik-" + k === active ? ' aria-current="page"' : ""}>${v.title}</a></li>`).join("")}</ul>`;
   /* a wide screen: the right side of a text page carries the short answers, each a way further */
-  const infoAside = () => { const C = window.RQ_CONFIG || {}, d = C.delivery || {}, sh = C.shipping || {};
-    const rows = [["frakt", "Leverans", `${d.minDays}–${d.maxDays} arbetsdagar`], ["frakt", "Frakt", `Från ${sh.pickup} kr` + (C.freeShippingFrom ? `, fri till ombud från ${C.freeShippingFrom} kr` : "")], d.openPurchaseDays ? ["returer", "Öppet köp", `${d.openPurchaseDays} dagar`] : ["juridik-angerratt", "Ångerrätt", `${d.withdrawalDays} dagar`], ["kontakt", "Hjälp", (C.company || {}).email || "support@rumiq.se"]];
+  const infoAside = (route) => { if (route === "kontakt") return ""; /* the contact page has its own column */ const C = window.RQ_CONFIG || {}, d = C.delivery || {}, sh = C.shipping || {};
+    const rows = [["frakt", "Leverans", `${d.minDays}–${d.maxDays} arbetsdagar`], ["frakt", "Frakt", `Från ${sh.pickup}\u00a0kr` + (C.freeShippingFrom ? `, fri till ombud från ${C.freeShippingFrom}\u00a0kr` : "")], d.openPurchaseDays ? ["returer", "Öppet köp", `${d.openPurchaseDays} dagar`] : ["juridik-angerratt", "Ångerrätt", `${d.withdrawalDays} dagar`], ["kontakt", "Hjälp", (C.company || {}).email || "support@rumiq.se"]];
     return `<aside class="info-aside" aria-label="Kort och gott"><h2>Kort och gott</h2><ul>${rows.map(([h, k, v]) => `<li><a href="#${h}"><span>${k}</span><b>${esc(v)}</b></a></li>`).join("")}</ul><a class="lnk" href="#kontakt">Kontakta oss</a></aside>`; };
-  RQ.infoPage = (route, kicker, title, lead, body, mount) => ({ title: `${title} · RumIQ`, html: `${head(crumbs([["Hem", "hem"], [title]]), esc(title), lead)}<section class="wrap layout-side" style="padding-bottom:6rem">${infoNav(route)}<div class="prose">${body}</div>${infoAside()}</section>`, mount });
+  RQ.infoPage = (route, kicker, title, lead, body, mount) => ({ title: `${title} · RumIQ`, html: `${head(crumbs([["Hem", "hem"], [title]]), esc(title), lead)}<section class="wrap layout-side${route === "kontakt" ? " two" : ""}" style="padding-bottom:6rem">${infoNav(route)}<div class="prose">${body}</div>${infoAside(route)}</section>`, mount });
   Object.entries(RQ.INFO).forEach(([k, v]) => {
     V[k] = () => RQ.infoPage(k, v.kicker, v.title, v.lead, v.html(), k === "kontakt" ? mountContact : null);
   });
@@ -692,12 +695,13 @@
     const ua = navigator.userAgent || "", ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     const iosSafari = ios && !/CriOS|FxiOS|EdgiOS/.test(ua);
     const body = PWA.standalone() ? `<div class="app-done"><h2>Du använder redan appen</h2><p>Du har öppnat RumIQ från hemskärmen. Allt du sparar finns kvar här och på sajten.</p><a class="btn" href="#butik">Till butiken</a></div>` : `
+      <div class="app-show" aria-hidden="true"><div class="app-tel"><img src="assets/brand/rumiq-r.svg" alt="" width="64" height="64"><b>RumIQ</b><span>Se ditt hem innan du köper.</span><i></i></div><div class="app-ico"><img src="assets/brand/icon-192.png" alt="" width="96" height="96"><span>RumIQ</span></div></div>
       <p class="app-lead">Lägg RumIQ på hemskärmen, så öppnas butiken i helskärm med ett tryck, precis som en app. Den tar nästan ingen plats och uppdateras av sig själv.</p>
       <div class="app-cta"><button class="btn" type="button" id="appInstall"${PWA.ev ? "" : " hidden"}>Installera RumIQ</button></div>
       <h2>På iPhone och iPad</h2>
       <ol class="app-steps"><li>${iosSafari ? "Öppna sajten i Safari." : "Öppna sajten i Safari. På nyare iPhone går det också i Chrome."}</li><li>Tryck på dela-knappen, längst ner eller uppe till höger.</li><li>Välj ”Lägg till på hemskärmen” och tryck ”Lägg till”.</li></ol>
       <h2>På Android</h2>
-      <ol class="app-steps"><li>Öppna sajten i Chrome.</li><li>Tryck på ”Installera RumIQ” här ovanför, eller öppna menyn med tre prickar och välj ”Installera app” eller ”Lägg till på startskärmen”.</li></ol>
+      <ol class="app-steps"><li>Öppna sajten i Chrome.</li><li>Öppna menyn med tre prickar och välj ”Installera app” eller ”Lägg till på startskärmen”. Ibland finns också knappen ”Installera RumIQ” överst på den här sidan.</li></ol>
       <h2>På datorn</h2>
       <p>I Chrome och Edge finns en installera-ikon till höger i adressfältet. Då öppnas RumIQ i ett eget fönster.</p>
       <h2>Bra att veta</h2>
@@ -1325,7 +1329,7 @@
   });
   /* the menu shows where you are, and every icon in the bar says what it is when the mouse rests on it */
   /* the top menu is Butik, Looks and Studio (founder 10 dec: Upptäck left it, its page is still there); the tools and what they lead to mark Studio */
-  const NAV_AT = [[/^(butik|kategori-|produkt-|rum$|rum-|nyheter|favoriter|erbjudanden|kollektion-|presentkort)/, 0], [/^(looks$|look-|kollektioner)/, 1], [/^(studio$|studio-(?:stylist|sok|hemurval|stil)$|mitt-rum|svep|hitta-ratt|onska|rosta|for-dig|presentguiden)/, 2]];
+  const NAV_AT = [[/^(butik|kategori-|produkt-|rum$|rum-|nyheter|favoriter|erbjudanden|kollektion-|presentkort|for-dig)/, 0], [/^(looks$|look-|kollektioner)/, 1], [/^(studio$|studio-(?:stylist|sok|hemurval|stil)$|studio-plus|mitt-rum|svep|hitta-ratt|presentguiden)/, 2]];
   const navMark = () => {
     const r = location.hash.slice(1) || location.pathname.replace(/\/$/, "").split("/").pop() || "", hit = NAV_AT.find(([re]) => re.test(r));
     $$(".menu > li > a, .menu > li > button").forEach((el, i) => { const on = !!hit && hit[1] === i; el.classList.toggle("active", on); if (el.tagName === "A") { if (on) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); } });

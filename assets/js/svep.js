@@ -785,7 +785,7 @@
     return {
       title: room ? `Svep · ${room.name} · RumIQ` : "Svep · RumIQ",
       html: `<section class="wrap svep" aria-label="Svep">
-        <div class="sv-head has-filter">${RQ.crumbs(room ? [["Hem", "hem"], ["Upptäck", "upptack"], ["Svep", "svep"], [room.name]] : [["Hem", "hem"], ["Upptäck", "upptack"], ["Svep"]])}<h1 class="h1">Svep fram din stil.</h1><p class="lead">Höger sparar, vänster hoppar över. Tryck på kortet för att läsa mer.</p>
+        <div class="sv-head has-filter">${RQ.crumbs(room ? [["Hem", "hem"], ["Studio", "studio"], ["Svep", "svep"], [room.name]] : [["Hem", "hem"], ["Studio", "studio"], ["Svep"]])}<h1 class="h1">Svep fram din stil.</h1><p class="lead">Höger sparar, vänster hoppar över. Tryck på kortet för att läsa mer.</p>
           ${scope ? "" : dailyHtml()}
           ${scopeNav(scope)}
           ${filterHtml(scope)}
@@ -964,7 +964,7 @@
   };
   // where the answers are kept, as the sync setting says (RQ.vault): never "we keep nothing" while the account keeps them
   const privacy = () => (RQ.vault && RQ.vault.where() === "account" ? "Svaren finns i länken ni skickar till varandra. Grupper du är med i sparas också i ditt konto." : "Svaren finns i länken ni skickar till varandra. Din grupp sparas bara i den här webbläsaren.");
-  const crumbsTwo = () => RQ.crumbs([["Hem", "hem"], ["Upptäck", "upptack"], ["Svep", "svep"], ["Tillsammans"]]);
+  const crumbsTwo = () => RQ.crumbs([["Hem", "hem"], ["Studio", "studio"], ["Svep", "svep"], ["Tillsammans"]]);
   const introView = (bad) => ({
     title: "Svep tillsammans · RumIQ",
     html: `<section class="wrap svep two-intro"><div class="sv-head">${crumbsTwo()}<h1 class="h1">Svep tillsammans.</h1><p class="lead">Inreder ni ihop? Svep samma kort var för sig, två till sex personer, och se vad ni alla gillar. Utan att behöva bråka om gardinerna.</p>

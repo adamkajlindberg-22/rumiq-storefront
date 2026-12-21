@@ -18,6 +18,7 @@ Sajten själv är klar: funktioner, verktyg, utseende, texter, regler och mejl �
 - [ ] **Du:** Slå på betalsätten i Shopify (kort, Klarna, Swish, Apple Pay, Google Pay).
 - [ ] **Claude:** Fyller i `payments` i `config.js`, så att raden med betalsätt syns.
 - [ ] **Du:** Välj fraktbolag och priser. Bestäm gränsen för fri frakt (i dag 799 kr), returadressen och ombuden.
+- [ ] **Du:** Bekräfta leverantörernas leveransregler och lagerplats, och vilka länder vi säljer till. (Stod tidigare på sidan Frakt & leverans, där kunder såg det.)
 - [ ] **Claude:** Uppdaterar `shipping`, `freeShippingFrom` och `delivery` i `config.js`.
 - [ ] **Du:** Gör ett riktigt köp och en retur från början till slut.
 

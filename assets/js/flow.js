@@ -149,7 +149,7 @@
     html(p, plain) { /* plain: the product page, where the Frakt och retur tab says the rest */
       const c = this.cfg(p), r = this.range(c);
       return `<div class="lk${plain ? " lk-plain" : ""}" role="group" aria-label="Leveranskoll"><p class="lk-h">Leveranskoll</p>
-        <ol><li class="on"><i></i><b>Beställ</b><span>Idag</span></li><li class="${c.fromCountry ? "on" : ""}"><i></i><b>Skickas från</b><span>${c.fromCountry ? esc(c.fromCountry) : PENDING}</span></li><li class="${r ? "on" : ""}"><i></i><b>Målet: framme hos dig</b><span>${r || PENDING}</span></li></ol>
+        <ol><li class="on"><i></i><b>Beställ</b><span>I dag</span></li><li class="${c.fromCountry ? "on" : ""}"><i></i><b>Skickas från</b><span>${c.fromCountry ? esc(c.fromCountry) : PENDING}</span></li><li class="${r ? "on" : ""}"><i></i><b>Målet: framme hos dig</b><span>${r || PENDING}</span></li></ol>
         ${(() => { const d = this.xmas(c); return d ? `<p class="lk-x">Hemma före jul om du beställer senast ${d.toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { weekday: "long", day: "numeric", month: "long" })}.</p>` : ""; })()}
         <p class="lk-note">Tiderna är vårt mål och bekräftas med leverantören innan vi öppnar.</p>
         <p class="lk-g">Som present: inga priser på följesedeln och en hälsning på ett kort. Du väljer det i kassan.</p>
@@ -308,10 +308,11 @@
   }
   RQ.hotspots = {
     render(id, opts = {}) {
-      const r = RQ.HOTSPOTS[id], room = RQ.roomById(id); if (!r) return "";
+      const r = opts.pic ? { pos: "50% 50%", spots: [] } : RQ.HOTSPOTS[id], room = RQ.roomById(id); if (!r) return "";
+      const src = opts.pic || `assets/img/rum/${id}-1600.webp`, set = opts.pic || `assets/img/rum/${id}-900.webp`;
       // opts.layer/opts.spots: products placed in the photo by the room engine (the look pages); their dots are the product itself, not a look-alike
       const spots = r.spots.filter(([h]) => !opts.only || opts.only.includes(h)).concat(opts.spots || []).map(([h, x, y, own, top, bot, w]) => { const p = RQ.byHandle(h), like = own ? "" : " · Liknande i butiken"; return `<button class="hs" type="button" data-hs="${h}" data-x="${x}" data-y="${y}"${top != null ? ` data-top="${top}" data-bot="${bot}" data-w="${w}"` : ""} aria-label="${esc(p.name)}, ${kr(p.price)}.${own ? "" : " Liknande i butiken."}"><i aria-hidden="true"></i><span class="hs-l" aria-hidden="true"><b>${esc(p.name)}</b><em>${kr(p.price)}${like}</em></span></button>`; }).join("");
-      return `<div class="hs-stage${opts.cls ? " " + opts.cls : ""}" data-room="${id}"${opts.focus ? ` data-focus="${opts.focus.map((v) => v.toFixed(1)).join(",")}"` : ""} style="--pos:${r.pos}"><div class="hs-drift"><img class="hs-img" src="assets/img/rum/${id}-1600.webp" srcset="${RQ.srcset(`assets/img/rum/${id}-900.webp`)}" sizes="(min-width:900px) 64vw, 180vw" alt="${esc(room ? room.name : "")}, illustration" ${opts.eager ? "" : 'loading="lazy"'} decoding="async">${opts.layer || ""}<div class="hs-layer">${spots}</div></div></div>`;
+      return `<div class="hs-stage${opts.cls ? " " + opts.cls : ""}" data-room="${id}"${opts.focus ? ` data-focus="${opts.focus.map((v) => v.toFixed(1)).join(",")}"` : ""} style="--pos:${r.pos}"><div class="hs-drift"><img class="hs-img" src="${src}" srcset="${RQ.srcset(set)}" sizes="${opts.pic ? "(min-width:1000px) 54vw, 100vw" : "(min-width:900px) 64vw, 180vw"}" alt="${esc(opts.alt || (room ? room.name : ""))}, illustration" ${opts.eager ? "" : 'loading="lazy"'} decoding="async">${opts.layer || ""}<div class="hs-layer">${spots}</div></div></div>`;
     },
     caption: () => `<p class="hs-cap">Bilderna är illustrationer. Prickarna visar liknande produkter i butiken.</p>`,
     handles(id) { return [...new Set((RQ.HOTSPOTS[id] || { spots: [] }).spots.map((s) => s[0]))]; },
@@ -500,7 +501,7 @@
     const mine = S.looks(), pct = Math.round(lookRate() * 100);
     return {
     title: "Looks · RumIQ",
-    html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Upptäck", "upptack"], ["Looks"]]), "Looks", `Tre eller fyra saker som hör ihop. Lägg hela looken i varukorgen med ett tryck, eller välj det du vill ha.${pct ? ` <b class="look-off"><span>Hela looken ger</span> ${pct} % <span>rabatt.</span></b>` : ""}`)}
+    html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Looks"]]), "Looks", `Tre till fem saker som hör ihop. Lägg hela looken i varukorgen med ett tryck, eller välj det du vill ha.${pct ? ` <b class="look-off"><span>Hela looken ger</span> ${pct} % <span>rabatt.</span></b>` : ""}`)}
       <section class="wrap" style="padding-bottom:6rem"><h2 class="sr">Alla looks</h2><div class="looks-grid stagger" data-watch>${RQ.LOOKS.map(RQ.lookCard).join("")}
         <a class="own-look" href="#mitt-rum"><span class="ol-plus" aria-hidden="true">+</span><span><b>Bygg din egen look i ditt rum</b><small>Ställ in det du gillar, se totalpriset och hur väl sakerna går ihop.</small></span></a></div>
         ${mine.length ? `<div class="sec-head" style="margin:4rem 0 1.4rem"><h2 class="h2">Dina sparade looks</h2></div><div class="mylooks">${RQ.savedLooksHtml()}</div>` : ""}
@@ -515,12 +516,12 @@
     : `<button class="iconbtn qadd" type="button" data-add="${S.vid(h)}" aria-label="Lägg ${esc(p.name)} i varukorgen">${RQ.plus}</button>`; };
   V.look = (id) => {
     const l = lookById(id); if (!l) return null; const room = RQ.roomById(l.room);
-    const inPhoto = RQ.hotspots.handles(l.room);
+    const own = (RQ.LOOK_SPOTS || {})[id], inPhoto = own ? l.items : RQ.hotspots.handles(l.room);
     // what the photo does not already show is placed in it by the Mitt rum engine, so the picture shows the whole look
-    const comp = RQ.room && RQ.room.compose ? RQ.room.compose(l.room, l.items.filter((h) => !inPhoto.includes(h))) : null;
+    const comp = !own && RQ.room && RQ.room.compose ? RQ.room.compose(l.room, l.items.filter((h) => !inPhoto.includes(h))) : null;
     const inPic = inPhoto.filter((h) => l.items.includes(h)).length + (comp ? comp.spots.length : 0);
     // the part of the photo where the look's things are: the picture comes closer to it
-    const near = (RQ.HOTSPOTS[l.room] || { spots: [] }).spots.filter(([h]) => l.items.includes(h)).map(([, x, y]) => [x - 7, y - 12, x + 7, y + 6]).concat(comp ? [comp.box] : []);
+    const near = own ? [] : (RQ.HOTSPOTS[l.room] || { spots: [] }).spots.filter(([h]) => l.items.includes(h)).map(([, x, y]) => [x - 7, y - 12, x + 7, y + 6]).concat(comp ? [comp.box] : []);
     const focus = near.length ? [Math.min(...near.map((b) => b[0])), Math.min(...near.map((b) => b[1])), Math.max(...near.map((b) => b[2])), Math.max(...near.map((b) => b[3]))] : null;
     const CAP_DOTS = "Bilden är en illustration. Prickarna visar saker ur looken.", CAP_NONE = "Bilden är en illustration av rummet. Sakerna i looken ser du i listan.";
     const total = lookTotal(l), net = lookNet(l), off = total - net;
@@ -537,7 +538,7 @@
       html: `<section class="wrap look-page">
         ${RQ.crumbs([["Hem", "hem"], ["Looks", "looks"], [l.name]])}
         <div class="lp-grid">
-          <div>${RQ.hotspots.render(l.room, { eager: true, cls: "lp-stage", only: l.items, layer: comp && comp.layer, spots: comp && comp.spots, focus })}<p class="hs-cap" id="lpCap">${inPic ? CAP_DOTS : CAP_NONE}</p></div>
+          <div>${own ? RQ.hotspots.render(l.room, { eager: true, cls: "lp-stage pic", pic: RQ.lookPic(l), alt: l.name, spots: own.map(([h, x, y]) => [h, x, y, 1]) }) : RQ.hotspots.render(l.room, { eager: true, cls: "lp-stage", only: l.items, layer: comp && comp.layer, spots: comp && comp.spots, focus })}<p class="hs-cap" id="lpCap">${inPic ? CAP_DOTS : CAP_NONE}</p></div>
           <div class="lp-tx"><span class="eyebrow">Look · <span>${esc(room.name)}</span></span><h1 class="h1">${esc(l.name)}</h1><p class="lead">${esc(l.lead)}</p>
             <ul class="lp-list">${l.items.map((h) => { const p = RQ.byHandle(h); return `<li class="lp-item" data-h="${h}"><button type="button" data-sheet="${h}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt=""></button><div><b>${esc(p.name)}</b><span>${kr(p.price)}</span></div>${lpAct(h)}</li>`; }).join("")}</ul>
             <div class="lp-sum"><span>Hela looken${off ? ` <small><span>Du sparar</span> ${kr(off)}</small>` : ""}</span><b>${off ? `<s>${kr(total)}</s> ` : ""}${kr(net)}</b></div>
@@ -562,12 +563,13 @@
 
   /* ------------------------------------------------------------------ Rösta */
   const MAXV = 3;
+  const votes = () => ls.get("rumiq-votes", []).filter((id) => RQ.CANDIDATES.some((c) => c.id === id)); /* a vote for something no longer on the list is free again */
   /* Önska: vote for the next product and share your own ideas, on one page (was Rösta and Dela en idé) */
   // a vote is its own thing, not "saved": a plus that turns into a tick and the word Röstad
   const VOTE_ICO = '<svg class="v-off" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg><svg class="v-on" viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5"/></svg>';
   V.onska = () => ({
     title: "Önska · RumIQ",
-    html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Upptäck", "upptack"], ["Önska"]]), "Önska", "Vi har inget eget lager, så vi kan lyssna först. Rösta fram nästa produkt eller föreslå något helt eget.")}
+    html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Önska"]]), "Önska", "Vi har inget eget lager, så vi kan lyssna först. Rösta fram nästa produkt eller föreslå något helt eget.")}
       <section class="wrap onska" style="padding-bottom:3rem"><h2 class="h3" id="rosta">Rösta fram nästa produkt</h2><p class="small" style="margin:.4rem 0 1.2rem">Välj upp till tre saker du vill att vi tar in.</p>
         <p class="vote-left" id="voteLeft" aria-live="polite"></p>
         <div class="vote-grid">${RQ.CANDIDATES.map((c) => `<button type="button" class="vote" data-vote="${c.id}" aria-pressed="false">${c.img ? `<img class="vote-img" src="${c.img}" alt="" loading="lazy" width="400" height="400">` : `<span class="sw" style="background:${c.tone}"></span>`}<b>${esc(c.name)}</b><span>${esc(c.line)}</span><i aria-hidden="true">${VOTE_ICO}<em class="v-off">Rösta</em><em class="v-on">Röstad</em></i></button>`).join("")}</div>
@@ -577,17 +579,17 @@
       <section class="wrap onska" id="ideer" style="padding-bottom:6rem">${ideasHtml()}</section>`,
     mount(root) {
       const left = $("#voteLeft", root);
-      const paint = () => { const v = ls.get("rumiq-votes", []); $$("[data-vote]", root).forEach((b) => { const on = v.includes(b.dataset.vote); b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); }); const n = MAXV - v.length; left.textContent = n ? `Du har ${n} av ${MAXV} röster kvar.` : "Tack. Du har använt dina tre röster. Tryck igen för att ändra."; };
+      const paint = () => { const v = votes(); $$("[data-vote]", root).forEach((b) => { const on = v.includes(b.dataset.vote); b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); }); const n = MAXV - v.length; left.textContent = n ? `Du har ${n} av ${MAXV} röster kvar.` : "Tack. Du har använt dina tre röster. Tryck igen för att ändra."; };
       $(".vote-grid", root).addEventListener("click", (e) => {
         const b = e.target.closest("[data-vote]"); if (!b) return;
-        let v = ls.get("rumiq-votes", []); const id = b.dataset.vote;
+        let v = votes(); const id = b.dataset.vote;
         if (v.includes(id)) v = v.filter((x) => x !== id); else if (v.length < MAXV) v = [...v, id]; else { RQ.toast("Du har redan tre röster. Ta bort en först."); return; }
         ls.set("rumiq-votes", v); paint();
       });
       $("#voteMail", root).addEventListener("submit", (e) => {
         e.preventDefault(); const f = e.currentTarget, val = $("input", f).value.trim();
         if (!emailOk(val)) return RQ.badField($("input", f), $(".nt-err", f), "Skriv en e-postadress, till exempel namn@exempel.se.");
-        $(".nt-err", f).textContent = ""; RQ.once(f, () => post({ email: val, lista: "Rösta", roster: ls.get("rumiq-votes", []).join(", ") }).then((res) => afterPost(f, res, "Tack! Vi mejlar när resultatet är klart. Inget annat.")));
+        $(".nt-err", f).textContent = ""; RQ.once(f, () => post({ email: val, lista: "Rösta", roster: votes().join(", ") }).then((res) => afterPost(f, res, "Tack! Vi mejlar när resultatet är klart. Inget annat.")));
       });
       paint();
       root.addEventListener("click", (e) => { const b = e.target.closest("[data-idea-vote]"); if (b) { S.voteIdea(b.dataset.ideaVote); $("#ideer", root).innerHTML = ideasHtml(); } });
@@ -600,7 +602,7 @@
   });
   const ideasHtml = () => {
     const ideas = S.ideas().sort((a, b) => b.votes - a.votes);
-    return `<div class="idea-two"><div class="idea-l"><h2 class="h3">Föreslå något eget</h2><p class="small" style="margin:.4rem 0 1.2rem">En produkt du saknar eller något vi kan göra bättre. Rösta gärna på andras idéer.</p>
+    return `<div class="idea-two"><div class="idea-l"><h2 class="h3">Föreslå något eget</h2><p class="small" style="margin:.4rem 0 1.2rem">En produkt du saknar eller något vi kan göra bättre.</p>
       ${ideas.length ? `<div class="idea-list">${ideas.map((i) => `<div class="order idea"><button class="chip" type="button" data-idea-vote="${i.id}" aria-pressed="${!!i.voted}">▲ ${i.votes}</button><div><b>${esc(i.title)}</b><p class="small">${esc(i.text)}</p></div></div>`).join("")}</div>` : ""}
       <p class="note">I förhandsversionen sparas idéerna bara i din webbläsare och syns inte för andra.</p></div>
       <form id="ideaForm" class="form-grid" novalidate><label class="full">Rubrik<input name="title" maxlength="80" required placeholder="Till exempel: Fler mörka textilier"></label><label class="full">Beskriv gärna lite mer<textarea name="text" rows="3" maxlength="600"></textarea></label><button class="btn" type="submit">Skicka idén</button><p class="status full" id="ideaStatus"></p></form></div>`;

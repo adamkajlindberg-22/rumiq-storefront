@@ -165,7 +165,10 @@ with sync_playwright() as p:
         c = ctx_for(b, W, Hh, mob); pg = new_page(c)
         for l in ("mjuk-kvall", "lugn-hall", "frukostbanken", "sov-gott", "vardagsmiddag", "spa-hemma", "fokus"):
             tag = f"[look {W} {l}]"
-            pg.goto(BASE + f"look-{l}/"); pg.wait_for_timeout(900)
+            pg.goto(BASE + f"look-{l}/"); pg.wait_for_timeout(500)
+            near = lambda d: [(a["h"], c2["h"]) for i, a in enumerate(d["ds"]) for c2 in d["ds"][i + 1:] if ((a["x"] - c2["x"]) ** 2 + (a["y"] - c2["y"]) ** 2) ** 0.5 < 43.5]
+            own = near(pg.evaluate(DOTS)); ok(not own, f"{tag} the look's own picture: no two dots closer than a finger: {own}")
+            pg.evaluate("RQ.LOOK_SPOTS = {}; RQ.router()"); pg.wait_for_timeout(700)  # and as a new look without a picture
             d = pg.evaluate(DOTS)
             close = [(a["h"], c2["h"]) for i, a in enumerate(d["ds"]) for c2 in d["ds"][i + 1:] if ((a["x"] - c2["x"]) ** 2 + (a["y"] - c2["y"]) ** 2) ** 0.5 < 43.5]
             ok(not close, f"{tag} no two dots closer than a finger (44 px): {close}")
@@ -180,9 +183,9 @@ with sync_playwright() as p:
                 ok(not hid, f"{tag} the dot of {it['h']} is not on {hid}, which stands in front of it")
             if W >= 1280:
                 ok(d["img"] <= 1215, f"{tag} the 1 600 px photo is drawn at most about 1 200 px wide, so it stays sharp: {round(d['img'])}")
-        pg.goto(BASE + "look-sov-gott/"); pg.wait_for_timeout(800)
+        pg.goto(BASE + "look-sov-gott/"); pg.wait_for_timeout(300); pg.evaluate("RQ.LOOK_SPOTS = {}; RQ.router()"); pg.wait_for_timeout(700)
         ok(not pg.evaluate("[...document.querySelectorAll('.lp-stage .rc-box img')].some((i) => /paslakan/.test(i.src))"), f"[look {W}] Sov gott: the duvet set is the one on the bed in the photo, no pile on top")
-        pg.goto(BASE + "look-fokus/"); pg.wait_for_timeout(800)
+        pg.goto(BASE + "look-fokus/"); pg.wait_for_timeout(300); pg.evaluate("RQ.LOOK_SPOTS = {}; RQ.router()"); pg.wait_for_timeout(700)
         ok(not pg.evaluate("[...document.querySelectorAll('.lp-stage .rc-box img')].some((i) => /forvaringslada/.test(i.src))"), f"[look {W}] Fokus: one box, the one under the desk, not a second one in front")
         ok(not pg.errs, f"[look {W}] no script errors: {pg.errs[:2]}")
         c.close()

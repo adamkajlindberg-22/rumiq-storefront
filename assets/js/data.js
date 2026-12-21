@@ -348,15 +348,26 @@
     { id: "fokus", name: "Fokus", room: "hemmakontor", lead: "Bättre ljus, en fast plats för det som annars sprids ut och något fint att vila blicken på.", items: ["skrivbordsorganisator-ek", "lysa-keramiklampa", "affisch-linje-ekram", "forvaringslada-filt"] },
   ];
 
+  /* where each thing stands in the look's own picture (x, y in %): the look page shows that picture with a dot on every thing.
+     A look without a row here gets the room photo with the things placed in it, as before (new looks, before their picture is made) */
+  RQ.LOOK_SPOTS = {
+    "lugn-hall": [["affisch-horisont-ekram", 57, 20], ["glob-bordslampa-opalglas", 32, 50], ["forvaringslada-filt", 40, 86], ["flatad-forvaringskorg", 70, 84]],
+    "mjuk-kvall": [["lysa-keramiklampa", 26, 58], ["plad-ullblandning-havre", 73, 74], ["lin-kuddfodral", 72, 44], ["glod-doftljus-keramik", 40, 68]],
+    "frukostbanken": [["forradsburkar-glas-ek-3-pack", 15, 58], ["skarbrada-ek-med-handtag", 45, 40], ["tvalpump-stengods", 60, 56], ["sand-keramikvas", 82, 48]],
+    "sov-gott": [["svamp-uppladdningsbar-lampa", 41, 32], ["vila-paslakanset-linne", 14, 62], ["plad-ullblandning-havre", 62, 74], ["dagsljus-linnegardin-2-pack", 72, 28]],
+    "vardagsmiddag": [["stilla-ljusstake-massing-2-pack", 56, 52], ["skarbrada-ek-med-handtag", 34, 81], ["sand-keramikvas", 47, 58], ["glod-doftljus-keramik", 69, 64]],
+    "middagsbordet": [["lin-bordslopare", 86, 57], ["sten-serveringsfat", 33, 50], ["sten-serveringsskal", 62, 46], ["salladsbestick-ek", 73, 42], ["stilla-ljusstake-massing-2-pack", 51, 56]],
+    "spa-hemma": [["vaffelhandduk-bomull", 29, 66], ["tvalpump-stengods", 9, 58], ["flatad-forvaringskorg", 85, 78]],
+    "fokus": [["skrivbordsorganisator-ek", 54, 58], ["lysa-keramiklampa", 70, 52], ["affisch-linje-ekram", 45, 22], ["forvaringslada-filt", 21, 82]],
+  };
+
   RQ.CANDIDATES = [
-    { id: "linneduk", img: "assets/img/soon/linneduk-400.webp", name: "Linneduk havre", line: "En duk som blir finare för varje tvätt.", tone: "#D8C6A8" },
     { id: "ljuslykta", img: "assets/img/soon/ljuslykta-400.webp", name: "Ljuslykta i glas", line: "Levande ljus som tål ett öppet fönster.", tone: "#E9E4DA" },
     { id: "ullmatta", img: "assets/img/soon/ullmatta-400.webp", name: "Ullmatta havre", line: "Mjuk under fötterna, tålig i vardagsrummet.", tone: "#D8C6A8" },
     { id: "muggar", img: "assets/img/soon/muggar-400.webp", name: "Stengodsmuggar, 4‑pack", line: "Tunga, varma i handen och diskmaskinståliga.", tone: "#E7E0D4" },
     { id: "krokar", img: "assets/img/soon/krokar-400.webp", name: "Krokar i ek, 3‑pack", line: "En plats för jackan, väskan och nycklarna.", tone: "#B88A5A" },
     { id: "badmatta", img: "assets/img/soon/badmatta-400.webp", name: "Badrumsmatta bomull", line: "Mjuk under fötterna och snabb att torka.", tone: "#F2EFE9" },
     { id: "vagglampa", img: "assets/img/soon/vagglampa-400.webp", name: "Vägglampa opalglas", line: "Ljus vid sängen utan att ta bordsplats.", tone: "#F1EDE6" },
-    { id: "skal", img: "assets/img/soon/skal-400.webp", name: "Skål i stengods", line: "För frukten, nycklarna eller ingenting alls.", tone: "#D6C2A2" },
   ];
 
   RQ.TONES = [

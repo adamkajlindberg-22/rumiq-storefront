@@ -158,10 +158,10 @@ with sync_playwright() as p:
     # ------------------------------------------------------------ the top menu marks the place
     ctx, pg, errs = new(b, False)
     go(pg, "", 800)
-    for route, want in (("studio-stylist", "Studio"), ("studio-stil", "Studio"), ("rum-kok", "Butik"), ("for-dig", "Studio"), ("rosta", "Studio")):
+    for route, want in (("studio-stylist", "Studio"), ("studio-stil", "Studio"), ("rum-kok", "Butik"), ("for-dig", "Butik"), ("rosta", None)):
         pg.evaluate(f"location.hash = '#{route}'"); pg.wait_for_timeout(300)
         got = pg.evaluate("[...document.querySelectorAll('#nav .menu > li > .active')].map(a => a.textContent.trim())")
-        ok(got == [want], f"top menu: #{route} marks {want}: {got}")
+        ok(got == ([want] if want else []), f"top menu: #{route} marks {want}: {got}")
     ctx.close()
 
     # ------------------------------------------------------------ Hitta rätt
@@ -207,7 +207,7 @@ with sync_playwright() as p:
     ctx.close()
     ctx, pg, errs = new(b, False)
     go(pg, "onska", 900)
-    ok(pg.evaluate("getComputedStyle(document.querySelector('.onska .vote-grid')).gridTemplateColumns.split(' ').length") == 4, "önska 1440: ideas four across")
+    ok(pg.evaluate("getComputedStyle(document.querySelector('.onska .vote-grid')).gridTemplateColumns.split(' ').length") == 3, "önska 1440: six ideas, three across, full rows")
     ctx.close()
     b.close()
 

@@ -241,14 +241,15 @@ with sync_playwright() as p:
     # ---------------------------------------------------------------- D3 M8: the look pictures show the whole look
     for W, Hh, mob in ((1440, 900, False), (390, 844, True), (820, 1180, True)):
         c = ctx_for(b, W, Hh, mob); pg = new_page(c)
-        for l in ("mjuk-kvall", "lugn-hall", "frukostbanken", "sov-gott", "vardagsmiddag", "spa-hemma", "fokus"):
-            pg.goto(BASE + f"look-{l}/"); pg.wait_for_timeout(900)
+        for l in ("mjuk-kvall", "lugn-hall", "frukostbanken", "sov-gott", "vardagsmiddag", "middagsbordet", "spa-hemma", "fokus"):
+            pg.goto(BASE + f"look-{l}/"); pg.wait_for_timeout(700)
+            ok(l in pg.evaluate("document.querySelector('.lp-stage .hs-img').currentSrc"), f"[look {W} {l}] the look page shows the look's own picture, the same as its card")
             items = pg.evaluate("document.querySelectorAll('.lp-list .lp-item').length")
             dots = pg.evaluate("document.querySelectorAll('.lp-stage .hs').length")
             seen = pg.evaluate("[...document.querySelectorAll('.lp-stage .hs')].filter((h) => !h.hidden).length")
             ok(dots == items, f"[look {W} {l}] every thing in the look has its dot in the picture: {dots} of {items}")
-            ok(seen >= items - 1, f"[look {W} {l}] the picture shows the look's things: {seen} of {items} dots in view")
-        pg.goto(BASE + "look-mjuk-kvall/"); pg.wait_for_timeout(900)
+            ok(seen == items, f"[look {W} {l}] the picture shows the look's things: {seen} of {items} dots in view")
+        pg.goto(BASE + "look-mjuk-kvall/"); pg.wait_for_timeout(400); pg.evaluate("RQ.LOOK_SPOTS = {}; RQ.router()"); pg.wait_for_timeout(900)  # a new look without its own picture: the things are placed in the room photo
         ok(pg.evaluate("document.querySelectorAll('.lp-stage .rc-box .rm-item').length") == 3, f"[look {W}] Mjuk kväll: the lamp, the cushions and the candle stand in the room")
         im, st = pg.evaluate(RECT, ".lp-stage .hs-img"), pg.evaluate(RECT, ".lp-stage")
         ok(im[0] <= st[0] + 1 and im[1] <= st[1] + 1 and im[2] >= st[2] - 1 and im[3] >= st[3] - 1, f"[look {W}] the closer picture still fills the frame")

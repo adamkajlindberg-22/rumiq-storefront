@@ -1060,7 +1060,7 @@ details.pw[open] summary::after{content:" −"}
   .toolgrid{grid-template-columns:1fr}
   .tool:nth-child(even){padding-left:0;border-left:0}
   .form-grid{grid-template-columns:1fr}
-  .card h3{font-size:.94rem;min-height:2.6em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  .card h3{font-size:.94rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
   .card .ct{flex-direction:column;gap:.1rem;margin-top:.7rem}
   .card .price{font-size:.92rem}
   .card .qadd{opacity:1;transform:none;width:2.4rem;padding:0;justify-content:center;min-width:44px;min-height:44px;right:.45rem;bottom:.45rem}
@@ -1646,7 +1646,7 @@ html.sheet-lock{overflow:hidden}
 .lc-row .price{font-size:.9rem;font-weight:560}
 .lc-row .price s{color:var(--muted);font-weight:400}
 .look-off{font-weight:600;color:var(--ink);white-space:nowrap}
-.looks-grid .own-look{margin-top:0;max-width:none;grid-template-columns:1fr;justify-items:center;align-content:center;text-align:center;gap:.8rem;min-height:14rem}
+.looks-grid .own-look{margin-top:0;max-width:none;grid-column:1/-1;grid-template-columns:auto 1fr;justify-content:start;padding:1.6rem 1.8rem}
 .mh-none{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:baseline;justify-content:space-between;padding:1rem 1.2rem;border:1px dashed var(--line);border-radius:var(--r)}
 .mh-none p{color:var(--muted)}
 .mh-none b{color:var(--ink);font-weight:560}
@@ -2320,7 +2320,7 @@ body.on-checkout .tools{grid-column:3}
 /* "Kommer snart" card */
 .sv-card.soon{background:linear-gradient(160deg,var(--tone) 0%,var(--tone) 100%);background:linear-gradient(160deg,color-mix(in srgb,var(--tone) 70%,#fff) 0%,var(--tone) 100%);cursor:grab}
 .sv-soon{position:absolute;inset:0;display:grid;align-content:center;justify-items:start;gap:.8rem;padding:2rem 1.8rem;color:#22252A}
-.sv-soon-tag{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgba(247,247,244,.86);padding:.35rem .65rem;border-radius:999px}
+.sv-soon-tag{font-size:.84rem;font-weight:600;background:rgba(247,247,244,.86);padding:.35rem .65rem;border-radius:999px}
 .sv-soon-sw{width:4.2rem;height:4.2rem;border-radius:50%;background:var(--tone);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 18px 30px -18px rgba(0,0,0,.5);margin:.6rem 0 .2rem}
 .sv-soon b{font-size:clamp(1.8rem,4vw,2.4rem);font-weight:560;letter-spacing:-.035em;line-height:1.05}
 .sv-soon p{font-size:1.05rem;color:#3D4045;max-width:20rem}
@@ -2528,7 +2528,7 @@ body.on-checkout .tools{grid-column:3}
 .hf-ask b{font-weight:600}
 .hf-ic{display:grid;place-items:center;width:2.3rem;height:2.3rem;border-radius:50%;background:var(--sunk)}
 .hf-ic svg{width:1.15rem;height:1.15rem}
-.hf-h{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hf-h{font-size:.86rem;font-weight:600;color:var(--muted)}
 .hf-h span{color:var(--accent)}
 .hf ul{list-style:none;display:grid;gap:.45rem}
 .hf li{display:grid;grid-template-columns:1.4rem 1fr;gap:.5rem;font-size:.95rem}
@@ -2550,7 +2550,7 @@ body.on-checkout .tools{grid-column:3}
 .stage .bands,.scrim{transition:opacity .3s var(--ease)}
 .hero-add{position:absolute;right:max(var(--gutter), calc((100vw - 1360px)/2));bottom:2rem;z-index:6;display:grid;gap:.15rem;max-width:min(24rem,36vw);padding:.75rem 1.05rem .85rem;border-radius:var(--r);background:#F7F7F4;background:rgba(247,247,244,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#22252A;font-size:.92rem;line-height:1.35;box-shadow:0 10px 30px -18px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .35s var(--ease),transform .35s var(--ease),visibility 0s .35s}
 .hero-add.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s var(--ease),transform .35s var(--ease)}
-.hero-add small{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin-bottom:.1rem}
+.hero-add small{font-size:.8rem;font-weight:600;opacity:.65;margin-bottom:.1rem}
 .hero-add a{color:inherit;font-weight:560;text-decoration:none}
 .hero-add a:hover{text-decoration:underline;text-underline-offset:3px}
 .hero-add a:focus-visible{outline:none;border-radius:4px;box-shadow:0 0 0 2px #F7F7F4,0 0 0 4px var(--accent)}
@@ -2572,7 +2572,7 @@ html[data-no-offers] [data-show=offers],html[data-no-news] [data-show=news]{disp
 .own-look b{display:block;font-weight:600}
 .own-look small{color:var(--muted)}
 .onska .vote-grid{margin-top:0}
-@media (min-width:1000px){.onska .vote-grid{grid-template-columns:repeat(4,minmax(0,1fr))}} /* eight ideas in full rows, not five and three */
+@media (min-width:1000px){.onska .vote-grid{grid-template-columns:repeat(3,minmax(0,1fr))}} /* six ideas in full rows */
 .vote{align-content:start} /* in a row of unequal cards the name stays under the picture, not floating mid-card */
 .idea-list{display:grid;gap:.8rem}
 .idea{display:flex;gap:1rem;align-items:flex-start}
@@ -2701,7 +2701,8 @@ html.loading-tools body::before{content:"";position:fixed;left:0;top:0;height:2p
 .gc-amts{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.6rem 0 1.2rem}
 .gc-amts .chip[aria-checked=true]{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
 .gc-points{list-style:none;display:grid;gap:.5rem;margin:0 0 1.6rem;color:var(--ink2)}
-.gc-points li::before{content:"";display:inline-block;width:.45rem;height:.45rem;border-radius:50%;background:var(--ink);margin-right:.7rem;vertical-align:middle}
+.gc-points li{position:relative;padding-left:1.15rem}
+.gc-points li::before{content:"";position:absolute;left:0;top:.6em;width:.45rem;height:.45rem;border-radius:50%;background:var(--ink)}
 .gc-soon{border:1px solid var(--line);border-radius:var(--r);padding:1.2rem;background:var(--paper);display:grid;gap:.8rem}
 .gc-soon p{margin:0;color:var(--ink2)}
 .gc-soon .field{display:flex;gap:.5rem}
@@ -3466,7 +3467,7 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .rm-way-ic svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .rm-way b{display:block;font-weight:600;font-size:1.02rem}
 .rm-way small{display:block;color:var(--ink2);font-size:.88rem;line-height:1.45;margin:.25rem 0 .45rem}
-.rm-way em{font-style:normal;font-size:.76rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.rm-way em{font-style:normal;font-size:.84rem;font-weight:600;color:var(--muted)}
 @media (max-width:900px){.rm-ways-g{grid-template-columns:1fr}.rm-way{padding:.95rem 1rem}}
 
 /* v15.8 home: "Prova produkterna i ditt rum" comes second, full bleed and dark, so the tool is seen early and the page gets a pause */
@@ -3632,7 +3633,7 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .st-n{position:absolute;right:1rem;top:1rem;width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--on-fill);font-size:.85rem;font-weight:600}
 .st-q{color:var(--muted);font-size:.92rem}
 .st-a{font-size:.92rem;line-height:1.45}
-.st-mores{display:grid;gap:.6rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.st-mores{display:grid;gap:.8rem;grid-template-columns:repeat(4,minmax(0,1fr))}
 .st-more{display:grid;gap:.25rem;padding:1rem 1.1rem;border-radius:var(--r);background:var(--bg2);background:var(--paper);border:1px solid var(--line);color:var(--ink);text-decoration:none}
 .st-more span{font-size:.88rem;color:var(--muted);line-height:1.4}
 @media (hover:hover){.st-step:hover,.st-more:hover{border-color:var(--ink)}}
@@ -3698,7 +3699,7 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .bav-pin{position:absolute;z-index:3;width:1.1rem;height:1.1rem;border-radius:50%;background:#F7F7F4;box-shadow:0 0 0 3px #2F4A3A,0 4px 12px rgba(0,0,0,.4);transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
 .bav.pinning .bav-pin{opacity:1;transform:translate(-50%,-50%) scale(1);transition-delay:calc(var(--k) * .35s)}
 .bav.pinning .bav-pin::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #F7F7F4;opacity:0;animation:bavPing 1.2s calc(var(--k) * .35s + .3s) ease-out 1}
-.bav.placed .bav-pin{opacity:0;transition-delay:0s}
+.bav.placed .bav-pin{opacity:0;transition:opacity .12s ease;transition-delay:0s}
 @keyframes bavPing{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.6)}}
 @media (prefers-reduced-motion:reduce){.bav-pin{display:none}}
 
@@ -3839,7 +3840,7 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 /* Mitt rum before there is a room (review 3 dec): the three ways in are choices, not steps, so they carry no numbers;
    the steps sit once, under the picture */
 .rm-how{display:grid;gap:.9rem;align-content:start}
-.rm-how-h{font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+.rm-how-h{font-size:.9rem;font-weight:600;color:var(--muted);margin:0}
 .rm-how .rm-steps{margin-top:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem}
 .rm-how .rm-steps li{grid-template-columns:1fr;row-gap:.2rem;padding-top:.8rem;border-top:1px solid var(--line2)}
 .rm-how .rm-steps li::before{grid-row:auto;font-size:.85rem}
@@ -3933,7 +3934,7 @@ details.unf > :not(summary){animation:unfold .38s var(--ease)}
 .say{max-width:24ch}
 .jr-head .display{font-size:clamp(2.2rem,4.4vw,3.6rem)}
 .pending,.lk .pending,li .pending{background:none;padding:0;border-radius:0;font-weight:400}
-.sp-plan{grid-template-rows:auto auto 1fr} /* the buttons of the two plans stand on one line */
+.sp-plan{grid-template-rows:auto auto auto 1fr auto} /* the lists start on one line, and the buttons stand on one line */
 .looks-grid .lc-row{flex-direction:column;align-items:flex-start} /* every card in the grid ends the same way */
 .tile.t-more img{filter:saturate(.7) brightness(.62)}
 .co-help{margin-top:1rem;text-align:center;color:var(--muted)}
@@ -3971,7 +3972,7 @@ select:not(.select){-webkit-appearance:none;appearance:none;background-image:url
 @media (min-width:1240px){
   .layout-side{grid-template-columns:14rem minmax(0,44rem) minmax(15rem,1fr)}
   .info-aside{display:block;position:sticky;top:calc(var(--nav-h) + 1.5rem);justify-self:end;width:100%;max-width:19rem;border-top:1px solid var(--ink);padding-top:1.1rem}
-  .info-aside h2{font-size:.82rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .6rem}
+  .info-aside h2{font-size:.9rem;font-weight:600;letter-spacing:0;color:var(--muted);margin:0 0 .6rem}
   .info-aside ul{list-style:none;margin:0;padding:0}
   .info-aside li a{display:grid;gap:.15rem;padding:.95rem 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);transition:padding-left .3s var(--ease)}
   .info-aside li a span{font-size:.85rem;color:var(--muted)}
@@ -4224,7 +4225,7 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 @media print{.ask-btn,.ask{display:none!important}}
 /* Fråga RumIQ: questions to ask next under an answer from the knowledge bank */
 .msg .follow.more{align-items:center}
-.msg .follow.more .more-l{flex-basis:100%;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:#6b6f73;margin-bottom:.1rem}
+.msg .follow.more .more-l{flex-basis:100%;font-size:.84rem;color:#6b6f73;margin-bottom:.1rem}
 .msg .follow.more .chip{background:transparent}
 /* Svep v16 (founder 18 dec): the style persona, today's round, days in a row and the marks */
 .sv-persona{display:flex;gap:.8rem;align-items:flex-start;width:100%;max-width:34rem;margin:1rem auto 0;padding:.95rem 1.1rem;border:1px solid var(--line);border-radius:16px;background:var(--paper);text-align:left}
@@ -4260,7 +4261,45 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 .sv-bd svg{width:.85rem;height:.85rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .sv-badges li.got{border-style:solid;border-color:var(--accent);color:var(--ink)}
 .sv-badges li.got .sv-bd{background:var(--accent);color:var(--accent-ink)}
-.sv-badges li em{font-style:normal;font-size:.72rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;padding:.05rem .4rem;border-radius:999px;background:var(--glow);color:#22252A}
+.sv-badges li em{font-style:normal;font-size:.76rem;font-weight:600;padding:.05rem .45rem;border-radius:999px;background:var(--glow);color:#22252A}
 .sv-badges li.new{animation:sv-pop .6s ease-out both}
 @keyframes sv-pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.sv-badges li.new{animation:none}}
+
+/* Slutgranskningen 21 december */
+.sp-top .sp-jump{justify-self:start}
+@media (min-width:900px){.sp-for{min-height:2.9em}}
+.sp-plan .btn.block + .small{margin-top:.7rem}
+.lc-line button:first-child:nth-last-child(n+5),.lc-line button:first-child:nth-last-child(n+5) ~ button{flex-basis:calc((100% - 1.2rem) / 5)} /* a look of five: every thing is seen */
+.drawer footer:empty{display:none}
+.prose .pending{font-size:inherit}
+.form-grid > .btn{justify-self:start;white-space:nowrap}
+@media (min-width:1240px){.layout-side.two{grid-template-columns:14rem minmax(0,1fr)}}
+@media (max-width:1099px){.hrooms-in{width:100%;padding-left:var(--gutter);padding-right:var(--gutter);scroll-padding-left:var(--gutter)}} /* the row of rooms runs out to the edge of the screen */
+@media (max-width:900px){.cols3 > .colcard:nth-child(3):last-child{grid-column:1/-1}.cols3 > .colcard:nth-child(3):last-child .im{aspect-ratio:2/1}}
+.ask-btn.aside{opacity:0;visibility:hidden;pointer-events:none}
+/* an article: the text to the left, and to the right a way to see its things at home */
+.art-body{display:grid;gap:2.4rem;padding-bottom:4rem}
+.art-prose{font-size:1.06rem;line-height:1.7}
+.art-try{display:grid;gap:.8rem;align-content:start;justify-items:start;padding:1.5rem;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.art-try h2{font-size:1.35rem;font-weight:560;letter-spacing:-.02em;line-height:1.2}
+.art-try p{color:var(--ink2);font-size:.96rem}
+.art-try-im{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;width:100%}
+.art-try-im img{width:100%;aspect-ratio:1;object-fit:contain;padding:.4rem;border-radius:var(--r-img);background:var(--bg)}
+@media (min-width:1000px){.art-body{grid-template-columns:minmax(0,37rem) minmax(18rem,25rem);justify-content:space-between;align-items:start}.art-try{position:sticky;top:calc(var(--nav-h) + 1.5rem);padding:1.8rem}}
+@media print{.art-try{display:none}}
+/* RumIQ som app: the icon on the home screen and the start picture */
+.app-show{display:flex;align-items:flex-end;justify-content:center;gap:clamp(1.6rem,8vw,4rem);height:19rem;margin-bottom:1.8rem;overflow:hidden;border-radius:var(--r);background:#DCD3C4 url(../img/rum/vardagsrum-900.webp) center/cover}
+.app-tel{display:grid;justify-items:center;align-content:center;gap:.35rem;width:11.5rem;height:16.5rem;padding:1rem;border:.45rem solid #22252A;border-bottom:0;border-radius:2rem 2rem 0 0;background:#EDEDEA;color:#22252A;text-align:center;box-shadow:0 24px 50px -20px rgba(0,0,0,.5)}
+.app-tel img{width:3.4rem;height:auto}
+.app-tel b{font-size:1.25rem;font-weight:600;letter-spacing:-.02em}
+.app-tel span{max-width:6.4rem;font-size:.8rem;line-height:1.35;color:#4A4E54}
+.app-tel i{width:3.4rem;height:2px;margin-top:.7rem;background:#2F4A3A;border-radius:2px}
+.app-ico{display:grid;justify-items:center;gap:.5rem;margin-bottom:5.2rem;color:#22252A;font-size:.86rem;font-weight:600}
+.app-ico img{width:5rem;height:5rem;border-radius:1.15rem;box-shadow:0 14px 30px -10px rgba(0,0,0,.45)}
+.app-ico span{padding:.12rem .55rem;border-radius:99px;background:rgba(247,247,244,.92)}
+/* a look's own picture is shown whole, so every dot is in it */
+.lp-stage.pic{aspect-ratio:16/9}
+.card h3,.lp-item b{text-wrap:balance}
+@media (max-width:640px){.crumbs li:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.page-head .crumbs{flex-wrap:nowrap}.crumbs li{flex:none}.crumbs li:last-child{flex:0 1 auto}}
+.why-grid b{text-wrap:balance}

@@ -102,7 +102,6 @@ Kvar-listan gjord samma dag (grundaren: "gör kvar att göra listan och publicer
 Inte gjort:
 - 3D-visningen är avstängd sedan 19 december (grundarens beslut: de ungefärliga modellerna såg billiga ut). Filerna ligger kvar i `assets/3d`. Riktiga modeller av de riktiga produkternas bilder kan läggas i `RQ.MODELS` i `data.js`, men först efter ett prov med pris som grundaren godkänt.
 - Stylisten och Svep tillsammans kräver konto (medvetet).
-- 404.html har fast `<base href="/rumiq-storefront/">`; ändras när sajten får egen domän.
 - Tryckytor under 44 px finns kvar på några textlänkar (.tlink, .link).
 
 ## 2d. Helhetsgenomgången 9 december
@@ -143,7 +142,7 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Förstasidans huvudknapp är "Börja med ditt rum" (öppnar Lägg in ditt rum: ta en bild eller välj ett exempelrum). "Upptäck butiken" är kvar bredvid.
 - Ordningen efter toppfilmen: favoriter, Mitt rum, rum, Looks, Svep, veckans rum, dukning.
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
-- Inte gjort: förstasidan är fortfarande cirka tolv skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
+- Förstasidan är cirka tio skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
 ## 2n. Startbilden även i webbläsaren (19 december)
 - Appens startbild visas nu också i webbläsaren, på telefon och dator. Den består av R:et, RumIQ, löftet och ett tunt streck.
@@ -151,6 +150,19 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
   - I webbläsaren är den borta efter 1,5–2,6 sekunder, i appen som förut.
   - Sökmotorer, länkförhandsvisningar och testrobotar ser den aldrig.
 - Koden finns i `tools/shell.html`, och testet är `test/v16_splash.py`.
+
+## 2o. Slutgranskning av hela sajten och appen (21 december)
+Alla viktiga sidor sedda på telefon och dator, dag, kväll och engelska, och texterna kontrollerade.
+- **Looks:** sidan för varje look visar lookens egen bild (samma som på kortet) med en prick på varje sak. Platserna står i
+  `RQ.LOOK_SPOTS` (`data.js`). En ny look utan rad där får rumsfotot med sakerna inställda, som förut.
+- **Artiklar:** kortet "Se sakerna hemma hos dig" leder till Mitt rum med artikelns produkter.
+- **RumIQ som app:** bild av ikonen och startbilden.
+- **Studio Plus och Pro:** listorna börjar på samma höjd. Studio: fyra kort på en rad.
+- **Telefon:** chattknappen ligger aldrig på "Lägg i varukorgen", priset står direkt under namnet, raden med rum går ut till kanten.
+- **Chatten:** svaret om Mitt rum sa att inget konto behövs, men ett eget foto kräver ett gratis konto. Länken till Integritetspolicy var trasig.
+- **Texter:** interna listan "Att bekräfta före försäljning" flyttad från Frakt till `lansering.md`; dubbla etiketter i Företagsinformation;
+  två önskesaker som redan finns i butiken borttagna; verktygen ligger under Studio i brödsmulorna.
+- Test: `test/v16_gransk.py`.
 
 ## 2m. Redo för riktiga produkter (19 december)
 - **`docs/overlamning/produkter.md`** säger vad varje produkt behöver i Shopify (taggar, metafält, bilder) och hur de kommer in.
