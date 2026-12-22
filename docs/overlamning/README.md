@@ -176,6 +176,15 @@ Köpknappen ligger på bilden från början. Under rummet står sakerna och pris
   per bild. Lägg sedan till looken i `SCENES` i `djup.js`. Vänta med fler looks tills bilderna visar riktiga produkter.
 - **Test:** `test/v18_djup.py`. Inte provat på riktig telefon.
 
+
+## 2s. Helkontroll (22 december)
+Alla sidor genomgångna på 320, 390, 820, 1440 och 1920 i dag- och kvällsläge, alla flöden som kund, och servern läst (inget ändrat). Rättat:
+- Leveransdatumen räknar inte röda dagar (`RQ.delivery.closed` i `flow.js`: fasta dagar, påsk, Kristi himmelsfärd, midsommarafton, jul- och nyårsafton). Chatten svarar med datum (`RQ.delivery.today()`).
+- Frilagda bilder av mattallrik, djup tallrik och serveringsfat var avskurna till höger; nu hela.
+- "Fråga utan konto" på stylistens inloggningssida öppnar chatten.
+- Husikonen vid "Ryms den hos dig?", filterikonen och priset i tom varukorg på 320.
+- Test: `test/v19_helkontroll.py`.
+
 ## 2p. Ny film överst på startsidan (22 december)
 - Grundaren tyckte att den gamla filmen såg märklig ut och att soffan ändrade form. Nu ligger soffa, vägg och golv stilla: de tas från
   samma 4K-bild i alla steg, och bara det som rör sig (gardin, matta, lampa, vas, pläd, kuddar, korg) kommer från AI-klipp.

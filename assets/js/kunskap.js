@@ -62,7 +62,7 @@
       go: ["returer", "Returer & återbetalning"] },
     { id: "leveranstid", k: ["leveranstid", "hur lång tid", "när kommer", "hur snabbt", "levereras när", "delivery time"],
       need: [["lång tid", "leveranstid", "när kommer", "snabbt", "levereras", "delivery"], ["leverans", "kommer", "paket", "levereras", "frakt", "delivery", "beställning"]],
-      a: () => { const d = D(); return [`Målet är ${d.minDays}–${d.maxDays} arbetsdagar. Beställer du före klockan ${d.cutoffHour || 14} en vardag räknas dagen med. Varje produktsida visar vilka datum paketet beräknas komma.`]; },
+      a: () => { const d = D(); return [`Målet är ${d.minDays}–${d.maxDays} arbetsdagar. Beställer du före klockan ${d.cutoffHour || 14} en vardag räknas dagen med. Varje produktsida visar vilka datum paketet beräknas komma.`, RQ.delivery ? RQ.delivery.today() : ""].filter(Boolean); },
       go: ["frakt", "Frakt & leverans"] },
     { id: "spara-paket", sure: ["var är mitt paket", "var är min beställning", "var är min order", "när kommer mitt paket", "spåra", "paketet har inte kommit", "har inte fått mitt paket"], k: ["spåra", "spårning", "orderstatus", "tracking"],
       a: () => ["Öppna länken i din orderbekräftelse. Där ser du var paketet är, och du får ett mejl när det har skickats.", "Hittar du inte mejlet, titta i skräpposten eller skriv till oss med ordernumret, så hjälper vi dig."],

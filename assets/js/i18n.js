@@ -65,6 +65,7 @@
       [/^Väntar: (.+)\.$/, (m) => `Waiting: ${list(m[1])}.`],
       /* Mitt rum, founder 29 nov: the photo checks put together, a version with its own name */
       [/^Bilden är ganska (.+)\.$/, (m) => { const t = m[1].replace("ljus, med vita partier", "bright, with white patches").replace("mörk", "dark").replace("suddig", "blurry").replace("liten", "small").replace(/ och /g, " and "); return /[åäö]|ganska|mörk/.test(t) ? null : `The photo is quite ${t}.`; }],
+      [/^Beställer du i dag är målet att paketet är framme (.+)\.$/, (m) => `Order today and the goal is that the parcel arrives ${m[1]}.`],
       [/^Döp om (.+)$/, (m) => `Rename ${m[1]}`],
       [/^Valen från (.+) är tillbaka\. Ändra det du vill och skapa en ny bild\.$/, (m) => `The choices from ${m[1]} are back. Change what you like and make a new picture.`],
       [/^(.+) · version (\d+) av (\d+)$/, (m) => `${m[1]} · version ${m[2]} of ${m[3]}`],

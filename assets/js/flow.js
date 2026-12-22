@@ -129,20 +129,31 @@
 
   /* ------------------------------------------------------------------ Leveranskoll */
   const PENDING = '<span class="pending">Bekräftas innan vi öppnar</span>';
+  /* no parcel is delivered on a Swedish holiday: the fixed days, the days that follow Easter, and Christmas, New Year's and Midsummer Eve */
+  const easter = (y) => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, g = Math.floor((8 * b + 13) / 25), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114; return new Date(y, Math.floor(n / 31) - 1, (n % 31) + 1, 12); };
+  const FIXED = ["1-1", "1-6", "5-1", "6-6", "12-24", "12-25", "12-26", "12-31"];
+  const closed = (x) => {
+    const wd = x.getDay(), m = x.getMonth() + 1, d = x.getDate(); if (wd === 0 || wd === 6 || FIXED.includes(`${m}-${d}`)) return true;
+    if (m === 6 && wd === 5 && d >= 19 && d <= 25) return true;
+    const diff = Math.round((new Date(x.getFullYear(), x.getMonth(), d, 12) - easter(x.getFullYear())) / 864e5); return diff === -2 || diff === 1 || diff === 39;
+  };
   RQ.delivery = {
+    closed,
     cfg(p) { const c = (window.RQ_CONFIG && window.RQ_CONFIG.delivery) || {}; return Object.assign({}, c, (p && p.ship) || {}); },
     range(c, from) {
       if (!c.minDays || !c.maxDays) return "";
-      // business days: orders placed after the cut-off hour or at weekends start counting on the next weekday
-      const add = (n) => { const x = from ? new Date(from) : new Date(); if (x.getHours() >= (c.cutoffHour || 14)) x.setDate(x.getDate() + 1); while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() + 1);
-        let left = n; while (left > 0) { x.setDate(x.getDate() + 1); if (x.getDay() !== 0 && x.getDay() !== 6) left--; } return x; };
+      // business days: orders placed after the cut-off hour, at weekends or on a holiday start counting on the next working day
+      const add = (n) => { const x = from ? new Date(from) : new Date(); if (x.getHours() >= (c.cutoffHour || 14)) x.setDate(x.getDate() + 1); while (closed(x)) x.setDate(x.getDate() + 1);
+        let left = n; while (left > 0) { x.setDate(x.getDate() + 1); if (!closed(x)) left--; } return x; };
       const f = (d) => add(d).toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { weekday: "short", day: "numeric", month: "short" });
       return `${f(c.minDays)} – ${f(c.maxDays)}`;
     },
+    /* said in the chat: the dates for an order placed today */
+    today() { const r = this.range(this.cfg()); return r ? `Beställer du i dag är målet att paketet är framme ${r}.` : ""; },
     /* the last day to order for the target to be home before Christmas Eve (from 1 Nov, never after that day) */
     xmas(c, now = new Date()) {
       if (!c.maxDays || now.getMonth() < 10) return null; const eve = new Date(now.getFullYear(), 11, 23, 23, 59);
-      const end = (d) => { const x = new Date(d); x.setHours(10, 0, 0, 0); if (x.getDay() === 0 || x.getDay() === 6) while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() + 1); let left = c.maxDays; while (left > 0) { x.setDate(x.getDate() + 1); if (x.getDay() !== 0 && x.getDay() !== 6) left--; } return x; };
+      const end = (d) => { const x = new Date(d); x.setHours(10, 0, 0, 0); while (closed(x)) x.setDate(x.getDate() + 1); let left = c.maxDays; while (left > 0) { x.setDate(x.getDate() + 1); if (!closed(x)) left--; } return x; };
       let last = null; for (let i = now.getHours() >= (c.cutoffHour || 14) ? 1 : 0; i < 62; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 10); if (end(d) <= eve) last = d; else if (last) break; } /* after the cut-off hour today no longer counts (review) */
       return last && last.getFullYear() === now.getFullYear() ? last : null;
     },

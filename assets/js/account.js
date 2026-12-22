@@ -58,6 +58,7 @@
               <div id="authMain"${down ? " hidden" : ""}>
                 ${demoNote()}
                 <div class="lg-sso">${RQ.socialButtons(signup ? "Skapa konto" : "Fortsätt")}<button class="btn ghost lg-mail" type="button" data-auth-email aria-expanded="${signup}" aria-controls="authEmail">${signup ? "Skapa konto med e-post" : "Logga in med e-post"}</button></div>
+                ${why === "stylist" ? `<p class="lg-ask">Vill du bara ställa en fråga? <button class="tlink" type="button" data-ask-open>Fråga utan konto</button></p>` : ""}
                 <p class="small lg-new">Ny här? Kontot skapas när du fortsätter. Gratis, och bara du ser det du sparar. Genom att fortsätta godkänner du <a href="#juridik-villkor">villkoren</a> och har läst <a href="#juridik-integritet">integritetspolicyn</a>.</p>
                 <div class="lg-mailbox" id="authEmail"${signup ? "" : " hidden"}>
                   <div class="seg" role="tablist"><a role="tab" href="#logga-in" aria-selected="${!signup}">Logga in</a><a role="tab" href="#skapa-konto" aria-selected="${signup}">Skapa konto</a></div>
