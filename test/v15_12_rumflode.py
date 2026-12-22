@@ -75,7 +75,7 @@ with sync_playwright() as p:
         pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(1000)
         heads = pg.evaluate("[...document.querySelectorAll('.rm-start .h3')].map((h) => h.textContent)")
         ok(pg.evaluate("document.querySelector('.rm-empty .rm-q').textContent") == "Hur vill du börja?" and heads == ["Börja med ditt rum", "Börja med sakerna", "Få ett förslag"], f"{tag} Mitt rum: three ways to begin: {heads}")
-        ok("Exempelrummen är fria, utan konto" in pg.evaluate("document.querySelector('.rm-start').innerText"), f"{tag} the sample rooms are free, and the page says so")
+        ok("Gratis och utan konto" in pg.evaluate("document.querySelector('.rm-start').innerText"), f"{tag} the sample rooms are free, and the page says so")
         # ---- the things first: the shop's categories with counts, colours on the card, x av 5 valda, then the room
         pg.click("[data-room-prepick]"); pg.wait_for_timeout(700)
         chips = pg.evaluate("[...document.querySelectorAll('#pickGroups .chip')].map((c) => c.textContent.replace(/\\s+/g, ' ').trim())")
