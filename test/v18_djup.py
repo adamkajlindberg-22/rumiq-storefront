@@ -62,6 +62,10 @@ with sync_playwright() as pw:
         if block: p.route(block, lambda r: r.abort())
         go(p, wait=2500); s = p.evaluate("(() => { const l = document.querySelector('#ld'), st = l.querySelector('.ld-stick'); return [l.classList.contains('still'), l.offsetHeight === st.offsetHeight, getComputedStyle(l.querySelector('.hs')).opacity, !l.querySelector('canvas')]; })()")
         ok(s == [True, True, "1", True], f"[{name}] the photo stands still with its dots, no extra scroll: {s}"); ok(errs == [], f"[{name}] no script errors: {errs}"); c.close()
+    # a clock that is set back (the computer woke, a slow tab) must not throw the camera out of the room
+    c, p, errs = new(b, 1440, 900); go(p); p.wait_for_function(ON, timeout=15000)
+    p.evaluate("(() => { const r = window.requestAnimationFrame; let n = 0; window.requestAnimationFrame = (f) => r((t) => f(++n % 3 ? t : t - 5000)); })()"); p.evaluate(SCROLL, 1); p.wait_for_timeout(2500)
+    r = p.evaluate("[...document.querySelectorAll('.ld-stage .hs')].map((h) => parseFloat(h.style.left))"); ok(len(r) == 4 and all(0 < x < 1440 for x in r), f"[clock set back] the camera stays in the room: {r}"); c.close()
     # the page as it is served already has the room's layout, so nothing jumps when the script draws it
     c = b.new_context(viewport={"width": 1440, "height": 900}, java_script_enabled=False); p = c.new_page(); p.goto(BASE + "look-mjuk-kvall/"); r = p.locator(".ld-stick").bounding_box()
     ok(r and r["width"] == 1440 and r["height"] > 800 and p.locator(".ld h1").inner_text() == "Mjuk kväll" and p.locator("#ldAct .btn").count() == 2, f"[served page] the room fills the screen before any script has run: {r}"); c.close()

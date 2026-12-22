@@ -48,10 +48,10 @@
     };
     /* one loop while the room is in sight; it rests 20 s after the last scroll or movement */
     const frame = (ts) => { raf = 0; if (gone || !seen) { last = 0; return; }
-      const dt = last ? Math.min(0.1, (ts - last) / 1000) : 1 / 60, ease = 1 - Math.exp(-dt / TAU), q = want(); last = ts;
-      const hello = born ? (ts - born) / 1000 : 9, lean = hello < 2.8 ? Math.sin(hello / 2.8 * Math.PI * 2) * 0.5 * Math.sin(hello / 2.8 * Math.PI) : 0; /* a small lean when the room has opened, so the depth is seen without touching anything */
+      const dt = last ? clamp((ts - last) / 1000, 0, 0.1) : 1 / 60, ease = 1 - Math.exp(-dt / TAU), q = want(); last = ts;
+      const hello = born ? Math.max(0, (ts - born) / 1000) : 9, lean = hello < 2.8 ? Math.sin(hello / 2.8 * Math.PI * 2) * 0.5 * Math.sin(hello / 2.8 * Math.PI) : 0; /* a small lean when the room has opened, so the depth is seen without touching anything */
       p += (q - p) * ease; mx += (clamp(tx + lean, -1, 1) - mx) * ease * 0.6; my += (ty - my) * ease * 0.6; if (Math.abs(q - p) < 0.0004) p = q;
-      const m = cam(p); if (live()) draw(m, born ? (ts - born) / 1000 : 0); place(m, p);
+      const m = cam(p); if (live()) draw(m, born ? Math.max(0, (ts - born) / 1000) : 0); place(m, p);
       if (p !== q || (live() && ts - awake < 20000)) raf = requestAnimationFrame(frame); else last = 0; };
     const wake = () => { awake = performance.now(); if (!raf && !gone) raf = requestAnimationFrame(frame); };
 
