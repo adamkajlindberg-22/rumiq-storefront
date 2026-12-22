@@ -151,6 +151,15 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
   - Sökmotorer, länkförhandsvisningar och testrobotar ser den aldrig.
 - Koden finns i `tools/shell.html`, och testet är `test/v16_splash.py`.
 
+## 2p. Ny film överst på startsidan (22 december)
+- Grundaren tyckte att den gamla filmen såg märklig ut och att soffan ändrade form. Nu ligger soffa, vägg och golv stilla: de tas från
+  samma 4K-bild i alla steg, och bara det som rör sig (gardin, matta, lampa, vas, pläd, kuddar, korg) kommer från AI-klipp.
+  Tavlorna och kvällsljuset är gjorda utan AI. Samma produkter som förut, så korten "Nytt i rummet" är oförändrade.
+- Filer: `assets/video/film*.mp4` (48 rutor/s, 2,5 s per steg i båda formaten; telefon 5,9 MB, dator 10–29 MB),
+  `assets/img/film/r1–r6, m1–m6` och `assets/img/hero-*`. Allt går att göra om med skripten i `tools/film/` (se README där).
+- Kostnad: 30 krediter för stillbilderna och 60 för klippen.
+- Kortet "Nytt i rummet" ligger över chattknappen på dator, och text och knappar slutar före soffan i alla fönsterformat.
+
 ## 2o. Slutgranskning av hela sajten och appen (21 december)
 Alla viktiga sidor sedda på telefon och dator, dag, kväll och engelska, och texterna kontrollerade.
 - **Looks:** sidan för varje look visar lookens egen bild (samma som på kortet) med en prick på varje sak. Platserna står i

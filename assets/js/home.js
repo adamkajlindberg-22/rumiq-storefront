@@ -15,9 +15,9 @@
   const DESK = [VIDEO_SRC, VIDEO_SRC_HD, VIDEO_SRC_4K];
   const deskTier = () => { const px = Math.max(innerWidth, innerHeight * 16 / 9) * (devicePixelRatio || 1), c = navigator.connection || {};
     return px > 2900 && !(c.downlink && c.downlink < 8) && !((navigator.deviceMemory || 8) < 8) ? 2 : px > 1950 ? 1 : 0; };
-  /* five steps; every frame of the clips is kept (6 dec): a desktop step is 120 frames at 48 a second, a phone step 130 at 50.
+  /* five steps; every frame of the clips is kept (6 dec): every step is 120 frames at 48 a second.
      The scroll spends a little at the top, then each step is 70 % motion and 30 % rest, and the last rest is longer */
-  const SEG_D = 2.5, FPS_D = 48, SEG_M = 2.6, STEPS = 5, TOP = 0.05, END = 0.1, PART = (1 - TOP - END) / STEPS, MOVE = 0.7;
+  const SEG_D = 2.5, FPS_D = 48, SEG_M = 2.5, STEPS = 5, TOP = 0.05, END = 0.1, PART = (1 - TOP - END) / STEPS, MOVE = 0.7;
   const filmU = (p) => { if (p <= TOP) return 0; if (p >= 1 - END) return STEPS; const q = (p - TOP) / PART, i = Math.floor(q); return Math.min(STEPS, i + Math.min(1, (q - i) / MOVE)); };
   /* what comes into the room at each rest (real products in the shop) */
   const ADDED = [[], ["dagsljus-linnegardin-2-pack"], ["strand-jutematta"], ["lysa-keramiklampa", "sand-keramikvas"], ["plad-ullblandning-havre", "lin-kuddfodral", "flatad-forvaringskorg"], ["affisch-linje-ekram", "affisch-horisont-ekram"]];

@@ -896,7 +896,7 @@ details.pw[open] summary::after{content:" −"}
 .band.settle h1{font-weight:520;font-size:clamp(3rem,7.2vw,7.4rem);line-height:.9;letter-spacing:-.055em}
 @media (min-width:821px){.band.settle{width:auto;max-width:min(60rem,62vw)}.band.settle h1{white-space:nowrap}}
 .band.settle .sub{margin:1.5rem 0 2rem;font-size:clamp(1.05rem,1.4vw,1.22rem);line-height:1.5;max-width:30rem;opacity:.85}
-@media (min-width:821px){.band.settle .sub{max-width:26rem;max-width:max(18rem,min(30rem,calc(32.5vw - max(var(--gutter),(100vw - 1360px)/2))))}} /* the lede ends before the basket in the picture, at every desktop width */
+@media (min-width:821px){.band.settle .sub,.band.settle .row{max-width:26rem;max-width:max(15rem,min(30rem,calc(49vw - max(14vw,25vh) - max(var(--gutter),(100vw - 1360px)/2))))}.band.settle .row{width:fit-content}.band.settle .row .btn{flex:1 1 auto}} /* the words and the buttons end before the sofa in the picture, at every desktop shape; the buttons stack when they do not fit side by side */
 .band.settle .row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 @media (max-width:560px){.band.settle .row{display:inline-grid;grid-template-columns:1fr}} /* stacked on a phone: two buttons of one width, not a ragged pair */
 .band.settle .btn.ghost{border-color:currentColor;color:inherit}
@@ -2548,7 +2548,7 @@ body.on-checkout .tools{grid-column:3}
 .filmm .hero{height:300vh;height:300svh}
 .filmm .cue,.filmm #dust{display:none}
 .stage .bands,.scrim{transition:opacity .3s var(--ease)}
-.hero-add{position:absolute;right:max(var(--gutter), calc((100vw - 1360px)/2));bottom:2rem;z-index:6;display:grid;gap:.15rem;max-width:min(24rem,36vw);padding:.75rem 1.05rem .85rem;border-radius:var(--r);background:#F7F7F4;background:rgba(247,247,244,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#22252A;font-size:.92rem;line-height:1.35;box-shadow:0 10px 30px -18px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .35s var(--ease),transform .35s var(--ease),visibility 0s .35s}
+.hero-add{position:absolute;right:max(var(--gutter), calc((100vw - 1360px)/2));bottom:calc(5.6rem + env(safe-area-inset-bottom));z-index:6;display:grid;gap:.15rem;max-width:min(24rem,36vw);padding:.75rem 1.05rem .85rem;border-radius:var(--r);background:#F7F7F4;background:rgba(247,247,244,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#22252A;font-size:.92rem;line-height:1.35;box-shadow:0 10px 30px -18px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .35s var(--ease),transform .35s var(--ease),visibility 0s .35s}
 .hero-add.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s var(--ease),transform .35s var(--ease)}
 .hero-add small{font-size:.8rem;font-weight:600;opacity:.65;margin-bottom:.1rem}
 .hero-add a{color:inherit;font-weight:560;text-decoration:none}
