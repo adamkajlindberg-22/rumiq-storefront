@@ -617,7 +617,7 @@
   const toRoom = (hs) => {
     const R = RQ.room; if (!R) return;
     const put = () => { const r = RQ.placeFitting(hs); if (r.placed.length || r.already.length) { location.hash = "#mitt-rum"; setTimeout(() => RQ.toast(r.text), 400); } else RQ.toast(`${r.text} <a href="#mitt-hem">Se din profil</a>`); };
-    if (R.has()) put(); else R.openSetup(put, { add: hs, go: "#mitt-rum" });
+    if (R.has()) put(); else R.openSetup(put);
   };
 
   /* ---------------------------------------------------------------- Svep (the full page) */
@@ -721,26 +721,27 @@
     // nothing left to swipe and no round behind us: say so, instead of a result that appears from nowhere
     const allDone = !more ? `<p class="sv-alldone">${room ? `<span>Du har svept alla kort för</span> <span>${esc(room.name.toLowerCase())}</span>.` : "Du har svept alla kort i butiken."}${room ? ` <a href="#svep">Svep hela butiken</a>` : ""}</p>` : "";
     const saved = st.saved.map(RQ.byHandle).filter(Boolean), ra = roundAnswers(st);
+    /* founder 22 dec: short. Your style, the room with its buy button and what you kept come first; the rest waits behind "Mer om din stil" */
+    const kinds = perKind(t), deep = `${prof.mix.length ? `<div class="sp-grid"><div class="sp-mix" role="group" aria-label="Din stil i procent">${prof.mix.map((m) => `<div class="sp-row"><span>${esc(m.name)}</span><span class="sp-bar"><i style="width:${m.pct}%"></i></span><b>${m.pct} %</b></div>`).join("")}</div>
+        ${prof.tones.length ? `<div class="sp-tones"><span class="eyebrow">Dina färger</span><div>${prof.tones.map((x) => `<span class="sp-tone"><i style="background:${x.hex}"></i>${esc(x.name)}</span>`).join("")}</div></div>` : ""}</div>` : ""}
+      ${kinds.length ? `<div class="sp-kinds"><span class="eyebrow">Din stil per typ</span><ul>${kinds.map((x) => `<li><b>${esc(x.name)}</b><span>${esc(x.words)}</span></li>`).join("")}</ul></div>` : ""}
+      ${prof.look ? `<a class="sp-look" href="#look-${prof.look.id}"><span class="sp-look-ims">${prof.look.items.slice(0, 4).map((h) => `<img src="${RQ.cut(RQ.byHandle(h))}" alt="">`).join("")}</span><span><span class="eyebrow">En look för dig</span><b>${esc(prof.look.name)}</b><small>${esc(prof.look.lead)}</small></span></a>` : ""}
+      ${badgesHtml(nb)}`;
     return { top, saved, html: `<div class="svep-result" tabindex="-1">
       <span class="eyebrow">Din stilprofil</span>
       <h2 class="h2">${top.length ? styleTitle(top) : "Vi lär oss fortfarande"}</h2>
-      <p class="lead">${top.length ? esc(RQ.STYLES[top[0].id].text) : "Spara några saker du gillar, så kan butiken sortera efter dig."}</p>
-      ${personaHtml(top)}
+      ${personaHtml(top) || `<p class="lead">${top.length ? esc(RQ.STYLES[top[0].id].text) : "Spara några saker du gillar, så kan butiken sortera efter dig."}</p>`}
       ${allDone}
-      ${!S.customer() ? `<div class="sv-login"><div><b>Spara din stil och det du gillade.</b><span>Logga in så finns allt i din profil, på mobilen och på datorn.</span></div><a class="btn sm" href="#logga-in" data-after="svep${scope ? "-rum-" + scope : ""}">Logga in</a></div>` : ""}
       ${top.length && RQ.hem ? RQ.hem.slot({ type: scope || "vardagsrum", style: top[0].id, from: "svep", compact: true, prefer: saved.map((p) => p.handle) }) : ""}
-      ${prof.mix.length ? `<div class="sp-grid"><div class="sp-mix" role="group" aria-label="Din stil i procent">${prof.mix.map((m) => `<div class="sp-row"><span>${esc(m.name)}</span><span class="sp-bar"><i style="width:${m.pct}%"></i></span><b>${m.pct} %</b></div>`).join("")}</div>
-        ${prof.tones.length ? `<div class="sp-tones"><span class="eyebrow">Dina färger</span><div>${prof.tones.map((x) => `<span class="sp-tone"><i style="background:${x.hex}"></i>${esc(x.name)}</span>`).join("")}</div></div>` : ""}</div>` : ""}
-      ${perKind(t).length ? `<div class="sp-kinds"><span class="eyebrow">Din stil per typ</span><ul>${perKind(t).map((x) => `<li><b>${esc(x.name)}</b><span>${esc(x.words)}</span></li>`).join("")}</ul></div>` : ""}
-      ${badgesHtml(nb)}
       ${saved.length ? `<div class="sp-saved"><span class="eyebrow">Sparat i den här rundan · ${saved.length}</span>${savedTiles(saved, true)}
 </div>` : ""}
       ${st.bagged.length ? `<p class="small">${st.bagged.length} ${st.bagged.length === 1 ? "vara ligger" : "varor ligger"} redan i varukorgen. <a href="#kassa">Till kassan</a></p>` : ""}
       ${voteLine(st)}
-      ${prof.look || ra.hs.length >= 3 ? `<div class="sp-next">` : ""}${prof.look ? `<a class="sp-look" href="#look-${prof.look.id}"><span class="sp-look-ims">${prof.look.items.slice(0, 4).map((h) => `<img src="${RQ.cut(RQ.byHandle(h))}" alt="">`).join("")}</span><span><span class="eyebrow">En look för dig</span><b>${esc(prof.look.name)}</b><small>${esc(prof.look.lead)}</small></span></a>` : ""}
       ${ra.hs.length >= 3 ? `<div class="sp-two"><span class="sp-two-ic" aria-hidden="true">${SV.two}</span><div class="sp-two-tx"><b>Inreder ni tillsammans?</b><p>Skicka samma kort till en eller flera. När de har svept ser ni vad ni gillar gemensamt.</p>
         <button class="btn ghost sm" type="button" id="svTwoOpen" aria-expanded="false" aria-controls="svTwo">${SV.link}<span>Skicka korten</span></button>
-        ${linkForm("svTwo", "Ditt namn", "Skicka korten", ls.get(NKEY, ""), "").replace("<form ", "<form hidden ")}</div></div>` : ""}${prof.look || ra.hs.length >= 3 ? "</div>" : ""}
+        ${linkForm("svTwo", "Ditt namn", "Skicka korten", ls.get(NKEY, ""), "").replace("<form ", "<form hidden ")}</div></div>` : ""}
+      <details class="sp-more sp-deep"><summary>Mer om din stil</summary><div class="sp-deep-in">${deep}</div></details>
+      ${!S.customer() ? `<div class="sv-login"><div><b>Spara din stil och det du gillade.</b><span>Logga in så finns allt i din profil, på mobilen och på datorn.</span></div><a class="btn sm" href="#logga-in" data-after="svep${scope ? "-rum-" + scope : ""}">Logga in</a></div>` : ""}
       <div class="ctrl-row sp-main" style="margin-top:.6rem;justify-content:center">${more ? `<button class="btn ghost" type="button" id="svMore">Svep tio till</button>` : `<a class="btn ghost" href="#for-dig">Butiken för dig</a>`}</div>
       <details class="sp-more"><summary>Fler val</summary><div class="sp-more-in">
         ${saved.length ? `<button class="tlink" type="button" id="svAll">Lägg de sparade i varukorgen (${saved.length})</button><button class="tlink" type="button" id="svRoomAll">Se de sparade i ditt rum</button>` : ""}

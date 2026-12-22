@@ -718,7 +718,7 @@
           if (!fit.length) { RQ.toast(`De här passar bättre i andra rum än ${esc(((RQ.roomById(t) || {}).name || "det här").toLowerCase())}. <a href="#mitt-rum">Byt rum i Mitt rum</a>`); return; }
           const n = fit.filter((h) => R.add(h, true)).length, more = rest ? ` ${rest === 1 ? "En sak passar" : `${rest} saker passar`} bättre i andra rum och är inte med.` : "";
           RQ.toast(n ? `${n} ${n === 1 ? "sak står" : "saker står"} nu i ditt rum.${more} <a href="#mitt-rum">Öppna</a>` : `De står redan i ditt rum.${more} <a href="#mitt-rum">Öppna</a>`); };
-        if (R.has()) put(); else R.openSetup(put, { add: hs });
+        if (R.has()) put(); else R.openSetup(put);
       });
       return () => removeEventListener("resize", fit);
   };

@@ -227,8 +227,7 @@ with sync_playwright() as p:
     pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(700)
     pg.evaluate("RQ.room.openSetup()"); pg.wait_for_timeout(400)
     ok(pg.evaluate("document.querySelectorAll('.sheet.open [data-room-sample]').length") == 7, "[D22] all seven sample rooms are in the setup sheet")
-    # signed out, Välj en bild is a button that opens the sign-in gate (device review R1); its focus ring is its own
-    pg.focus(".sheet.open [data-pick-out]:not(.cam)"); pg.keyboard.press("Shift+Tab"); pg.keyboard.press("Tab"); pg.wait_for_timeout(100)
+    pg.focus(".sheet.open .sheet-acts label:not(.cam) input"); pg.keyboard.press("Shift+Tab"); pg.keyboard.press("Tab"); pg.wait_for_timeout(100)
     ok(pg.evaluate("(() => { const a = document.activeElement, e = a.matches('input') ? a.parentElement : a; return getComputedStyle(e).outlineStyle; })()") == "solid", "[D8] Välj en bild shows a focus ring")
     c.close()
     for room in ("badrum", "hemmakontor", "uteliv"):

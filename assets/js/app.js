@@ -147,12 +147,12 @@
   const head = (kicker, title, lead, extra = "") => `<header class="page-head wrap">${kicker}<h1 class="h1">${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}${extra}</header>`;
   RQ.head = head;
   /* Login (founder 28 nov): Mitt rum and what is kept there need an account (it follows you between phone and computer);
-     the shop, Svep, the sample rooms in Mitt rum and the checkout stay open to everyone.
-     RQ.needLogin(why, todo): signed in, true; else it remembers where you were and what you were doing, opens the login page,
-     and false. gated(route, why, view): a page that needs an account shows the login page at its own address. */
-  RQ.needLogin = (why, todo) => { if (S.customer()) return true; const here = RQ.currentRoute ? RQ.currentRoute() || "" : "";
-    RQ.ss.set("rumiq-after-login", "#" + here); RQ.ss.set("rumiq-login-why", why || ""); RQ.ss.set("rumiq-login-todo", todo ? JSON.stringify(todo) : ""); RQ.go("logga-in"); return false; };
-  const gated = (route, why, view) => () => { if (S.customer()) return view(); RQ.ss.set("rumiq-after-login", "#" + route); RQ.ss.set("rumiq-login-why", why); RQ.ss.set("rumiq-login-todo", ""); return V.login(why); };
+     the shop, Svep, Mitt rum with your own photo, hearts and the checkout are open to everyone (founder 22 dec); what a guest
+     keeps lies in this browser and follows along when they sign in.
+     RQ.needLogin(why): signed in, true; else it remembers where you were, opens the login page, and false. gated(route, why, view): a page that needs an account shows the login page at its own address. */
+  RQ.needLogin = (why) => { if (S.customer()) return true; const here = RQ.currentRoute ? RQ.currentRoute() || "" : "";
+    RQ.ss.set("rumiq-after-login", "#" + here); RQ.ss.set("rumiq-login-why", why || ""); RQ.go("logga-in"); return false; };
+  const gated = (route, why, view) => () => { if (S.customer()) return view(); RQ.ss.set("rumiq-after-login", "#" + route); RQ.ss.set("rumiq-login-why", why); return V.login(why); };
   /* evaluation 27 nov, "Mått som man ser": the product drawn to scale beside something everyone knows. Small things beside an
      A4 sheet, tall things beside a person (170 cm), a rug from above beside a three-seat sofa (200 × 90 cm). */
   RQ.sizeFig = (p) => {
@@ -606,6 +606,8 @@
     };
   };
 
+  /* a guest who has kept something: a calm line about the account, never a stop */
+  RQ.keepNudge = (back) => `<div class="sv-login"><div><b>Ta med dig det du sparat.</b><span>Logga in så finns allt i din profil, på mobilen och på datorn.</span></div><a class="btn sm" href="#logga-in" data-after="${back}">Logga in</a></div>`;
   V.onskelista = () => {
     const lists = S.lists();
     let active = RQ.ss.get("rumiq-list") || "fav";
@@ -613,9 +615,10 @@
     const cur = active === "fav" ? { id: "fav", name: "Allt sparat", handles: S._wish } : lists.find((l) => l.id === active);
     const items = cur.handles.map(RQ.byHandle).filter(Boolean);
     const total = items.reduce((s, p) => s + p.price, 0);
-    return { title: "Mina listor · RumIQ",
-      html: `${head(crumbs([["Hem", "hem"], ["Min profil", "mitt-hem"], ["Mina listor"]]), "Mina listor", "Det du har sparat och dina egna listor, till exempel en per rum. Allt finns kvar i den här webbläsaren.")}
-      <section class="wrap" style="padding-bottom:6rem">
+    const inn = !!S.customer();
+    return { title: (inn ? "Mina listor" : "Sparat") + " · RumIQ",
+      html: `${head(crumbs(inn ? [["Hem", "hem"], ["Min profil", "mitt-hem"], ["Mina listor"]] : [["Hem", "hem"], ["Sparat"]]), inn ? "Mina listor" : "Sparat", "Det du har sparat och dina egna listor, till exempel en per rum. Allt finns kvar i den här webbläsaren.")}
+      <section class="wrap" style="padding-bottom:6rem">${!inn && S._wish.length ? RQ.keepNudge("onskelista") : ""}
         <div class="listtabs" role="group" aria-label="Dina listor"><button class="chip" type="button" data-tab="fav" aria-pressed="${active === "fav"}">Allt sparat (${S._wish.length})</button>${lists.map((l) => `<button class="chip" type="button" data-tab="${l.id}" aria-pressed="${active === l.id}">${esc(l.name)} (${l.handles.length})</button>`).join("")}
           <form id="mkList" style="display:flex;gap:.4rem"><label class="sr" for="mkl">Ny lista</label><input id="mkl" placeholder="Ny lista" maxlength="40" style="min-height:var(--field-h-s);padding-block:0;width:11rem"><button class="chip" type="submit">Skapa</button></form></div>
         <div class="listhead"><div><h2 class="h3">${esc(cur.name)}</h2>${items.length ? `<p class="small">${items.length} ${items.length === 1 ? "produkt" : "produkter"} · ${kr(total)}</p>` : ""}</div>
@@ -810,7 +813,7 @@
     [/^butik$/, () => V.butik()], [/^nyheter$/, () => V.nyheter()], [/^favoriter$/, () => V.favoriter()], [/^erbjudanden$/, () => V.erbjudanden()],
     [/^kategori-(.+)$/, (m) => V.kategori(m[1])], [/^rum$/, () => V.rumindex()], [/^rum-(.+)$/, (m) => V.rum(m[1])],
     [/^kollektioner$/, () => V.looks()], [/^kollektion-(.+)$/, (m) => V.kollektion(m[1])],
-    [/^produkt-(.+)$/, (m) => V.produkt(m[1])], [/^onskelista$/, gated("onskelista", "mitt-hem", () => V.onskelista())], [/^jamfor$/, gated("mitt-hem", "mitt-hem", () => V.myHome())], // the compare tool is gone: its old address opens Sparat
+    [/^produkt-(.+)$/, (m) => V.produkt(m[1])], [/^onskelista$/, () => V.onskelista()], [/^jamfor$/, gated("mitt-hem", "mitt-hem", () => V.myHome())], // the compare tool is gone: its old address opens Sparat
     [/^magasin$/, () => V.magasin()], [/^artikel-(.+)$/, (m) => V.artikel(m[1])], [/^inspiration$/, () => V.inspiration()],
     [/^juridik-(.+)$/, (m) => V.juridik(m[1])], [/^ideer$/, () => V.onska()],
     [/^(kontakt|faq|frakt|returer|betalning|om|sa-fungerar-det)$/, (m) => V[m[1]]()], [/^app$/, () => V.app()],
@@ -980,7 +983,7 @@
     RQ.markImages(root);
     $$(".menu a").forEach((a) => a.classList.toggle("active", rawOf(a) === raw));
     // the same "you are here" as the top menu and the breadcrumbs: rooms are in Butik, For dig and Looks (also the old Kollektioner) in Upptäck, the tools in Upptäck
-    { const acc = $("#accLink"); if (acc) { if (/^(mitt-hem|onskelista|jamfor)$/.test(raw)) acc.setAttribute("aria-current", "page"); else acc.removeAttribute("aria-current"); } }
+    { const acc = $("#accLink"); if (acc) { if ((S.customer() ? /^(mitt-hem|onskelista|jamfor)$/ : /^(mitt-rum|onskelista)/).test(raw)) acc.setAttribute("aria-current", "page"); else acc.removeAttribute("aria-current"); } }
     const anchor = /^faq-\d+$/.test(raw) && document.getElementById(raw);
     if (anchor) anchor.scrollIntoView();
     if (backTo) scrollBack(backTo); // after the page has started, so its own parts are in place
@@ -1133,7 +1136,7 @@
     $$("[data-count=wish]").forEach((b) => { const n = S._wish.length; b.textContent = n || ""; b.dataset.n = n; });
     const named = (q, base, n, one, many) => $$(q).forEach((el) => el.setAttribute("aria-label", n ? `${base}, ${n} ${n === 1 ? one : many}` : base));
     named(".tools [data-open-cart]", "Varukorg", S.cartCount(), "vara", "varor"); named(".tools .wishlink", "Mitt rum", S._wish.length, "sak", "saker");
-    const c = S.customer(); const acc = $("#accLink"); if (acc) { acc.title = c ? "Mitt rum" : "Mitt rum: logga in"; acc.classList.toggle("in", !!c); }
+    const c = S.customer(); const acc = $("#accLink"); if (acc) { acc.title = c ? "Mitt rum: din profil" : "Mitt rum"; acc.setAttribute("href", c ? "mitt-hem/" : "mitt-rum/"); acc.classList.toggle("in", !!c); } /* founder 22 dec: the house opens the room tool for a guest and your page when you are signed in */
   };
   const drawer = $("#cart"), scrimAll = $("#scrimAll");
   // the control that opened a layer gets the focus back when the layer closes
@@ -1348,8 +1351,7 @@
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-wish],[data-add],[data-open-cart],[data-close],[data-open-search],[data-q],[data-rm],[data-undo-rm],[data-line],[data-action],[data-cart-room],#burger,#mnavClose,a[href^='#']");
     if (!t) { if (!e.target.closest(".mega,.nav")) closeMega(); return; }
-    if (t.matches("[data-wish]") && !S.customer() && !S.isWished(t.dataset.wish)) { closeAll(); RQ.needLogin("wish", { wish: t.dataset.wish }); return; } /* saving needs an account; un-saving does not */
-    if (t.matches("[data-wish]")) { const on = S.toggleWish(t.dataset.wish); t.setAttribute("aria-pressed", on); if (t.classList.contains("chip")) t.textContent = on ? "Sparad" : "Spara"; if (t.closest(".pactions")) $("span", t).textContent = on ? "Sparad" : "Spara"; if (on && RQ.flyWish) RQ.flyWish(t); RQ.toast(on ? 'Sparad. <a href="#mitt-hem">Se din profil</a>' : "Borttagen ur din profil"); return; }
+    if (t.matches("[data-wish]")) { const on = S.toggleWish(t.dataset.wish); t.setAttribute("aria-pressed", on); if (t.classList.contains("chip")) t.textContent = on ? "Sparad" : "Spara"; if (t.closest(".pactions")) $("span", t).textContent = on ? "Sparad" : "Spara"; if (on && RQ.flyWish) RQ.flyWish(t); RQ.toast(S.customer() ? (on ? 'Sparad. <a href="#mitt-hem">Se din profil</a>' : "Borttagen ur din profil") : on ? 'Sparad. <a href="#onskelista">Se det du sparat</a>' : "Inte längre sparad"); return; }
     if (t.matches("[data-add]")) {
       // a card's + on a product with several colours asks which colour (in the quick view), as Mitt rum does, instead of choosing one
       const qp = t.classList.contains("qadd") && RQ.byHandle(t.dataset.add.split("::")[0]);
@@ -1374,7 +1376,7 @@
     if (t.id === "mnavClose") { closeAll(); return; }
     if (t.matches("a[data-after]")) RQ.ss.set("rumiq-after-login", "#" + t.dataset.after);
     if (t.matches("[data-close]") || t.matches("a[href^='#']")) { closeAll(); }
-    if (t.matches("[data-cart-room]")) { const hs = S.cartLines().map((l) => l.product.handle); const go = () => { hs.forEach((h) => RQ.room.add(h, true)); location.hash = "#mitt-rum"; }; closeAll(); if (RQ.room.has()) go(); else RQ.room.openSetup(go, { add: hs, go: "#mitt-rum" }); }
+    if (t.matches("[data-cart-room]")) { const hs = S.cartLines().map((l) => l.product.handle); const go = () => { hs.forEach((h) => RQ.room.add(h, true)); location.hash = "#mitt-rum"; }; closeAll(); if (RQ.room.has()) go(); else RQ.room.openSetup(go); }
   });
   let undoRm = null;
   scrimAll.addEventListener("click", closeAll);

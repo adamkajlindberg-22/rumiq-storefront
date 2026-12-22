@@ -540,26 +540,17 @@
   sheet.className = "sheet roomsheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-labelledby", "roomSheetTitle");
   sheet.innerHTML = `<div class="sheet-scrim" data-sheet-close></div><div class="sheet-card"><span class="sheet-grip" aria-hidden="true"></span>
     <button class="iconbtn sheet-x" type="button" data-sheet-close aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <p class="sheet-hello" role="status" hidden></p>
     <h2 id="roomSheetTitle" tabindex="-1">Lägg in ditt rum</h2>
     <p class="lead" id="roomSheetLead">${LEAD}</p>
     <div class="sheet-main">
-      <p class="small sheet-needs" data-needs hidden>Din egen bild kräver ett gratis konto. Välj bilden först, så väntar den här medan du loggar in.</p>
       <div class="sheet-acts">
-        <label class="btn cam" data-pick-in><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Ta en bild<input type="file" accept="image/*" capture="environment" class="sr" data-room-file></label>
-        <label class="btn ghost" data-pick-in><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>Välj en bild<input type="file" accept="image/*,.heic,.heif" class="sr" data-room-file></label>
-        <button type="button" class="btn cam" data-pick-out hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Ta en bild</button>
-        <button type="button" class="btn ghost" data-pick-out hidden><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>Välj en bild</button>
+        <label class="btn cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Ta en bild<input type="file" accept="image/*" capture="environment" class="sr" data-room-file></label>
+        <label class="btn ghost"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>Välj en bild<input type="file" accept="image/*,.heic,.heif" class="sr" data-room-file></label>
       </div>
       <p class="small sheet-tip" data-tip-touch>Ställ dig i dörröppningen och ta bilden i dagsljus, gärna på bredden så att hela rummet kommer med.</p>
       <p class="small sheet-tip" data-tip-desk hidden>Du kan också dra hit en bild eller klistra in den. Bäst blir en bild i dagsljus där hela rummet syns.</p>
     </div>
     <div class="sheet-check" hidden><img class="sheet-shot" alt="Bilden du valde"><div class="sheet-two"><button type="button" class="btn" data-check-use>Använd ändå</button><button type="button" class="btn ghost" data-check-other>Välj en annan</button></div></div>
-    <div class="sheet-gate" hidden>
-      <p class="sheet-wait" hidden><img class="sheet-shot" alt="Bilden du valde"><span>Bilden väntar här medan du loggar in.</span></p>
-      <div class="sheet-two"><a class="btn" href="#konto" data-room-gate>Logga in</a><a class="btn ghost" href="#skapa-konto" data-room-gate>Skapa gratis konto</a></div>
-      <div class="sso-list sheet-sso" hidden></div>
-    </div>
     <p class="sheet-err" role="alert" hidden></p>
     <h3 data-samples-h>Eller prova med ett exempelrum</h3>
     <div class="sheet-samples">${RQ.SAMPLE_ROOMS.map((r) => `<button type="button" data-room-sample="${r.img}" data-type="${r.id}"><img data-src="${r.img.replace("-1600", "-600")}" alt="" loading="lazy" width="600" height="335"><span>${esc(r.name)}</span></button>`).join("")}</div>
@@ -569,35 +560,28 @@
     <div class="sheet-busy" hidden><span class="spin"></span>Läser in bilden</div>
   </div>`;
   document.body.appendChild(sheet);
-  let after = null, plan = null, chosenType = null, back = null, held = null; // held: the photo that waits for "Använd ändå", or for you to sign in
+  let after = null, chosenType = null, back = null, held = null; // held: the photo that waits for "Använd ändå"
   const busy = (on) => ($(".sheet-busy", sheet).hidden = !on);
   const fail = (msg) => { const e = $(".sheet-err", sheet); e.textContent = msg || ""; e.hidden = !msg; if (msg) $(".sheet-card", sheet).scrollTop = 0; };
-  const hello = (msg) => { const h = $(".sheet-hello", sheet); h.textContent = msg || ""; h.hidden = !msg; };
-  /* what the sheet shows: "main" (take or choose), "check" (the photo is dark or small) or "gate" (sign in first) */
+  /* what the sheet shows: "main" (take or choose) or "check" (the photo is dark or small) */
   const mode = (m, t) => { sheet.dataset.mode = m;
-    $(".sheet-main", sheet).hidden = m !== "main"; $(".sheet-check", sheet).hidden = m !== "check"; $(".sheet-gate", sheet).hidden = m !== "gate";
-    $("#roomSheetTitle", sheet).textContent = t ? t[0] : m === "gate" ? "Logga in för att lägga in ditt rum" : room ? "Byt rum" : "Lägg in ditt rum";
-    $("#roomSheetLead", sheet).textContent = t ? t[1] : m === "gate" ? "Ett gratis konto behövs för att lägga in en bild av ditt eget rum. Allt du har valt finns kvar när du kommer tillbaka." : LEAD;
-    $("[data-samples-h]", sheet).textContent = m === "gate" ? "Exempelrummen kan du prova utan konto" : "Eller prova med ett exempelrum";
+    $(".sheet-main", sheet).hidden = m !== "main"; $(".sheet-check", sheet).hidden = m !== "check";
+    $("#roomSheetTitle", sheet).textContent = t ? t[0] : room ? "Byt rum" : "Lägg in ditt rum";
+    $("#roomSheetLead", sheet).textContent = t ? t[1] : LEAD;
     $(".sheet-card", sheet).scrollTop = 0; };
-  /* then: what happens once the room is in (a closure). plan: the same thing written down ({ add: [handles], go: "#route" }),
-     so it can wait while you sign in, when a closure would be lost with the page */
-  /* signed out, "Ta en bild" and "Välj en bild" are plain buttons that open the sign-in gate: no picker opens before it
-     (a label around a file input opens the phone's picker before any script can stop it; device review R1). Signed in,
-     they are the labels that open the picker */
-  const syncPick = () => { const inn = !!S.customer(), touch = matchMedia("(pointer:coarse)").matches; const nd = $("[data-needs]", sheet); if (nd) nd.hidden = inn;
-    $$("[data-pick-in]", sheet).forEach((l) => { l.hidden = !inn || (l.classList.contains("cam") && !touch); $("input", l).disabled = !inn; });
-    $$("[data-pick-out]", sheet).forEach((b) => { b.hidden = inn || (b.classList.contains("cam") && !touch); });
+  /* founder 22 dec: your own photo needs no account (it stays in this browser); signing in comes with the AI picture.
+     then: what happens once the room is in. The camera button is for phones; on a computer "Välj en bild" is the one main button */
+  const syncPick = () => { const touch = matchMedia("(pointer:coarse)").matches;
+    $(".sheet-acts .cam", sheet).hidden = !touch;
     $("[data-tip-touch]", sheet).hidden = !touch; $("[data-tip-desk]", sheet).hidden = touch;
-    $$(".sheet-acts .btn:not(.cam)", sheet).forEach((b) => b.classList.toggle("ghost", touch)); }; // on a computer "Välj en bild" is the one main button
-  S.onChange((w) => { if (w === "customer") syncPick(); });
-  R.openSetup = (then, pl) => {
-    after = then || null; plan = pl || null; back = document.activeElement; held = null;
+    $$(".sheet-acts .btn:not(.cam)", sheet).forEach((b) => b.classList.toggle("ghost", touch)); };
+  R.openSetup = (then) => {
+    after = then || null; back = document.activeElement; held = null;
     chosenType = room && !room.sample ? room.type : null; // a sample room's type does not follow to your own photo
     $$("[data-room-type] [data-v]", sheet).forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === chosenType));
     const own = !!(room && !room.sample); $("[data-room-type-h]", sheet).hidden = !own; $("[data-room-type]", sheet).hidden = !own; // the room type is asked about a photo you have, not before (a new photo is asked in the editor)
     syncPick(); $$("img[data-src]", sheet).forEach((im) => { im.src = im.dataset.src; im.removeAttribute("data-src"); }); /* the sample rooms load now (audit 3 dec: not on every page) */
-    fail(""); hello(""); busy(false); mode("main"); sheet.classList.add("open"); document.documentElement.style.overflow = "hidden";
+    fail(""); busy(false); mode("main"); sheet.classList.add("open"); document.documentElement.style.overflow = "hidden";
     setTimeout(() => $(".sheet-x", sheet).focus(), 60);
   };
   const close = () => { sheet.classList.remove("open"); document.documentElement.style.overflow = ""; held = null; if (back && back.focus) back.focus({ preventScroll: true }); };
@@ -649,7 +633,7 @@
       let m = 0; for (let k = 0; k < g.length; k++) m += g[k]; m /= g.length; let va = 0; for (let k = 0; k < g.length; k++) va += (g[k] - m) * (g[k] - m);
       return { edge: n ? e / n : 99, clip: clip / (W * H), sd: Math.sqrt(va / g.length) }; } catch (er) { return { edge: 99, clip: 0, sd: 0 }; } }; /* sd: a blurred room keeps its light and dark areas; a plain, even picture (or a flat drawing, almost no detail at all) is not called blurry */
   const shot = (cv) => { const k = Math.min(1, 640 / Math.max(cv.width, cv.height)), c = document.createElement("canvas"); c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k); c.getContext("2d").drawImage(cv, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.8); };
-  /* a picture is in: a dark or small one gets a friendly word first, then you sign in (if you have not), then it becomes the room */
+  /* a picture is in: a dark or small one gets a friendly word first, then it becomes the room */
   const takeFile = async (f) => {
     if (!f) return;
     if (!/^image\//.test(f.type) && !isHeic(f)) { fail("Det där är ingen bild. Välj ett foto, till exempel JPG, PNG eller HEIC."); return; }
@@ -665,61 +649,10 @@
       setTimeout(() => $("#roomSheetTitle", sheet).focus({ preventScroll: true }), 60); return; }
     use(ph);
   };
-  const use = (ph) => { held = null; if (!S.customer()) { gate(ph); return; } done(ph.cv, { name: "Mitt rum" }); };
+  const use = (ph) => { held = null; done(ph.cv, { name: "Mitt rum" }); };
 
-  /* ---- the gate: your own photo needs an account */
-  const GATE = "rumiq-room-gate", GATE_IMG = "rumiq-room-gate-img";
-  const routeNow = () => (RQ.currentRoute && RQ.currentRoute()) || "hem";
-  let waiting = null, from = "hem"; // the photo you picked before signing in (small enough for the tab's storage), and the page you were on
-  const gate = (ph) => {
-    waiting = ph ? (() => { const k = Math.min(1, 1600 / Math.max(ph.cv.width, ph.cv.height)), c = document.createElement("canvas"); c.width = Math.round(ph.cv.width * k); c.height = Math.round(ph.cv.height * k); c.getContext("2d").drawImage(ph.cv, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.85); })() : null;
-    const w = $(".sheet-wait", sheet); w.hidden = !waiting; if (waiting) $("img", w).src = waiting;
-    from = routeNow(); $$("[data-room-gate]", sheet).forEach((a) => (a.dataset.after = from));
-    mode("gate"); fail("");
-    const sso = $(".sheet-sso", sheet); sso.hidden = true; sso.innerHTML = "";
-    // Google, Apple and Microsoft in one tap, once the sign-in server has said which are switched on
-    if (RQ.auth) RQ.auth.start().then(() => { if (sheet.dataset.mode !== "gate" || (RQ.auth.mode !== "supabase" && RQ.auth.mode !== "firebase") || !RQ.auth.socials.length) return; sso.innerHTML = RQ.socialButtons("Fortsätt"); sso.hidden = false; }, () => {});
-    setTimeout(() => $("#roomSheetTitle", sheet).focus({ preventScroll: true }), 60); // the new title is read out; Logga in is the next stop
-  };
-  /* the moment you leave to sign in: the step, what you were about to put in the room, the room type and the photo */
-  const keepGate = () => {
-    const st = { at: Date.now(), route: from, plan: plan || (after ? { go: "#mitt-rum" } : null), type: chosenType || null, photo: false };
-    if (waiting) { try { sessionStorage.setItem(GATE_IMG, waiting); st.photo = true; } catch (e) {} }
-    RQ.ss.set(GATE, JSON.stringify(st)); RQ.ss.set("rumiq-after-login", "#" + st.route);
-  };
-  const readGate = () => { try { const g = JSON.parse(RQ.ss.get(GATE) || "null"); return g && Date.now() - g.at < 18e5 ? g : null; } catch (e) { return null; } };
-  const dropGate = () => { RQ.ss.set(GATE, ""); try { sessionStorage.removeItem(GATE_IMG); } catch (e) {} };
-  /* back from signing in: on the same page, the sheet opens again with everything you had chosen; a photo you had
-     already picked goes straight into the room */
-  let resuming = 0;
-  const resumeGate = () => {
-    const g = readGate(); if (!g || !S.customer() || resuming) return;
-    const t0 = Date.now(); resuming = 1;
-    const tick = () => {
-      const here = routeNow();
-      if (here !== g.route) { if (/^(konto|skapa-konto|logga-in)$/.test(here) && Date.now() - t0 > 250) location.hash = "#" + g.route; if (Date.now() - t0 < 8000) setTimeout(tick, 150); else resuming = 0; return; }
-      resuming = 0; let pic = null; try { pic = g.photo ? sessionStorage.getItem(GATE_IMG) : null; } catch (e) {} dropGate();
-      const p = g.plan || {}, then = p.items ? () => R._resume(p) : p.add || p.go ? () => { (p.add || []).forEach((h) => RQ.byHandle(h) && R.add(h, true)); if (p.go && routeNow() !== p.go.replace(/^#/, "")) location.hash = p.go; } : null;
-      R.openSetup(then, g.plan); chosenType = g.type || chosenType;
-      { const t = document.getElementById("toast"); if (t) t.classList.remove("show"); } // the sheet says it: no second "Du är inloggad" on top of it
-      if (!pic) { const b = $(".sheet-acts .btn:not([hidden])", sheet); if (b) { b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge"); } } // and the next step glows once
-      if (pic) { busy(true); const im = new Image(); im.onload = () => done(im, { name: "Mitt rum" }); im.onerror = () => { busy(false); hello("Du är inloggad. Välj bilden en gång till, så är du igång."); }; im.src = pic; }
-      else hello("Du är inloggad. Nu kan du lägga in ditt rum.");
-    };
-    setTimeout(tick, 0);
-  };
-  // signing in happens on the account page (or with Google and the like, which come back to it)
-  S.onChange((w) => { if (w === "customer" && S.customer() && readGate() && /^(konto|skapa-konto|logga-in)$/.test(routeNow())) resumeGate(); });
-  document.addEventListener("DOMContentLoaded", () => setTimeout(() => { if (readGate() && S.customer()) resumeGate(); }, 300));
-
-  // the step is kept as soon as you reach for Logga in / Skapa gratis konto (the account page is drawn before the click ends)
-  ["pointerdown", "keydown"].forEach((ev) => sheet.addEventListener(ev, (e) => { if ((ev === "pointerdown" || e.key === "Enter" || e.key === " ") && e.target.closest("[data-room-gate]")) keepGate(); }));
   sheet.addEventListener("click", (e) => {
     if (e.target.closest("[data-sheet-close]")) return close();
-    // your own photo: signed in first (a click on Ta en bild / Välj en bild opens the gate instead of the camera)
-    const pickBtn = e.target.closest(".sheet-acts label, .sheet-acts input, [data-pick-out]"); if (pickBtn && !S.customer()) { e.preventDefault(); gate(null); return; }
-    if (e.target.closest("[data-room-gate]")) { keepGate(); setTimeout(close, 0); return; } // the link goes to the account page; the sheet closes behind it
-    const sso = e.target.closest("[data-sso]"); if (sso) { keepGate(); sso.disabled = true; RQ.auth.social(sso.dataset.sso).catch((er) => { sso.disabled = false; fail((er && er.message) || "Inloggningen gick inte att starta. Försök igen."); }); return; }
     if (e.target.closest("[data-check-use]")) { if (held) use(held); return; }
     if (e.target.closest("[data-check-other]")) { held = null; mode("main"); const inp = $(".sheet-acts label:not(.cam) input", sheet); inp.click(); return; }
     const t = e.target.closest("[data-room-type] [data-v]"); if (t) { chosenType = chosenType === t.dataset.v ? null : t.dataset.v; $$("[data-room-type] [data-v]", sheet).forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === chosenType)); if (room) R.setType(chosenType); return; }
@@ -743,7 +676,7 @@
 
   /* ---------------------------------------------------------------- one way in from anywhere (Mitt rum, Svep, the stylist, looks, moodboards)
      RQ.room.openWith({ room: "vardagsrum" | null, own: false, items: [{ h, v }], style, budget, project, swap })
-     - own: your own photo (the one in this browser, or the sheet with its sign-in gate when there is none);
+     - own: your own photo (the one in this browser, or the sheet when there is none);
      - room: a sample room of that type (free); null keeps the room you have, or the living room;
      - a project whose saved scene belongs to this photo gets that scene back exactly; otherwise the things are placed
        by the editor's rules (mapped spots in a sample room, the tidy floor row in an own photo; never in mid-air);
@@ -758,8 +691,8 @@
      - add: true with a project whose saved scene belongs here: the saved scene comes back AND the things are put in beside
        it (by the same rules), instead of being left out;
      - title: where the set comes from, shown as the heading of the set in the editor ("Från din moodboard");
-     - own with a room (or a project's type) sets the type on a new photo by itself, also after the sign-in step.
-     Resolves true when Mitt rum is open with the things in it (false when it waits for the sheet or sign-in). */
+     - own with a room (or a project's type) sets the type on a new photo by itself.
+     Resolves true when Mitt rum is open with the things in it (false when it waits for the sheet). */
   const projOf = (id) => (id && RQ.hem && RQ.hem.room ? RQ.hem.room(id) : null);
   const keyNow = () => (RQ.ai && RQ.ai.projectKey ? RQ.ai.projectKey() : room && room.at);
   const putIn = (items, pr, add) => R.group(() => {
@@ -791,8 +724,7 @@
     const kind = RQ.roomById && RQ.roomById(type || (pr && pr.type)) ? type || pr.type : null, typed = () => { if (kind && room && !room.sample && !room.type) R.setType(kind); };
     if (own) {
       if (room && !room.sample) { typed(); putIn(its, pr, add); goRoom(swap); return true; }
-      R.openSetup(() => { typed(); putIn(its, pr, add); if (pr && RQ.hem.patch) RQ.hem.patch(pr.id, { pkey: keyNow() }); goRoom(swap); },
-        { add: its.map((it) => it.h), items: its, type: kind, style: R._want.style, budget: R._want.budget, project: pr ? pr.id : null, swap, title: R._from, go: "#mitt-rum" }); return false; // the sheet, with its sign-in gate; the plan (all of it) survives signing in
+      R.openSetup(() => { typed(); putIn(its, pr, add); if (pr && RQ.hem.patch) RQ.hem.patch(pr.id, { pkey: keyNow() }); goRoom(swap); }); return false; // the sheet first
     }
     const same = pr && pr.pkey && room && pr.pkey === keyNow();
     // no room named: the room you have, unless it is a sample room where these things do not belong; then the sample room they do belong in
@@ -901,8 +833,7 @@
   /* founder 29 nov (Lovable's flow): before there is a room, three clear ways to begin. Your room first (a photo, or one of
      the seven sample rooms, free and without an account), the things first (chosen in the picker, the room after), or let us
      suggest things that fit the room. The steps below say what comes next. */
-  const setupBlock = (want) => { const pre = preList(), acts = S.customer() ? `<button class="btn" type="button" data-room-setup>Lägg in ditt rum</button><button class="btn ghost" type="button" data-room-sample-now="#mitt-rum">Prova med ett exempelrum</button>` /* signed in: your own room first; signed out: the free sample room is the main way in */
-      : `<button class="btn" type="button" data-room-sample-now="#mitt-rum">Prova med ett exempelrum</button><button class="btn ghost" type="button" data-room-setup>Lägg in ditt rum</button>`;
+  const setupBlock = (want) => { const pre = preList(), acts = `<button class="btn" type="button" data-room-setup>Lägg in ditt rum</button><button class="btn ghost" type="button" data-room-sample-now="#mitt-rum">Prova med ett exempelrum</button>`;
     return `<div class="rm-empty">
       <div class="rm-empty-in">
         ${want ? `<p class="rm-want"><img src="${RQ.cut(want)}" alt=""><span><b>${esc(want.name)}</b> kommer in i rummet så fort bilden är inne.</span></p>` : ""}
@@ -910,7 +841,7 @@
         <h2 class="h3 rm-q">Hur vill du börja?</h2>
         <p class="lead">Se sakerna i ditt eget rum, i rätt storlek, innan du köper.</p>
         <div class="rm-starts">
-          <div class="rm-start"><div><h3 class="h3">Börja med ditt rum</h3><p class="small">Ta en bild med telefonen, eller välj ett av sju exempelrum. Exempelrummen är fria, utan konto.</p><div class="ctrl-row rm-empty-acts">${acts}</div></div></div>
+          <div class="rm-start"><div><h3 class="h3">Börja med ditt rum</h3><p class="small">Ta en bild med telefonen, eller välj ett av sju exempelrum. Gratis och utan konto.</p><div class="ctrl-row rm-empty-acts">${acts}</div></div></div>
           <div class="rm-start"><div><h3 class="h3">Börja med sakerna</h3><p class="small">Välj upp till fem saker först, i den färg du vill ha. Sedan väljer du rummet.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-prepick>${pre.length ? "Ändra sakerna" : "Välj saker"}</button>${pre.length ? `<button class="btn" type="button" data-room-pregp>Välj rum</button>` : ""}</div></div></div>
           <div class="rm-start"><div><h3 class="h3">Få ett förslag</h3><p class="small">Välj ett rum, så föreslår vi saker ur sortimentet som passar rummets färger. Allt i förslaget går att köpa.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-suggestgo>Föreslå åt mig</button></div></div></div>
         </div>
@@ -918,6 +849,10 @@
       <div class="rm-how"><p class="rm-how-h">Så går det till</p>
         <ol class="rm-steps"><li><b>Välj rum</b><span>Ditt eget foto eller ett exempelrum.</span></li><li><b>Välj saker och peka ut</b><span>Upp till fem saker, och var de ska stå.</span></li><li><b>Skapa bilden</b><span>Se rummet med sakerna på plats och handla allt med en knapp.</span></li></ol>
         <p class="small">Bilden sparas bara i din webbläsare. Den skickas till oss först om du själv väljer att skapa en AI-bild.</p></div></div>`; }; /* the picture shows what it does; no way out of Studio in it */
+
+  /* founder 22 dec: the house in the header opens this page for a guest, so what they have kept, and the way to an account, is said here */
+  const guestBar = () => { if (S.customer()) return ""; const n = S._wish.length;
+    return `<p class="rm-guest">${n ? `<a href="#onskelista">${n === 1 ? "Du har sparat 1 sak" : `Du har sparat ${n} saker`}</a> ` : ""}<span>Har du ett konto?</span> <a href="#logga-in" data-after="mitt-hem">Logga in</a></p>`; };
 
   /* v15.8 review ("which tool do I start with?"): before there is a room, Mitt rum is where you choose how to begin. The room
      comes first (above); when you are not sure of the style yet, three clear ways in, each saying when it is the one */
@@ -1051,7 +986,7 @@
             <div class="pl-go" data-toast-above><div class="pl-go-b"><button type="button" class="btn block pl-create" id="plCreate">${ICO.spark}<span>Skapa bilden</span></button><button type="button" class="btn ghost pl-buyall" id="plBuyAll"><span>Köp allt</span><b id="plBuyKr"></b></button></div><p class="small" id="plGoNote"></p></div>
           </div></div>
           <div class="pl-result" id="plResult" role="region" aria-label="Bilden" hidden></div>
-        </section>`,
+        </section>${S.customer() ? "" : `<div class="wrap pl-guest">${guestBar()}</div>`}`,
       mount(root) {
         const stage = $("#plStage", root), marks = $("#plMarks", root), things = $("#plThings", root), hint = $("#plHint", root), narrow = matchMedia("(max-width: 900px)"); let sel = null, drag = null;
         let lastN = -1, sugKey = ""; const panTo = (pins) => { if (!pins.length || stage.scrollWidth <= stage.clientWidth + 2) return; const mid = pins.reduce((t, x) => t + x.x, 0) / pins.length; stage.scrollTo({ left: Math.max(0, inner.offsetWidth * mid / 100 - stage.clientWidth / 2), behavior: calmNow() ? "auto" : "smooth" }); };
@@ -1276,7 +1211,7 @@
         </section>
         <div class="buybar rm-bar" id="rmBar"><div class="bb-t"><b>Hela rummet</b><span id="rmBarSum">0 kr</span></div><button class="btn sm" type="button" id="rmCart2">Lägg allt i varukorgen</button></div>
         <section class="sec tight kalk"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Passar ${room.sample ? "rummet" : "ditt rum"}</h2><p>Sorterat efter hur väl färgerna går ihop med ${room.sample ? "rummet" : "ditt foto"}. Ställ in en av dem med Lägg till vid rummet.</p></div><a class="link" href="#butik">Hela butiken</a></div><div id="rmCols"></div><div id="rmFits"></div></div></section>`
-        : `<section class="wrap" style="padding-bottom:2.5rem">${setupBlock(want)}</section>${startWays()}`}`,
+        : `<section class="wrap" style="padding-bottom:2.5rem">${guestBar()}${setupBlock(want)}</section>${startWays()}`}`,
       mount(root) {
         document.body.classList.add("on-room");
         document.body.classList.toggle("room-empty", !room);
@@ -1885,7 +1820,7 @@
   /* searching looks in every category (founder 29 nov, Lovable's flow): a word finds the thing wherever it is */
   $("#pickQ", picker).addEventListener("input", () => { if ($("#pickQ", picker).value.trim()) pickG = ""; pickN = PAGE; renderPicker(); });
   /* the things chosen first go into the room once there is one: a sample room or your own photo (signing in on the way) */
-  R.goPre = () => { const its = preList(); R.setWay("place"); R.openSetup(() => { const l = preList(); setPre([]); R._resume({ items: l }); }, { items: its, go: "#mitt-rum" }); };
+  R.goPre = () => { const its = preList(); R.setWay("place"); R.openSetup(() => { const l = preList(); setPre([]); R._resume({ items: l }); }); };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && picker.classList.contains("open")) { e.stopImmediatePropagation(); closePicker(); } }, true);
   R.closePicker = () => { if (picker.classList.contains("open")) closePicker(); };
   R.pickerHeight = () => $(".sheet-card", picker).offsetHeight;
@@ -1933,13 +1868,13 @@
     if (b.matches("[data-room-prepick]")) { R.openPicker({ pre: true }); return; }
     if (b.matches("[data-room-pregp]")) { R.goPre(); return; }
     /* Få ett förslag: a room first (the free sample room or your own photo), then the suggestion opens by itself */
-    if (b.matches("[data-room-suggestgo]")) { if (RQ.ss) RQ.ss.set("rumiq-room-suggest", "1"); R.setWay("place"); R.openSetup(() => { if (RQ.currentRoute && RQ.currentRoute() === "mitt-rum") RQ.router(); else location.hash = "#mitt-rum"; }, { go: "#mitt-rum" }); mode("main", ["Välj rummet du vill ha förslag till", "Ett exempelrum eller ett foto av ditt eget. Sedan föreslår vi saker som passar rummets färger."]); return; }
+    if (b.matches("[data-room-suggestgo]")) { if (RQ.ss) RQ.ss.set("rumiq-room-suggest", "1"); R.setWay("place"); R.openSetup(() => { if (RQ.currentRoute && RQ.currentRoute() === "mitt-rum") RQ.router(); else location.hash = "#mitt-rum"; }); mode("main", ["Välj rummet du vill ha förslag till", "Ett exempelrum eller ett foto av ditt eget. Sedan föreslår vi saker som passar rummets färger."]); return; }
     if (b.matches("[data-room-all]")) { // several things at once (a saved look, a wish list): into the room, then open it
       const hs = b.dataset.roomAll.split(",").filter((h) => RQ.byHandle(h)); if (!hs.length) return;
       const put = () => { hs.forEach((h) => R.add(h, true)); if (RQ.currentRoute && /^mitt-rum/.test(RQ.currentRoute())) RQ.router(); else location.hash = "#mitt-rum"; };
-      if (room) put(); else R.openSetup(put, { add: hs, go: "#mitt-rum" }); return;
+      if (room) put(); else R.openSetup(put); return;
     }
-    if (b.matches("[data-room-setup]")) { const to = b.dataset.roomSetup; R.openSetup(to ? () => (location.hash = to) : null, to ? { go: to } : null); return; }
+    if (b.matches("[data-room-setup]")) { const to = b.dataset.roomSetup; R.openSetup(to ? () => (location.hash = to) : null); return; }
     if (b.matches("[data-room-sample-now]")) { const to = b.dataset.roomSampleNow || "#butik", im = new Image(); b.setAttribute("aria-busy", "true");
       im.onload = () => R.saveImage(im, { sample: true, map: "vardagsrum", type: "vardagsrum", name: "Vardagsrum", src: "assets/img/rum/vardagsrum-1600.webp" }).then((ok) => { b.removeAttribute("aria-busy"); if (!ok) return;
         // already on that page (the empty Mitt rum): a new hash would change nothing, so the page is drawn again here
@@ -1955,6 +1890,6 @@
         RQ.toast(`${esc(RQ.byHandle(h).name)} är med i bilden. ${esc(RQ.byHandle(out.h).name)} väntar, bilden tar fem saker åt gången.`); return; } } /* review P2: never "dra den" about a thing that has no pin */
       if (ok && inPick && R.lastMoved === h) RQ.toast(R.way() === "place" ? "Det fanns ingen ledig plats, så den står på golvet. Peka ut var den ska stå." : "Där var det fullt, så den står på golvet. Dra den dit du vill."); };
     if (!room && inPick && preMode) { const l = preList(), i = l.findIndex((it) => it.h === h); if (i >= 0) l.splice(i, 1); else if (l.length >= PLACE_MAX) { RQ.toast(`Du kan välja ${PLACE_MAX} saker. Ta bort en först.`); return; } else l.push({ h, v: pickV[h] || 0 }); setPre(l); b.setAttribute("aria-pressed", i < 0); pickCount(); return; }
-    if (!room) R.openSetup(() => { R.add(h); }, { add: [h] }); else go();
+    if (!room) R.openSetup(() => { R.add(h); }); else go();
   });
 })();

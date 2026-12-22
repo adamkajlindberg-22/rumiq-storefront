@@ -14,7 +14,7 @@
   /* sajten: k = nycklar (ordets början), need = grupper där minst en nyckel i varje grupp måste finnas, a = svaret, go = sidan */
   const SITE = [
     { id: "mitt-rum", k: ["mitt rum", "se i mitt rum", "prova i mitt rum", "ladda upp", "foto av mitt rum", "bild på mitt rum", "se produkten hemma", "se hur det ser ut"],
-      a: () => ["I Mitt rum ser du produkterna i ditt eget rum innan du köper. Ta ett foto eller välj ett exempelrum, så står sakerna i bilden direkt, i rätt storlek. Du kan flytta dem och köpa allt med en knapp.", "Det kostar ingenting. Exempelrummen kan du prova direkt, och för ett eget foto räcker ett gratis konto. Fotot stannar i din webbläsare."],
+      a: () => ["I Mitt rum ser du produkterna i ditt eget rum innan du köper. Ta ett foto eller välj ett exempelrum, så står sakerna i bilden direkt, i rätt storlek. Du kan flytta dem och köpa allt med en knapp.", "Det är gratis och du behöver inget konto. Fotot stannar i din webbläsare. Konto behövs först när du vill skapa en AI-bild."],
       go: ["mitt-rum", "Öppna Mitt rum"] },
     { id: "ai-bild", k: ["ai-bild", "ai bild", "ai-bilder", "verklighetstrogen", "skapa bilden", "riktig bild", "fotorealistisk"],
       a: () => [`En AI-bild gör ditt rum med produkterna till en verklighetstrogen bild med ljus och skuggor. Du pekar ut var sakerna ska stå i Mitt rum och trycker på Skapa bilden. Med ett gratis konto får du ${ST().freeImages} AI-bilder i månaden.`, "Bilden är en illustration, så storlek och färg kan skilja sig lite från den riktiga produkten. Ett försök som misslyckas räknas inte."],

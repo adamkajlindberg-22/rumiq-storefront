@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Studio, the room side (studio brief): the sign-in gate for your own photo, photo intake, real size from a known
+"""Studio, the room side (studio brief): your own photo without an account, photo intake, real size from a known
 length, the surface chooser and the Mitt rum editor. Run after `python3 tools/build.py`:
    python3 test/studio_rum.py
 Phone (390 and 360, touch) and desktop (1440 and 1280)."""
@@ -89,75 +89,28 @@ def put(pg, name, data, mime="image/jpeg"):
     pg.set_input_files(FILE, {"name": name, "mimeType": mime, "buffer": data})
 
 
-def sign_in_on_page(pg, signup=False):
-    """the demo account page: e-mail, the six-digit code, and back to where you came from"""
-    pg.wait_for_timeout(600)
-    if signup:
-        pg.fill("#codeForm input[name=name]", "Anna"); pg.check("#codeForm input[name=terms]")
-    pg.evaluate("(() => { const b = document.querySelector('[data-auth-email]'), p = document.getElementById('authEmail'); if (b && p && p.hidden) b.click(); })()")  # the e-mail form waits behind its button (28 nov)
-    pg.fill("#codeForm input[name=email]", "anna@example.com"); pg.click("#codeForm button[type=submit]"); pg.wait_for_timeout(700)
-    code = pg.evaluate("document.querySelector('.example-note b[style]').textContent")
-    for i, c in enumerate(code):
-        pg.fill(f".otp input:nth-child({i + 1})", c)
-    pg.wait_for_timeout(1600)
-
-
 with sync_playwright() as p:
     b = p.chromium.launch()
 
-    # ------------------------------------------------------------ 1. the gate: an own photo needs an account, sample rooms stay free
+    # ------------------------------------------------------------ 1. your own photo needs no account (founder 22 dec); nothing is sent, and signing in comes with the AI picture
     for W, Hh, mob in ((390, 844, True), (1440, 900, False)):
-        tag = f"[gate {W}]"
+        tag = f"[own photo {W}]"
         c = ctx_for(b, W, Hh, mob); pg = new_page(c)
-        hit = (lambda s: pg.tap(s)) if mob else (lambda s: pg.click(s))
         pg.goto(BASE + "produkt-lysa-keramiklampa/"); pg.wait_for_timeout(1000); quiet(pg)
         pg.evaluate("RQ.room.add('sand-keramikvas', true)")  # something already chosen before the room exists
         pg.evaluate("document.querySelector('.roomcta, .pinroom').click()"); pg.wait_for_timeout(1000)  # Prova i Mitt rum: Mitt rum with the lamp
         pg.evaluate("document.querySelector('#view [data-room-setup]').click()"); pg.wait_for_timeout(600)
-        # device review R1: signed out these are buttons, not labels around the file input, so no picker can open before the gate
-        ok(pg.evaluate("[...document.querySelectorAll('.roomsheet .sheet-acts label')].every((l) => l.hidden && l.querySelector('input').disabled)") and pg.evaluate("[...document.querySelectorAll('.roomsheet .sheet-acts [data-pick-out]')].some((b) => !b.hidden && b.tagName === 'BUTTON')"), f"{tag} signed out, the picker's labels are away and buttons stand in their place")
-        hit(".roomsheet.open .sheet-acts [data-pick-out]" + (".cam" if mob else ":not(.cam)")); pg.wait_for_timeout(600)
-        ok(pg.evaluate(MODE) == "gate" and pg.evaluate(TITLE) == "Logga in för att lägga in ditt rum", f"{tag} signed out, Ta en bild / Välj en bild opens the calm sign-in sheet")
-        ok(pg.choosers == 0, f"{tag} and no camera or file chooser opens before signing in")
-        ok(pg.evaluate("[...document.querySelectorAll('.roomsheet [data-room-gate]')].map((a) => a.textContent.trim())") == ["Logga in", "Skapa gratis konto"], f"{tag} Logga in and Skapa gratis konto")
-        ok(pg.evaluate("document.querySelectorAll('.roomsheet.open [data-room-sample]').length") == 7 and "utan konto" in pg.evaluate("document.querySelector('[data-samples-h]').textContent"), f"{tag} the sample rooms stay right there, free without an account")
-        bt = pg.evaluate("(() => { const r = document.querySelector('.roomsheet [data-room-gate]').getBoundingClientRect(); return [r.top, r.bottom, r.height]; })()")
-        ok(bt[1] <= Hh and bt[2] >= 44, f"{tag} Logga in is on the first screen and large enough to tap: {bt}")
-        hit(".roomsheet.open [data-room-gate]:first-child"); pg.wait_for_timeout(900)
-        g = json.loads(pg.evaluate("sessionStorage.getItem('rumiq-room-gate')") or "{}")
-        ok(pg.evaluate("RQ.currentRoute()") == "konto" and g.get("route") == "mitt-rum-lysa-keramiklampa", f"{tag} the step is kept while you sign in: {g}")
-        sign_in_on_page(pg)
-        ok(pg.evaluate("RQ.currentRoute()") == "mitt-rum-lysa-keramiklampa" and pg.evaluate("document.querySelector('.roomsheet').classList.contains('open')") and pg.evaluate(MODE) == "main", f"{tag} after signing in you are back on the same page with the sheet open")
-        ok("inloggad" in pg.evaluate("document.querySelector('.sheet-hello').textContent") and pg.evaluate("!document.querySelector('.sheet-hello').hidden"), f"{tag} and told you can go on")
+        ok(pg.evaluate("[...document.querySelectorAll('.roomsheet .sheet-acts label')].map((l) => !!l.offsetWidth)") == [mob, True] and pg.evaluate("[...document.querySelectorAll('.roomsheet .sheet-acts input')].every((i) => !i.disabled)"), f"{tag} signed out, Välj en bild (and Ta en bild on a phone) opens the picker")
+        ok("ett konto" not in pg.evaluate("document.querySelector('.roomsheet .sheet-card').innerText") and "bara i din webbläsare" in pg.evaluate("document.querySelector('.roomsheet .sheet-priv').textContent"), f"{tag} the sheet asks for no account and says where the photo stays")
+        ok(pg.evaluate("document.querySelectorAll('.roomsheet.open [data-room-sample]').length") == 7, f"{tag} the seven sample rooms are there too")
         put(pg, "rum.jpg", picture(1400, 900)); pg.wait_for_timeout(2200)
-        ok(pg.evaluate("RQ.currentRoute()") == "mitt-rum-lysa-keramiklampa" and set(pg.evaluate("RQ.room.scene().map((i) => i.h)")) == {"sand-keramikvas", "lysa-keramiklampa"}, f"{tag} the photo goes in, and everything chosen is still chosen: {pg.evaluate('RQ.room.scene().map((i) => i.h)')}")
-        ok(not pg.evaluate("sessionStorage.getItem('rumiq-room-gate')"), f"{tag} the kept step is used once")
-        # a photo picked (dropped) before signing in waits, and goes straight in after
-        pg.evaluate("RQ.room.clear(); RQ.shop.signOut()"); pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(800)
-        pg.evaluate("RQ.room.add('plad-ullblandning-havre', true)")
-        pg.click("#view [data-room-setup]"); pg.wait_for_timeout(500)
-        put(pg, "rum.jpg", picture(1200, 800)); pg.wait_for_timeout(1500)
-        ok(pg.evaluate(MODE) == "gate" and pg.evaluate("!document.querySelector('.sheet-wait').hidden && document.querySelector('.sheet-wait img').naturalWidth > 0"), f"{tag} a photo dropped before signing in is shown waiting")
-        ok(not pg.evaluate("RQ.room.has()"), f"{tag} and it does not become the room before you sign in")
-        hit(".roomsheet.open [data-room-gate]:nth-child(2)"); pg.wait_for_timeout(900)
-        ok(pg.evaluate("RQ.currentRoute()") == "skapa-konto", f"{tag} Skapa gratis konto opens the sign-up page")
-        sign_in_on_page(pg, signup=True); pg.wait_for_timeout(800)
-        ok(pg.evaluate("RQ.currentRoute()") == "mitt-rum" and pg.evaluate("RQ.room.has() && !RQ.room.get().sample && RQ.room.get().w === 1200") and pg.evaluate("RQ.room.scene().map((i) => i.h)") == ["plad-ullblandning-havre"], f"{tag} after creating the account the waiting photo is the room and the throw is still in it")
-        ok(pg.evaluate("!!document.getElementById('rmStage') && !document.querySelector('.roomsheet.open')"), f"{tag} the editor is open")
-        # signed out again: a sample room is still free
-        pg.evaluate("RQ.room.clear(); RQ.shop.signOut()"); pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(800)
-        pg.click("#view [data-room-setup]"); pg.wait_for_timeout(500)
-        hit(".roomsheet.open [data-room-sample][data-type=sovrum]"); pg.wait_for_timeout(1800)
-        ok(pg.evaluate("RQ.room.has() && RQ.room.get().sample") and not pg.evaluate("RQ.shop.customer()"), f"{tag} a sample room needs no account")
-        # a product's room button without a room: the product is kept with the step
-        pg.evaluate("RQ.room.clear()"); pg.goto(BASE + "butik/"); pg.wait_for_timeout(900); quiet(pg)
-        # (the shop's cards have no room button any more, review N3; any data-room-btn, as in the stylist's answers, works the same)
-        pg.evaluate("document.getElementById('view').insertAdjacentHTML('beforeend', '<button type=button data-room-btn=lysa-keramiklampa id=tRoomBtn>x</button>'); document.getElementById('tRoomBtn').click()"); pg.wait_for_timeout(500)
-        h0 = "lysa-keramiklampa"
-        pg.evaluate("document.querySelector('.roomsheet .sheet-acts :is(label, [data-pick-out]):not(.cam):not([hidden])').click()"); pg.wait_for_timeout(400)
-        pg.evaluate("document.querySelector('.roomsheet [data-room-gate]').click()"); pg.wait_for_timeout(700)
-        g = json.loads(pg.evaluate("sessionStorage.getItem('rumiq-room-gate')") or "{}")
-        ok(g.get("route") == "butik" and g.get("plan", {}).get("add") == [h0], f"{tag} a product you tapped to see in your room is kept: {g}")
+        ok(pg.evaluate("RQ.room.has() && !RQ.room.get().sample && RQ.room.get().w === 1400") and not pg.evaluate("RQ.shop.customer()"), f"{tag} the photo is the room, without an account")
+        ok(set(pg.evaluate("RQ.room.scene().map((i) => i.h)")) == {"sand-keramikvas", "lysa-keramiklampa"}, f"{tag} and everything chosen is still chosen: {pg.evaluate('RQ.room.scene().map((i) => i.h)')}")
+        pg.reload(); pg.wait_for_timeout(1200)
+        ok(pg.evaluate("RQ.room.has() && !RQ.room.get().sample"), f"{tag} the photo is still there after a reload")
+        # signing in later keeps the room
+        pg.evaluate("RQ.shop.signIn('test@example.com', 'Test', 'email')"); pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(900)
+        ok(pg.evaluate("RQ.room.has() && !RQ.room.get().sample && RQ.room.scene().length") == 2, f"{tag} signing in later keeps the photo and the things")
         ok(not pg.errs, f"{tag} no script errors: {pg.errs[:2]}")
         c.close()
 
@@ -371,7 +324,7 @@ with sync_playwright() as p:
         pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(1300)
         btns = pg.evaluate("[...document.querySelectorAll('.rm-start:first-child .rm-empty-acts .btn')].map((b) => [b.textContent.trim(), b.classList.contains('ghost'), b.getBoundingClientRect().bottom])")
         dock = pg.evaluate("(() => { const d = document.querySelector('.dock'); const r = d && d.getBoundingClientRect(); return r && r.height && getComputedStyle(d).visibility !== 'hidden' ? r.top : innerHeight; })()")
-        ok(btns[0][0] == "Prova med ett exempelrum" and not btns[0][1] and btns[1][0] == "Lägg in ditt rum" and btns[1][1], f"{tag} signed out: Prova med ett exempelrum is the main button, Lägg in ditt rum the second: {btns}")
+        ok(btns[0][0] == "Lägg in ditt rum" and not btns[0][1] and btns[1][0] == "Prova med ett exempelrum" and btns[1][1], f"{tag} signed out: Lägg in ditt rum is the main button (founder 22 dec), Prova med ett exempelrum the second: {btns}")
         ok(btns[0][2] <= dock, f"{tag} and it is on the first screen, above the dock: {round(btns[0][2])} <= {round(dock)}")
         ok(not pg.evaluate("[...document.querySelectorAll('.rm-empty .rh-card a')].length"), f"{tag} the picture on the empty page has no Till butiken")
         # M4: the cookie choice is a slim strip under the header that never covers the room's tools
@@ -419,22 +372,6 @@ with sync_playwright() as p:
     x0 = pg.evaluate(SPOT, "lysa-keramiklampa")[0]; pg.focus(".rm-item[data-h=lysa-keramiklampa]"); pg.keyboard.press("Shift+ArrowLeft"); pg.wait_for_timeout(200)
     ok(abs(pg.evaluate(SPOT, "lysa-keramiklampa")[0] - (x0 - 5)) < 0.01, "[review] Shift+arrow moves 5 %")
     c.close()
-    # minor 6 + 7: back from signing in, one message and the next step glows; the account page says you come back; Google and the like on the gate when the sign-in server is live
-    c = ctx_for(b, 390, 844, True); pg = new_page(c)
-    pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(800); pg.click("#view [data-room-setup]"); pg.wait_for_timeout(400)
-    pg.evaluate("document.querySelector('.roomsheet .sheet-acts :is(label, [data-pick-out]).cam:not([hidden])').click()"); pg.wait_for_timeout(400)
-    pg.tap(".roomsheet.open [data-room-gate]:first-child"); pg.wait_for_timeout(900)
-    ok("tillbaka till ditt rum" in pg.evaluate("document.getElementById('view').innerText"), "[review] the sign-in page says you come back to your room")
-    sign_in_on_page(pg)
-    ok(not pg.evaluate("document.querySelector('.toast.show')") and "inloggad" in pg.evaluate("document.querySelector('.sheet-hello').textContent"), "[review] back from signing in: the sheet says it, no toast on top")
-    ok(pg.evaluate("!!document.querySelector('.roomsheet .sheet-acts .btn.nudge')"), "[review] and Ta en bild glows once")
-    pg.evaluate("RQ.room.closeSetup(); RQ.shop.signOut(); RQ.auth.start = () => Promise.resolve(); RQ.auth.mode = 'supabase'; RQ.auth.socials = ['google', 'apple']; window.__sso = []; RQ.auth.social = (p) => { window.__sso.push(p); return new Promise(() => {}); }; 1")
-    pg.evaluate("RQ.room.openSetup()"); pg.wait_for_timeout(300); pg.evaluate("document.querySelector('.roomsheet .sheet-acts :is(label, [data-pick-out]).cam:not([hidden])').click()"); pg.wait_for_timeout(400)
-    ok(pg.evaluate("[...document.querySelectorAll('.roomsheet .sheet-sso [data-sso]')].map((b) => b.textContent.trim())") == ["Fortsätt med Google", "Fortsätt med Apple"] and pg.evaluate("!document.querySelector('.roomsheet .sheet-sso').hidden"), "[review] with the sign-in server live, Google, Apple and Microsoft are on the gate (minor 7)")
-    pg.tap(".roomsheet .sheet-sso [data-sso=google]"); pg.wait_for_timeout(300)
-    ok(pg.evaluate("window.__sso") == ["google"] and json.loads(pg.evaluate("sessionStorage.getItem('rumiq-room-gate')"))["route"] == "mitt-rum", "[review] one tap starts Google, with the step kept for the way back")
-    c.close()
-
     b.close()
 
 print(f"{n - len(fails)} of {n} checks passed")

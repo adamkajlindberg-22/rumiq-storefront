@@ -354,5 +354,16 @@
  "Mät golvet och spara måttet i Mitt rum, så räknar vi ut det åt dig.": "Measure the floor and save the measurement in My room, and we will work it out for you.",
  "Mät fönstret och spara måttet i Mitt rum, så räknar vi ut det åt dig.": "Measure the window and save the measurement in My room, and we will work it out for you.",
  "Mät väggen och spara måttet i Mitt rum, så räknar vi ut det åt dig.": "Measure the wall and save the measurement in My room, and we will work it out for you.",
- "I Mitt rum samlar du produkter, dina rumsprojekt och din stil, så att du kan fortsätta där du slutade.": "In Saved you gather products, your room projects and your style, so that you can pick up where you left off."
+ "I Mitt rum samlar du produkter, dina rumsprojekt och din stil, så att du kan fortsätta där du slutade.": "In Saved you gather products, your room projects and your style, so that you can pick up where you left off.",
+ "Det är gratis och du behöver inget konto. Fotot stannar i din webbläsare. Konto behövs först när du vill skapa en AI-bild.": "It is free and you do not need an account. The photo stays in your browser. An account is only needed when you want to create an AI image.",
+ "Du har sparat 1 sak": "You have saved 1 item",
+ "Du har sparat {0} saker": "You have saved {0} items",
+ "Ha det du sparat med dig på mobilen och datorn": "Have what you saved with you on your phone and computer",
+ "Har du ett konto?": "Do you have an account?",
+ "Inte längre sparad": "No longer saved",
+ "Mer om din stil": "More about your style",
+ "Se det du sparat": "See what you have saved",
+ "Skapa AI-bilder av ditt eget rum och spara dem": "Create AI images of your own room and save them",
+ "Ta en bild med telefonen, eller välj ett av sju exempelrum. Gratis och utan konto.": "Take a picture with your phone, or choose one of seven sample rooms. Free, no account needed.",
+ "Ta med dig det du sparat.": "Take what you have saved with you."
 }

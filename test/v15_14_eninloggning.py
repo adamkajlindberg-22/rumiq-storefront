@@ -107,6 +107,7 @@ with sync_playwright() as p:
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(B + "logga-in/"); pg.wait_for_timeout(1500)
     ok(pg.evaluate("RQ.auth.mode") == "firebase", "the site signs in with Firebase")
+    ok(pg.evaluate("RQ.ai.promise()") == "10 AI-bilder gratis i månaden med konto", f"a guest on the real sign-in is not told that the AI pictures come later: {pg.evaluate('RQ.ai.promise()')}")
     pg.click("[data-sso=google]"); pg.wait_for_timeout(1500)
     ok(pg.evaluate("(RQ.shop.customer()||{}).email") == "google.user@example.com", "signed in once, with Google, on the site")
     ok(not [c for c in calls if c[0].startswith("/auth/v1/token") or c[0].startswith("/auth/v1/authorize")], "no second sign-in page on the AI server")

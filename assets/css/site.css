@@ -1173,15 +1173,10 @@ label.btn:has(> input.sr:focus-visible){outline:2px solid var(--accent);outline-
 /* the room sheet: a word about a dark or small photo, and signing in before your own photo goes in */
 .roomsheet h2{text-wrap:balance}
 .roomsheet h2:focus{outline:none}
-.sheet-hello{display:flex;align-items:center;gap:.5rem;width:fit-content;max-width:calc(100% - 3rem);margin:0 0 .9rem;padding:.45rem .8rem .45rem .6rem;border-radius:999px;background:var(--paper);background:color-mix(in srgb,var(--accent) 10%,var(--paper));color:var(--accent);font-weight:600;font-size:.9rem;line-height:1.3}
-.sheet-hello::before{content:"";width:1rem;height:1rem;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
-.sheet-hello[hidden],.sheet-check[hidden],.sheet-gate[hidden],.sheet-wait[hidden],.sheet-main[hidden],.sheet-sso[hidden]{display:none}
+.sheet-check[hidden],.sheet-main[hidden]{display:none}
 .sheet-check{margin-top:1.3rem}
 .sheet-check .sheet-shot{display:block;max-width:100%;max-height:min(40dvh,20rem);margin:0 auto;border-radius:10px;box-shadow:0 0 0 1px var(--line2);background:var(--img-bg)}
 .sheet-two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem}
-.sheet-wait{display:flex;align-items:center;gap:.9rem;margin-top:1.2rem;color:var(--ink2);font-size:.95rem;text-wrap:pretty}
-.sheet-wait .sheet-shot{width:4.6rem;height:3.5rem;object-fit:cover;border-radius:7px;flex:none;box-shadow:0 0 0 1px var(--line2);background:var(--img-bg)}
-.sheet-sso{margin-top:.6rem}
 .roomsheet[data-mode=gate] .sheet-two .btn,.roomsheet[data-mode=check] .sheet-two .btn{min-height:var(--field-h)}
 .roomsheet[data-mode=check] [data-samples-h],.roomsheet[data-mode=check] .sheet-samples,.roomsheet[data-mode=check] .sheet-priv{display:none}
 .spin{width:1.2rem;height:1.2rem;border-radius:50%;border:2px solid var(--line);border-top-color:var(--ink);animation:spin .8s linear infinite}
@@ -1319,11 +1314,9 @@ section.rm{display:grid;grid-template-columns:minmax(0,1fr) 22rem;gap:clamp(1.5r
 .rm-cmp figcaption .btn{grid-row:1/3;grid-column:2;min-height:2.75rem}
 .var-shown{display:block;color:var(--muted);font-size:.85rem;margin:.1rem 0 .35rem}
 /* back from signing in: the next step glows once; Inred åt mig on an own photo first asks which room it is */
-.sheet-acts .btn.nudge{animation:sheetNudge 1.6s var(--ease) 2}
-@keyframes sheetNudge{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 0%,transparent)}40%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 35%,transparent)}}
 .ask-now{animation:askNow 1.4s var(--ease) 1}
 @keyframes askNow{0%,100%{box-shadow:0 0 0 0 transparent}35%{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 45%,transparent)}}
-@media (prefers-reduced-motion:reduce){.sheet-acts .btn.nudge,.ask-now{animation:none}}
+@media (prefers-reduced-motion:reduce){.ask-now{animation:none}}
 /* Känd längd i bilden: the line you draw, its two ends, its length; the things fade back while you draw */
 .rm-stage.measuring .rm-items{opacity:.35;pointer-events:none;transition:opacity .25s}
 .rm-stage.measuring :is(.rm-hold,.rm-undo,.rm-nightchip,.rm-first,.rm-emptyhint),.rm-stagewrap.measuring :is(.rm-tools,.rm-act,.rm-ask){display:none}
@@ -3869,7 +3862,6 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 /* stylist on a wide screen: the three suggestions stay small enough for the whole answer to fit in the box */
 @media (min-width:901px){.msg.ai .mini{max-width:27rem}}
 .pl-edit{display:block;margin-top:.9rem;min-height:2.75rem;text-align:left}
-.sheet-needs{margin:0 0 .9rem;color:var(--ink2)}
 /* shop filters: our own box instead of the browser's, which on a Mac is a faint grey square that melts into the paper (founder 3 dec) */
 .f-opt input[type=checkbox]{-webkit-appearance:none;appearance:none;width:1.2rem;height:1.2rem;border:1.5px solid var(--ink);border-radius:4px;background:#fff;background-color:var(--paper);display:inline-grid;place-content:center;cursor:pointer;transition:background-color .15s,border-color .15s}
 .f-opt input[type=checkbox]:checked{background-color:var(--ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l3 3 6-6.4' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:82%;background-position:center;background-repeat:no-repeat}
@@ -4303,3 +4295,12 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 .card h3,.lp-item b{text-wrap:balance}
 @media (max-width:640px){.crumbs li:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.page-head .crumbs{flex-wrap:nowrap}.crumbs li{flex:none}.crumbs li:last-child{flex:0 1 auto}}
 .why-grid b{text-wrap:balance}
+
+/* founder 22 dec: the Svep result is short, the details open under "Mer om din stil"; a guest's line in Mitt rum */
+.sp-deep{max-width:none}
+.sp-deep-in{display:grid;gap:1.2rem;justify-items:center;width:100%;padding:.6rem 0 .8rem}
+.sp-deep .sp-grid,.sp-deep .sv-badges{margin-top:0}
+.svep-result > .sp-two{margin-inline:auto}
+.rm-guest{display:flex;flex-wrap:wrap;align-items:center;gap:0 .8rem;margin:0 0 .6rem;color:var(--muted);font-size:.94rem}
+.rm-guest a{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.svep-result .sv-login{width:100%;max-width:34rem;text-align:left}

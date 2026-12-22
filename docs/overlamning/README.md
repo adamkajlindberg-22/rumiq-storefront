@@ -60,7 +60,7 @@ v15.7 (Placera och skapa och Svep 2) och v15.8 är publicerade. v15.8 bygger på
 sidor. Alla 28 testfiler är gröna.
 
 **Ändrat i v15.8:**
-- **Namn (grundaren 28 nov):** ett namn, "Mitt rum", och en knapp i sidhuvudet och i telefonmenyn. Knappen leder till inloggningen och sedan till din sida (adressen mitt-hem/). Rumsverktyget nås från produktsidan ("Prova i Mitt rum"), Studio och din sida. "Mitt hem" och "Sparat" används inte.
+- **Namn (grundaren 28 nov):** ett namn, "Mitt rum", och en knapp i sidhuvudet och i telefonmenyn. Inloggad öppnar knappen din sida (adressen mitt-hem/). Grundaren 22 dec: för en gäst öppnar den rumsverktyget, inte inloggningen. Rumsverktyget nås från produktsidan ("Prova i Mitt rum"), Studio och din sida. "Mitt hem" och "Sparat" används inte.
 - **Cookierutan:** på telefon en smal rad under sidhuvudet, utom på förstasidan. Den täcker aldrig knappar.
 - **Placera och skapa på telefon:**
   - Rumsbilden tar ungefär halva skärmen, och man sveper i sidled.
@@ -150,6 +150,19 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
   - I webbläsaren är den borta efter 1,5–2,6 sekunder, i appen som förut.
   - Sökmotorer, länkförhandsvisningar och testrobotar ser den aldrig.
 - Koden finns i `tools/shell.html`, och testet är `test/v16_splash.py`.
+
+## 2q. Upplevelsen före kontot (22 december)
+Grundaren sa ja till "paket 1" efter en ny granskning som förstagångskund. En gäst mötte inloggningen innan löftet hade infriats.
+- **Eget foto utan konto.** Spärren i bladet "Lägg in ditt rum" är borta (`room.js`). Fotot stannar i webbläsaren, och kontot kommer
+  först vid "Skapa bilden". "Lägg in ditt rum" är första valet för alla.
+- **Hjärtat utan konto.** Sparas direkt i webbläsaren, som i Svep. Gästen ser det på `onskelista/` ("Sparat"), med en lugn rad om
+  konto. Vid inloggning följer det sparade med (listorna slås ihop i `auth.js`).
+- **Huset i sidhuvudet** öppnar Mitt rum (verktyget) för en gäst och din sida för den som är inloggad. Raden `guestBar()` i Mitt rum
+  leder till det sparade och till inloggningen.
+- **Svep-resultatet** är ungefär två skärmar på telefon (var 4,5): stilen, rummet med köpknapp och det sparade först. Procent, färger,
+  stil per typ, look och märken ligger bakom "Mer om din stil".
+- Texten "när AI-bilderna är igång" var rätt på sajten. Den syns bara när AI-servern inte går att nå. Testat i `v15_14_eninloggning.py`.
+- Nytt test: `test/v17_fritt.py`.
 
 ## 2p. Ny film överst på startsidan (22 december)
 - Grundaren tyckte att den gamla filmen såg märklig ut och att soffan ändrade form. Nu ligger soffa, vägg och golv stilla: de tas från
@@ -282,7 +295,7 @@ Grundarens beslut, "viktigt!":
 ## 5. Beslut som gäller (grundaren, 25–26 november)
 - Butiken visar bara riktiga produkter. Rumsläget är borttaget ur butiken. "Prova i Mitt rum" leder till Studio.
 - Studio har gratis verktyg som skapar glädje, unikhet, trygghet och köplust.
-- Eget rumsfoto kräver inloggning; exempelrum är fria.
+- Eget rumsfoto, exempelrum och hjärtat är fria utan konto (grundaren 22 dec). Konto behövs för AI-bilden, din sida, sparade looks, Svep tillsammans och stylistens sparade samtal.
 - AI: 10 gratis bilder per månad (grundaren 10 dec, tidigare 5). Studio Plus kostar 99 kr/mån och ger 100 bilder, ett dagstak och +10 bilder per köp. Studio Pro kostar 499 kr/mån och har ingen månadsgräns, bara ett tak på 100 bilder per dygn (grundaren 10 dec).
 - Presentkortet gäller i 1 år. "Önska" finns i mobilmenyn.
 - Studio 2:

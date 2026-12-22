@@ -12,16 +12,15 @@
 
   /* ---------------- Konto: sign in, create account, account pages */
   const BENEFITS = `<div class="auth-aside"><span class="eyebrow">Med ett gratis konto kan du</span>
-    <ul class="rules" style="margin-top:1.2rem"><li>Se produkterna i en bild av ditt eget rum och spara resultatet</li><li>Samla det du sparar i egna listor, till exempel en per rum</li><li>Spara dina looks, din stil och dina samtal med stylisten</li><li>Följa och ångra beställningar med ett klick</li><li>Gå snabbare genom kassan nästa gång</li></ul>
+    <ul class="rules" style="margin-top:1.2rem"><li>Skapa AI-bilder av ditt eget rum och spara dem</li><li>Ha det du sparat med dig på mobilen och datorn</li><li>Spara dina looks, din stil och dina samtal med stylisten</li><li>Följa och ångra beställningar med ett klick</li><li>Gå snabbare genom kassan nästa gång</li></ul>
     <p class="small" style="margin-top:1.6rem">Du kan alltid handla som gäst. Kassan kräver inget konto.</p></div>`;
   const demoNote = () => (RQ.auth.mode === "demo" ? `<p class="note" style="margin:0 0 1.2rem">Förhandsversion: inloggningen är inte kopplad än. Knapparna skapar ett testkonto som bara finns i den här webbläsaren. Inga uppgifter skickas till Google eller oss.</p>` : "");
 
   /* The login page (founder 28 nov, after Skål & Co's "Mitt glasskåp"): one place for Mitt rum, signing in with Google first.
      tab: "in" (logga-in, or a page that needs an account), "logga" (konto), "skapa" (skapa-konto opens the e-mail form).
-     why: what sent you here (mitt-hem, wish, room, group, stylist, look), said in one line; afterwards you are back where you were. */
+     why: what sent you here (mitt-hem, room, group, stylist, look), said in one line; afterwards you are back where you were. */
   const WHY = {
     "mitt-hem": "Din profil finns när du är inloggad. Det tar några sekunder.",
-    wish: "Logga in för att spara saken. Sedan är du tillbaka här, och den är sparad.",
     room: "Logga in för att spara rummet. Sedan är du tillbaka här.",
     group: "Logga in för att skicka korten till dem du bor med. Sedan är du tillbaka här.",
     stylist: "Logga in för att fråga stylisten. Samtalet sparas i din profil.",
@@ -42,7 +41,7 @@
     why = why || RQ.ss.get("rumiq-login-why") || "";
     // the auth server did not answer: say so, and do not offer a form that cannot work
     const down = RQ.auth.mode === "down";
-    const whyText = WHY[why] || (RQ.ss && RQ.ss.get("rumiq-room-gate") ? "När du har loggat in kommer du tillbaka till ditt rum, med allt du hade valt." : "");
+    const whyText = WHY[why] || "";
     const arch = (id, alt) => `<span class="lg-arch"><img src="assets/img/rum/${id}-600.webp" srcset="assets/img/rum/${id}-600.webp 600w, assets/img/rum/${id}-900.webp 900w" sizes="(max-width: 900px) 30vw, 14rem" alt="${alt}" loading="lazy" decoding="async"></span>`;
     return {
       title: (signup ? "Skapa konto" : "Logga in") + " · RumIQ",
@@ -172,12 +171,10 @@
   }, true);
   /* logga-in: the page itself; signed in already, it goes on to where you were going (or Mitt rum) */
   V.login = (why) => { if (S.customer()) { setTimeout(() => RQ.afterLogin(), 0); return { title: "Min profil · RumIQ", html: '<section class="wrap" style="min-height:40vh"></section>' }; } return authView("in", why); };
-  /* after signing in: what you were doing (a heart you pressed) is done, then you are back where you were */
+  /* after signing in you are back where you were */
   RQ.afterLogin = () => {
-    let todo = null; try { todo = JSON.parse(RQ.ss.get("rumiq-login-todo") || "null"); } catch (e) {}
     const back = RQ.ss.get("rumiq-after-login") || "#mitt-hem";
-    RQ.ss.set("rumiq-after-login", ""); RQ.ss.set("rumiq-login-why", ""); RQ.ss.set("rumiq-login-todo", "");
-    if (todo && todo.wish && RQ.byHandle(todo.wish) && !S.isWished(todo.wish)) { S.toggleWish(todo.wish); setTimeout(() => RQ.toast(`Sparad i din profil: ${esc(RQ.byHandle(todo.wish).name)}.`), 400); }
+    RQ.ss.set("rumiq-after-login", ""); RQ.ss.set("rumiq-login-why", "");
     const target = back.replace(/^#/, "");
     if (RQ.currentRoute && RQ.currentRoute() === target) RQ.router(); else RQ.go(target || "mitt-hem", true); /* the sign-in page leaves the history: Back goes to where you were before it */
   };
