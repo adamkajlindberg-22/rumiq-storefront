@@ -38,7 +38,7 @@ LAUNCH = False
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "assets/js"
-SITE_FILES = ["data", "content", "commerce", "app", "room", "flow", "svep", "myhome", "auth", "account", "ai", "hem", "home", "duk", "seo", "ask"]
+SITE_FILES = ["data", "content", "commerce", "app", "room", "flow", "svep", "myhome", "auth", "account", "ai", "hem", "home", "duk", "djup", "seo", "ask"]
 TOOLS_FILES = ["kunskap", "inredning", "studio", "hemsida"]
 ESBUILD = os.environ.get("ESBUILD", "npx --yes esbuild").split()
 
@@ -614,7 +614,7 @@ def prerender(v):
             ctx = b.new_context(viewport={"width": 1280, "height": 900}, locale="sv-SE", reduced_motion="reduce")
             ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort())
             # every page is drawn for a first-time visitor: nothing saved, nothing looked at before
-            ctx.add_init_script("try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}")
+            ctx.add_init_script("window.RQ_BUILD = 1; try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}")  # RQ_BUILD: a look with depth is written as the room (djup.js)
             pg = ctx.new_page()
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))

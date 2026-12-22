@@ -293,6 +293,7 @@
     if (reduced() || !stages.length) return () => {};
     const fine = matchMedia("(hover: hover) and (pointer: fine)").matches, offs = [];
     stages.forEach((st) => {
+      if (st.classList.contains("ld-stage")) return;
       st.classList.add("deep");
       if (fine) {
         let raf = 0, tx = 0, ty = 0;
@@ -312,12 +313,13 @@
       const src = opts.pic || `assets/img/rum/${id}-1600.webp`, set = opts.pic || `assets/img/rum/${id}-900.webp`;
       // opts.layer/opts.spots: products placed in the photo by the room engine (the look pages); their dots are the product itself, not a look-alike
       const spots = r.spots.filter(([h]) => !opts.only || opts.only.includes(h)).concat(opts.spots || []).map(([h, x, y, own, top, bot, w]) => { const p = RQ.byHandle(h), like = own ? "" : " · Liknande i butiken"; return `<button class="hs" type="button" data-hs="${h}" data-x="${x}" data-y="${y}"${top != null ? ` data-top="${top}" data-bot="${bot}" data-w="${w}"` : ""} aria-label="${esc(p.name)}, ${kr(p.price)}.${own ? "" : " Liknande i butiken."}"><i aria-hidden="true"></i><span class="hs-l" aria-hidden="true"><b>${esc(p.name)}</b><em>${kr(p.price)}${like}</em></span></button>`; }).join("");
-      return `<div class="hs-stage${opts.cls ? " " + opts.cls : ""}" data-room="${id}"${opts.focus ? ` data-focus="${opts.focus.map((v) => v.toFixed(1)).join(",")}"` : ""} style="--pos:${r.pos}"><div class="hs-drift"><img class="hs-img" src="${src}" srcset="${RQ.srcset(set)}" sizes="${opts.pic ? "(min-width:1000px) 54vw, 100vw" : "(min-width:900px) 64vw, 180vw"}" alt="${esc(opts.alt || (room ? room.name : ""))}, illustration" ${opts.eager ? "" : 'loading="lazy"'} decoding="async">${opts.layer || ""}<div class="hs-layer">${spots}</div></div></div>`;
+      return `<div class="hs-stage${opts.cls ? " " + opts.cls : ""}" data-room="${id}"${opts.focus ? ` data-focus="${opts.focus.map((v) => v.toFixed(1)).join(",")}"` : ""} style="--pos:${r.pos}"><div class="hs-drift"><img class="hs-img" src="${src}" srcset="${RQ.srcset(set)}" sizes="${opts.sizes ? opts.sizes : opts.pic ? "(min-width:1000px) 54vw, 100vw" : "(min-width:900px) 64vw, 180vw"}" alt="${esc(opts.alt || (room ? room.name : ""))}, illustration" ${opts.eager ? "" : 'loading="lazy"'} decoding="async">${opts.layer || ""}<div class="hs-layer">${spots}</div></div></div>`;
     },
     caption: () => `<p class="hs-cap">Bilderna är illustrationer. Prickarna visar liknande produkter i butiken.</p>`,
     handles(id) { return [...new Set((RQ.HOTSPOTS[id] || { spots: [] }).spots.map((s) => s[0]))]; },
     total(id) { return this.handles(id).reduce((s, h) => s + RQ.byHandle(h).price, 0); },
     layout(stage) {
+      if (stage.classList.contains("ld-stage")) return; /* the room you step into places its own dots (djup.js) */
       const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
       const pos = (getComputedStyle(stage).getPropertyValue("--pos") || "50% 50%").trim().split(/\s+/).map((v) => parseFloat(v) / 100);
       let s = Math.max(W / IW, H / IH), dw = IW * s, dh = IH * s, ox = (W - dw) * pos[0], oy = (H - dh) * pos[1];
@@ -533,30 +535,38 @@
       if (have) return `<p class="lp-in" role="status">${have} <span>av</span> ${l.items.length} <span>finns i varukorgen.</span>${off ? ` <span>Lägg till resten så sparar du</span> ${kr(off)}.` : ""}</p><div class="ctrl-row">${lookBtn(l)}${save}</div>`;
       return `<div class="ctrl-row">${lookBtn(l)}${save}</div>`;
     };
+    const list = `<ul class="lp-list">${l.items.map((h) => { const p = RQ.byHandle(h); return `<li class="lp-item" data-h="${h}"><button type="button" data-sheet="${h}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt=""></button><div><b>${esc(p.name)}</b><span>${kr(p.price)}</span></div>${lpAct(h)}</li>`; }).join("")}</ul>`;
+    const sum = `<div class="lp-sum"><span>Hela looken${off ? ` <small><span>Du sparar</span> ${kr(off)}</small>` : ""}</span><b>${off ? `<s>${kr(total)}</s> ` : ""}${kr(net)}</b></div>
+            <div class="lp-buy" id="lpBuy">${buy()}</div>
+            ${RQ.hem ? `<div class="ai-row lp-studio"><button class="btn ghost sm" type="button" data-hem-look="${esc(l.id)}">${RQ.roomIco}<span>Se den i ditt rum</span></button><button class="tlink" type="button" data-board-new data-board-items="${esc(l.items.join(","))}" data-board-name="${esc(l.name)}">Gör en moodboard</button></div>` : ""}
+            <p class="small" style="margin-top:1rem">Produkterna är exempel tills butiken öppnar.</p>`;
+    /* a look whose picture has depth opens with the room, full width; its things and the price stand under it */
+    const deep = !!own && !!RQ.djup && RQ.djup.can(id);
+    const act = () => `${l.items.some((h) => !inCart(h)) ? lookBtn(l) : `<button class="btn" type="button" data-open-cart>Visa varukorgen</button>`}<button class="btn ghost" type="button" data-ld-list>Se sakerna</button>`;
     return {
       title: `${l.name} · RumIQ`,
-      html: `<section class="wrap look-page">
+      html: `${deep ? `${RQ.djup.html(l, room, RQ.hotspots.render(l.room, { eager: true, cls: "lp-stage ld-stage pic", pic: RQ.lookPic(l), sizes: "(min-width:900px) 100vw, 200vw", alt: l.name, spots: own.map(([h, x, y]) => [h, x, y, 1]) }))}
+        <section class="wrap look-page ld-under"><p class="hs-cap" id="lpCap">${CAP_DOTS}</p>${RQ.crumbs([["Hem", "hem"], ["Looks", "looks"], [l.name]])}
+        <div class="lp-grid"><div class="ld-things"><h2 class="h2">Sakerna i looken</h2>${list}</div><div class="lp-tx">${sum}</div></div></section>` : `<section class="wrap look-page">
         ${RQ.crumbs([["Hem", "hem"], ["Looks", "looks"], [l.name]])}
         <div class="lp-grid">
           <div>${own ? RQ.hotspots.render(l.room, { eager: true, cls: "lp-stage pic", pic: RQ.lookPic(l), alt: l.name, spots: own.map(([h, x, y]) => [h, x, y, 1]) }) : RQ.hotspots.render(l.room, { eager: true, cls: "lp-stage", only: l.items, layer: comp && comp.layer, spots: comp && comp.spots, focus })}<p class="hs-cap" id="lpCap">${inPic ? CAP_DOTS : CAP_NONE}</p></div>
           <div class="lp-tx"><span class="eyebrow">Look · <span>${esc(room.name)}</span></span><h1 class="h1">${esc(l.name)}</h1><p class="lead">${esc(l.lead)}</p>
-            <ul class="lp-list">${l.items.map((h) => { const p = RQ.byHandle(h); return `<li class="lp-item" data-h="${h}"><button type="button" data-sheet="${h}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt=""></button><div><b>${esc(p.name)}</b><span>${kr(p.price)}</span></div>${lpAct(h)}</li>`; }).join("")}</ul>
-            <div class="lp-sum"><span>Hela looken${off ? ` <small><span>Du sparar</span> ${kr(off)}</small>` : ""}</span><b>${off ? `<s>${kr(total)}</s> ` : ""}${kr(net)}</b></div>
-            <div class="lp-buy" id="lpBuy">${buy()}</div>
-            ${RQ.hem ? `<div class="ai-row lp-studio"><button class="btn ghost sm" type="button" data-hem-look="${esc(l.id)}">${RQ.roomIco}<span>Se den i ditt rum</span></button><button class="tlink" type="button" data-board-new data-board-items="${esc(l.items.join(","))}" data-board-name="${esc(l.name)}">Gör en moodboard</button></div>` : ""}
-            <p class="small" style="margin-top:1rem">Produkterna är exempel tills butiken öppnar.</p></div>
-        </div></section>
+            ${list}
+            ${sum}</div>
+        </div></section>`}
         <section class="sec"><div class="wrap"><div class="sec-head"><h2 class="h2">Fler looks</h2></div><div class="looks-row">${RQ.LOOKS.filter((x) => x.id !== id).map(RQ.lookCard).join("")}</div></div></section>`,
       mount: (root) => {
-        const offHs = RQ.hotspots.mount(root);
+        const offHs = RQ.hotspots.mount(root), ldAct = $("#ldAct", root); if (ldAct) ldAct.innerHTML = act();
+        const offDeep = deep ? RQ.djup.mount(root) : null;
         // the caption only speaks of dots when one is actually in the cropped picture
-        const cap = () => { const c = $("#lpCap", root); if (c) c.textContent = $$(".lp-stage .hs", root).some((h) => !h.hidden) ? CAP_DOTS : CAP_NONE; };
+        const cap = () => { const c = $("#lpCap", root); if (c && !deep) c.textContent = $$(".lp-stage .hs", root).some((h) => !h.hidden) ? CAP_DOTS : CAP_NONE; };
         cap(); setTimeout(cap, 400); addEventListener("resize", cap);
         // the block is drawn again in place: the page stays where it is (no jump when the pressed button is replaced)
         const rows = () => $$(".lp-item", root).forEach((li) => { const a = li.lastElementChild, t = document.createElement("template"); t.innerHTML = lpAct(li.dataset.h); const nw = t.content.firstChild;
           if (a.className.split(" ").includes("lp-have") === nw.classList.contains("lp-have")) return; const had = a.contains(document.activeElement); a.replaceWith(nw); if (had) $("button", li).focus({ preventScroll: true }); });
-        const offCart = S.onChange((w) => { const el = $("#lpBuy", root); if (el && (w === "cart" || w === "all" || w === "looks")) { const had = el.contains(document.activeElement), y = scrollY; el.innerHTML = buy(); rows(); if (had) { const b = $(".btn", el); b && b.focus({ preventScroll: true }); } if (Math.abs(scrollY - y) > 1) scrollTo(scrollX, y); } });
-        return () => { offHs && offHs(); offCart && offCart(); removeEventListener("resize", cap); };
+        const offCart = S.onChange((w) => { const el = $("#lpBuy", root); if (el && (w === "cart" || w === "all" || w === "looks")) { const had = el.contains(document.activeElement), y = scrollY; el.innerHTML = buy(); rows(); if (had) { const b = $(".btn", el); b && b.focus({ preventScroll: true }); } if (ldAct) { const f = ldAct.contains(document.activeElement); ldAct.innerHTML = act(); if (f) $(".btn", ldAct).focus({ preventScroll: true }); } if (Math.abs(scrollY - y) > 1) scrollTo(scrollX, y); } });
+        return () => { offHs && offHs(); offDeep && offDeep(); offCart && offCart(); removeEventListener("resize", cap); };
       },
     };
   };

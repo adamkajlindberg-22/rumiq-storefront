@@ -331,9 +331,12 @@ with sync_playwright() as p:
 
     # tablet: the look page stands in two columns
     ctx, pg, errs = new(b, False, w=820, h=1180)
-    go(pg, "look-mjuk-kvall", 800)
+    go(pg, "look-sov-gott", 800)
     g = pg.evaluate("(() => { const s = document.querySelector('.lp-stage').getBoundingClientRect(), t = document.querySelector('.lp-tx').getBoundingClientRect(), bt = document.querySelector('#lpBuy .btn').getBoundingClientRect(); return [s.right <= t.left + 1, bt.bottom < innerHeight]; })()")
     ok(g[0] and g[1], f"[820] look page: picture and list side by side, the buy button on the first screen: {g}")
+    go(pg, "look-mjuk-kvall", 800) # the look you step into: the buy button lies on the picture, the things and the price stand side by side under it
+    g = pg.evaluate("(() => { const s = document.querySelector('.ld-things').getBoundingClientRect(), t = document.querySelector('.lp-tx').getBoundingClientRect(), bt = document.querySelector('#ldAct .btn').getBoundingClientRect(); return [s.right <= t.left + 1, bt.bottom < innerHeight]; })()")
+    ok(g[0] and g[1], f"[820] the look you step into: things and price side by side, the buy button on the first screen: {g}")
     ctx.close()
 
     # English: the new texts have pairs

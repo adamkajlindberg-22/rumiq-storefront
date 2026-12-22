@@ -246,6 +246,12 @@ with sync_playwright() as p:
             items = pg.evaluate("document.querySelectorAll('.lp-list .lp-item').length")
             dots = pg.evaluate("document.querySelectorAll('.lp-stage .hs').length")
             seen = pg.evaluate("[...document.querySelectorAll('.lp-stage .hs')].filter((h) => !h.hidden).length")
+            if pg.evaluate("!!document.querySelector('.ld')"): # the look you step into: the dots pass on the way in
+                way = set()
+                for q in (.3, .36, .5, .75, 1):
+                    pg.evaluate("(q) => { const s = document.querySelector('#ld'); scrollTo(0, (s.offsetHeight - s.querySelector('.ld-stick').offsetHeight) * q); }", q); pg.wait_for_timeout(1100)
+                    way |= set(pg.evaluate("[...document.querySelectorAll('.lp-stage .hs')].filter((h) => !h.hidden).map((h) => h.dataset.hs)"))
+                seen = len(way)
             ok(dots == items, f"[look {W} {l}] every thing in the look has its dot in the picture: {dots} of {items}")
             ok(seen == items, f"[look {W} {l}] the picture shows the look's things: {seen} of {items} dots in view")
         pg.goto(BASE + "look-mjuk-kvall/"); pg.wait_for_timeout(400); pg.evaluate("RQ.LOOK_SPOTS = {}; RQ.router()"); pg.wait_for_timeout(900)  # a new look without its own picture: the things are placed in the room photo

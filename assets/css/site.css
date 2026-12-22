@@ -4304,3 +4304,39 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 .rm-guest{display:flex;flex-wrap:wrap;align-items:center;gap:0 .8rem;margin:0 0 .6rem;color:var(--muted);font-size:.94rem}
 .rm-guest a{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .svep-result .sv-login{width:100%;max-width:34rem;text-align:left}
+
+/* ---------------------------------------------------------------- "Kliv in i rummet": a look whose picture has depth (djup.js) */
+.ld{position:relative;margin-top:-1rem;height:calc(200vh - var(--nav-h));height:calc(200svh - var(--nav-h))} /* 1rem goes in under the header: it gets lower when the page is scrolled */
+.ld-stick{position:sticky;top:calc(var(--nav-h) - 1rem);height:calc(100vh + 1rem - var(--nav-h));height:calc(100svh + 1rem - var(--nav-h));min-height:22rem;overflow:hidden;background:#3A2C20;touch-action:pan-y}
+.ld-stick .ld-stage{--ld-foot:0;position:absolute;inset:0;aspect-ratio:auto;border-radius:0;background:#3A2C20}
+.ld-cv{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .7s var(--ease)}
+.ld-stage.on .ld-cv{opacity:1}
+.ld-stage .hs{opacity:var(--dots,0);pointer-events:none}
+.ld-stage.dots .hs{pointer-events:auto}
+.ld-stage .hs:focus-visible{opacity:1;pointer-events:auto}
+.ld-copy{position:absolute;left:0;right:0;bottom:0;z-index:4;pointer-events:none;color:#FBFAF6;padding:9rem calc((100% - var(--wrap)) / 2) 2.4rem;background:linear-gradient(to top,rgba(24,15,8,.78),rgba(24,15,8,.5) 45%,rgba(24,15,8,0))}
+.ld-copy .eyebrow{color:rgba(251,250,246,.86)}
+.ld-copy .display{color:#FBFAF6;margin:.5rem 0 .6rem}
+.ld-copy .lead{color:rgba(251,250,246,.94);max-width:30rem}
+.ld-act{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.3rem;min-height:3.2rem}
+.ld-act .btn{pointer-events:auto;background:#FBFAF6;color:#22252A;border-color:#FBFAF6}
+.ld-act .btn.ghost{background:rgba(24,15,8,.28);color:#FBFAF6;border-color:rgba(251,250,246,.7)}
+.ld-copy.off{visibility:hidden}
+.ld-hint{position:absolute;right:calc((100% - var(--wrap)) / 2 + 11rem);bottom:2.9rem;display:flex;align-items:center;gap:.7rem;font-size:.92rem;font-weight:560;color:rgba(251,250,246,.94)}
+.ld-hint i{width:1.4rem;height:2.2rem;border:1.5px solid rgba(251,250,246,.8);border-radius:1rem;position:relative}
+.ld-hint i::after{content:"";position:absolute;left:50%;top:.4rem;width:3px;height:.5rem;margin-left:-1.5px;border-radius:2px;background:#FBFAF6;animation:ldHint 1.8s var(--ease) 3}
+@keyframes ldHint{0%{transform:none;opacity:1}70%,100%{transform:translateY(.7rem);opacity:0}}
+.ld-under{padding-top:.2rem}
+.ld-under .crumbs{margin-top:1.4rem}
+.ld-things{display:grid;gap:1rem}
+.ld-under .lp-sum{border-top:0;padding-top:0}
+/* no 3D on this machine: the photo, its dots and the words stand still */
+.ld.still{height:auto}
+.ld.still .ld-stage{--dots:1!important}
+.ld.still .ld-stage .hs{pointer-events:auto}
+.ld.still .ld-hint{display:none}
+@media (max-width:900px){.ld-copy{padding:7rem 1.25rem calc(6.1rem + env(safe-area-inset-bottom))}.ld-copy .lead{max-width:24rem}.ld-hint{position:static;margin-top:1rem;min-height:2.6rem;padding-right:4.5rem;font-size:.86rem}.ld-hint i{width:1.1rem;height:1.7rem}.ld-hint i::after{top:.3rem;height:.4rem}.ld-stick .ld-stage{--ld-foot:88}}
+@media (max-width:700px){.ld-under .lp-tx{order:-1}.ld-act{flex-wrap:nowrap;gap:.5rem}.ld-act .btn{flex:1 1 auto;padding-inline:.9rem;white-space:nowrap}}
+@media (max-width:345px){.ld-act{flex-wrap:wrap}}
+@media (max-height:480px){.ld-copy .lead,.ld-hint{display:none}.ld-copy{padding-top:4rem}}
+@media (prefers-reduced-motion:reduce){.ld{height:auto}.ld-hint i::after{animation:none}}

@@ -228,6 +228,7 @@ with sync_playwright() as p:
     # ---------------------------------------------------------------- D6: a look dot's name lies over the next dot
     for W, Hh in ((1280, 720), (1440, 900), (1920, 1080)):
         c = ctx_for(b, W, Hh, False); pg = new_page(c); pg.goto(BASE + "look-mjuk-kvall/"); pg.wait_for_timeout(1200)
+        pg.evaluate("(() => { const s = document.querySelector('#ld'); if (s) scrollTo(0, s.offsetHeight - s.querySelector('.ld-stick').offsetHeight); })()"); pg.wait_for_timeout(2500) # inside the room, where the dots are
         d = pg.locator('.lp-stage .hs[data-hs="lysa-keramiklampa"]'); d.scroll_into_view_if_needed(); d.hover(); pg.wait_for_timeout(400)
         z = pg.evaluate("""(() => { const h = document.querySelector('.lp-stage .hs[data-hs="lysa-keramiklampa"]'); return [+getComputedStyle(h).zIndex, Math.max(...[...document.querySelectorAll('.lp-stage .hs')].filter((x) => x !== h).map((x) => +getComputedStyle(x).zIndex))]; })()""")
         ok(z[0] > z[1], f"[D6 {W}] the hovered dot (and its name) lies above the other dots: {z}")

@@ -164,10 +164,17 @@ Grundaren sa ja till "paket 1" efter en ny granskning som förstagångskund. En 
 - Texten "när AI-bilderna är igång" var rätt på sajten. Den syns bara när AI-servern inte går att nå. Testat i `v15_14_eninloggning.py`.
 - Nytt test: `test/v17_fritt.py`.
 
-### Prov: "Kliv in i rummet" (22 december, inte på sajten)
-Looken "Mjuk kväll" med riktigt djup: fotot delat i fem lager (vägg, soffa, bord, lampa, ljus) som en kamera rör sig mellan. Väntar på grundarens beslut.
-Underlaget ligger i `tools/djup/`: `lager.py` klipper ut, `fyll.py` fyller i det som skyms och räknar avstånd, `prov.html.txt` ritar (WebGL), `film.py` filmar. Allt skrivs till `/tmp/djup/` (kopiera dit `prov.html.txt` som `prov.html`).
-Varje ny look kräver egna masker och avstånd, gjorda för hand. Lagren väger cirka 0,6 MB per look. Inte provat på riktig telefon.
+## 2r. "Kliv in i rummet" (22 december)
+Grundaren såg provet på film och sa ja till att bygga in det på looken "Mjuk kväll". Sidan `look-mjuk-kvall/` börjar med rummet i helbredd:
+fotot syns direkt, kameran glider in när man scrollar, prickarna följer sina saker och rummet lutar mjukt med musen eller fingret.
+Köpknappen ligger på bilden från början. Under rummet står sakerna och priset.
+- **Kod:** `assets/js/djup.js` (WebGL, eget, inga bibliotek). `RQ.djup.can(id)` avgör om looken får rummet, `V.look` i `flow.js` ritar sidan.
+- **Första rutan är fotot självt**, så rummet tonas in utan att något rör sig.
+- **Reserv:** minskad rörelse, sparläge och långsamt nät får looksidan som förut (inga extra filer hämtas). Saknas WebGL eller ett lager står fotot still med sina prickar.
+- **Filer:** `assets/img/djup/<look>/` (fem lager och `djup.json`, cirka 460 kB, hämtas när fotot är klart).
+- **Ny look:** `tools/djup/lager.py` klipper ut, `fyll.py` fyller i det som skyms och räknar avstånd, `export.py <look>` skriver filerna. Masker och avstånd görs för hand
+  per bild. Lägg sedan till looken i `SCENES` i `djup.js`. Vänta med fler looks tills bilderna visar riktiga produkter.
+- **Test:** `test/v18_djup.py`. Inte provat på riktig telefon.
 
 ## 2p. Ny film överst på startsidan (22 december)
 - Grundaren tyckte att den gamla filmen såg märklig ut och att soffan ändrade form. Nu ligger soffa, vägg och golv stilla: de tas från
