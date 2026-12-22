@@ -50,6 +50,15 @@ with sync_playwright() as pw:
         ok(hit, f"{tag} the chat gives the dates: {pg.inner_text('#ask')[-400:] if not hit else ''}")
         ok(pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{tag} nothing is wider than the screen")
         ok(not errs, f"{tag} no script errors {errs[:2]}"); c.close()
+    # the sign-in service does not answer: the page says so, the chat is still one press away, and it stays open when the page is drawn again
+    c = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, reduced_motion="reduce"); c.route(re.compile(r"^https?://(?!127)"), lambda r: r.abort())
+    c.add_init_script("try{sessionStorage.setItem('rumiq-splash-at',Date.now());localStorage.setItem('rumiq-splash-at',Date.now());localStorage.setItem('rumiq-consent',JSON.stringify({need:true}))}catch(e){}"); pg = c.new_page(); pg.set_default_timeout(8000)
+    pg.goto(BASE + "studio-stylist/"); pg.wait_for_selector("[data-ask-open]"); pg.wait_for_function("RQ.auth.mode !== 'pending'"); pg.locator("[data-ask-open]").first.click(); pg.wait_for_selector("#askIn"); pg.fill("#askIn", "Vilken lampa")
+    pg.evaluate("(() => { RQ.auth.mode = 'down'; RQ.router(); })()"); pg.wait_for_selector(".auth-down"); pg.wait_for_timeout(300)
+    ok(pg.evaluate("RQ.ask.isOpen() && document.querySelector('#askIn').value === 'Vilken lampa'"), "[down] the page drawn again leaves the open chat and what was written")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(400); r = pg.evaluate("[...document.querySelectorAll('[data-ask-open]')].map((e) => !!e.offsetParent)"); ok(r == [True], f"[down] Fråga utan konto is there, once: {r}")
+    pg.locator("[data-ask-open]").first.click(); pg.wait_for_selector("#askIn"); ok(pg.evaluate("RQ.ask.isOpen()"), "[down] and it opens the chat")
+    pg.evaluate("location.hash = '#butik'") if not pg.evaluate("!!RQ.go") else pg.evaluate("RQ.go('butik')"); pg.wait_for_timeout(1200); ok(not pg.evaluate("RQ.ask.isOpen()"), "[down] moving on closes the chat"); c.close()
     # the smallest phone: the filter icon keeps its size, and "kr" stays with its price in the empty cart
     c = b.new_context(viewport={"width": 320, "height": 568}, is_mobile=True, has_touch=True, reduced_motion="reduce"); c.route(re.compile(r"^https?://(?!127)"), lambda r: r.abort())
     c.add_init_script("try{sessionStorage.setItem('rumiq-splash-at',Date.now());localStorage.setItem('rumiq-splash-at',Date.now());localStorage.setItem('rumiq-consent',JSON.stringify({need:true}))}catch(e){}"); pg = c.new_page(); pg.goto(BASE + "butik/"); pg.wait_for_selector(".tb-filter")

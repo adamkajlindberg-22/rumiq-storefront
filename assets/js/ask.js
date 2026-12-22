@@ -74,6 +74,6 @@
   const watchBuy = () => { if (buyIO) { buyIO.disconnect(); buyIO = null; } btn.classList.remove("aside");
     const add = /^(produkt|look)-/.test(here) && $("#view #add, #view #lpBuy"); if (!add || !("IntersectionObserver" in window)) return;
     buyIO = new IntersectionObserver(([e]) => btn.classList.toggle("aside", e.isIntersecting), { rootMargin: "-75% 0px 0px 0px" }); /* only while the buy button is in the lowest part of the screen, where the chat button is */ buyIO.observe(add); };
-  RQ.askMark = (raw) => { here = raw || ""; btn.hidden = HIDE.test(here); setTimeout(watchBuy, 0); document.body.classList.toggle("ask-on", !btn.hidden); if (open) hide(); if (body.firstChild) { if (un) { try { un(); } catch (e) {} un = null; } body.innerHTML = ""; } };
+  RQ.askMark = (raw) => { const same = here === (raw || ""); here = raw || ""; btn.hidden = HIDE.test(here); setTimeout(watchBuy, 0); document.body.classList.toggle("ask-on", !btn.hidden); if (open && same) return; /* the same page drawn again (the sign-in answered) does not close the chat */ if (open) hide(); if (body.firstChild) { if (un) { try { un(); } catch (e) {} un = null; } body.innerHTML = ""; } };
   try { RQ.askMark(RQ.currentRoute() || ""); } catch (e) { /* the router marks it on the first page */ }
 })();
