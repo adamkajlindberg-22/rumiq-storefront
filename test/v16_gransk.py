@@ -94,7 +94,7 @@ with sync_playwright() as p:
     for q, kb in (("Vilken matta passar i ett litet vardagsrum?", "matta-vardagsrum"), ("Vilken stil har jag?", "svep"), ("Var är mitt paket?", "spara-paket"), ("Är ni öppna på helgen?", "oppettider"), ("Vad är skillnaden på lin och bomull?", "linne-eller-bomull"),
                   ("Hur många ljuspunkter behöver ett vardagsrum?", "ljuspunkter-antal"), ("Vilken temperatur på glödlampan i sovrummet?", "fargtemperatur-sovrum"), ("Är doftljusen säkra för katter?", "ljus-husdjur"), ("Vilka växter passar i badrummet?", "vaxter-badrum"), ("Hur dukar jag för sex personer?", "duka-antal"), ("Hur får jag bort fläckar på linne?", "linne-flack")):
         got = pg.evaluate("(q) => RQ.stylistAnswer(q).kb || ''", q); ok(got == kb, f"[chat] {q} -> {kb}: {got!r}")
-    ok("gratis konto" in pg.evaluate("RQ.kbAnswer('Hur fungerar Mitt rum?').text.join(' ')"), "[chat] Mitt rum: your own photo needs a free account")
+    mr = pg.evaluate("RQ.kbAnswer('Hur fungerar Mitt rum?').text.join(' ')"); ok("du behöver inget konto" in mr and "Konto behövs först när du vill skapa en AI-bild" in mr, "[chat] Mitt rum: your own photo is free without an account, only the AI picture needs one")
     c.close()
     # English
     c, pg = new(b, False, en=True)

@@ -164,6 +164,11 @@ Grundaren sa ja till "paket 1" efter en ny granskning som förstagångskund. En 
 - Texten "när AI-bilderna är igång" var rätt på sajten. Den syns bara när AI-servern inte går att nå. Testat i `v15_14_eninloggning.py`.
 - Nytt test: `test/v17_fritt.py`.
 
+### Prov: "Kliv in i rummet" (22 december, inte på sajten)
+Looken "Mjuk kväll" med riktigt djup: fotot delat i fem lager (vägg, soffa, bord, lampa, ljus) som en kamera rör sig mellan. Väntar på grundarens beslut.
+Underlaget ligger i `tools/djup/`: `lager.py` klipper ut, `fyll.py` fyller i det som skyms och räknar avstånd, `prov.html.txt` ritar (WebGL), `film.py` filmar. Allt skrivs till `/tmp/djup/` (kopiera dit `prov.html.txt` som `prov.html`).
+Varje ny look kräver egna masker och avstånd, gjorda för hand. Lagren väger cirka 0,6 MB per look. Inte provat på riktig telefon.
+
 ## 2p. Ny film överst på startsidan (22 december)
 - Grundaren tyckte att den gamla filmen såg märklig ut och att soffan ändrade form. Nu ligger soffa, vägg och golv stilla: de tas från
   samma 4K-bild i alla steg, och bara det som rör sig (gardin, matta, lampa, vas, pläd, kuddar, korg) kommer från AI-klipp.
