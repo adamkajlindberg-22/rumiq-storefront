@@ -113,7 +113,7 @@ with sync_playwright() as p:
     ctx, pg, errs = new(b, True)
     pg.goto(BASE); pg.wait_for_timeout(700)
     pg.evaluate("RQ.room.place({ room: 'vardagsrum', items: [] })"); pg.wait_for_timeout(1800)
-    pg.click("#plSuggest"); pg.wait_for_timeout(1200)
+    pg.click("[data-pl-suggest]"); pg.wait_for_timeout(1200)
     pins = pg.evaluate("RQ.room.pins().map((p) => [p.x, p.y])")
     crowd = max(sum(1 for q in pins if abs(q[0] - a[0]) < 9 and abs(q[1] - a[1]) < 8) for a in pins) if pins else 9
     ok(len(pins) >= 4 and crowd <= 3, f"suggestions spread over the room: {pins}")

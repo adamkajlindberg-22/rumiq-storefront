@@ -45,7 +45,7 @@ document.body.insertAdjacentHTML("afterbegin",'<div id="splash" aria-hidden="tru
 var go=function(){var el=document.getElementById("splash");if(!el||el.className==="out")return;el.className="out";r.classList.remove("splash");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},450);};
 var min=function(){setTimeout(go,Math.max(0,(sa?1800:1500)-(Date.now()-(window.RQ_SPLASH||0))));};
 if(document.readyState==="complete")min();else addEventListener("load",min);setTimeout(go,sa?3200:2600);});}}catch(e){}})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=e41bdfc0">
+<link rel="stylesheet" href="assets/css/site.min.css?v=3f5bb3a2">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -114,7 +114,7 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
         
       <section class="wrap" style="padding-bottom:5rem"><form id="ssForm" class="ss-form" novalidate=""><label for="ssIn">Vad letar du efter?</label><div class="field"><input id="ssIn" autocomplete="off" enterkeyhint="search" placeholder="Till exempel: något grönt och mjukt till soffan under 300 kr"><button class="btn" type="submit">Sök</button></div></form>
         <div class="chips" style="margin-top:1rem"><button class="chip" type="button" data-ss="Mjukt ljus till sovrummet">Mjukt ljus till sovrummet</button><button class="chip" type="button" data-ss="Ordning i hallen under 400 kr">Ordning i hallen under 400 kr</button><button class="chip" type="button" data-ss="Något i ek till köket">Något i ek till köket</button><button class="chip" type="button" data-ss="Present till en värd">Present till en värd</button></div>
-        <p class="note">I förhandsversionen tolkas meningen med regler mot RumIQs sortiment, inte av en AI-tjänst.</p>
+        <p class="note">Sökningen läser meningen med våra egna regler och letar bara i vårt sortiment. Ingen AI används.</p>
         <div id="ssOut" style="margin-top:2.4rem"></div></section></main>
 
 <footer class="site">
@@ -156,8 +156,8 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=c60e63d7"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=b41ffa8b"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=84250fd4"; window.RQ_HEADS_SRC = "assets/heads.json?v=446ddcb6";</script>
-<script src="assets/js/i18n.min.js?v=d79e9ceb"></script>
-<script src="assets/js/site.min.js?v=f76b53a5"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=89477111"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=d82efebc"; window.RQ_HEADS_SRC = "assets/heads.json?v=446ddcb6";</script>
+<script src="assets/js/i18n.min.js?v=d9be3a62"></script>
+<script src="assets/js/site.min.js?v=4293e358"></script>
 </body>
 </html>

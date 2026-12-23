@@ -244,6 +244,7 @@
   const baWire = (fig, other, onTouch) => {
     const range = $("input", fig); if (!range) return { set() {} };
     const set = (x) => { x = Math.max(0, Math.min(100, x)); fig.style.setProperty("--x", x + "%"); fig.classList.toggle("lo", x <= 22); fig.classList.toggle("hi", x >= 78); range.value = String(Math.round(x)); range.setAttribute("aria-valuetext", baText(x, other)); };
+    if (RQ.baDrag) RQ.baDrag(fig, range);
     range.addEventListener("input", () => { fig._stop = true; fig.classList.add("touched"); set(+range.value); if (onTouch) onTouch(+range.value); });
     return { set };
   };
@@ -477,7 +478,7 @@
     const head = pl ? (v.demo ? ["Förhandsvisning", "Så här blir bilden när AI:n är på.", `<p class="ai-lead">Sakerna står där du pekade, i ${sure ? "rätt" : "ungefärlig"} storlek. Ingenting har skickats.</p><p class="small">När AI:n är på blir det en verklighetstrogen bild av rummet, med ljus och skuggor.</p>`]
       : [many ? (vNames()[v.id] ? `${esc(vName(v))} · version ${v.n} av ${list.length}` : `Version ${v.n} av ${list.length}`) : "Klar", "Ditt rum, med sakerna där du pekade.", `<p class="small">Ett förslag skapat med AI, i ${sure ? "rätt" : "ungefärlig"} storlek. Färg och storlek kan skilja sig något från verkligheten.${v.retried ? " Vi gjorde ett nytt försök, utan att det kostade en extra bild." : ""}</p>`]) : null;
     show(`<div class="ai-grid ai-result">
-      <div class="ai-stage">${baHtml(v, other, fresh ? 100 : 30, many).replace("<figure ", '<figure id="aiBa" ')}${versHtml(list, view.cur, view.cmp)}</div>
+      <div class="ai-stage"><div class="ai-stick">${baHtml(v, other, fresh ? 100 : 30, many).replace("<figure ", '<figure id="aiBa" ')}${versHtml(list, view.cur, view.cmp)}</div></div>
       <div class="ai-pad"><span class="eyebrow">${head ? head[0] : v.demo ? "Förhandsvisning" : many ? `Version ${v.n} av ${list.length}` : "Klar"}</span><h2 id="aiTitle" class="ai-h">${head ? head[1] : v.demo ? "Så här fungerar det." : "Ditt rum, med sakerna på plats."}</h2>
         ${head ? head[2] : v.demo ? `<p class="ai-lead">När AI-bilderna är igång blir din uppställning en verklighetstrogen bild med ljus och skuggor. Här visar vi uppställningen som den är.</p><p class="small">När AI:n är igång kan du skapa nya versioner av samma rum och jämföra dem.</p>` : `<p class="small">Ett förslag skapat med AI. Färg och storlek kan skilja sig något från verkligheten.${v.retried ? " Vi gjorde ett nytt försök, utan att det kostade en extra bild." : ""}</p>`}
         <div class="ai-row ai-buybar${pl ? " pl" : ""}"><span class="ai-buysum"><small>${items.length} ${items.length === 1 ? "produkt" : "produkter"}</small><b>${kr(itemsTotal(items))}</b></span><button class="btn" type="button" id="aiBuy">${buyT}</button><button class="btn ghost" type="button" id="aiShare">${ICON_SHARE}<span class="ai-share-t">Vad tycker du?</span></button></div>

@@ -746,7 +746,7 @@
     html: `<header class="page-head wrap">${crumbs("Med egna ord")}<h1 class="h1">Med egna ord</h1><p class="lead">Beskriv i en mening vad du behöver, med egna ord. Rum, färg, stil och maxpris förstår vi.</p></header>
       <section class="wrap" style="padding-bottom:5rem"><form id="ssForm" class="ss-form" novalidate><label for="ssIn">Vad letar du efter?</label><div class="field"><input id="ssIn" autocomplete="off" enterkeyhint="search" placeholder="Till exempel: något grönt och mjukt till soffan under 300 kr"><button class="btn" type="submit">Sök</button></div></form>
         <div class="chips" style="margin-top:1rem">${["Mjukt ljus till sovrummet", "Ordning i hallen under 400 kr", "Något i ek till köket", "Present till en värd"].map((s) => `<button class="chip" type="button" data-ss="${s}">${s}</button>`).join("")}</div>
-        <p class="note">I förhandsversionen tolkas meningen med regler mot RumIQs sortiment, inte av en AI-tjänst.</p>
+        <p class="note">Sökningen läser meningen med våra egna regler och letar bara i vårt sortiment. Ingen AI används.</p>
         <div id="ssOut" style="margin-top:2.4rem"></div></section>`,
     mount(root) {
       const out = $("#ssOut", root), inp = $("#ssIn", root);

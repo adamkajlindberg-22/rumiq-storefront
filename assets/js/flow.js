@@ -691,6 +691,20 @@
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-3d]"); if (b) RQ.p3d.open(b.dataset["3d"], b); });
   document.addEventListener("pointerover", (e) => { if (e.target.closest && e.target.closest("[data-3d]")) RQ.p3d.load(); }, { passive: true });
 
+  /* before/after: the finger or the mouse takes hold anywhere in the picture (an iPhone only moves an invisible range by its
+     small thumb). The range stays for the keyboard and screen readers and still says "input", so nothing else changes.
+     Up and down still scrolls the page (touch-action: pan-y); a tap moves the line there. Answers a function that lets go */
+  RQ.baDrag = (box, range) => {
+    let id = null, x0 = 0, y0 = 0, on = false; range.style.pointerEvents = "none"; box.classList.add("ba-hold");
+    const to = (e) => { const r = box.getBoundingClientRect(), v = String(Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1))) * 100)); if (v === range.value && box.classList.contains("ba-went")) return; box.classList.add("ba-went"); range.value = v; range.dispatchEvent(new Event("input", { bubbles: true })); };
+    const down = (e) => { if (e.button || id !== null || e.target.closest("button,a")) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; on = e.pointerType !== "touch"; if (on) { e.preventDefault(); to(e); } try { box.setPointerCapture(id); } catch (x) { /* an old browser follows without it */ } };
+    const move = (e) => { if (e.pointerId !== id) return; if (!on) { const dx = Math.abs(e.clientX - x0); if (dx < 5 || dx < Math.abs(e.clientY - y0)) return; on = true; } to(e); };
+    const up = (e) => { if (e.pointerId !== id) return; if (!on && Math.hypot(e.clientX - x0, e.clientY - y0) < 8) to(e); id = null; on = false; };
+    const off = (e) => { if (e.pointerId === id) { id = null; on = false; } }, no = (e) => e.preventDefault();
+    const ev = [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", off], ["dragstart", no]];
+    ev.forEach(([n, f]) => box.addEventListener(n, f)); return () => ev.forEach(([n, f]) => box.removeEventListener(n, f));
+  };
+
   RQ.mountBav = (root) => {
     const figs = $$(".bav", root), offs = [];
     figs.forEach((fig) => {
@@ -703,22 +717,26 @@
         const s0r = st.getBoundingClientRect(); $$(".rh-tag > span", fig).forEach((t) => { const tr = t.getBoundingClientRect(); if (tr.width) t.classList.toggle("off", x > tr.left - s0r.left - 6 && x < tr.right - s0r.left + 6); }); };
       set(s0);
       const onIn = () => { fig.classList.add("touched", "placed"); set(r.value); };
-      r.addEventListener("input", onIn); offs.push(() => r.removeEventListener("input", onIn));
+      r.addEventListener("input", onIn); offs.push(() => r.removeEventListener("input", onIn)); offs.push(RQ.baDrag(st, r));
+      /* the picture after lies wholly behind the line at first, and a browser does not fetch a lazy picture it cannot see: it is
+         asked for in good time, and the line waits for it, so the room never slides to a picture that is not there yet */
+      const im = $(".ba-after img", fig), ready = () => new Promise((ok) => { if (!im || (im.complete && im.naturalWidth)) return ok(); setTimeout(ok, 4000); im.loading = "eager"; (im.decode ? im.decode() : Promise.resolve()).then(ok, ok); });
+      if (im && "IntersectionObserver" in window) { const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); im.loading = "eager"; }, { rootMargin: "900px 0px" }); near.observe(fig); offs.push(() => near.disconnect()); } else if (im) im.loading = "eager";
       const pins = $$(".bav-pin", fig);
       if (pins.length && !reduced() && "IntersectionObserver" in window) {
         /* the sample room on the home page (founder, 27 nov): the room as it is, three places pointed out, then the picture
            slides to the room with the things in it; a touch takes over at once */
         r.value = 100; set(100);
         const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); if (fig.classList.contains("touched")) return;
-          fig.classList.add("pinning");
-          setTimeout(() => { if (fig.classList.contains("touched")) return; let t0 = 0; const ease = (k) => 1 - Math.pow(1 - k, 3);
+          fig.classList.add("pinning"); const got = ready();
+          setTimeout(async () => { await got; if (!fig.isConnected) return; if (fig.classList.contains("touched")) return; let t0 = 0; const ease = (k) => 1 - Math.pow(1 - k, 3);
             const run = (t) => { if (fig.classList.contains("touched")) return; if (!t0) t0 = t; const k = Math.min(1, (t - t0) / 1500), v = Math.round(100 + (s0 - 100) * ease(k)); r.value = v; set(v); if (k > 0.55) fig.classList.add("placed"); if (k < 1) requestAnimationFrame(run); };
             requestAnimationFrame(run); }, 1700); }, { threshold: 0.55 });
         io.observe(fig); offs.push(() => io.disconnect());
       } else if (!reduced() && "IntersectionObserver" in window) {
         const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); if (fig.classList.contains("touched")) return;
           let t0 = 0; const run = (t) => { if (fig.classList.contains("touched")) return; if (!t0) t0 = t; const k = Math.min(1, (t - t0) / 1600); const v = Math.round(s0 + Math.min(48, 94 - s0) * Math.sin(k * Math.PI)); r.value = v; set(v); if (k < 1) requestAnimationFrame(run); };
-          setTimeout(() => requestAnimationFrame(run), 400); }, { threshold: 0.6 });
+          setTimeout(() => ready().then(() => requestAnimationFrame(run)), 400); }, { threshold: 0.6 });
         io.observe(fig); offs.push(() => io.disconnect());
       }
     });
