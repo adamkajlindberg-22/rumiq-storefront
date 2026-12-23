@@ -203,7 +203,8 @@ with sync_playwright() as p:
     # studio ai: Sparat has a seventh part, Mina rumsbilder (the AI picture library)
     # studio2 ai: Sparat is the customer's home: Mina rum first (rooms with their measurements), seven parts
     # Konto is part of Min profil (founder 17 dec): the plan, orders, details and settings have their own headings too
-    ok(heads[0] == "Mina rum" and len(heads) == 11 and "Alla bilder" in heads and "Produkter" in heads and "Ditt abonnemang" in heads and heads[-1] == "Inställningar", f"sparat: every part has a visible heading: {heads}")
+    # Skapa fritt (founder 23 dec): the projects from the open picture chat
+    ok(heads[0] == "Mina rum" and len(heads) == 12 and "Alla bilder" in heads and "Skapa fritt" in heads and "Produkter" in heads and "Ditt abonnemang" in heads and heads[-1] == "Inställningar", f"sparat: every part has a visible heading: {heads}")
     ctx.close()
     ctx, pg, errs = new(b, False)
     go(pg, "onska", 900)
