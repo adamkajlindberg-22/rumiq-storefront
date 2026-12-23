@@ -624,7 +624,9 @@
     const asked = want ? need.cats || [] : [], other = k.score < 4 && k.cats.length && asked.length && !asked.some((c) => k.cats.includes(c));
     /* "vilken matta passar i ett litet vardagsrum?": the small room is the setting, the rug is the question */
     const small = (a.text || [])[0] === SMALL_SAY.room && !k.e.site && k.score >= 5 && (need.cats || []).length;
-    const take = small ? true : k.e.site ? a.unknown || (a.general && k.strong) || (k.strong && !a.help && !(a.picks || []).length)
+    /* the house and the garden (Skapa fritt): the rules only know the shop's rooms and things, so the bank answers unless something is to be bought */
+    const outside = ["fasad-farg", "bygglov", "altan-tra", "tradgard-lattskott", "insyn", "entre-ute"].includes(k.e.id) && !shop && !named;
+    const take = small || outside ? true : k.e.site ? a.unknown || (a.general && k.strong) || (k.strong && !a.help && !(a.picks || []).length)
       : a.unknown || (!shop && !other && (a.soft || (!named && (!ours || k.score >= 5.5) && (a.general ? !a.firm : !a.help) && k.score >= 2)));
     /* the advice on interiors: when the rules had only general advice to give, or something the bank knows well. A shopping question
        ("har ni", "letar efter", "billigast"), something the rules read from the question (reading, a small home, a gift) and a fact
@@ -909,10 +911,11 @@
         let armed = false;
         $("#clearAll", root).addEventListener("click", (e) => {
           // say exactly what goes before it goes: the same button also empties the cart and signs out
-          if (!armed) { armed = true; e.currentTarget.textContent = "Tryck igen för att ta bort allt"; $("#clearNote", root).textContent = "Det du har sparat, dina listor, rum och mått, din stil, ditt rumsfoto och dina rumsbilder, samtalet med stylisten, varukorgen och testbeställningarna tas bort från den här webbläsaren, och du loggas ut. Det går inte att ångra."; return; }
+          if (!armed) { armed = true; e.currentTarget.textContent = "Tryck igen för att ta bort allt"; $("#clearNote", root).textContent = "Det du har sparat, dina listor, rum och mått, din stil, ditt rumsfoto och dina rumsbilder, projekten i Skapa fritt, samtalet med stylisten, varukorgen och testbeställningarna tas bort från den här webbläsaren, och du loggas ut. Det går inte att ångra."; return; }
           S.clearAll();
           if (RQ.room && RQ.room.clear) RQ.room.clear(); // the room photo and what stands in it
           if (RQ.aiLib) RQ.aiLib.clear(); // Mina rumsbilder on this device
+          if (RQ.skapa) RQ.skapa.clear();
           ["rumiq-chat-saved", "rumiq-ai-consent", "rumiq-ai-autosave", "rumiq-ai-proj"].forEach((k) => { try { localStorage.removeItem(k); } catch (er) {} });
           ["rumiq-chat", "rumiq-svep-result", "rumiq-svep-two", "rumiq-svep-carry", "rumiq-guide", "rumiq-gift", "rumiq-ord", "rumiq-list"].forEach((k) => { try { sessionStorage.removeItem(k); } catch (er) {} });
           RQ.toast("Allt sparat är borttaget."); RQ.router(); scrollTo(0, 0);

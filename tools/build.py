@@ -39,7 +39,7 @@ LAUNCH = False
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "assets/js"
 SITE_FILES = ["data", "content", "commerce", "app", "room", "flow", "svep", "myhome", "auth", "account", "ai", "hem", "home", "duk", "djup", "seo", "ask"]
-TOOLS_FILES = ["kunskap", "inredning", "studio", "hemsida"]
+TOOLS_FILES = ["kunskap", "inredning", "studio", "skapa", "hemsida"]
 ESBUILD = os.environ.get("ESBUILD", "npx --yes esbuild").split()
 
 # routes that show another page (tools that were merged, old names): they point their canonical

@@ -144,6 +144,17 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Förstasidan är cirka tio skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2u. Skapa fritt: bildchatten i Studio (23 december)
+
+Grundaren 23 dec: Studio ska ha en öppen bildchatt för hela hemmet, inte bara för sortimentet. Sidan heter **Skapa fritt** (`skapa/`,
+`assets/js/skapa.js`, `RQ.skapa`).
+- Plats (rum, hus, trädgård, uteplats, fritt), foto, text. Varje bild bygger på den förra, med före och efter, ny variant, dela och ladda ner.
+- Sortimentet: "Finns i butiken" när texten nämner en sak, "Från butiken" (högst fyra saker i bilden), köp under bilden och "Passar till din bild".
+- En fråga ("Behöver jag bygglov?") besvaras gratis av kunskapsbanken och kan göras till en bild.
+- Projekten sparas i webbläsaren (IndexedDB `rumiq-skapa`) och visas i Min profil. "Rensa allt" tar bort dem.
+- Gratis konto: 3 av månadens 10 bilder. Studio Plus och Pro: alla.
+- Avstängt tills grundaren säger till: `createLive: false`. Servern står i `studio-server.md` avsnitt 20. Test: `test/skapa.py`.
+
 ## 2n. Startbilden även i webbläsaren (19 december)
 - Appens startbild visas nu också i webbläsaren, på telefon och dator. Den består av R:et, RumIQ, löftet och ett tunt streck.
   - Den syns när man kommer till sajten, högst en gång per 30 minuter. Den syns inte på nästa sida.

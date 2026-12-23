@@ -1045,3 +1045,55 @@ Förberett, men avstängt:
 
 ### 19.2 Kostnad
 Ingen extra kostnad för funktionen. Shopify Messaging har ett antal gratis mejl i månaden och tar sedan betalt per mejl; se priset i Shopify innan första stora utskicket.
+
+## 20. Skapa fritt: bildchatten i Studio (förslag 23 dec, inget är deployat)
+
+Grundaren 23 dec: en öppen bildchatt i Studio, där kunden lägger in ett foto av rummet, huset, tomten eller uteplatsen, skriver vad
+som ska ändras och får en bild med före och efter. Den ska vara kopplad till sortimentet men också fungera för annat, till exempel
+en ny fasadfärg eller trädgård.
+
+Förberett, men avstängt (`createLive: false` i `config.js`; då skickas ingenting och sidan säger det):
+1. **Databasen: `supabase/migrations/20261223_skapa_fritt.sql`.**
+   - Läget `create` tillåts i `generations`.
+   - `plans.create_images`: hur många av månadens bilder som får gå till Skapa fritt. Gratis = 3, Plus och Pro = alla (null).
+   - `ai_reserve` och `ai_status` känner till läget. Mitt rum fungerar som förut. Filen går att köra två gånger.
+2. **Serverfunktionen `supabase/functions/skapa`** (med `shared.ts` bredvid).
+   - Tar emot text (högst 600 tecken), plats, foto, högst fyra produkter, en utpekad punkt och de senaste önskningarna.
+   - Kundens text sparas aldrig i databasen. Olämpliga önskningar stoppas innan något dras. Går bilden inte att göra lämnas den tillbaka.
+   - Produktbilderna hämtas bara från butikens egen adress.
+   - Kunden kan bara skicka en bild i taget, och samma nyckel dras aldrig två gånger.
+
+### 20.1 Att slå på (grundaren bestämmer)
+1. Kör migrationen.
+2. Deploya `skapa` med `shared.ts`, `verify_jwt` som för `generate`. Nyckeln till fal finns redan där.
+3. Sätt `createLive: true` i `assets/js/config.js`, kör ett fullt bygge och publicera.
+4. Gör en riktig bild av ett rum och en av ett hus och titta på resultatet, innan sidan lyfts fram i reklam.
+
+### 20.2 Kostnad (fal, kontrollerat 23 dec)
+| Modell | Per bild (1K) | Används av |
+|---|---|---|
+| `fal-ai/nano-banana-2/edit` | 0,08 USD | Mitt rum i dag (`fal_model`). `est_cost_usd` står på 0,05, alltså för lågt. |
+| `google/nano-banana-2.1/edit` | cirka 0,044 USD, plus lite för tänkandet | Skapa fritt (förvald, kan bytas med `create_model`) |
+
+- Skapa fritt sparar den verkliga kostnaden från svaret, så att månadstaket (`monthly_cap_usd`, 190) räknas rätt.
+- **Rekommendation:** byt även Mitt rum: `fal_model` till `google/nano-banana-2.1/edit`. Annars kan en Plus-kund som använder alla
+  100 bilder kosta omkring 8 USD, nästan hela intäkten efter moms. Tills bytet är gjort bör `est_cost_usd` vara 0,08.
+
+### 20.3 Provat och inte provat
+- Provat i en egen Postgres: gränserna för gratis, Plus och Pro, återlämnade bilder, och att Mitt rum är oförändrat.
+- Provat med låtsad bildtjänst: önskan, foto, produkter, fel, olämpligt och dubbla anrop.
+- **Inte provat:** en riktig bild. Ingen har ännu gjorts på servern, varken här eller i Mitt rum.
+- Studio Pro har ingen `stripe_price_id` ännu och går därför inte att köpa.
+
+## 21. Foton raderas efter 30 dagar: jobbet saknas (hittat 23 dec, förslag, inget är deployat)
+
+Sajten lovar att rumsfotot raderas efter 30 dagar. Funktionen `ai-cleanup` finns på servern, men inget startar den: `pg_cron` är inte
+påslaget och inget schema finns. Inga foton är sparade ännu (kontrollerat 23 dec), så löftet är inte brutet. Det ska vara löst innan
+kunder skapar bilder.
+
+1. Kör `supabase/migrations/20261223_radera_foton.sql`. Den slår på schemaläggningen, gör en nyckel i databasens valv och startar
+   raderingen varje natt.
+2. Deploya `supabase/functions/ai-cleanup` (med `shared.ts`, `verify_jwt` av). Den läser nyckeln ur valvet i stället för `CRON_SECRET`.
+3. Kontrollera: anrop utan nyckel ger 403, och `select * from net._http_response` visar 200 efter första natten.
+
+Filerna är inte provkörda, eftersom `pg_cron`, `pg_net` och valvet bara finns på servern.

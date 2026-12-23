@@ -625,6 +625,7 @@
     const cv = upright(im, o), long = Math.max(im.naturalWidth, im.naturalHeight), a = analyse(cv), q = sharpness(cv), r = Math.max(cv.width, cv.height) / Math.max(1, Math.min(cv.width, cv.height));
     return { cv, small: long < 800, dark: a.light < 0.3, bright: q.clip > 0.3, blurry: q.edge < 5.5 && q.edge > 0.8 && q.sd > 25 && a.light >= 0.3, wide: r > 2.2 };
   };
+  R.readPhoto = readPhoto; /* Skapa fritt reads its photos the same way */
   /* founder 29 nov (Lovable's checks): a blurry photo (little fine detail: the mean difference between neighbouring points of a
      small grey copy) and a washed-out one (a third of it pure white). Friendly words, never a stop: the photo can still be used */
   const sharpness = (cv) => { try { const W = 240, H = Math.max(1, Math.round(W * cv.height / cv.width)), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(cv, 0, 0, W, H);

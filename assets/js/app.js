@@ -771,7 +771,7 @@
      studio.js (Snabbval, Hitta rätt, Mitt rum, Bygg din egen look, Färger ur ditt rum, the stylist) is its own
      file on the live site. Until it has loaded, its views are stubs that ask the router to fetch it first.
      In the unbundled shell the real views replace the stubs straight away. */
-  const TOOL_VIEWS = ["findRight", "giftFinder", "myHome", "studioGuide", "studioSearch", "studioStyle", "studioStylist"];
+  const TOOL_VIEWS = ["findRight", "giftFinder", "myHome", "studioGuide", "studioSearch", "studioStyle", "studioStylist", "skapa"];
   TOOL_VIEWS.forEach((n) => { if (!V[n]) V[n] = Object.assign(() => ({ lazy: true }), { stub: true }); });
   let toolsP = null;
   RQ.loadTools = () => {
@@ -791,7 +791,8 @@
     return {
       title: "Studio · RumIQ",
       html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Studio"]]), "Studio", "Verktygen som hjälper dig att välja, se det hemma och bestämma tillsammans. Gratis, och det mesta fungerar utan konto.")}
-        <section class="wrap st"><h2 class="h3 st-h">Var ska jag börja?</h2>
+        <section class="wrap st"><a class="st-hero" href="#skapa"><span class="st-hero-tx"><h2>Skapa fritt</h2><p>Lägg in ett foto av rummet, huset eller trädgården. Skriv vad du vill ändra och se det i en bild. Bygg vidare, jämför före och efter, spara och dela.</p><ul class="st-hero-sm"><li>Rum</li><li>Fasad</li><li>Trädgård</li><li>Altan</li></ul><span class="btn">Börja skapa</span></span><span class="st-hero-pic" aria-hidden="true"><img src="assets/img/rum/sovrum-fore-900.webp" alt="" width="900" height="504" decoding="async"><img src="assets/img/rum/sovrum-efter-900.webp" alt="" width="900" height="504" decoding="async"><span>Före</span><span>Efter</span></span></a>
+          <h2 class="h3 st-h">Hitta och välj saker</h2>
           <div class="st-steps">
             ${step(1, "Vet du inte riktigt vad du gillar?", "Svep tio kort så ser du din stil, dina färger och vad som passar.", "svep", "Svep", I.heart, "d/dagsljus-linnegardin-2-pack", 1200)}
             ${step(2, "Vet du vad du behöver?", "Berätta vilket rum, vad du letar efter och din budget, så får du förslag.", "hitta-ratt", "Hitta rätt", I.search, "rum/kok", 900)}
@@ -802,7 +803,7 @@
             ${more("svep-ihop", "Svep tillsammans", "Skicka korten till dem du bor med och se vad ni gillar tillsammans.")}
             ${more("looks", "Looks", +(window.RQ_CONFIG || {}).lookDiscount ? `Färdiga uppställningar som hör ihop, ${Math.round(window.RQ_CONFIG.lookDiscount * 100)} % lägre när du tar hela looken.` : "Färdiga uppställningar som hör ihop.")}
             ${more("studio-stylist", "Stylisten", "Beskriv rummet med egna ord och få förslag.")}
-            ${more("studio-plus", "Studio Plus och Pro", `Fler AI-bilder av ditt rum, och väggfärg, golv, ljus och stil. Från ${((window.RQ_CONFIG || {}).studio || {}).plusPrice || 99} kr i månaden.`)}
+            ${more("studio-plus", "Studio Plus och Pro", `Fler bilder av rummet, huset och trädgården, och väggfärg, golv, ljus och stil. Från ${((window.RQ_CONFIG || {}).studio || {}).plusPrice || 99} kr i månaden.`)}
           </div></section>`,
     };
   };
@@ -820,7 +821,7 @@
     [/^studio$/, () => V.studio()], [/^(?:studio|mitt)-rum(?:-(.+))?$/, (m) => V.myRoom(m[1])], [/^studio-stil$/, () => V.studioStyle()], [/^studio-analys$/, () => V.myRoom()],
     [/^studio-stylist$/, gated("studio-stylist", "stylist", () => V.studioStylist())], [/^studio-sok$/, () => V.findRight("ord")], [/^studio-hemurval$/, () => V.findRight("")], [/^hitta-ratt(?:-(present|ord))?$/, (m) => V.findRight(m[1] || "")], [/^studio-kombinera(?:-(.+))?$/, (m) => V.myRoom(m[1])],
     [/^upptack$/, () => V.upptack()], [/^svep(?:-rum-(.+))?$/, (m) => V.svep(m[1])], [/^svep-ihop(?:-(.+))?$/, (m) => (m[1] ? V.svepIhop(m[1]) : gated("svep-ihop", "group", () => V.svepIhop())())], [/^delad(?:-(.+))?$/, (m) => V.shared(m[1])], [/^presentkort$/, () => V.giftCard()], [/^for-dig$/, () => V.forDig()], [/^looks$/, () => V.looks()], [/^look-(.+)$/, (m) => V.look(m[1])], [/^(?:rosta|onska)$/, () => V.onska()],
-    [/^studio-plus$/, () => V.studioPlus(false)], [/^studio-plus-tack$/, () => V.studioPlus(true)],
+    [/^skapa$/, () => V.skapa()], [/^studio-plus$/, () => V.studioPlus(false)], [/^studio-plus-tack$/, () => V.studioPlus(true)],
     [/^presentguiden$/, () => V.findRight("present")], [/^mitt-hem$/, gated("mitt-hem", "mitt-hem", () => V.myHome())], [/^logga-in$/, () => V.login()],
     [/^varukorg$/, () => V.cartLink()], [/^konto$/, () => V.account()], [/^skapa-konto$/, () => V.signup()], [/^kassa$/, () => V.checkout()], [/^order-(.+)$/, (m) => V.orderDone(m[1])], [/^spara-order$/, () => V.track()], [/^angra$/, () => V.withdraw()],
   ];
@@ -1331,7 +1332,7 @@
   });
   /* the menu shows where you are, and every icon in the bar says what it is when the mouse rests on it */
   /* the top menu is Butik, Looks and Studio (founder 10 dec: Upptäck left it, its page is still there); the tools and what they lead to mark Studio */
-  const NAV_AT = [[/^(butik|kategori-|produkt-|rum$|rum-|nyheter|favoriter|erbjudanden|kollektion-|presentkort|for-dig)/, 0], [/^(looks$|look-|kollektioner)/, 1], [/^(studio$|studio-(?:stylist|sok|hemurval|stil)$|studio-plus|mitt-rum|svep|hitta-ratt|presentguiden)/, 2]];
+  const NAV_AT = [[/^(butik|kategori-|produkt-|rum$|rum-|nyheter|favoriter|erbjudanden|kollektion-|presentkort|for-dig)/, 0], [/^(looks$|look-|kollektioner)/, 1], [/^(studio$|studio-(?:stylist|sok|hemurval|stil)$|studio-plus|skapa$|mitt-rum|svep|hitta-ratt|presentguiden)/, 2]];
   const navMark = () => {
     const r = location.hash.slice(1) || location.pathname.replace(/\/$/, "").split("/").pop() || "", hit = NAV_AT.find(([re]) => re.test(r));
     $$(".menu > li > a, .menu > li > button").forEach((el, i) => { const on = !!hit && hit[1] === i; el.classList.toggle("active", on); if (el.tagName === "A") { if (on) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); } });
@@ -1391,8 +1392,8 @@
      checkout, the room tools, Svep's buttons) and while the cookie choice is open. */
   (() => {
     const dock = $("#dock"); if (!dock) return;
-    const OWN = /^(produkt-|kassa$|mitt-rum|studio-|svep|logga-in$)/;
-    const PLACE = { hem: /^(hem)?$/, butik: /^(butik|kategori-|nyheter|erbjudanden|kollektion|presentkort|favoriter)/, looks: /^looks?(-|$)/, svep: /^svep/, studio: /^(studio|mitt-rum)/ };
+    const OWN = /^(produkt-|kassa$|mitt-rum|studio-|skapa$|svep|logga-in$)/;
+    const PLACE = { hem: /^(hem)?$/, butik: /^(butik|kategori-|nyheter|erbjudanden|kollektion|presentkort|favoriter)/, looks: /^looks?(-|$)/, svep: /^svep/, studio: /^(studio|mitt-rum|skapa$)/ };
     let here = "", lastY = scrollY, acc = 0, busy = false;
     const cookieOpen = () => { const c = $("#cookie"); return !!(c && c.classList.contains("show")); };
     const tick = () => {

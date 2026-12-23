@@ -87,6 +87,7 @@ Committa aldrig hemligheter. Ta bort skräp som `gc.log` och skärmbildsmappar i
 - `assets/js/djup.js`: "Kliv in i rummet", looken Mjuk kväll som ett rum med djup (WebGL). Lager i `assets/img/djup/`, gjorda med `tools/djup/`.
 - `assets/js/svep.js`: Svep (hitta min stil, även tillsammans 2–6 personer).
 - `assets/js/studio.js`: Studio-verktygen.
+- `assets/js/skapa.js`: Skapa fritt, bildchatten i Studio (grundaren 23 dec). `RQ_CONFIG.studio.createLive` är `false` tills servern är på; då skickas ingenting.
 - `assets/js/auth.js` / `account.js`: inloggning. Google (`social: ["google"]` i `config.js`) samt e-post med lösenord som extraval; ingen Apple-knapp (grundaren 7 dec).
 - `assets/js/config.js`: priser, frakt, gränser.
   - studio-block: 10 gratis AI-bilder per månad (grundaren 10 dec).

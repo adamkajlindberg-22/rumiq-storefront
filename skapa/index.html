@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skapa fritt · RumIQ</title>
+<meta name="description" content="Lägg in ett foto av rummet, huset eller trädgården, skriv vad du vill ändra och se det i en bild.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://adamkajlindberg-22.github.io/rumiq-storefront/skapa/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RumIQ">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:title" content="Skapa fritt · RumIQ">
+<meta property="og:description" content="Lägg in ett foto av rummet, huset eller trädgården, skriv vad du vill ändra och se det i en bild.">
+<meta property="og:image" content="https://adamkajlindberg-22.github.io/rumiq-storefront/assets/img/og.jpg">
+<meta property="og:url" content="https://adamkajlindberg-22.github.io/rumiq-storefront/skapa/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","@id":"https://adamkajlindberg-22.github.io/rumiq-storefront/#organization","name":"RumIQ","url":"https://adamkajlindberg-22.github.io/rumiq-storefront/","logo":{"@type":"ImageObject","url":"https://adamkajlindberg-22.github.io/rumiq-storefront/assets/brand/rumiq-grafit.webp","width":557,"height":240},"email":"support@rumiq.se","areaServed":{"@type":"Country","name":"SE"},"contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"support@rumiq.se","availableLanguage":["sv","en"]},"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"SE","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":30,"returnMethod":"https://schema.org/ReturnByMail","merchantReturnLink":"https://adamkajlindberg-22.github.io/rumiq-storefront/returer/"}}</script>
+<script type="application/ld+json" data-page>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Hem","item":"https://adamkajlindberg-22.github.io/rumiq-storefront/"},{"@type":"ListItem","position":2,"name":"Studio","item":"https://adamkajlindberg-22.github.io/rumiq-storefront/studio/"},{"@type":"ListItem","position":3,"name":"Skapa fritt"}]}</script>
+<meta name="theme-color" content="#EDEDEA">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+<link rel="icon" type="image/png" href="assets/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RumIQ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/familjen-grotesk-latin-wght-normal.woff2" crossorigin>
+<script>/* Light: the site is fog-white unless the visitor has chosen evening, or to follow the daylight (dims after sunset in Stockholm, never before 17:00). */
+(function(){var m="dag";try{m=localStorage.getItem("rumiq-ljus")||"dag"}catch(e){}
+var d=new Date(),h=d.getHours()+d.getMinutes()/60,S=[[8.7,15],[7.6,16.3],[6.3,17.7],[6.2,19.9],[4.8,21],[3.7,22],[4,21.9],[5.2,20.7],[6.6,19.1],[7.9,17.4],[7.4,15.4],[8.6,14.8]][d.getMonth()];
+var eve=h<S[0]||h>=Math.max(S[1],17),t=m==="dag"?"dag":m==="kvall"?"kvall":(eve?"kvall":"dag"),r=document.documentElement;
+r.setAttribute("data-light",t);r.setAttribute("data-light-mode",m);
+var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=t==="kvall"?"#191A18":"#EDEDEA";})();</script>
+<script>/* The start picture: in the app once per visit; in the browser (founder 19 dec) when a visitor comes to RumIQ, at most once
+   every 30 minutes, a little shorter. Never for search engines, link previews and test robots. ?splash shows it anywhere. */
+(function(){try{var r=document.documentElement,sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,f=/[?&]splash\b/.test(location.search),
+bot=navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|pagespeed|preview|facebookexternalhit|embedly|headless/i.test(navigator.userAgent),
+last=+localStorage.getItem("rumiq-splash-at")||0,web=!sa&&!bot&&!sessionStorage.getItem("rumiq-splash")&&Date.now()-last>18e5;
+if((sa&&!sessionStorage.getItem("rumiq-splash"))||web||f){r.classList.add("splash");sessionStorage.setItem("rumiq-splash","1");localStorage.setItem("rumiq-splash-at",String(Date.now()));window.RQ_SPLASH=Date.now();document.addEventListener("DOMContentLoaded",function(){var r=document.documentElement;if(!r.classList.contains("splash"))return;
+var night=r.getAttribute("data-light")==="kvall",mark=night?"assets/brand/rumiq-r-vit.svg":"assets/brand/rumiq-r.svg";
+document.body.insertAdjacentHTML("afterbegin",'<div id="splash" aria-hidden="true"><div class="sp-in"><span class="sp-r"><img src="'+mark+'" alt="" width="120" height="117"></span><span class="sp-name">RumIQ</span><span class="sp-tag">Se ditt hem innan du köper.</span><span class="sp-bar"><i></i></span></div></div>');
+var go=function(){var el=document.getElementById("splash");if(!el||el.className==="out")return;el.className="out";r.classList.remove("splash");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},450);};
+var min=function(){setTimeout(go,Math.max(0,(sa?1800:1500)-(Date.now()-(window.RQ_SPLASH||0))));};
+if(document.readyState==="complete")min();else addEventListener("load",min);setTimeout(go,sa?3200:2600);});}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/css/site.min.css?v=88acb363">
+</head>
+<body>
+<a class="skip" href="#view">Hoppa till innehållet</a>
+<div class="cookie" id="cookie" role="dialog" aria-label="Cookies" data-toast-above>
+  <h2>Cookies</h2><p>Nödvändiga cookies får butiken att fungera. Statistik och marknadsföring bara om du vill. <a href="juridik-cookies/">Läs mer</a></p>
+  <div class="opts" hidden><label class="check"><input type="checkbox" checked disabled> Nödvändiga</label><label class="check"><input type="checkbox" id="ckStats"> Statistik</label><label class="check"><input type="checkbox" id="ckMkt"> Marknadsföring</label><button class="btn sm" type="button" id="ckSave">Spara val</button></div>
+  <div class="row"><button class="btn sm" type="button" id="ckNeed">Bara nödvändiga</button><button class="btn ghost sm" type="button" id="ckAll">Godkänn alla</button><button class="btn ghost sm" type="button" id="ckMore" aria-expanded="false">Välj själv</button></div>
+</div>
+
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="nav-logo" href="./" aria-label="RumIQ, till startsidan"><img class="logo-day" src="assets/brand/rumiq-grafit-288.webp" alt="RumIQ" width="195" height="84"><img class="logo-night" src="assets/brand/rumiq-vit-288.webp" alt="" aria-hidden="true" width="195" height="84" loading="lazy"></a>
+    <nav class="menu-nav" aria-label="Huvudmeny"><ul class="menu">
+      <li><button type="button" data-mega="megaShop" aria-expanded="false" aria-controls="megaShop">Butik <svg viewBox="0 0 12 8"><path d="M1 1l5 5 5-5"/></svg></button>
+  <div class="mega" id="megaShop" role="region" aria-label="Butik">
+    <div class="mega-in">
+      <div><h4>Kategorier</h4><ul>
+        <li><a href="butik/">Alla produkter</a></li>
+        <li><a href="kategori-hem-inredning/">Hem & inredning</a></li><li><a href="kategori-kok-matplats/">Dukning & kök</a></li><li><a href="kategori-badrum-valmaende/">Badrum & välmående</a></li><li><a href="kategori-forvaring-organisering/">Förvaring & organisering</a></li>
+        <li><a href="kategori-belysning-atmosfar/">Belysning & atmosfär</a></li><li><a href="kategori-tavlor-vaggar/">Tavlor & väggar</a></li><li><a href="kategori-sovrum-komfort/">Sovrum & komfort</a></li><li><a href="kategori-uteliv/">Uteliv</a></li></ul></div>
+      <div><h4>Mer i butiken</h4><ul><li><a href="favoriter/">Våra favoriter</a></li><li data-show="news"><a href="nyheter/">Nyheter</a></li><li data-show="offers"><a href="erbjudanden/">Erbjudanden</a></li><li><a href="looks/">Looks</a></li><li><a href="hitta-ratt/">Hitta rätt</a></li><li><a href="presentkort/">Presentkort</a></li></ul>
+        <h4 style="margin-top:1.6rem">Efter rum</h4><ul class="mega-rooms"><li><a href="rum-vardagsrum/">Vardagsrum</a></li><li><a href="rum-sovrum/">Sovrum</a></li><li><a href="rum-kok/">Kök</a></li><li><a href="rum-badrum/">Badrum</a></li><li><a href="rum-hall/">Hall</a></li><li><a href="rum-hemmakontor/">Hemmakontor</a></li><li><a href="rum-uteliv/">Uteliv</a></li></ul>
+        </div>
+      <div class="feature"><a href="kategori-belysning-atmosfar/"><img src="assets/img/p/glob-bordslampa-opalglas-600.webp" alt="" loading="lazy"><span>Belysning & atmosfär</span></a><a href="kategori-sovrum-komfort/"><img src="assets/img/p/plad-ullblandning-havre-600.webp" alt="" loading="lazy"><span>Sovrum & komfort</span></a></div>
+    </div>
+  </div>
+      </li>
+      <li><a href="looks/">Looks</a></li>
+      <li><a href="studio/">Studio</a></li>
+    </ul></nav>
+    <div class="tools">
+      <button class="searchbtn" type="button" data-open-search><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Sök</span><kbd>/</kbd></button>
+      <button class="iconbtn msearch" type="button" data-open-search aria-label="Sök"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
+      <button class="lang" type="button" translate="no" data-lang-short aria-label="EN, in English" lang="en">EN</button>
+      <div class="lampwrap"><button class="iconbtn lamp" type="button" id="lampBtn" aria-haspopup="true" aria-expanded="false" aria-controls="lightMenu" aria-label="Ljus på sajten"><svg viewBox="0 0 24 24"><path class="shade" d="M8 4h8l3 7H5z"/><path d="M12 11v8M8.5 20h7"/><path class="ray" d="M7 14l-1.5 2M17 14l1.5 2M12 14v2.5"/></svg></button>
+        <div class="lightmenu" id="lightMenu" role="menu" aria-label="Ljus">
+          <p>Sajten är ljus. Vill du ha den dämpad på kvällen? Välj här.</p>
+          <button type="button" role="menuitemradio" data-light-set="dag" aria-checked="false"><span>Dag<small>Ljust hela tiden</small></span></button>
+          <button type="button" role="menuitemradio" data-light-set="auto" aria-checked="false"><span>Följ dagsljuset<small>Dämpas efter solnedgången</small></span></button>
+          <button type="button" role="menuitemradio" data-light-set="kvall" aria-checked="false"><span>Kväll<small>Mörkt och varmt hela tiden</small></span></button>
+        </div></div>
+      <a class="homepill wishlink" id="accLink" href="mitt-rum/" aria-label="Mitt rum" title="Mitt rum"><span class="hp-ic"><svg viewBox="0 0 24 24"><path d="M3.5 20V10l8.5-6 8.5 6v10"/><path d="M9 20v-5.5h6V20"/></svg></span><span class="hp-t">Mitt rum</span><span class="badge" data-count="wish"></span></a>
+      <button class="iconbtn" type="button" data-open-cart aria-label="Varukorg"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge" data-count="cart"></span></button>
+      <button class="iconbtn burger" id="burger" type="button" aria-label="Meny" aria-controls="mnav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<nav class="mnav" id="mnav" aria-label="Meny">
+  <div class="mnav-top"><a class="nav-logo" href="./" aria-label="RumIQ, till startsidan"><img class="logo-day" src="assets/brand/rumiq-grafit-288.webp" alt="RumIQ" width="195" height="84" loading="lazy"><img class="logo-night" src="assets/brand/rumiq-vit-288.webp" alt="" aria-hidden="true" width="195" height="84" loading="lazy"></a><button class="iconbtn close" id="mnavClose" type="button" aria-label="Stäng meny"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mnav-set"><button type="button" class="lang mnav-lang" translate="no" data-lang-long lang="en">English</button><button type="button" class="mnav-light" data-light-cycle>Ljus: <span data-light-label>Dag</span></button></div>
+  <h4>Butik</h4><a href="butik/">Alla produkter</a>
+  <div class="mnav-grid"><a href="kategori-belysning-atmosfar/">Belysning</a><a href="kategori-hem-inredning/">Hem & inredning</a><a href="kategori-sovrum-komfort/">Sovrum & komfort</a><a href="kategori-kok-matplats/">Dukning & kök</a><a href="kategori-forvaring-organisering/">Förvaring</a><a href="kategori-tavlor-vaggar/">Tavlor & väggar</a><a href="kategori-badrum-valmaende/">Badrum & välmående</a><a href="kategori-uteliv/">Uteliv</a><a href="rum/">Handla efter rum</a><a href="presentkort/">Presentkort</a></div>
+  <h4>Upptäck</h4><a href="studio/">Studio</a><a href="skapa/">Skapa fritt</a><a href="looks/">Looks</a><a href="for-dig/">För dig</a><a href="svep/">Svep</a><a href="hitta-ratt/">Hitta rätt</a><a href="onska/">Önska</a>
+  <h4>Ditt hem</h4><a href="mitt-rum/">Mitt rum</a><a href="mitt-hem/">Min profil</a><a href="varukorg/" data-open-cart>Varukorg<span class="badge" data-count="cart"></span></a><a href="studio-plus/">Studio Plus</a>
+  <h4>Konto och hjälp</h4>
+  <div class="mnav-grid"><a href="konto/" data-acct="in">Logga in</a><a href="skapa-konto/" data-acct="up">Skapa konto</a><a href="spara-order/">Spåra min beställning</a><a href="frakt/">Frakt & leverans</a><a href="returer/">Returer</a><a href="faq/">Vanliga frågor</a><a href="kontakt/">Kontakt</a></div>
+</nav>
+
+
+
+<noscript><p class="noscript">Butiken behöver JavaScript för varukorg, sök och Mitt rum. Slå på det i webbläsaren, så fungerar allt.</p></noscript>
+<main id="view" class="view first" tabindex="-1"><section class="wrap sk">
+      <header class="sk-head"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><a href="studio/">Studio</a></li><li><span aria-current="page">Skapa fritt</span></li></ol></nav><h1 class="h1">Skapa fritt</h1><p class="lead">Lägg in ett foto av rummet, huset eller trädgården, skriv vad du vill ändra och se det i en bild.</p></header>
+      <div class="sk-lay"><aside class="sk-side bare" aria-label="Projekt"><button class="btn ghost sm" type="button" data-sk-new="" hidden="">Nytt projekt</button>
+          <details class="sk-projs unf" hidden="" open=""><summary><span>Mina projekt</span> <span id="skProjN">0</span></summary><ul id="skProj"></ul></details><div class="sk-upb" id="skUp"><b>Vill du skapa mer?</b><p>Studio Plus ger 100 bilder i månaden, för rummet, huset och trädgården.</p><a class="link arrow" href="studio-plus/">99 kr i månaden</a></div></aside>
+        <div class="sk-main"><div class="sk-bar" id="skBar" hidden=""></div><div class="sk-log" id="skLog" role="log" aria-label="Samtalet"><div class="sk-start"><h2 class="h2">Vad vill du skapa?</h2>
+      <p class="sk-startp">Välj en plats, lägg in ett foto och skriv vad du vill ändra. Bilden är din att jämföra, spara och dela.</p>
+      <div class="sk-pls"><button class="sk-pl" type="button" data-sk-place="rum"><span class="sk-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5"></path><path d="M6 11V8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M4 16h16M6 18v2M18 18v2"></path></svg></span><b>Rum</b><small>Måla om, byt golv, ny stil</small></button><button class="sk-pl" type="button" data-sk-place="hus"><span class="sk-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7"></path><path d="M6 9.5V20h12V9.5M10 20v-6h4v6"></path></svg></span><b>Hus och fasad</b><small>Måla fasaden, nytt tak, ny entré</small></button><button class="sk-pl" type="button" data-sk-place="tomt"><span class="sk-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8"></path><path d="M12 13c-4 0-6-2.2-6-5 0-3 3-5 6-5s6 2 6 5c0 2.8-2 5-6 5z"></path><path d="M4 21h16"></path></svg></span><b>Trädgård och tomt</b><small>Rabatter, gångar, hela tomten</small></button><button class="sk-pl" type="button" data-sk-place="uteplats"><span class="sk-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 11c0-4 3.5-7 8-7s8 3 8 7z"></path><path d="M8 20h8"></path></svg></span><b>Balkong och altan</b><small>Trall, möbler, tak och grönska</small></button><button class="sk-pl" type="button" data-sk-place="fritt"><span class="sk-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"></path><path d="M18.5 16.5v4M16.5 18.5h4"></path></svg></span><b>Fri idé</b><small>Utan foto, beskriv det du drömmer om</small></button></div>
+      <div class="sk-smp"><span>Inget foto till hands? Prova med ett av våra:</span><div><button type="button" data-sk-sample="vardagsrum"><img src="assets/img/rum/vardagsrum-600.webp" alt="" width="600" height="336" loading="lazy" decoding="async"><b>Vardagsrum</b></button><button type="button" data-sk-sample="kok"><img src="assets/img/rum/kok-600.webp" alt="" width="600" height="336" loading="lazy" decoding="async"><b>Kök</b></button><button type="button" data-sk-sample="sovrum"><img src="assets/img/rum/sovrum-600.webp" alt="" width="600" height="336" loading="lazy" decoding="async"><b>Sovrum</b></button><button type="button" data-sk-sample="uteliv"><img src="assets/img/rum/uteliv-600.webp" alt="" width="600" height="336" loading="lazy" decoding="async"><b>Balkong</b></button></div></div></div></div>
+          <form class="sk-comp" id="skForm" novalidate=""><div class="sk-from" id="skFrom" hidden=""></div><div class="sk-att" id="skAtt" hidden=""></div><div class="sk-hint" id="skHint" hidden=""></div>
+            <div class="sk-row"><label class="iconbtn sk-file" title="Lägg in ett foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg><span class="sr">Lägg in ett foto</span><input type="file" accept="image/*,.heic,.heif" data-sk-file=""></label><button class="iconbtn" type="button" data-sk-shop="" aria-label="Välj från butiken" title="Välj från butiken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></button><label class="sr" for="skText">Skriv vad du vill skapa</label><textarea id="skText" rows="1" maxlength="600" enterkeyhint="send" placeholder="Skriv din idé"></textarea><button class="btn sk-send" id="skSend" type="submit" aria-label="Skapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11.5L12 5.5l6 6"></path></svg><span aria-hidden="true">Skapa</span></button></div>
+            <p class="sk-cost" id="skCost">Bildskaparen öppnar snart. Frågor får du svar på redan nu.</p></form>
+          <p class="small sk-fine">AI-bilder är illustrationer. Kontrollera mått, material och bygglov innan du bygger.</p></div></div></section></main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div class="brand"><img class="logo-day" src="assets/brand/rumiq-grafit-288.webp" alt="RumIQ" width="195" height="84" loading="lazy"><img class="logo-night" src="assets/brand/rumiq-vit-288.webp" alt="" aria-hidden="true" width="195" height="84" loading="lazy"><p>Färre, bättre saker för hemmet. Utvalda i Sverige.</p>
+        <form class="news" id="newsForm" novalidate><label for="newsEmail">Nyhetsbrev</label><div class="field"><input type="email" id="newsEmail" name="email" placeholder="Din e-post"><button class="btn sm" type="submit">Prenumerera</button></div><p class="news-note">Nyheter och inspiration ibland. Avsluta när du vill. <a href="juridik-integritet/">Så hanterar vi din e-post</a>.</p></form></div>
+      <div><h2>Butik</h2><ul><li><a href="butik/">Alla produkter</a></li><li><a href="favoriter/">Våra favoriter</a></li><li data-show="news"><a href="nyheter/">Nyheter</a></li><li data-show="offers"><a href="erbjudanden/">Erbjudanden</a></li><li><a href="hitta-ratt/">Hitta rätt</a></li><li><a href="presentkort/">Presentkort</a></li></ul></div>
+      <div><h2>Inspiration</h2><ul><li><a href="studio/">Studio</a></li><li><a href="skapa/">Skapa fritt</a></li><li><a href="looks/">Looks</a></li><li><a href="rum/">Handla efter rum</a></li><li><a href="mitt-rum/">Mitt rum</a></li><li><a href="studio-plus/">Studio Plus och Pro</a></li><li><a href="onska/">Önska</a></li><li><a href="om/">Om RumIQ</a></li><li><a href="app/">RumIQ som app</a></li></ul></div>
+      <div><h2>Kundservice</h2><ul><li><a href="kontakt/">Kontakt</a></li><li><a href="faq/">Vanliga frågor</a></li><li><a href="spara-order/">Spåra min beställning</a></li><li><a href="frakt/">Frakt & leverans</a></li><li><a href="returer/">Returer & återbetalning</a></li><li><a href="angra/">Ångra avtalet här</a></li><li><a href="betalning/">Betalning</a></li></ul></div>
+      <div><h2>Juridisk information</h2><ul><li><a href="juridik-villkor/">Köpvillkor</a></li><li><a href="juridik-integritet/">Integritetspolicy</a></li><li><a href="juridik-cookies/">Cookiepolicy</a></li><li><a href="juridik-angerratt/">Ångerrätt</a></li><li><a href="juridik-garanti/">Reklamation & garanti</a></li><li><a href="juridik-produktsakerhet/">Produktsäkerhet</a></li><li><a href="juridik-sakerhet/">Säkerhet</a></li><li><a href="juridik-foretag/">Företagsinformation</a></li></ul></div>
+    </div>
+    <p class="co" id="coInfo"></p>
+    <p class="ai">Bilderna på produkter och rum är skapade med AI medan vi väntar på de första produkterna. Produkterna är exempel och går inte att köpa än.</p>
+    <div class="bottom"><span>© 2026 RumIQ · <a href="mailto:support@rumiq.se">support@rumiq.se</a></span><span style="display:flex;gap:1.2rem;flex-wrap:wrap"><button type="button" data-action="cookies">Cookieinställningar</button><a class="bottom-link" href="angra/">Ångra avtalet här</a><button type="button" class="lang" translate="no" data-lang-long lang="en">English</button></span></div>
+  </div>
+</footer>
+<div class="scrim-all" id="scrimAll"></div>
+<section class="drawer" id="cart" aria-label="Varukorg" aria-hidden="true">
+  <header role="none"><h2>Varukorg <small data-count="cartline"></small></h2><button class="iconbtn close" type="button" data-close aria-label="Stäng varukorgen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="body"></div><footer role="none"></footer><p class="sr" id="cartSaid" role="status"></p>
+</section>
+
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="Sök">
+  <div class="wrap"><div class="sbar"><label class="sr" for="searchInput">Sök</label><form class="sfield" id="searchForm" role="search" novalidate><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="searchInput" placeholder="Vad letar du efter?" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form><button class="iconbtn close" type="button" data-close aria-label="Stäng sök"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint">Sök på produkt, material, rum eller färg. Vill du hellre beskriva med egna ord? Prova <a href="hitta-ratt-ord/" data-close>Hitta rätt med egna ord</a> eller fråga <a href="studio-stylist/" data-close>stylisten</a>.</p>
+    <p class="sr" id="searchSaid" role="status"></p><div class="res" id="searchRes"></div></div>
+</div>
+
+
+
+<nav class="dock" id="dock" aria-label="Snabbmeny" data-toast-above>
+  <a href="./" data-dock="hem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10.5l8-6 8 6V20"/><path d="M9.5 20v-5.5h5V20"/></svg><span>Start</span></a>
+  <a href="butik/" data-dock="butik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Butik</span></a>
+  <a href="looks/" data-dock="looks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15l4.5-4 4 3.5 3-2.5 5.5 4.5"/><circle cx="15.5" cy="9" r="1.5"/></svg><span>Looks</span></a>
+  <a href="svep/" data-dock="svep"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="10" height="15" rx="2.5" transform="rotate(-8 10 11.5)"/><rect x="9.5" y="5" width="10" height="15" rx="2.5" transform="rotate(8 14.5 12.5)"/></svg><span>Svep</span></a>
+  <a href="studio/" data-dock="studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.8 4.9 4.9 1.8-4.9 1.8L12 16.9l-1.8-4.9-4.9-1.8 4.9-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg><span>Studio</span></a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/config.js?v=13c50ad1"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=9910f946"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=02f5e739"; window.RQ_HEADS_SRC = "assets/heads.json?v=aac4f228";</script>
+<script src="assets/js/i18n.min.js?v=2e51adf1"></script>
+<script src="assets/js/site.min.js?v=fc65b311"></script>
+</body>
+</html>

@@ -4,7 +4,7 @@
    Knappen viker undan där sidan har ett eget verktyg i botten (kassan, Mitt rum, Svep, stylistens egen sida). */
 (function () {
   const RQ = window.RQ, $ = RQ.$, esc = RQ.esc;
-  const HIDE = /^(kassa$|mitt-rum|svep|studio-stylist$|logga-in$|skapa-konto$|order-)/;
+  const HIDE = /^(kassa$|mitt-rum|skapa$|svep|studio-stylist$|logga-in$|skapa-konto$|order-)/;
   const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5V7.5A2.5 2.5 0 0 1 7.5 5h9A2.5 2.5 0 0 1 19 7.5v6a2.5 2.5 0 0 1-2.5 2.5H9z"/><path d="M9 9.5h6M9 12.5h3.5"/></svg>';
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "ask-btn"; btn.id = "askBtn"; btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "ask");

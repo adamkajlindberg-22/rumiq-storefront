@@ -10,7 +10,7 @@
   const ls = { get: (k, d) => S.store.get(k, d, true), set: S.store.set }; // the shop's one reader (commerce.js); the consent is kept as text
   const MAXP = 6;
   // the founder's limits, read from config.js (RQ_CONFIG.studio); the numbers here only stand in if that block is missing
-  const LIM = { freeImages: 10, plusImages: 100, plusPrice: 99, proPrice: 499, dailyFree: 10, dailyPlus: 30, dailyPro: 100, purchaseBonus: 10, ...((window.RQ_CONFIG && window.RQ_CONFIG.studio) || {}) };
+  const LIM = { freeImages: 10, plusImages: 100, plusPrice: 99, proPrice: 499, dailyFree: 10, dailyPlus: 30, dailyPro: 100, purchaseBonus: 10, createFree: 3, ...((window.RQ_CONFIG && window.RQ_CONFIG.studio) || {}) };
   const PRICE = LIM.plusPrice, PLUS_IMAGES = LIM.plusImages, FREE_IMAGES = LIM.freeImages, PRO_PRICE = LIM.proPrice, PRO_DAILY = LIM.dailyPro;
   /* two paid plans (founder 10 dec): Studio Plus has a count per period; Studio Pro has none, only a ceiling per day.
      The server says which one a customer has (plan) and whether it has a count (unlimited). */
@@ -31,6 +31,8 @@
     daily_cap: "Du har nått dagens gräns. Prova igen i morgon.",
     global_cap: "Bildskaparen har nått sin gräns för månaden. Vi är tillbaka snart.",
     free_play_locked: "Väggfärg, golv, ljus och stil ingår i Studio Plus.",
+    create_locked: "Du har använt månadens gratisbilder i Skapa fritt.",
+    not_allowed: "Den bilden kan jag inte göra. Beskriv det på ett annat sätt.",
     too_many_products: `Högst ${MAXP} produkter per bild. Ta bort någon och försök igen.`,
     empty_scene: "Ställ in minst en produkt i rummet först.",
     provider_failed: "Bilden kunde inte skapas just nu. Den har inte dragits från ditt saldo.",
@@ -59,7 +61,7 @@
   const fn = async (name, body, onStage) => {
     const c0 = RQ.auth.server ? await RQ.auth.server() : null, token = c0 ? ((await c0.auth.getSession()).data.session || {}).access_token : null; /* one sign-in: the AI server's session for whoever is signed in on the site */
     if (!token) { const e = new Error("not_signed_in"); throw e; }
-    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 150000); if (name === "generate") gen = ctrl;
+    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 150000); if (name === "generate" || name === "skapa") gen = ctrl;
     const fail = () => new Error(ctrl.stopped ? "cancelled" : "network");
     try {
       let r;
@@ -108,6 +110,9 @@
       const rm = RQ.room.get(), res = await fn("generate", { idem, mode, edit, scene: scene.map((it) => ({ h: it.h, v: 0, x: it.x, y: it.y, w: it.w, flip: !!it.flip })), room, guide, size: { w: rm.w, h: rm.h }, ...(parent ? { parent } : {}), ...(pins ? { pins: pins.map((x) => { const q = RQ.byHandle(x.h); return { ...x, name: q.en || q.name, tone: (q.tone || [])[x.v || 0] || (q.tone || [])[0] || null, colour: ((q.variants || [])[x.v || 0]) || null }; }), room_info: { type: rm.type || null, sample: !!rm.sample, map: rm.map || null, known: rm.known || null } } : {}) }, onStage); // parent: the room's first picture, so the account keeps the versions together
       cache = null; return res;
     },
+    /* Skapa fritt (skapa.js): the customer's own words and photo. On only when the edge function "skapa" is deployed */
+    createOn: () => live() && !!((window.RQ_CONFIG || {}).studio || {}).createLive,
+    async create(body) { const res = await fn("skapa", body); cache = null; return res; },
     async checkout(plan) { const r = await fn("stripe-checkout", { consent: true, plan: plan === "pro" ? "pro" : "plus" }); location.href = r.url; },
     async portal() { const r = await fn("stripe-portal", {}); location.href = r.url; },
     async withdrawQuote() { return (await fn("ai-withdraw", {})).quote; },
@@ -308,6 +313,10 @@
     finally { if (btn && btn.isConnected) btn.disabled = false; }
   };
   const ICON_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6h14v-6"/></svg>';
+
+  /* the parts Skapa fritt (skapa.js) shares with the AI picture in Mitt rum */
+  const dataUrl = async (src, max) => { const im = await load(src), k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas"); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); return cv.toDataURL("image/jpeg", 0.86); };
+  AI.kit = { LIM, load, fitTo, dataUrl, blobUrl, isFull, baHtml, baWire, reveal, calm, saveFile, stamp, labelled, pairBlob, T, ICON_SHARE, errText, paid, perPic };
 
   /* ------------------------------------------------------------------ the AI sheet */
   const el = document.createElement("div");
@@ -755,19 +764,20 @@
     html: `<section class="wrap sp-hero">${RQ.crumbs([["Hem", "hem"], ["Studio", "studio"], ["Studio Plus och Pro"]])}
         <div id="spThanks" role="status"></div>
         <div class="sp-top"><div><span class="eyebrow">Mitt rum</span><h1 class="display">Se allt hemma hos dig, i en verklighetstrogen bild.</h1>
-        <p class="lead">Peka ut var produkterna ska stå i ditt eget rum och få en verklighetstrogen bild med rätt ljus och skuggor. Med Studio Plus eller Studio Pro kan du också prova väggfärg, golv, ljus och stil.</p><a class="btn ghost sp-jump" href="#spPlans" data-sp-jump>Se abonnemangen</a></div>
+        <p class="lead">Peka ut var produkterna ska stå i ditt eget rum och få en verklighetstrogen bild med rätt ljus och skuggor. Med Studio Plus eller Studio Pro kan du också prova väggfärg, golv, ljus och stil, och använda alla dina bilder i Skapa fritt för huset, trädgården och altanen.</p><a class="btn ghost sp-jump" href="#spPlans" data-sp-jump>Se abonnemangen</a></div>
         <figure class="sp-pair"><div><img src="assets/img/rum/sovrum-fore-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-fore-900.webp")}" sizes="(max-width: 700px) 46vw, 24rem" alt="Ett sovrum med tomt nattduksbord och bar säng" width="900" height="504" decoding="async"><span>Ditt foto</span></div><div><img src="assets/img/rum/sovrum-efter-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-efter-900.webp")}" sizes="(max-width: 700px) 46vw, 24rem" alt="Samma sovrum med lampa, pläd och korg på plats" width="900" height="504" decoding="async"><span>Med sakerna på plats</span></div><figcaption>Exempel: samma rum före och efter.</figcaption></figure></div></section>
       <section class="wrap sp-plans" id="spPlans">
-        <article class="sp-plan"><span class="eyebrow">Gratis</span><h2>0 kr</h2><p class="sp-for">För att prova. Ett gratis konto räcker.</p><ul><li>${FREE_IMAGES} AI-bilder i månaden</li><li>Produkterna så nära dina punkter som möjligt</li><li>Kräver ett konto</li></ul><a class="btn ghost block" href="#mitt-rum">Börja i Mitt rum</a></article>
-        <article class="sp-plan plus"><span class="sp-tip">Vårt tips</span><span class="eyebrow">Studio Plus</span><h2>${PRICE} kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder ett rum i taget. ${perPic(PRICE, PLUS_IMAGES)} per bild.</p><ul><li>${PLUS_IMAGES} AI-bilder i månaden</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
+        <article class="sp-plan"><span class="eyebrow">Gratis</span><h2>0 kr</h2><p class="sp-for">För att prova. Ett gratis konto räcker.</p><ul><li>${FREE_IMAGES} AI-bilder i månaden</li><li>${LIM.createFree} av dem i Skapa fritt</li><li>Produkterna så nära dina punkter som möjligt</li><li>Kräver ett konto</li></ul><a class="btn ghost block" href="#mitt-rum">Börja i Mitt rum</a></article>
+        <article class="sp-plan plus"><span class="sp-tip">Vårt tips</span><span class="eyebrow">Studio Plus</span><h2>${PRICE} kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder ett rum i taget. ${perPic(PRICE, PLUS_IMAGES)} per bild.</p><ul><li>${PLUS_IMAGES} AI-bilder i månaden</li><li>Skapa fritt med alla: rum, fasad, trädgård och altan</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
           <div id="spBuy"></div></article>
-        <article class="sp-plan pro"><span class="eyebrow">Studio Pro</span><h2>${PRO_PRICE} kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder hela hemmet, eller jobbar med inredning.</p><ul><li>Ingen månadsgräns för AI-bilder</li><li>Upp till ${PRO_DAILY} bilder per dygn</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
+        <article class="sp-plan pro"><span class="eyebrow">Studio Pro</span><h2>${PRO_PRICE} kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder hela hemmet, eller jobbar med inredning.</p><ul><li>Ingen månadsgräns för AI-bilder</li><li>Upp till ${PRO_DAILY} bilder per dygn</li><li>Skapa fritt med alla: rum, fasad, trädgård och altan</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
           <div id="spBuyPro"></div></article></section>
       <section class="wrap"><ul class="sp-trust" aria-label="Tryggt att välja"><li>Ingen bindningstid</li><li>Säg upp med ett klick</li><li>14 dagars ångerrätt</li><li>Säker betalning med Stripe</li></ul></section>
       <section class="wrap sp-steps"><ol><li><b>Ta en bild av ditt rum</b><span>Eller välj ett exempelrum.</span></li><li><b>Peka ut</b><span>Visa var sakerna ska stå, upp till fem på en gång.</span></li><li><b>Skapa bilden</b><span>AI:n gör ljus, skuggor och perspektiv verkliga.</span></li></ol></section>
       <section class="wrap sp-faq"><h2 class="h2">Frågor</h2>
         <details><summary>Blir bilden exakt?</summary><p>Nästan. AI:n håller platserna och produkternas form så nära som möjligt, men färg och storlek kan skilja sig något. Blev en produkt fel får du tillbaka bilden till ditt saldo, upp till tre gånger i månaden.</p></details>
         <details><summary>Hur många bilder kan jag göra?</summary><p>${FREE_IMAGES} i månaden utan kostnad, eller ${PLUS_IMAGES} i månaden med Studio Plus, högst ${LIM.dailyPlus} på ett dygn. Med Studio Pro finns ingen månadsgräns, upp till ${PRO_DAILY} bilder per dygn. En bild rymmer upp till ${MAXP} produkter.</p></details>
+        <details><summary>Vad är Skapa fritt?</summary><p>En chatt i Studio där du lägger in ett foto av rummet, huset, trädgården eller altanen och skriver vad du vill ändra. Du får en bild tillbaka och kan bygga vidare på den. Med ett gratis konto kan ${LIM.createFree} av månadens ${FREE_IMAGES} bilder göras där. Med Studio Plus och Studio Pro finns ingen egen gräns för Skapa fritt.</p></details>
         <details><summary>Hur säger jag upp?</summary><p>Under Min profil, med ett klick. Abonnemanget gäller perioden ut, och bilderna du har gjort finns kvar.</p></details>
         <details><summary>Kan jag ångra köpet?</summary><p>Ja, inom 14 dagar. Abonnemanget avslutas direkt och du får tillbaka betalningen minus den del du har använt. Har du använt 10 av 100 bilder får du tillbaka 90 procent. Med Studio Pro räknas den del av månaden som har gått.</p></details>
         <details><summary>Vad händer med mina bilder?</summary><p>${keepText(true)} Vi tränar ingen AI på dem.</p></details>
@@ -810,9 +820,11 @@
     <p>Abonnemanget förnyas automatiskt varje månad tills du säger upp det. Du säger upp under Min profil, och abonnemanget gäller då perioden ut.</p>
     <p><b>Ångerrätt:</b> När du tecknar ber du oss uttryckligen att starta tjänsten direkt. Ångrar du dig inom 14 dagar avslutas abonnemanget omedelbart och du får tillbaka betalningen minus en proportionell del för det du har använt, räknat som antal skapade bilder av ${PLUS_IMAGES}.</p>
     <p>För Studio Pro räknas den använda delen i stället som den del av betalningsperioden som har gått.</p>
-    <p>AI-bilderna är illustrationer. Färg, storlek och detaljer kan skilja sig från de riktiga produkterna. Blev en produkt fel kan du få bilden återförd till ditt saldo, högst tre gånger per månad.</p>`);
+    <p>AI-bilderna är illustrationer. Färg, storlek och detaljer kan skilja sig från de riktiga produkterna. Blev en produkt fel kan du få bilden återförd till ditt saldo, högst tre gånger per månad.</p>
+    <p><b>Skapa fritt:</b> i Skapa fritt beskriver du själv vad bilden ska visa. Med ett gratis konto kan ${LIM.createFree} av månadens AI-bilder göras där. Du ansvarar för att du har rätt att använda fotona du lägger in. Det är inte tillåtet att skapa bilder som är olagliga, kränkande eller sexuella, eller som visar verkliga personer på ett missvisande sätt. Bilderna är idéer och inte ritningar: kontrollera mått, konstruktion, material och om det krävs bygglov innan du bygger.</p>`);
   addLegal("integritet", `<h2>Mitt rum: AI-bilder</h2>
     <p><b>Utkast, ska granskas före lansering.</b></p>
-    <p>När du väljer att skapa en AI-bild, och först efter att du har godkänt det, skickar vi fotot av ditt rum och din uppställning till vår server i EU (Supabase) och till bildtjänsten som skapar bilden. Rumsfotot raderas automatiskt efter 30 dagar. AI-bilderna sparas i ditt konto tills du tar bort dem eller tar bort kontot. Vi använder inte bilderna för att träna AI och visar dem inte för någon annan. Rättslig grund: ditt samtycke och avtalet om tjänsten. Betalningar för Studio Plus och Studio Pro hanteras av Stripe.</p>`);
+    <p>När du väljer att skapa en AI-bild, och först efter att du har godkänt det, skickar vi fotot av ditt rum och din uppställning till vår server i EU (Supabase) och till bildtjänsten som skapar bilden. Rumsfotot raderas automatiskt efter 30 dagar. AI-bilderna sparas i ditt konto tills du tar bort dem eller tar bort kontot. Vi använder inte bilderna för att träna AI och visar dem inte för någon annan. Rättslig grund: ditt samtycke och avtalet om tjänsten. Betalningar för Studio Plus och Studio Pro hanteras av Stripe.</p>
+    <p>I Skapa fritt skickas fotot du lägger in, texten du skriver och de produkter du väljer på samma sätt, och fotot raderas efter 30 dagar. Texten sparas inte på vår server. Samtalet och projekten finns bara på din enhet tills du tar bort dem. Undvik foton där andra personer går att känna igen.</p>`);
 
 })();

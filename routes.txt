@@ -27,6 +27,7 @@ onska
 for-dig
 rosta
 studio-plus
+skapa
 mitt-rum
 studio
 studio-stil
