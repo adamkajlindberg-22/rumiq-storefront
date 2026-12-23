@@ -213,7 +213,7 @@ with sync_playwright() as p:
     for W, Hh, mob in ((390, 844, True), (1440, 900, False)):
         c, pg = room_page(b, W, Hh, mob, items=("lysa-keramiklampa",), night=True)
         ok(pg.is_hidden("#rmNightChip"), f"[M16 {W}] no chip while Kvällsljus is off")
-        pg.evaluate("document.getElementById('rmNight').click()"); pg.wait_for_timeout(300)
+        pg.evaluate("document.getElementById('rmNight').click()"); pg.wait_for_timeout(1300)  # the light fades in over .9 s since 23 Dec
         ok(pg.is_visible("#rmNightChip"), f"[M16 {W}] the chip shows on the room while Kvällsljus is on")
         ok(pg.evaluate("getComputedStyle(document.querySelector('.rm-stage.night .rm-bg')).filter").startswith("brightness(0.4"), f"[M16 {W}] Kvällsljus dims the room also in evening mode")
         pg.goto(BASE + "butik/"); pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(900)
