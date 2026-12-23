@@ -107,10 +107,10 @@
 
   /* ------------------------------------------------------------------ saldot */
   const left = () => !st || !st.signed_in || st.demo || st.error ? null : st.unlimited || st.create_left == null ? st.balance : Math.min(st.balance, st.create_left);
-  const on = () => AI.createOn();
+  const on = () => AI.createOn(), open = () => !!((window.RQ_CONFIG || {}).studio || {}).createLive; /* open: bildskaparen är igång; on: och inloggningen har svarat */
   const costLine = () => { const n = left();
-    if (!on()) return "Bildskaparen öppnar snart. Frågor får du svar på redan nu.";
-    if (st && st.error) return K.errText(st.error);
+    if (!open()) return "Bildskaparen öppnar snart. Frågor får du svar på redan nu.";
+    if (st && st.error && S.customer()) return K.errText(st.error);
     if (n == null) return `Med ett gratis konto får du ${FREE} bilder i månaden här.`;
     if (st.unlimited) return "Studio Pro: ingen månadsgräns för bilder.";
     return n ? `En bild per försök. ${n} ${n === 1 ? "bild" : "bilder"} kvar${K.paid(st) ? " i Studio Plus" : " den här månaden"}.` : "Inga bilder kvar den här månaden."; };
@@ -212,7 +212,7 @@
       $("input", el).addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; takeFile(f, () => { m.from = P.cur; const i = P.msgs.indexOf(m); if (i > -1) { P.msgs.splice(i, 1); P.msgs.push(m); } paint(); make(m); }); });
       $("[data-go]", el).addEventListener("click", () => { m.nophoto = true; make(m); }); return; }
     card(`<span class="typing" role="img" aria-label="Ett ögonblick"><i></i><i></i><i></i></span>`); await saldo(true); if (gone()) return;
-    if (!on()) { const err = st && st.error; const el = card(err ? `<p>${esc(K.errText(st.error))}</p><div class="sk-acts"><button class="btn sm" type="button" data-go>Försök igen</button></div>` : `<p><b>Bildskaparen öppnar snart.</b> <span>Din idé och ditt foto ligger kvar här, så kan du skapa bilden när den är igång. Ingenting har skickats.</span></p><div class="sk-acts"><a class="btn ghost sm" href="#mitt-rum">Prova sakerna i Mitt rum</a></div>${sugg(m)}`); const g = $("[data-go]", el); if (g) g.addEventListener("click", () => make(m, again)); return; }
+    if (!open() || (!on() && S.customer())) { const err = open() && ((st && st.error) || "network"); const el = card(err ? `<p>${esc(K.errText(err))}</p><div class="sk-acts"><button class="btn sm" type="button" data-go>Försök igen</button></div>` : `<p><b>Bildskaparen öppnar snart.</b> <span>Din idé och ditt foto ligger kvar här, så kan du skapa bilden när den är igång. Ingenting har skickats.</span></p><div class="sk-acts"><a class="btn ghost sm" href="#mitt-rum">Prova sakerna i Mitt rum</a></div>${sugg(m)}`); const g = $("[data-go]", el); if (g) g.addEventListener("click", () => make(m, again)); return; }
     if (!S.customer() || !st || (!st.signed_in && !st.error)) { await save(); card(`<p><b>Skapa ett gratis konto, så gör jag bilden.</b> <span>Du får ${FREE} bilder i månaden här och ${LIM.freeImages} AI-bilder totalt. Din idé ligger kvar när du kommer tillbaka.</span></p><div class="sk-acts"><a class="btn sm" href="#skapa-konto" data-after="skapa">Skapa konto</a><a class="btn ghost sm" href="#logga-in" data-after="skapa">Logga in</a></div>`); return; }
     if (st.error) { const el = card(`<p>${esc(K.errText(st.error))}</p><div class="sk-acts"><button class="btn sm" type="button" data-go>Försök igen</button></div>`); $("[data-go]", el).addEventListener("click", () => make(m, again)); return; }
     if (!st.consent || !S.store.get(OK, "")) { consent(m, again); return; }

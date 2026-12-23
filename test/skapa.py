@@ -152,6 +152,10 @@ def edges(b):
     ok(pg.evaluate(calls + ".length") == 0 and pg.locator(".sk-card a[href*='skapa-konto']").count() == 1, "guest: an account is asked for, not before"); pg.wait_for_timeout(300)
     pg.reload(); pg.wait_for_selector("text=Din önskan väntar"); ok("Måla fasaden röd" in pg.inner_text("#skLog"), "guest: the wish is still there after signing in elsewhere"); pg.evaluate(LIVE, {"ok": 1}); pg.click(".sk-card [data-go]"); made(pg, 1)
     q = pg.evaluate(calls + "[0].b"); ok(q["photo"] is None and q["place"] == "hus", f"without a photo: a new picture of a house {q['place']}"); ok(pg.locator(".sk-msg.pic input[type=range]").count() == 0, "without a photo: nothing to compare with"); c.close()
+    # open, but the sign-in service has not answered: never "opens soon"; a guest is asked for an account, a customer to try again
+    c, pg = page(b, 390, 844, True, live={"user": False}); pg.evaluate("() => { RQ.auth.mode = 'down'; RQ_CONFIG.auth.preview = false; }"); pg.click("[data-sk-sample=uteliv]"); pg.wait_for_selector(".sk-msg.photo"); pg.wait_for_timeout(300)
+    write(pg, "Bygg en pergola"); pg.wait_for_selector(".sk-card a[data-after=skapa]"); ok("öppnar snart" not in pg.inner_text(".sk") and "Med ett gratis konto" in pg.inner_text("#skCost"), f"down: a guest is asked for an account: {pg.inner_text('#skCost')}")
+    pg.evaluate("RQ.shop.signIn('kund@example.se', 'Kund', 'email')"); pg.wait_for_timeout(300); write(pg, "Bygg en bänk"); pg.wait_for_selector("text=Ingen kontakt med servern"); ok("öppnar snart" not in pg.inner_text(".sk") and pg.evaluate(calls + ".length") == 0, "down: a customer is asked to try again, nothing is sent"); c.close()
     # what can go wrong
     c, pg = page(b, 1366, 860, live={"ok": 1}); pg.click("[data-sk-place=tomt]"); photo(pg)
     pg.evaluate("window.__err = 'provider_failed'"); write(pg, "Plantera en häck"); pg.wait_for_selector("text=Det gick inte den här gången"); k = pg.evaluate(calls + "[0].b.idem"); pg.evaluate("window.__err = ''"); pg.click(".sk-card [data-go]"); made(pg, 1); ok(pg.evaluate(calls + "[1].b.idem") != k, "a failed picture gets a new key when it is tried again")
