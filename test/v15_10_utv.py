@@ -130,7 +130,7 @@ with sync_playwright() as p:
     # English
     ctx, pg, errs = new(b, False, en=True)
     pg.goto(BASE + "studio/"); pg.wait_for_timeout(1000)
-    ok("Where do I start?" in pg.evaluate("document.body.innerText"), "en: Studio in English")
+    ok("Find and choose things" in pg.evaluate("document.body.innerText"), "en: Studio in English")
     pg.goto(BASE); pg.wait_for_timeout(1400)
     ok("Room of the week" in pg.evaluate("document.getElementById('veckans-rum').innerText"), "en: Veckans rum in English")
     ctx.close()
