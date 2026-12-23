@@ -189,8 +189,9 @@ Alla sidor genomgångna på 320, 390, 820, 1440 och 1920 i dag- och kvällsläge
 - **Före och efter:** `RQ.baDrag(box, range)` i `flow.js` gör att man kan dra var som helst i bilden, med mus eller finger. Ett svep uppåt
   scrollar som vanligt. Reglaget finns kvar för tangentbord och skärmläsare. Efterbilden hämtas innan linjen rör sig, och handtaget är
   alltid helt inne i bilden. AI-resultatet använder samma funktion.
-- **Kvällsljus i rummen: borttaget** (grundaren 23 dec: "det blev jättedåligt"). Varken Placera och skapa eller Justera själv har något kvällsfilter.
-  Bygg inte in det igen. Sajtens eget kvällsläge (lampan i sidhuvudet) är en annan sak och finns kvar.
+- **Kvällsljus i rummen: borttaget** (grundaren 23 dec: "det blev jättedåligt"). Varken Placera och skapa, Justera själv eller
+  rumssidorna (knappen Dag/Kväll) har något kvällsfilter. Bygg inte in det igen.
+- **Det mörka temat för hela sajten ska vara kvar och finnas för alla** (grundaren 23 dec): lampan i sidhuvudet och "Ljus" i telefonmenyn. Ta inte bort det.
 - **Rättat:** dubbla knappar under ett tomt rum, mattan som sköt köksbilden åt sidan, pläden som svävade i hallen, stängknappen och tomrummet i
   AI-resultatet, gardinstången bakom menyn, chattknappen ovanpå kortet i dukningen på telefon och stegen i dukningen på dator.
 - **Texter:** Hitta rätt med egna ord säger nu hur sökningen fungerar.

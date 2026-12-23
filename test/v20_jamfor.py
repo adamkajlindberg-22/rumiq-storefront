@@ -74,6 +74,16 @@ with sync_playwright() as p:
         for v in (0, 100):
             r = pg.evaluate("(v) => { const e = document.querySelector('.bav .ba-range'); e.value = v; e.dispatchEvent(new Event('input')); const k = document.querySelector('.ba-line i').getBoundingClientRect(), s = document.querySelector('.bav .rh-stage').getBoundingClientRect(); return [k.left - s.left, s.right - k.right]; }", v); ok(min(r) >= 0, f"[{t}] at {v} the handle is whole: {r}")
         ok(not er, f"[{t}] home: no script errors: {er}"); c.close()
+    # ---- the room pages have no evening filter either; the site's dark theme is for everyone, on every size (founder 23 Dec)
+    for w, h, m in ((320, 568, True), (390, 844, True), (820, 1180, True), (1024, 768, False), (1440, 900, False)):
+        c, pg, er = new(b, w, h, m); pg.goto(BASE + "rum-vardagsrum/"); pg.wait_for_selector(".rm-shop-bar")
+        ok(pg.evaluate("!document.querySelector('[data-dn], .daynight, .eve') && !!document.querySelector('.rm-shop-bar [data-shop-room]')"), f"[{w}] the room page: no Dag/Kväll on the picture, the buy button is there")
+        if pg.is_visible("#lampBtn"):
+            pg.click("#lampBtn"); pg.click("#lightMenu [data-light-set=kvall]")
+        else:
+            pg.click("#burger"); pg.wait_for_selector("[data-light-cycle]:visible"); pg.click("[data-light-cycle]")
+        pg.goto(BASE + "butik/"); pg.wait_for_timeout(300)
+        ok(pg.evaluate("[document.documentElement.dataset.light, getComputedStyle(document.body).backgroundColor].join()") == "kvall,rgb(25, 26, 24)", f"[{w}] the dark theme can be chosen and stays on the next page"); ok(not er, f"[{w}] no script errors: {er}"); c.close()
     # with motion: the room waits for the picture after when the line is slow
     c, pg, er = new(b, 390, 844, True, calm=False); hold = []
     c.route(re.compile(r"sovrum-efter"), lambda r: hold.append(r)); pg.goto(BASE); pg.wait_for_selector(".bav .ba-range", state="attached"); pg.evaluate("document.querySelector('.bav').scrollIntoView({ block: 'center', behavior: 'instant' })"); pg.wait_for_timeout(2600)

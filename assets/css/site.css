@@ -2232,12 +2232,7 @@ body.on-checkout .tools{grid-column:3}
 @media (hover:none){.hs-stage.deep .rc-layer{transform:translate3d(0,calc(var(--py,0) * -12px),0) scale(1.06);transition:none}}
 @media (prefers-reduced-motion:reduce){.hs-stage.deep .rc-layer{transform:none}}
 @media (max-width:900px),(pointer:coarse){.hs-stage.deep .rc-layer{transform:none}}
-.daynight{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:2px;margin-left:auto;margin-right:.6rem}
-.daynight button{border:0;background:none;border-radius:99px;padding:.35rem .8rem;font-size:.85rem;font-weight:520;color:var(--ink2);min-height:2rem}
-.daynight button[aria-pressed=true]{background:var(--fill);color:var(--on-fill)}
 .hs-stage .hs-img{transition:filter .8s var(--ease),transform .5s cubic-bezier(.2,.7,.2,1)}
-.hs-stage.eve .hs-img{filter:brightness(.55) sepia(.35) saturate(1.25) hue-rotate(-8deg)}
-.hs-stage.eve::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(40% 50% at 50% 55%,rgba(255,190,110,.22),transparent 70%);mix-blend-mode:screen}
 .lk .pending,li .pending{color:#5a5c59}
 :root[data-light=kvall] .lk .pending,:root[data-light=kvall] li .pending{color:#3d3f3c}
 @media (max-width:900px){.bav .rh-card{position:static;margin-top:.7rem;box-shadow:none;border:1px solid var(--line)}}
