@@ -44,7 +44,7 @@ UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.1
 SAMPLE = """async (r) => { const im = new Image(); await new Promise((ok) => { im.onload = ok; im.src = 'assets/img/rum/' + r + '-1600.webp'; });
   await RQ.room.saveImage(im, { sample: true, map: r, type: r, name: r }); }"""
 FREE = "{ signed_in: true, consent: true, plan: 'free', plan_name: 'Gratis', free_play: false, unlimited: false, balance: 10, daily_used: 0, daily_cap: 10, quality_left: 3, period_end: '2026-12-31T23:00:00Z' }"
-PLUS = "{ signed_in: true, consent: true, plan: 'plus', plan_name: 'Studio Plus', free_play: true, unlimited: false, monthly_images: 100, balance: 37, daily_used: 2, daily_cap: 30, quality_left: 3, sub_status: 'active', period_end: '2027-01-06T10:00:00Z', withdraw_until: '2099-01-01T00:00:00Z' }"
+PLUS = "{ signed_in: true, consent: true, plan: 'plus', plan_name: 'Studio Plus', free_play: true, unlimited: false, monthly_images: 50, balance: 37, daily_used: 2, daily_cap: 30, quality_left: 3, sub_status: 'active', period_end: '2027-01-06T10:00:00Z', withdraw_until: '2099-01-01T00:00:00Z' }"
 PRO = "{ signed_in: true, consent: true, plan: 'pro', plan_name: 'Studio Pro', free_play: true, unlimited: true, monthly_images: 0, balance: 79, daily_used: 21, daily_cap: 100, quality_left: 0, sub_status: 'active', period_end: '2027-01-06T10:00:00Z', withdraw_until: '2099-01-01T00:00:00Z' }"
 # the AI server, mocked in the page: the status the test sets, and the functions answered with plain JSON
 LIVE = r"""(st) => {
@@ -98,7 +98,7 @@ with sync_playwright() as p:
 
     # ------------------------------------------------------------ 1 the numbers and the page
     cfg = (ROOT / "assets/js/config.js").read_text(encoding="utf-8"); ai = (ROOT / "assets/js/ai.js").read_text(encoding="utf-8")
-    ok(re.search(r"studio: \{ freeImages: 10, plusImages: 100, plusPrice: 99, proPrice: 499, dailyFree: 10, dailyPlus: 30, dailyPro: 100,", cfg), "[config] ten free pictures, Studio Pro at 499 kr with a ceiling of 100 a day")
+    ok(re.search(r"studio: \{ freeImages: 10, plusImages: 50, plusPrice: 99, proPrice: 499, dailyFree: 10, dailyPlus: 30, dailyPro: 100,", cfg), "[config] ten free pictures, Studio Pro at 499 kr with a ceiling of 100 a day")
     ok(not re.search(r"PRO_PRICE = 499|PRO_DAILY = 100|499 kr|100 bilder per dygn", ai), "[config] ai.js types no Studio Pro number into its texts")
     for W, Hh, mob in ((390, 844, True), (360, 740, True), (1440, 900, False)):
         tag = f"[page {W}]"
@@ -106,7 +106,7 @@ with sync_playwright() as p:
         pg.goto(BASE + "studio-plus/"); pg.wait_for_timeout(1800)
         txt = pg.evaluate(VIEW)
         ok(pg.evaluate("document.querySelectorAll('.sp-plan').length") == 3, f"{tag} three plans")
-        ok("10 AI-bilder i månaden" in txt and "100 AI-bilder i månaden" in txt and "Ingen månadsgräns för AI-bilder" in txt and "Upp till 100 bilder per dygn" in txt, f"{tag} each plan says what it gives")
+        ok("10 AI-bilder i månaden" in txt and "50 AI-bilder i månaden" in txt and "Ingen månadsgräns för AI-bilder" in txt and "Upp till 100 bilder per dygn" in txt, f"{tag} each plan says what it gives")
         ok(re.search(r"99 kr\s*/ månad", txt) and re.search(r"499 kr\s*/ månad", txt), f"{tag} both prices show")
         ok("obegränsat" not in txt.lower(), f"{tag} nothing is called unlimited: the day's ceiling is said beside it")
         order = pg.evaluate(PLANS)
@@ -185,9 +185,9 @@ with sync_playwright() as p:
     pg.evaluate("document.getElementById('view').insertAdjacentHTML('beforeend', '<div data-ai-account id=\"tAcc\"></div>'); RQ.ai.hydrate()"); pg.wait_for_timeout(500)
     acc = pg.evaluate("document.getElementById('tAcc').innerText")
     ok("STUDIO PLUS" in acc.upper() and "37 bilder kvar i Studio Plus" in acc and pg.evaluate("!!document.querySelector('#tAcc #aiPortal')"), f"[plus] the account shows Studio Plus and its count: {acc!r}")
-    pg.evaluate("window.__quote = { eligible: true, used: 10, unlimited: false, plan: 'plus', monthly_images: 100, refund_ore: 8900 }"); pg.click("#tAcc #aiWithdraw"); pg.wait_for_timeout(400)
+    pg.evaluate("window.__quote = { eligible: true, used: 5, unlimited: false, plan: 'plus', monthly_images: 50, refund_ore: 8900 }"); pg.click("#tAcc #aiWithdraw"); pg.wait_for_timeout(400)
     msg = pg.evaluate("document.getElementById('aiAcctMsg').innerText")
-    ok(msg == "Du har använt 10 av 100 bilder. Du får tillbaka 89 kr, och abonnemanget avslutas direkt.", f"[plus] the withdrawal is counted by pictures: {msg!r}")
+    ok(msg == "Du har använt 5 av 50 bilder. Du får tillbaka 89 kr, och abonnemanget avslutas direkt.", f"[plus] the withdrawal is counted by pictures: {msg!r}")
     pg.evaluate("location.hash = '#mitt-rum'"); pg.wait_for_timeout(700); pg.evaluate(SAMPLE, "vardagsrum"); pg.wait_for_timeout(300)
     pg.evaluate("__st.balance = 0; RQ.ai.status(true)"); pg.wait_for_timeout(200); pg.evaluate("RQ.openAI()"); pg.wait_for_timeout(1000)
     sheet = pg.evaluate(SHEET)

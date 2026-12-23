@@ -11,7 +11,7 @@ async function planOf(db: any, sub: any) {
   const want = sub?.metadata?.plan_id;
   if (want && want !== "free") { const { data } = await db.from("plans").select(cols).eq("id", want).maybeSingle(); if (data) return data; }
   const { data } = await db.from("plans").select(cols).eq("id", "plus").maybeSingle();
-  return data || { id: "plus", monthly_images: 100, unlimited: false };
+  return data || { id: "plus", monthly_images: 50, unlimited: false };
 }
 
 async function saveSub(db: any, sub: any, userId?: string | null) {

@@ -1,4 +1,4 @@
--- Skapa fritt (founder 23 dec). PROPOSAL, not run until the founder says so. Adds a third kind of picture, "create".
+-- Skapa fritt (founder 23 dec). Run 24 dec with the founder's yes. Adds a third kind of picture, "create".
 -- plans.create_images: how many of the period's pictures may be made in Skapa fritt. null = all of them.
 -- Safe to run while the site is live: "place" and "edit" work exactly as before, and the old page never asks for "create".
 begin;

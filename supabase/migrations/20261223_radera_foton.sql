@@ -1,4 +1,4 @@
--- Raderar kundernas rumsfoton efter 30 dagar, varje natt (förslag 23 dec, INTE KÖRD).
+-- Raderar kundernas rumsfoton efter 30 dagar, varje natt (körd 24 dec efter grundarens ja).
 -- Funktionen ai-cleanup har funnits sedan november, men inget har startat den. Går att köra två gånger.
 create extension if not exists pg_cron;
 create extension if not exists pg_net;

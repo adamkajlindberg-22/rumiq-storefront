@@ -153,7 +153,7 @@ Grundaren 23 dec: Studio ska ha en öppen bildchatt för hela hemmet, inte bara 
 - En fråga ("Behöver jag bygglov?") besvaras gratis av kunskapsbanken och kan göras till en bild.
 - Projekten sparas i webbläsaren (IndexedDB `rumiq-skapa`) och visas i Min profil. "Rensa allt" tar bort dem.
 - Gratis konto: 3 av månadens 10 bilder. Studio Plus och Pro: alla.
-- Avstängt tills grundaren säger till: `createLive: false`. Servern står i `studio-server.md` avsnitt 20. Test: `test/skapa.py`.
+- Påslaget 24 dec efter grundarens ja. `createLive: false` stänger av sidan. Servern står i `studio-server.md` avsnitt 20. Test: `test/skapa.py`.
 
 ## 2n. Startbilden även i webbläsaren (19 december)
 - Appens startbild visas nu också i webbläsaren, på telefon och dator. Den består av R:et, RumIQ, löftet och ett tunt streck.
@@ -340,7 +340,7 @@ Grundarens beslut, "viktigt!":
 - Butiken visar bara riktiga produkter. Rumsläget är borttaget ur butiken. "Prova i Mitt rum" leder till Studio.
 - Studio har gratis verktyg som skapar glädje, unikhet, trygghet och köplust.
 - Eget rumsfoto, exempelrum och hjärtat är fria utan konto (grundaren 22 dec). Konto behövs för AI-bilden, din sida, sparade looks, Svep tillsammans och stylistens sparade samtal.
-- AI: 10 gratis bilder per månad (grundaren 10 dec, tidigare 5). Studio Plus kostar 99 kr/mån och ger 100 bilder, ett dagstak och +10 bilder per köp. Studio Pro kostar 499 kr/mån och har ingen månadsgräns, bara ett tak på 100 bilder per dygn (grundaren 10 dec).
+- AI: 10 gratis bilder per månad (grundaren 10 dec, tidigare 5). Studio Plus kostar 99 kr/mån och ger 50 bilder (grundaren 24 dec, tidigare 100), ett dagstak och +10 bilder per köp. Studio Pro kostar 499 kr/mån och har ingen månadsgräns, bara ett tak på 100 bilder per dygn (grundaren 10 dec).
 - Presentkortet gäller i 1 år. "Önska" finns i mobilmenyn.
 - Studio 2:
   - byt och jämför

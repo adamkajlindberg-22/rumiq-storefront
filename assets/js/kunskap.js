@@ -6,7 +6,7 @@
 (function () {
   const RQ = window.RQ;
   const C = () => window.RQ_CONFIG || {};
-  const ST = () => ({ freeImages: 10, plusImages: 100, plusPrice: 99, proPrice: 499, dailyPro: 100, ...(C().studio || {}) });
+  const ST = () => ({ freeImages: 10, plusImages: 50, plusPrice: 99, proPrice: 499, dailyPro: 100, ...(C().studio || {}) });
   const D = () => ({ minDays: 2, maxDays: 5, openPurchaseDays: 30, withdrawalDays: 14, ...(C().delivery || {}) });
   const pct = (x) => Math.round(x * 100) + " %";
   const perPic = (price, n) => (price / n).toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " kr";

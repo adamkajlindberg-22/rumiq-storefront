@@ -87,10 +87,10 @@ Committa aldrig hemligheter. Ta bort skräp som `gc.log` och skärmbildsmappar i
 - `assets/js/djup.js`: "Kliv in i rummet", looken Mjuk kväll som ett rum med djup (WebGL). Lager i `assets/img/djup/`, gjorda med `tools/djup/`.
 - `assets/js/svep.js`: Svep (hitta min stil, även tillsammans 2–6 personer).
 - `assets/js/studio.js`: Studio-verktygen.
-- `assets/js/skapa.js`: Skapa fritt, bildchatten i Studio (grundaren 23 dec). `RQ_CONFIG.studio.createLive` är `false` tills servern är på; då skickas ingenting.
+- `assets/js/skapa.js`: Skapa fritt, bildchatten i Studio (grundaren 23 dec). `RQ_CONFIG.studio.createLive` är `true` sedan 24 dec; `false` stänger av den och då skickas ingenting.
 - `assets/js/auth.js` / `account.js`: inloggning. Google (`social: ["google"]` i `config.js`) samt e-post med lösenord som extraval; ingen Apple-knapp (grundaren 7 dec).
 - `assets/js/config.js`: priser, frakt, gränser.
   - studio-block: 10 gratis AI-bilder per månad (grundaren 10 dec).
-  - Studio Plus: 99 kr/mån för 100 bilder och +10 per köp.
+  - Studio Plus: 99 kr/mån för 50 bilder och +10 per köp (grundaren 24 dec, tidigare 100).
   - Studio Pro: 499 kr/mån, ingen månadsgräns, tak på 100 bilder per dygn (grundaren 10 dec).
 - `assets/js/data.js`: exempelprodukter (byts mot Shopify).

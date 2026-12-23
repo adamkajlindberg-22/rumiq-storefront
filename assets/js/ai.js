@@ -10,7 +10,7 @@
   const ls = { get: (k, d) => S.store.get(k, d, true), set: S.store.set }; // the shop's one reader (commerce.js); the consent is kept as text
   const MAXP = 6;
   // the founder's limits, read from config.js (RQ_CONFIG.studio); the numbers here only stand in if that block is missing
-  const LIM = { freeImages: 10, plusImages: 100, plusPrice: 99, proPrice: 499, dailyFree: 10, dailyPlus: 30, dailyPro: 100, purchaseBonus: 10, createFree: 3, ...((window.RQ_CONFIG && window.RQ_CONFIG.studio) || {}) };
+  const LIM = { freeImages: 10, plusImages: 50, plusPrice: 99, proPrice: 499, dailyFree: 10, dailyPlus: 30, dailyPro: 100, purchaseBonus: 10, createFree: 3, ...((window.RQ_CONFIG && window.RQ_CONFIG.studio) || {}) };
   const PRICE = LIM.plusPrice, PLUS_IMAGES = LIM.plusImages, FREE_IMAGES = LIM.freeImages, PRO_PRICE = LIM.proPrice, PRO_DAILY = LIM.dailyPro;
   /* two paid plans (founder 10 dec): Studio Plus has a count per period; Studio Pro has none, only a ceiling per day.
      The server says which one a customer has (plan) and whether it has a count (unlimited). */
@@ -779,7 +779,7 @@
         <details><summary>Hur många bilder kan jag göra?</summary><p>${FREE_IMAGES} i månaden utan kostnad, eller ${PLUS_IMAGES} i månaden med Studio Plus, högst ${LIM.dailyPlus} på ett dygn. Med Studio Pro finns ingen månadsgräns, upp till ${PRO_DAILY} bilder per dygn. En bild rymmer upp till ${MAXP} produkter.</p></details>
         <details><summary>Vad är Skapa fritt?</summary><p>En chatt i Studio där du lägger in ett foto av rummet, huset, trädgården eller altanen och skriver vad du vill ändra. Du får en bild tillbaka och kan bygga vidare på den. Med ett gratis konto kan ${LIM.createFree} av månadens ${FREE_IMAGES} bilder göras där. Med Studio Plus och Studio Pro finns ingen egen gräns för Skapa fritt.</p></details>
         <details><summary>Hur säger jag upp?</summary><p>Under Min profil, med ett klick. Abonnemanget gäller perioden ut, och bilderna du har gjort finns kvar.</p></details>
-        <details><summary>Kan jag ångra köpet?</summary><p>Ja, inom 14 dagar. Abonnemanget avslutas direkt och du får tillbaka betalningen minus den del du har använt. Har du använt 10 av 100 bilder får du tillbaka 90 procent. Med Studio Pro räknas den del av månaden som har gått.</p></details>
+        <details><summary>Kan jag ångra köpet?</summary><p>Ja, inom 14 dagar. Abonnemanget avslutas direkt och du får tillbaka betalningen minus den del du har använt. Har du använt ${PLUS_IMAGES / 10} av ${PLUS_IMAGES} bilder får du tillbaka 90 procent. Med Studio Pro räknas den del av månaden som har gått.</p></details>
         <details><summary>Vad händer med mina bilder?</summary><p>${keepText(true)} Vi tränar ingen AI på dem.</p></details>
         <details><summary>Sparas oanvända bilder?</summary><p>Nej. Varje period börjar med nya bilder, och de som blev över följer inte med.</p></details>
       </section>`,

@@ -1,5 +1,5 @@
 // RumIQ Studio: Skapa fritt (founder 23 dec). The customer writes what they want done with a photo of their room, house or
-// plot, and gets a picture. PREPARED, NOT DEPLOYED until the founder says so. See docs/overlamning/studio-server.md 20.
+// plot, and gets a picture. Deployed 24 dec. See docs/overlamning/studio-server.md 20.
 // POST { idem, text, place, photo?: dataURL, products?: [{ h, name?, colour?, size? }], point?: { x, y }, history?: string[] }
 // -> { id, url } | { error }. Same sign-in, consent, credits, limits and refunds as "generate" (ai_reserve / ai_fail), with
 // mode "create": free accounts have a part of their monthly pictures here (plans.create_images), the paid plans have all.
