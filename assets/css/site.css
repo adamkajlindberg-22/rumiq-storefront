@@ -1319,7 +1319,7 @@ section.rm{display:grid;grid-template-columns:minmax(0,1fr) 22rem;gap:clamp(1.5r
 @media (prefers-reduced-motion:reduce){.ask-now{animation:none}}
 /* Känd längd i bilden: the line you draw, its two ends, its length; the things fade back while you draw */
 .rm-stage.measuring .rm-items{opacity:.35;pointer-events:none;transition:opacity .25s}
-.rm-stage.measuring :is(.rm-hold,.rm-undo,.rm-nightchip,.rm-first,.rm-emptyhint),.rm-stagewrap.measuring :is(.rm-tools,.rm-act,.rm-ask){display:none}
+.rm-stage.measuring :is(.rm-hold,.rm-undo,.rm-first,.rm-emptyhint),.rm-stagewrap.measuring :is(.rm-tools,.rm-act,.rm-ask){display:none}
 .rm-stage.measuring{touch-action:none;cursor:crosshair}
 .rm-ruler{position:absolute;inset:0;z-index:180}
 .rm-ruler[hidden]{display:none}
@@ -2574,26 +2574,10 @@ html[data-no-offers] [data-show=offers],html[data-no-news] [data-show=news]{disp
 .idea{display:flex;gap:1rem;align-items:flex-start}
 .idea .chip{flex:none}
 
-/* Mitt rum: more ways to choose, and evening light */
+/* Mitt rum: more ways to choose */
 .rm-more{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:1rem}
 .rm-more .chip{padding:.38rem .75rem;font-size:.85rem}
 @media (max-width:900px){.rm-more{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:1rem calc(-1 * var(--gutter)) 0;padding:0 var(--gutter)}.rm-more .chip{flex:none}.rm-more::-webkit-scrollbar{display:none}}
-.rm-stage .rm-bg,.pl-stage .pl-bg{transition:filter .9s var(--ease)}
-/* also in the site's evening mode, which dims photos. The day's photo turned to dusk: dark and a little blue */
-.rm-stage.night .rm-bg,.pl-stage.night .pl-bg{filter:brightness(.48) saturate(.55) contrast(1.05)!important}
-.rm-dusk{position:absolute;inset:0;background:#8E99B8;mix-blend-mode:multiply;opacity:0;pointer-events:none;transition:opacity .9s var(--ease)}
-.night .rm-dusk{opacity:1}
-/* the same photo, warm and lit, seen only around the lamps (the mask is set in room.js) */
-.rm-lit{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .9s var(--ease);filter:brightness(1) sepia(.38) hue-rotate(-9deg) saturate(1.36)!important;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.night .rm-lit{opacity:1}
-.rm-stage .rm-item img,.pl-stage .rm-item img{transition:filter .9s var(--ease)}
-.night .rm-item img{filter:brightness(var(--lum,.4)) saturate(.95) sepia(.16)!important}
-.night .rm-item .rm-tint{opacity:.5}
-.night .rm-item.glows img{filter:brightness(1.08) saturate(1.12) sepia(.06)!important}
-.rm-item::before{content:"";position:absolute;left:50%;top:34%;width:190%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.7);border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.62) 0%,rgba(255,190,115,.24) 36%,rgba(255,170,90,0) 68%);mix-blend-mode:screen;pointer-events:none;opacity:0;transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.night .rm-item.glows::before{opacity:1;transform:translate(-50%,-50%) scale(1);z-index:1}
-#rmNight[aria-pressed=true]{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
-@media (prefers-reduced-motion:reduce){.rm-stage .rm-bg,.pl-stage .pl-bg,.rm-dusk,.rm-lit,.rm-item::before,.rm-stage .rm-item img,.pl-stage .rm-item img{transition:none}}
 
 /* home: rooms as round doors right under the promise */
 .hrooms{padding:1.6rem 0 .4rem}
@@ -2819,7 +2803,6 @@ footer.site .news .field .btn{flex:none;padding-inline:1rem;white-space:nowrap}
 .rm-item.k-window{filter:drop-shadow(-.25vw 0 .35vw rgba(20,14,8,.14))}
 .rm-item.k-rug{filter:drop-shadow(0 1px 1px rgba(20,14,8,.28))}
 .rm-item img{display:block;height:auto}
-.rm-stage.night .rm-item::after{opacity:.5}
 /* 2. The first time something is put in the room it lands softly, one thing after another */
 @keyframes rmLand{0%{opacity:0;transform:translate(-50%,-100%) translateY(-9%) scale(.95)}50%{opacity:1}76%{transform:translate(-50%,-100%) translateY(.8%) scale(1.01)}100%{opacity:1;transform:translate(-50%,-100%)}}
 @keyframes rmSettle{0%{opacity:0;transform:translate(-50%,-100%) scale(.97)}100%{opacity:1;transform:translate(-50%,-100%)}}
@@ -2869,12 +2852,6 @@ footer.site .news .field .btn{flex:none;padding-inline:1rem;white-space:nowrap}
 .rm-undo svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rm-undo:hover{background:#fff}
 @keyframes rmUndoIn{from{opacity:0;transform:translateY(.4rem)}to{opacity:1;transform:none}}
-/* while Kvällsljus is on: a small chip on the room that says so and turns it off */
-.rm-nightchip{position:absolute;right:.7rem;top:.8rem;z-index:3;display:inline-flex;align-items:center;gap:.4rem;height:2.5rem;padding:0 .75rem 0 .85rem;border:0;border-radius:999px;background:rgba(34,37,42,.78);color:#F3E3C4;font-size:.84rem;font-weight:600;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.rm-nightchip[hidden]{display:none}
-.rm-nightchip svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.rm-nightchip svg.x{width:.85rem;height:.85rem;opacity:.75}
-.rm-nightchip:hover svg.x{opacity:1}
 @media (prefers-reduced-motion:reduce){.rm-undo{animation:none}}
 /* what you can do with the thing you tapped: takes the toolbar's place on a phone, right under the room */
 .rm-act{display:none}
@@ -4353,17 +4330,6 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 .lg-ask{margin:.9rem 0 0}
 @media (max-width:350px){.ec-look{gap:.6rem;padding:.6rem}.toolbar .tb-filter{padding:0 .6rem;gap:.35rem}}
 
-/* 23 dec: day or evening right on the picture in Placera och skapa. On a phone the picture scrolls sideways under it */
-.pl-light{position:absolute;right:.7rem;top:.7rem;z-index:4;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(34,37,42,.72);box-shadow:0 2px 10px rgba(0,0,0,.22)}
-.pl-light[hidden]{display:none}
-.pl-light button{display:inline-flex;align-items:center;gap:.35rem;min-height:2.5rem;padding:0 .85rem 0 .7rem;border:0;border-radius:999px;background:none;color:#F7F7F4;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;transition:background .25s,color .25s}
-.pl-light button[aria-pressed=true]{background:#F7F7F4;color:#22252A}
-.pl-light button:focus-visible{outline:none;box-shadow:0 0 0 2px #22252A,0 0 0 4px #fff}
-.pl-light svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.pl-light.tip [data-light-set="1"]{animation:lightTip 1.6s ease-in-out .9s 2}
-@keyframes lightTip{0%,100%{background:transparent;color:#F7F7F4}50%{background:#E8C688;color:#22252A}}
-@media (max-width:900px){.pl-light{right:0}.pl-light button{min-height:2.75rem}}
-@media (prefers-reduced-motion:reduce){.pl-light.tip [data-light-set="1"]{animation:none;box-shadow:inset 0 0 0 1.5px #E8C688}}
 /* an empty room: the two ways on stand in the picture; the list does not say them again */
 #pl.none #plSuggest,#pl.none #plAdd{display:none}
 /* the result: the close button lies whole on the picture on a phone; on a computer the picture hangs on its own wall */

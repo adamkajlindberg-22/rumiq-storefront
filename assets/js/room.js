@@ -468,7 +468,7 @@
       handles.forEach((h) => { const p = RQ.byHandle(h); if (!p) return; const sp = spotFor(p, list, true, M); list.push({ h, x: sp.x, y: sp.y, w: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}) }); });
       if (!list.length) return null;
       const items = orderOf(list).map((it, i) => { const p = RQ.byHandle(it.h), r = meta(p)[2];
-        return `<div class="rm-item k-${kindOf(p)}${p.cat === "belysning-atmosfar" ? " lamp" : ""}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" decoding="async" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}"></div>`; }).join("");
+        return `<div class="rm-item k-${kindOf(p)}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" decoding="async" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}"></div>`; }).join("");
       const hOf = (it) => it.w * meta(RQ.byHandle(it.h))[2] * (it.sy || 1) * ar; // height in % of the photo's height
       // each dot on its own thing: the middle of it, a lamp's dot on its body, and never on something standing in front of it.
       // [h, x, y, own, top, bottom, width] in % of the photo; a thing too small to carry a dot gets it on its top edge (hotspots.layout)
@@ -812,8 +812,6 @@
   const ICO = {
     more: '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>',
     spark: '<svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>',
-    sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>',
-    moon: '<svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>',
     wand: '<svg viewBox="0 0 24 24"><path d="M4 20L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M9 4l.6 1.4L11 6l-1.4.6L9 8l-.6-1.4L7 6l1.4-.6zM19 14l.6 1.4L21 16l-1.4.6L19 18l-.6-1.4L17 16l1.4-.6z"/></svg>',
     plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
     swap: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
@@ -966,19 +964,6 @@
     return R.group(() => { if (!R.add(h, true)) return false; const it = R.scene().find((x) => x.h === h); if (!it || !R.homeless(it)) return true;
       const by = R.scene().find((x) => x.h !== h && !R.homeless(x) && sortOf(x.h) === sortOf(h)); if (!by) return true; // nothing of its sort to stand in for: the floor, and the room says why
       R.saveScene(R.scene().filter((x) => x.h !== h)); R.swapWith(by.h, h); R.lastMoved = null; R._tookPlace = { of: by.h, by: h }; return true; }); };
-  /* evening light (founder 23 dec): the photo is dimmed, and a second, warm copy of the same photo shows through a soft hole
-     around every lamp and candle, so the wall, the table and the sofa beside it are lit, not covered by a glow. The things
-     nearby catch the light too. box holds the .rm-item elements, lit is the copy. Answers how many lights there are */
-  const LIGHT = { lampa: [30, 2.9, 0.68], doftljus: [11, 2.2, 0.94], ljusstake: [13, 2.2, 0.92] };
-  const nightPaint = (box, lit, list) => { if (!room || !box || !lit) return 0; const ar = room.w / room.h;
-    const ls2 = list.map((it) => { const L = LIGHT[sortOf(it.h)], p = L && RQ.byHandle(it.h); if (!p) return null; const h = it.w * meta(p)[2] * (it.sy || 1) * ar; return { h: it.h, x: it.x, y: it.y - h * L[2], r: Math.min(L[0] * 1.5, Math.max(L[0], it.w * L[1])) }; }).filter(Boolean);
-    const m = ls2.map((l) => `radial-gradient(ellipse ${l.r.toFixed(1)}% ${(l.r * ar).toFixed(1)}% at ${l.x.toFixed(1)}% ${l.y.toFixed(1)}%,#000 0%,rgba(0,0,0,.8) 22%,rgba(0,0,0,.42) 48%,rgba(0,0,0,.13) 74%,transparent 100%)`).join(",") || "linear-gradient(transparent,transparent)";
-    lit.style.webkitMaskImage = m; lit.style.maskImage = m;
-    list.forEach((it) => { const el = box.querySelector(`[data-thing="${it.h}"],.rm-item[data-h="${it.h}"]`); if (!el) return; const own = ls2.some((l) => l.h === it.h); el.classList.toggle("glows", own); if (own) return;
-      const p = RQ.byHandle(it.h), cy = it.y - it.w * meta(p)[2] * (it.sy || 1) * ar / 2; let k = 0; ls2.forEach((l) => { k += Math.pow(Math.max(0, 1 - Math.hypot(it.x - l.x, (cy - l.y) / ar) / l.r), 1.2); }); el.style.setProperty("--lum", (0.36 + 0.6 * Math.min(1, k)).toFixed(2)); });
-    return ls2.length; };
-  const NIGHT = "rumiq-room-night", nightOn = () => { try { return localStorage.getItem(NIGHT) === "1"; } catch (e) { return false; } }, nightKeep = (on) => { try { localStorage.setItem(NIGHT, on ? "1" : "0"); } catch (e) { /* only for this visit */ } };
-  const litImg = () => `<i class="rm-dusk" aria-hidden="true"></i><img class="rm-lit" src="${R.url()}" alt="" aria-hidden="true" draggable="false" decoding="async">`;
   /* ---- the Placera och skapa view (the main way in Mitt rum once there is a room) */
   const verbOf = (it) => { const k = kindOf(RQ.byHandle(it.h)), sf = surfKey(it); return sf === "vagg" ? (k === "window" ? "hänger vid" : "hänger på") : k === "rug" || k === "throw" || k === "bedding" || k === "cushion" ? "ligger på" : "står på"; }; /* textiles lie, on the floor too (review P10) */
   const calmNow = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -992,10 +977,9 @@
         <section class="wrap pl" id="pl">
           <ol class="pl-steps" aria-label="Så går det till"><li data-step="1"><b>1</b> ${room.sample ? esc(room.name || "Exempelrummet") : "Ditt rum"} <button type="button" class="tlink" data-room-setup>Byt rum</button></li><li data-step="2"><b>2</b> Välj saker</li><li data-step="3"><b>3</b> Sätt ut</li><li data-step="4"><b>4</b> Skapa bilden</li></ol>
           <div class="pl-grid"><div class="pl-left">
-            <div class="pl-stage" id="plStage"><div class="pl-in" id="plIn" style="aspect-ratio:${room.w} / ${room.h};--ar:${(room.w / room.h).toFixed(4)}"><img class="pl-bg" src="${R.url()}" alt="${room.sample ? "Exempelrummet" : "Ditt rum"}" draggable="false" decoding="async">${litImg()}<div class="rm-items pl-things" id="plThings" aria-hidden="true"></div><div class="pl-marks" id="plMarks"></div></div><div class="pl-emptyover" id="plEmpty" hidden><p>Välj saker att se i rummet.</p><div><button type="button" class="btn sm" data-pl-suggest>${ICO.wand}<span>Föreslå saker</span></button><button type="button" class="btn ghost sm" data-pl-add>${ICO.plus}<span>Lägg till en sak</span></button></div></div></div>
-            <div class="pl-light" id="plLight" role="group" aria-label="Ljuset i rummet" hidden><button type="button" data-light-set="0" aria-pressed="true">${ICO.sun}<span>Dag</span></button><button type="button" data-light-set="1" aria-pressed="false">${ICO.moon}<span>Kväll</span></button></div>
+            <div class="pl-stage" id="plStage"><div class="pl-in" id="plIn" style="aspect-ratio:${room.w} / ${room.h};--ar:${(room.w / room.h).toFixed(4)}"><img class="pl-bg" src="${R.url()}" alt="${room.sample ? "Exempelrummet" : "Ditt rum"}" draggable="false" decoding="async"><div class="rm-items pl-things" id="plThings" aria-hidden="true"></div><div class="pl-marks" id="plMarks"></div></div><div class="pl-emptyover" id="plEmpty" hidden><p>Välj saker att se i rummet.</p><div><button type="button" class="btn sm" data-pl-suggest>${ICO.wand}<span>Föreslå saker</span></button><button type="button" class="btn ghost sm" data-pl-add>${ICO.plus}<span>Lägg till en sak</span></button></div></div></div>
             <button type="button" class="tlink pl-zoom" id="plZoom" aria-pressed="false">Förstora bilden</button>
-            <div class="pl-hintrow"><p class="pl-hint" id="plHint" role="status"></p><button type="button" class="tlink pl-undo" id="plUndo" hidden>Ångra</button><button type="button" class="tlink pl-undo" id="plLamp" hidden>Lägg till en lampa</button></div>
+            <div class="pl-hintrow"><p class="pl-hint" id="plHint" role="status"></p><button type="button" class="tlink pl-undo" id="plUndo" hidden>Ångra</button></div>
           </div><div class="pl-right">
             <div class="pl-list"><div class="pl-list-h"><h2 class="h3" id="plListT">Dina saker</h2><span class="small" id="plCount"></span></div><ol id="plList" aria-labelledby="plListT"></ol><p class="pl-sum" id="plSum" hidden></p><p class="small pl-out" id="plOut" hidden></p><button type="button" class="btn ghost sm" id="plAdd">${ICO.plus}<span>Lägg till en sak</span></button><p class="small pl-scale" id="plScale" hidden>Saker utan mått visas i ungefärlig storlek.</p><div class="pl-more"><button type="button" class="tlink pl-show" id="plShow" hidden>${ICO.share}<span>Visa någon</span></button><button type="button" class="tlink pl-edit" id="plEdit" hidden>Justera storlek och läge själv</button></div></div>
             <div class="pl-go" data-toast-above><div class="pl-go-b"><button type="button" class="btn block pl-create" id="plCreate">${ICO.spark}<span>Skapa bilden</span></button><button type="button" class="btn ghost pl-buyall" id="plBuyAll"><span>Köp allt</span><b id="plBuyKr"></b></button></div><p class="small" id="plGoNote"></p></div>
@@ -1030,13 +1014,6 @@
             el.addEventListener("click", (e) => { const b = e.target.closest(".pl-edge"); if (b) stage.scrollBy({ left: (b.classList.contains("l") ? -1 : 1) * stage.clientWidth * 0.7, behavior: calmNow() ? "auto" : "smooth" }); }); }
           const [bl, br] = el.children, word = (n) => (n === 1 ? "1 punkt" : n + " punkter");
           bl.hidden = !l; br.hidden = !r; bl.textContent = "← " + word(l); br.textContent = word(r) + " →"; el.style.top = Math.round(stage.offsetTop + stage.clientHeight / 2) + "px"; };
-        /* day or evening, right on the picture. The first time a lamp stands in the room the switch asks to be tried, once */
-        const lit = $(".rm-lit", stage), lightB = $("#plLight", root), lampB = $("#plLamp", root);
-        const relight = (moving) => { const l = R.scene().slice(0, PLACE_MAX).map((it) => (moving && moving.h === it.h ? { ...it, x: moving.x, y: moving.y } : it)); return nightPaint(things, lit, l); };
-        const setNight = (on, quiet) => { stage.classList.toggle("night", on); lightB.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.lightSet === "1") === on))); const n = relight(); if (quiet) return;
-          say(!on ? "Dagsljus igen." : n ? "Ungefär så här lyser det på kvällen. Flytta lampan, så följer ljuset med." : "Rummet är släckt. Ställ in en lampa, så ser du hur den lyser."); lampB.hidden = !on || !!n; };
-        lightB.addEventListener("click", (e) => { const b = e.target.closest("[data-light-set]"); if (!b) return; const on = b.dataset.lightSet === "1"; lightB.classList.remove("tip"); nightKeep(on); setNight(on); RQ.track && RQ.track("room_night", { on }); });
-        lampB.addEventListener("click", () => { lampB.hidden = true; R.openPicker({ cat: "belysning-atmosfar" }); });
         const paint = () => {
           const list = R.scene(), pins = list.slice(0, PLACE_MAX); if (sel && !pins.some((it) => it.h === sel)) sel = null;
           const focusH = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.pin : null;
@@ -1044,8 +1021,6 @@
           /* the things themselves, where their points are (the same cut-outs, order, light and colour as Justera själv) */
           things.innerHTML = orderOf(pins).map((it, i) => { const p = RQ.byHandle(it.h), r = meta(p)[2], t = R.tint(it), fl = `transform:scaleX(${it.flip ? -1 : 1})`;
             return `<div class="rm-item k-${kindOf(p)}${sel === it.h ? " sel" : ""}" data-thing="${it.h}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" draggable="false" decoding="async" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}${fl};filter:${lightFilter(it.light)}">${t ? `<i class="rm-tint" aria-hidden="true" style="background:${esc(t)};-webkit-mask-image:url(${cutIn(p)});mask-image:url(${cutIn(p)});${fl}"></i>` : ""}</div>`; }).join("");
-          { const n = relight(); lightB.hidden = !pins.length; if (n) lampB.hidden = true; if (!pins.length && stage.classList.contains("night")) setNight(false, true); else if (pins.length && nightOn() && !stage.classList.contains("night")) setNight(true, true);
-            if (n && !(RQ.ss && RQ.ss.get("rumiq-night-tip")) && !stage.classList.contains("night")) { RQ.ss && RQ.ss.set("rumiq-night-tip", "1"); lightB.classList.add("tip"); } }
           spread(pins);
           if (focusH) { const f = $(`[data-pin="${focusH}"]`, marks); if (f) f.focus({ preventScroll: true }); }
           $("#plCount", root).textContent = list.length > PLACE_MAX ? `${PLACE_MAX} i bilden · ${list.length} i rummet` : `${list.length} av ${PLACE_MAX} valda`;
@@ -1075,7 +1050,7 @@
           if (!b) { const t = e.pointerType !== "touch" && e.button === 0 && e.target.closest("[data-thing]"), it = t && R.scene().find((x) => x.h === t.dataset.thing); if (!it) return; b = $(`[data-pin="${it.h}"]`, marks); if (!b) return; const [px, py] = at(e); ox = px - it.x; oy = py - it.y; }
           e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} drag = { h: b.dataset.pin, b, x0: e.clientX, y0: e.clientY, moved: false, ox, oy }; });
         stage.addEventListener("pointermove", (e) => { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return; drag.moved = true; const [px, py] = at(e), x = clamp(px - drag.ox, 1, 99), y = clamp(py - drag.oy, 1, 100); drag.b.style.left = x + "%"; drag.b.style.top = y + "%"; drag.x = x; drag.y = y;
-          const t = thingOf(drag.h); if (t) { t.style.left = x + "%"; t.style.top = y + "%"; } if (stage.classList.contains("night")) relight({ h: drag.h, x, y }); });
+          const t = thingOf(drag.h); if (t) { t.style.left = x + "%"; t.style.top = y + "%"; } });
         let dragged = 0; // a drag is not also a click
         /* where it stands now, and that it takes the place of what stood there in the photo */
         const moved = (h) => { const i = R.scene().findIndex((x) => x.h === h); if (i >= 0) say(R.pinNote || `Punkt ${i + 1} är flyttad.`); };
@@ -1163,13 +1138,12 @@
         ${room ? `<section class="rm wrap">
           <div class="rm-stagewrap" id="rmWrap" style="--ar:${(room.w / room.h).toFixed(4)}">
             <div class="rm-stage" id="rmStage" data-sun="${(mapOf() || GENERIC).sun}" style="--ar:${(room.w / room.h).toFixed(4)};aspect-ratio:${room.w} / ${room.h}">
-              <p class="sr" id="rmSaid" role="status"></p><div class="rm-canvas" id="rmCanvas"><img class="rm-bg" src="${R.url()}" alt="${room.sample ? "Exempelrummet" : "Ditt rum"}" draggable="false" decoding="async">${litImg()}<div class="rm-items" id="rmItems"></div><svg class="rm-area" id="rmArea" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points=""/></svg><span class="rm-arealab" id="rmAreaLab" aria-hidden="true" hidden></span>
+              <p class="sr" id="rmSaid" role="status"></p><div class="rm-canvas" id="rmCanvas"><img class="rm-bg" src="${R.url()}" alt="${room.sample ? "Exempelrummet" : "Ditt rum"}" draggable="false" decoding="async"><div class="rm-items" id="rmItems"></div><svg class="rm-area" id="rmArea" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points=""/></svg><span class="rm-arealab" id="rmAreaLab" aria-hidden="true" hidden></span>
                 <div class="rm-ruler" id="rmRuler" hidden><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"/></svg><button type="button" class="rm-rh" data-end="1" aria-label="Linjens ena ände. Piltangenterna flyttar den."></button><button type="button" class="rm-rh" data-end="2" aria-label="Linjens andra ände. Piltangenterna flyttar den."></button><span class="rm-rlab" id="rmRLab"></span></div></div>
               <p class="rm-rhint" id="rmRHint" role="status" hidden>Dra linjen över något du vet längden på, som en dörr.</p>
               <button type="button" class="rm-hold" id="rmHold" aria-label="Håll för före, så ser du rummet utan produkterna">${ICO.eye}<span>Håll för före</span></button>
               <button type="button" class="rm-zoom" id="rmZoom" hidden>${ICO.fit}<span>Hela rummet</span></button>
               <button type="button" class="rm-undo" id="rmUndo" aria-keyshortcuts="Control+Z" hidden>${ICO.undo}<span>Ångra</span></button>
-              <button type="button" class="rm-nightchip" id="rmNightChip" aria-label="Kvällsljus är på. Stäng av" hidden>${ICO.moon}<span>Kvällsljus</span><svg class="x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
               <span class="rm-pos" id="rmPos" aria-hidden="true" hidden><i></i></span>
               <div class="rm-emptyhint" id="rmHint" hidden>${!room.sample && !room.type ? `<p id="rmHintT">Vilket rum är det?</p><div class="chips rm-hintask">${TYPES.map(([id, n]) => `<button type="button" class="chip" data-roomtype="${id}">${n}</button>`).join("")}</div>` : `<p id="rmHintT">${room.sample ? "Exempelrummet är tomt." : "Rummet är tomt."}</p>`}<button class="btn sm light" type="button" id="rmSuggest0"${!room.sample && !room.type ? " hidden" : ""}>${ICO.wand}Inred åt mig</button></div>
             </div>
@@ -1182,7 +1156,6 @@
                 <div class="rm-menu" id="rmMenu" role="menu" aria-label="Mer" hidden>
                   <button type="button" role="menuitem" class="rm-ai" data-ai-create>${ICO.spark}<span>Skapa AI-bild<small>Rummet med sakerna, i rätt ljus</small></span></button>
                   <button type="button" role="menuitem" id="rmShow">${ICO.share}<span>Visa någon<small>Före och efter i en bild</small></span></button>
-                  <button type="button" role="menuitemcheckbox" id="rmNight" aria-checked="false">${ICO.moon}<span>Kvällsljus<small>Se lamporna lysa i rummet</small></span></button>
                   <button type="button" role="menuitemcheckbox" id="rmBefore" aria-checked="false">${ICO.eye}<span>Visa före<small>Rummet utan sakerna</small></span></button>
                   ${mapOf() ? "" : `<button type="button" role="menuitem" data-measure>${ICO.ruler}<span>Känd längd i bilden<small>Rätt skala för produkter med mått</small></span></button>`}
                   <button type="button" role="menuitem" id="rmLib">${ICO.save}<span>Alla bilder<small>AI-bilder och sparade rum, i din profil</small></span></button>
@@ -1364,8 +1337,8 @@
           const nw = order.filter((it) => !seen.has(it.h)); if (nw.length === 1 && !mapOf() && !Object.keys(ls.get(LEARN, {}) || {}).length) sel = nw[0].h;
           const lane = new Map(nw.slice().sort((a, b) => a.x - b.x).map((it, i) => [it.h, i])); // several land from left to right
           wrap.innerHTML = order.map((it, i) => { const p = RQ.byHandle(it.h), kind = kindOf(p), isNew = !seen.has(it.h), r = meta(p)[2]; if (isNew) news.push(it);
-            return `<div class="rm-item k-${kind}${p.cat === "belysning-atmosfar" ? " lamp" : ""}${sel === it.h ? " sel" : ""}${isNew && !calm() ? " land" : ""}" data-h="${it.h}" tabindex="0" role="button" aria-label="${esc(p.name)}. Dra för att flytta. Piltangenterna flyttar, plus och minus ändrar storlek, Delete tar bort." style="left:${it.x}%;top:${it.y}%;width:${it.w}%;--w:${it.w};z-index:${i + 1}${isNew && !calm() ? `;--i:${lane.get(it.h) ?? fresh++}` : ""}"><img src="${cutIn(p)}" alt="" draggable="false" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}transform:scaleX(${it.flip ? -1 : 1});filter:${lightFilter(it.light)}">${tintHtml(it, p)}</div>`; }).join("");
-          nightPaint(wrap, $(".rm-lit", stage), list); const teach = news.length && !mapOf() && !Object.keys(ls.get(LEARN, {}) || {}).length; // own photo, nothing shown yet
+            return `<div class="rm-item k-${kind}${sel === it.h ? " sel" : ""}${isNew && !calm() ? " land" : ""}" data-h="${it.h}" tabindex="0" role="button" aria-label="${esc(p.name)}. Dra för att flytta. Piltangenterna flyttar, plus och minus ändrar storlek, Delete tar bort." style="left:${it.x}%;top:${it.y}%;width:${it.w}%;--w:${it.w};z-index:${i + 1}${isNew && !calm() ? `;--i:${lane.get(it.h) ?? fresh++}` : ""}"><img src="${cutIn(p)}" alt="" draggable="false" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}transform:scaleX(${it.flip ? -1 : 1});filter:${lightFilter(it.light)}">${tintHtml(it, p)}</div>`; }).join("");
+          const teach = news.length && !mapOf() && !Object.keys(ls.get(LEARN, {}) || {}).length; // own photo, nothing shown yet
           const whole = !!R._whole && Date.now() - R._whole < 6000 && !mapOf(); // a set in your own photo: first the whole room, calm (studio3 review N1)
           if (news.length && whole && view.on) { wholeRoom(); const f = $("#rmFirst", root); f.textContent = "Dra sakerna dit du vill ha dem."; f.hidden = false; }
           else if (news.length) { const t = tour(news); wrap.style.setProperty("--pre", t ? "360ms" : "90ms"); wrap.style.setProperty("--step", t === 2 ? "300ms" : "130ms");
@@ -1429,7 +1402,7 @@
           const p = RQ.byHandle(it.h), kind = kindOf(p), hgt = it.w * meta(p)[2] * (it.sy || 1) * room.w / room.h, f = (v) => v.toFixed(2);
           const b = kind === "rug" && rugBack(it); poly.setAttribute("points", b ? [[it.x - it.w / 2, it.y], [it.x + it.w / 2, it.y], [it.x + b.w / 2, b.y], [it.x - b.w / 2, b.y]].map(([x, y]) => `${f(x)},${f(y)}`).join(" ") : "");
           lab.hidden = false; lab.textContent = measures(p); lab.style.left = it.x + "%"; lab.style.top = (b ? (it.y + b.y) / 2 : kind === "wall" ? Math.min(98, it.y + 0.8) : it.y - hgt / 2) + "%"; lab.classList.toggle("under", kind === "wall" && !b); };
-        const live = (h, patch) => { const el = $(`.rm-item[data-h="${h}"]`, wrap); if (!el) return; if (stage.classList.contains("night")) nightPaint(wrap, $(".rm-lit", stage), R.scene().map((it) => (it.h === h ? { ...it, ...patch } : it))); if (patch.x != null) el.style.left = patch.x + "%"; if (patch.y != null) el.style.top = patch.y + "%"; if (patch.w != null) { el.style.width = patch.w + "%"; el.style.setProperty("--w", patch.w); } };
+        const live = (h, patch) => { const el = $(`.rm-item[data-h="${h}"]`, wrap); if (!el) return; if (patch.x != null) el.style.left = patch.x + "%"; if (patch.y != null) el.style.top = patch.y + "%"; if (patch.w != null) { el.style.width = patch.w + "%"; el.style.setProperty("--w", patch.w); } };
         /* a size you choose in your own photo teaches the room its scale: the next things follow it */
         const learn = (h, it) => { if (mapOf()) return; const p = RQ.byHandle(h), [, cm] = meta(p), kind = effKind(it), L = ls.get(LEARN, {}) || {}, base = it.row ? cm * (it.on === "bord" ? 30 : floorScale(it.y)) / 100 : spotFor(p, [], true, null, kind).w; // a thing in the row: measured against the row's own scale
           L[kind] = { x: +it.x.toFixed(1), y: +it.y.toFixed(1), s: +(it.w / cm * 100).toFixed(2), w: +it.w.toFixed(1), sy: it.sy };
@@ -1713,10 +1686,6 @@
         $("#rmCart", root).addEventListener("click", (e) => R.cartAll(e.currentTarget)); $("#rmCart2", root).addEventListener("click", (e) => R.cartAll(e.currentTarget));
         ["#rmCart", "#rmCart2"].forEach((id) => paintCart.push(RQ.addAllBtn($(id, root), () => R.scene().map((it) => it.h), () => "Lägg allt i varukorgen")));
         // evening: the room dims and every lamp and candle you placed glows, so you see the light at home
-        const night = $("#rmNight", root), nChip = $("#rmNightChip", root), setNight = (on) => { stage.classList.toggle("night", on); nightPaint(wrap, $(".rm-lit", stage), R.scene()); night.setAttribute("aria-checked", on); if (!on && document.activeElement === nChip) more.focus({ preventScroll: true }); nChip.hidden = !on; /* on the picture while it is on: it stays on between visits */ nightKeep(on); };
-        nChip.addEventListener("click", () => setNight(false));
-        night.addEventListener("click", () => { setNight(!stage.classList.contains("night")); RQ.track && RQ.track("room_night", { on: stage.classList.contains("night") }); });
-        if (nightOn()) setNight(true);
         let lastSave = "";
         /* the room with its things as one picture, W px wide (Spara, Visa någon) */
         const picture = async (W) => { const bg = $(".rm-bg", root), H = Math.round(W * room.h / room.w);
@@ -1830,8 +1799,8 @@
     pickCount();
   };
   const p2 = (p, t) => (p.rooms.includes(t) ? 1 : 0);
-  R.openPicker = (o) => { const cat = (o && o.cat) || ""; pickBack = document.activeElement; preMode = !!(o && o.pre) && !room; picker.classList.toggle("pre", preMode); pickN = PAGE;
-    $("#pickTitle", picker).textContent = preMode ? "Välj saker" : room && R.way() === "place" ? "Lägg till en sak" : "Ställ in i rummet"; $("#pickQ", picker).value = ""; pickG = cat; $$("[data-g]", picker).forEach((b) => b.setAttribute("aria-pressed", b.dataset.g === "")); renderPicker(); if (cat) { const cb = $(`[data-g="${cat}"]`, picker); if (cb && cb.scrollIntoView) setTimeout(() => cb.scrollIntoView({ block: "nearest", inline: "center" }), 60); } picker.classList.add("open"); document.body.classList.add("picking-room"); emit("picker"); if (matchMedia("(pointer:fine)").matches) setTimeout(() => $("#pickQ", picker).focus({ preventScroll: true }), 80); else setTimeout(() => $(".sheet-x", picker).focus({ preventScroll: true }), 80); };
+  R.openPicker = (o) => { pickBack = document.activeElement; preMode = !!(o && o.pre) && !room; picker.classList.toggle("pre", preMode); pickN = PAGE;
+    $("#pickTitle", picker).textContent = preMode ? "Välj saker" : room && R.way() === "place" ? "Lägg till en sak" : "Ställ in i rummet"; $("#pickQ", picker).value = ""; pickG = ""; $$("[data-g]", picker).forEach((b) => b.setAttribute("aria-pressed", b.dataset.g === "")); renderPicker(); picker.classList.add("open"); document.body.classList.add("picking-room"); emit("picker"); if (matchMedia("(pointer:fine)").matches) setTimeout(() => $("#pickQ", picker).focus({ preventScroll: true }), 80); else setTimeout(() => $(".sheet-x", picker).focus({ preventScroll: true }), 80); };
   const closePicker = () => { const wasPre = preMode; preMode = false; picker.classList.remove("open", "pre"); if (wasPre && RQ.currentRoute && RQ.currentRoute() === "mitt-rum" && !room) RQ.router(); document.body.classList.remove("picking-room"); emit("picker"); if (pickBack && pickBack.focus && document.contains(pickBack)) pickBack.focus({ preventScroll: true }); pickBack = null; };
   picker.addEventListener("click", (e) => { if (e.target.closest("[data-pick-close]")) return closePicker(); const g = e.target.closest("[data-g]"); if (g) { pickG = g.dataset.g; pickN = PAGE; renderPicker(); $("#pickGrid", picker).scrollTo(0, 0); return; }
     if (e.target.closest("#pickMore")) { pickN += PAGE; renderPicker(); return; }

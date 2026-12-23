@@ -209,17 +209,11 @@ with sync_playwright() as p:
             ok(t[0] >= hold[2], f"[M7 {W}] the toast does not cover Håll för före")
         c.close()
 
-    # ---------------------------------------------------------------- M16: the Kvällsljus chip
+    # ---------------------------------------------------------------- M16: no evening filter in the room (founder 23 Dec), also for someone who had it on
     for W, Hh, mob in ((390, 844, True), (1440, 900, False)):
         c, pg = room_page(b, W, Hh, mob, items=("lysa-keramiklampa",), night=True)
-        ok(pg.is_hidden("#rmNightChip"), f"[M16 {W}] no chip while Kvällsljus is off")
-        pg.evaluate("document.getElementById('rmNight').click()"); pg.wait_for_timeout(1300)  # the light fades in over .9 s since 23 Dec
-        ok(pg.is_visible("#rmNightChip"), f"[M16 {W}] the chip shows on the room while Kvällsljus is on")
-        ok(pg.evaluate("getComputedStyle(document.querySelector('.rm-stage.night .rm-bg')).filter").startswith("brightness(0.4"), f"[M16 {W}] Kvällsljus dims the room also in evening mode")
-        pg.goto(BASE + "butik/"); pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(900)
-        ok(pg.is_visible("#rmNightChip"), f"[M16 {W}] it is still shown on the next visit")
-        pg.click("#rmNightChip"); pg.wait_for_timeout(300)
-        ok(pg.is_hidden("#rmNightChip") and not pg.evaluate("document.getElementById('rmStage').classList.contains('night')"), f"[M16 {W}] the chip turns Kvällsljus off")
+        pg.evaluate("localStorage.setItem('rumiq-room-night', '1')"); pg.goto(BASE + "butik/"); pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(900)
+        ok(pg.evaluate("!document.querySelector('.night,#rmNight,#rmNightChip,.rm-lit,.rm-dusk') && !/Kvällsljus/.test(document.querySelector('#view').textContent)"), f"[M16 {W}] no evening light in Justera själv")
         c.close()
 
     # ---------------------------------------------------------------- D22 D8: seven sample rooms, focus on Välj en bild

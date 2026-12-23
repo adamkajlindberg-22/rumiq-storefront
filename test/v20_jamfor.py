@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""23 Dec: day or evening in Placera och skapa (the lamps light the photo itself), before/after that a finger can take hold of
-anywhere, and the fixes from the second full check. Run after `python3 tools/build.py`:  python3 test/v20_ljus.py"""
+"""23 Dec: before/after that a finger can take hold of anywhere, no evening filter in the room (the founder took it away), and the fixes from the second full check. Run after `python3 tools/build.py`:  python3 test/v20_jamfor.py"""
 import http.server, re, socketserver, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -41,7 +40,6 @@ def swipe(pg, x0, y0, x1, y1, steps=8):
 
 
 OPEN = "([r, l]) => RQ.room.openWith({ room: r, items: l.map((h) => ({ h })) })"
-MASK = "(() => { const s = getComputedStyle(document.querySelector('#plStage .rm-lit')); return s.maskImage || s.webkitMaskImage; })()"
 VAL = "+document.querySelector('.bav .ba-range').value"
 
 with sync_playwright() as p:
@@ -50,30 +48,18 @@ with sync_playwright() as p:
         c, pg, er = new(b, w, h, m)
         # ---- evening
         pg.goto(BASE + "mitt-rum/"); pg.wait_for_function("!!(window.RQ && RQ.room && RQ.room.openWith)"); pg.wait_for_timeout(400)
-        pg.evaluate(OPEN, ["vardagsrum", ["lysa-keramiklampa", "lin-kuddfodral", "affisch-linje-ekram"]]); pg.wait_for_selector("#plLight:not([hidden])")
-        ok(pg.evaluate("[...document.querySelectorAll('#plLight button')].map((e) => e.innerText.trim() + e.getAttribute('aria-pressed')).join()") == "Dagtrue,Kvällfalse", f"[{t}] day and evening stand on the picture, day is on")
-        r = pg.evaluate("(() => { const s = document.querySelector('#plStage').getBoundingClientRect(), l = document.querySelector('#plLight').getBoundingClientRect(), k = document.querySelector('#plLight button').getBoundingClientRect(); return [l.right <= innerWidth, l.top >= s.top, l.bottom <= s.bottom, k.height]; })()"); ok(all(r[:3]) and r[3] >= (44 if m else 40), f"[{t}] the switch lies inside the picture and is large enough: {r}")
-        ok(pg.evaluate("getComputedStyle(document.querySelector('#plStage .rm-lit')).opacity") == "0", f"[{t}] by day the photo is as it is")
-        pg.click('[data-light-set="1"]'); pg.wait_for_timeout(200)
-        ok(pg.evaluate("getComputedStyle(document.querySelector('#plStage .rm-lit')).opacity") == "1" and "brightness" in pg.evaluate("getComputedStyle(document.querySelector('#plStage .pl-bg')).filter"), f"[{t}] evening: the photo is dimmed and the lit copy shows")
-        m0 = pg.evaluate(MASK); ok(m0.count("radial-gradient") == 1, f"[{t}] one lamp, one light: {m0[:80]}")
-        lum = pg.evaluate("['lin-kuddfodral', 'affisch-linje-ekram'].map((h) => +document.querySelector(`[data-thing=\"${h}\"]`).style.getPropertyValue('--lum'))"); ok(lum[0] > lum[1] + 0.05, f"[{t}] the cushion beside the lamp is lighter than the print far away: {lum}")
-        ok(pg.evaluate("[...document.querySelectorAll('.rm-item.glows')].map((e) => e.dataset.thing).join()") == "lysa-keramiklampa", f"[{t}] only the lamp glows")
-        ok("lyser" in pg.inner_text("#plHint"), f"[{t}] the line under the picture says what you see")
-        pg.evaluate("RQ.room.movePin('lysa-keramiklampa', 30, 86)"); pg.wait_for_timeout(200); ok(pg.evaluate(MASK) != m0, f"[{t}] the light follows the lamp")
-        pg.reload(); pg.wait_for_selector("#plLight:not([hidden])"); ok(pg.evaluate("document.querySelector('#plStage').classList.contains('night')"), f"[{t}] evening stays on when you come back")
-        pg.evaluate("RQ.room.remove('lysa-keramiklampa')"); pg.click('[data-light-set="0"]'); pg.click('[data-light-set="1"]'); pg.wait_for_timeout(150)
-        ok("släckt" in pg.inner_text("#plHint") and pg.is_visible("#plLamp"), f"[{t}] no lamp: the room is dark and a lamp is one tap away")
-        pg.click("#plLamp"); pg.wait_for_timeout(300); ok(pg.evaluate("document.querySelector('[data-g=\"belysning-atmosfar\"]').getAttribute('aria-pressed')") == "true", f"[{t}] the picker opens at the lamps"); pg.evaluate("RQ.room.closePicker()")
-        pg.click('[data-light-set="0"]')
+        pg.evaluate("localStorage.setItem('rumiq-room-night', '1')")  # someone who had it on
+        pg.evaluate(OPEN, ["vardagsrum", ["lysa-keramiklampa", "lin-kuddfodral", "affisch-linje-ekram"]]); pg.wait_for_selector("#plStage .rm-item img"); pg.wait_for_timeout(500)
+        NONE = "!document.querySelector('.night, .rm-lit, .rm-dusk, #plLight, #plLamp, #rmNight, #rmNightChip') && !/Kväll|Dagsljus igen/.test(document.querySelector('#view').textContent)"
+        ok(pg.evaluate(NONE) and pg.evaluate("[getComputedStyle(document.querySelector('.pl-bg')).filter, ...[...document.querySelectorAll('#plStage .rm-item img')].map((e) => getComputedStyle(e).filter)].every((f) => { const m = /brightness\\(([\\d.]+)/.exec(f); return !m || +m[1] > .9; })"), f"[{t}] no evening filter in the room (founder 23 Dec), the photo is as it is: " + pg.evaluate("getComputedStyle(document.querySelector('.pl-bg')).filter + ' / ' + getComputedStyle(document.querySelector('#plStage .rm-item img')).filter"))
         # ---- the picture never slides aside because a rug hangs over the edge
         pg.evaluate(OPEN, ["kok", ["lysa-keramiklampa", "strand-jutematta"]]); pg.wait_for_timeout(700)
         r = pg.evaluate("(() => { const s = document.querySelector('#plStage'), i = document.querySelector('.pl-bg').getBoundingClientRect(), q = s.getBoundingClientRect(); return [s.scrollWidth - Math.round(document.querySelector('#plIn').offsetWidth), i.left - q.left, i.right - q.right]; })()"); ok(r[0] <= 1 and r[1] <= 1 and r[2] >= -1, f"[{t}] the kitchen fills its frame with a rug in it: {r}")
         # ---- an empty room offers the two ways on once
         pg.evaluate("RQ.room.scene().forEach((x) => RQ.room.remove(x.h))"); pg.wait_for_timeout(250)
-        ok(pg.evaluate("[...document.querySelectorAll('#pl button')].filter((e) => e.offsetParent && /^(Föreslå saker|Lägg till en sak)$/.test(e.innerText.trim())).length") == 2 and pg.is_hidden("#plLight"), f"[{t}] empty: Föreslå saker and Lägg till en sak once each, no light switch")
-        # ---- the editor has the same light
-        pg.evaluate("localStorage.setItem('rumiq-room-night', '1')"); pg.evaluate(OPEN, ["sovrum", ["lysa-keramiklampa"]]); pg.wait_for_timeout(500); pg.click("#plEdit"); pg.wait_for_selector("#rmStage.night"); ok("radial-gradient" in pg.evaluate("document.querySelector('#rmStage .rm-lit').style.webkitMaskImage || document.querySelector('#rmStage .rm-lit').style.maskImage"), f"[{t}] Justera själv shows the same light")
+        ok(pg.evaluate("[...document.querySelectorAll('#pl button')].filter((e) => e.offsetParent && /^(Föreslå saker|Lägg till en sak)$/.test(e.innerText.trim())).length") == 2, f"[{t}] empty: Föreslå saker and Lägg till en sak once each")
+        # ---- nor in the editor
+        pg.evaluate(OPEN, ["sovrum", ["lysa-keramiklampa"]]); pg.wait_for_timeout(500); pg.click("#plEdit"); pg.wait_for_selector("#rmStage"); pg.wait_for_timeout(400); ok(pg.evaluate(NONE), f"[{t}] Justera själv has no evening filter")
         ok(not er, f"[{t}] no script errors: {er}"); c.close()
         # ---- before/after on the home page
         c, pg, er = new(b, w, h, m); pg.goto(BASE); pg.wait_for_selector(".bav .ba-range", state="attached"); pg.evaluate("document.querySelector('.bav').scrollIntoView({ block: 'center', behavior: 'instant' })"); pg.wait_for_timeout(500)
@@ -92,8 +78,5 @@ with sync_playwright() as p:
     c, pg, er = new(b, 390, 844, True, calm=False); hold = []
     c.route(re.compile(r"sovrum-efter"), lambda r: hold.append(r)); pg.goto(BASE); pg.wait_for_selector(".bav .ba-range", state="attached"); pg.evaluate("document.querySelector('.bav').scrollIntoView({ block: 'center', behavior: 'instant' })"); pg.wait_for_timeout(2600)
     ok(pg.evaluate(VAL) == 100 and hold, "[slow] the line waits while the picture after is on its way"); [r.continue_() for r in hold]; pg.wait_for_timeout(2600); ok(pg.evaluate(VAL) == 31, f"[slow] then it slides: {pg.evaluate(VAL)}"); c.close()
-    # the chat knows the light, and says it in English too
-    c, pg, er = new(b, 1440, 900, False); pg.goto(BASE + "faq/"); pg.wait_for_function("!!(window.RQ && RQ.ask)"); pg.click("button:has-text('Fråga RumIQ')"); pg.wait_for_selector("#askIn"); pg.fill("#askIn", "Hur ser lampan ut på kvällen?"); pg.keyboard.press("Enter")
-    pg.wait_for_function("/dag och kväll direkt på bilden/.test(document.querySelector('#ask').innerText)"); ok(True, "the chat answers about the evening light"); c.close()
     b.close()
 print(f"{n - len(fails)} of {n} checks passed"); sys.exit(1 if fails else 0)

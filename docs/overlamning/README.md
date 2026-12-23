@@ -185,17 +185,16 @@ Alla sidor genomgångna på 320, 390, 820, 1440 och 1920 i dag- och kvällsläge
 - Husikonen vid "Ryms den hos dig?", filterikonen och priset i tom varukorg på 320.
 - Test: `test/v19_helkontroll.py`.
 
-## 2t. Helkontroll 2: jämförelser, kvällsljus och verktyg (23 december)
+## 2t. Helkontroll 2: jämförelser och verktyg (23 december)
 - **Före och efter:** `RQ.baDrag(box, range)` i `flow.js` gör att man kan dra var som helst i bilden, med mus eller finger. Ett svep uppåt
   scrollar som vanligt. Reglaget finns kvar för tangentbord och skärmläsare. Efterbilden hämtas innan linjen rör sig, och handtaget är
   alltid helt inne i bilden. AI-resultatet använder samma funktion.
-- **Dag och kväll i Placera och skapa:** knappen ligger på bilden. `nightPaint()` i `room.js` tänder en varm kopia av rumsfotot runt varje lampa och
-  ljus (`LIGHT`), och andra saker får `--lum` efter avståndet. Ljuset följer med när lampan flyttas. Samma ljus finns i Justera själv.
-  Valet sparas i `rumiq-room-night`. Ljuset är ungefärligt, och det står under bilden.
+- **Kvällsljus i rummen: borttaget** (grundaren 23 dec: "det blev jättedåligt"). Varken Placera och skapa eller Justera själv har något kvällsfilter.
+  Bygg inte in det igen. Sajtens eget kvällsläge (lampan i sidhuvudet) är en annan sak och finns kvar.
 - **Rättat:** dubbla knappar under ett tomt rum, mattan som sköt köksbilden åt sidan, pläden som svävade i hallen, stängknappen och tomrummet i
   AI-resultatet, gardinstången bakom menyn, chattknappen ovanpå kortet i dukningen på telefon och stegen i dukningen på dator.
-- **Texter:** Hitta rätt med egna ord säger nu hur sökningen fungerar. Lampornas ruta "Prova i Mitt rum" och chatten berättar om kvällsljuset.
-- Test: `test/v20_ljus.py`.
+- **Texter:** Hitta rätt med egna ord säger nu hur sökningen fungerar.
+- Test: `test/v20_jamfor.py`.
 
 ## 2p. Ny film överst på startsidan (22 december)
 - Grundaren tyckte att den gamla filmen såg märklig ut och att soffan ändrade form. Nu ligger soffa, vägg och golv stilla: de tas från
