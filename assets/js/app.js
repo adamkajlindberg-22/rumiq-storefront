@@ -982,7 +982,7 @@
     if (RQ.askMark) RQ.askMark(raw);
     /* you left the sign-in page for another page: the reason you were asked (and where to go after) is forgotten, so "Logga in"
        later does not say "Fråga stylisten". The first page of a visit keeps it: Google may have brought you back there. */
-    if (moved && !first && !S.customer() && !/^(logga-in|konto|skapa-konto|mitt-hem|jamfor|studio-stylist|svep-ihop)$/.test(raw)) { RQ.ss.set("rumiq-login-why", ""); RQ.ss.set("rumiq-after-login", ""); }
+    if (moved && !first && !S.customer() && !/^(logga-in|konto|skapa-konto|mitt-hem|jamfor|studio-stylist|svep-ihop)$/.test(raw)) ["rumiq-login-why", "rumiq-after-login"].forEach((k) => { if (RQ.ss.get(k)) RQ.ss.set(k, ""); });
     root.innerHTML = view.html;
     toPathLinks(root);
     paintHead(raw, view, root, found && !view.crashed);

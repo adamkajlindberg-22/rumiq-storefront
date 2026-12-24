@@ -232,7 +232,7 @@ with sync_playwright() as p:
         e = pg.evaluate("[...document.querySelectorAll('#trForm .ferr')].filter((x) => !x.hidden).map((x) => [x.closest('label').contains(x), getComputedStyle(x).color])")
         ok(len(e) == 2 and all(x[0] for x in e) and pg.evaluate("document.activeElement.name") == "num", f"{tag} Spåra's errors sit at their fields and the first gets the focus: {e}")
         ok(len({x[1] for x in e}) == 1 and e[0][1] == pg.evaluate("getComputedStyle(document.querySelector('#trForm .ferr')).color"), f"{tag} both errors in the same red")
-        r = pg.evaluate("(() => { const l = document.querySelector('footer.site .bottom .lang').getBoundingClientRect(), s = document.querySelector('footer.site .bottom > span:last-child').getBoundingClientRect(); return [Math.round(l.right), Math.round(s.right)]; })()")
+        r = pg.evaluate("(() => { const l = document.querySelector('footer.site .bottom .lang').getBoundingClientRect(), s = document.querySelector('footer.site .bottom > span:last-child').getBoundingClientRect(); return Math.abs(l.left - s.left) < 1 ? [0, 0] : [Math.round(l.right), Math.round(s.right)]; })()")  # on a line of its own (24 dec: the row leaves room for the chat button) it starts where the row starts
         ok(r[0] == r[1], f"{tag} footer English ends at its row's edge: {r}")
         ok(not pg.errs, f"{tag} no script errors: {pg.errs[:1]}")
         ctx.close()
