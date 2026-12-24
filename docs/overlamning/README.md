@@ -146,7 +146,7 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 
 ## 2å. Genomgång 4, 24 december: surfplatta, liggande telefon och engelska
 
-Ny på grenen, publiceras efter grundarens ja.
+Publicerad 24 december (commit 864343f).
 
 - **Surfplatta** (sist i `site.css`): rubrikdelen i Svep, startvalen i Mitt rum, knapparna i Studio och de fem valen i Skapa fritt följer sidans kanter.
 - **Liggande telefon** (`max-height:480px` och `orientation:landscape`): menyn längst ner är en låg rad, startsidan visar rubrik och båda knapparna direkt, inloggningen börjar med texten, och knapparna i Placera och skapa ligger i hörnet så att rummet syns.
