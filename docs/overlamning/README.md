@@ -145,7 +145,7 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Förstasidan är cirka tio skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
 ## 2y. Genomgång 2, 24 december: startsidan, stor text och engelska råd
-Ny på grenen, publiceras efter grundarens ja.
+Publicerad 24 december (commit dc77182).
 - **Startsidan** har en egen del om Skapa fritt (`skapaHome` i `home.js`). En idé som kunden trycker på skrivs i fältet (`data-sk-todo`, tomt värde = länkens egen text). Den som är inloggad och har sparat något möts av "Välkommen tillbaka" och "Fortsätt där du slutade". Filmens skylt "Nytt i rummet" följer filmen på telefon, så att den inte visar en sak före bilden.
 - **Chatten**: Bakåt stänger panelen (`RQ.layers.watch`). På telefon viker knappen undan med bottenmenyn när man rullar nedåt.
 - **Skapa fritt**: varje produktförslag har en varukorgsknapp (`.sk-buy`). Efter ett foto syns idéerna ovanför skrivrutan. Fotot får sin storlek innan det laddas, annars rullar sidan fel.
