@@ -144,6 +144,18 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Förstasidan är cirka tio skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2z. Genomgång 3, 24 december: två flikar, utan nät och småsaker
+
+Ny på grenen, publiceras efter grundarens ja.
+
+- **Två flikar** (`commerce.js`, `S.syncTabs`): varukorg, hjärtan och inloggning är desamma i alla öppna flikar. Förut skrev den ena fliken över det den andra hade lagt till. `S.remote` är sant när ändringen kom från en annan flik; då skickas inget till kontot en gång till.
+- **Utan nät** (`sw.js`, slutet av PWA-delen i `app.js`): efter ett enda besök öppnas appen utan nät, även på sidor som aldrig öppnats (`standIn`). Sidan säger när nätet försvinner och kommer tillbaka.
+- **Inloggad kund** (`RQ.fillMe`): e-post och namn är redan ifyllda i formulär som frågar efter kundens egna uppgifter. Det kunden själv skrivit ändras aldrig.
+- **Studio Plus och Pro**: köpknappen är inte längre grå. Trycker man utan att ha kryssat i rutan visas vad som saknas, och inget köp startar.
+- **Inloggningssidan** glömmer varför man blev ombedd att logga in när man går vidare till en annan sida.
+- **Sidfoten** lämnar plats för chattknappen. Appens genväg "Mitt rum" går till verktyget, som huset i sidhuvudet.
+- Tester: `tva_flikar.py` och `utan_nat.py`.
+
 ## 2y. Genomgång 2, 24 december: startsidan, stor text och engelska råd
 Publicerad 24 december (commit dc77182).
 - **Startsidan** har en egen del om Skapa fritt (`skapaHome` i `home.js`). En idé som kunden trycker på skrivs i fältet (`data-sk-todo`, tomt värde = länkens egen text). Den som är inloggad och har sparat något möts av "Välkommen tillbaka" och "Fortsätt där du slutade". Filmens skylt "Nytt i rummet" följer filmen på telefon, så att den inte visar en sak före bilden.

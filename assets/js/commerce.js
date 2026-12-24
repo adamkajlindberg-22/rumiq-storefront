@@ -333,4 +333,27 @@
     },
   });
   RQ.track = (ev, data) => S.track(ev, data);
+
+  /* Two tabs open: the cart and the saved things are the same in both. What one tab writes, the others read at once ("storage"),
+     and a tab that has slept (a phone, Back) reads again when it is shown. S.remote is true meanwhile: the change came from another
+     tab, which has already sent it to the account. Without this the last tab to write threw away what the other had added. */
+  const cartRows = () => rows("rumiq-cart", (x) => isObj(x) && typeof x.v === "string" && +x.q > 0).map((x) => ({ v: x.v, q: qn(x.q) }));
+  const setRows = () => rows("rumiq-bundles", (x) => isObj(x) && Array.isArray(x.items) && typeof x.id === "string").slice(0, 12);
+  const NAMES = { "rumiq-customer": "customer", "rumiq-lists": "lists", "rumiq-style": "style", "rumiq-articles": "articles", "rumiq-looks": "looks", "rumiq-orders": "orders", "rumiq-projects": "projects" };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  S.syncTabs = (key) => {
+    const said = new Set(), all = key == null;
+    if (store.lost) return; /* the storage is full: what this tab holds is newer than what is kept */
+    if (all || key === "rumiq-cart") { const c = cartRows(); if (!same(c, S._cart)) { S._cart = c; said.add("cart"); } }
+    if (all || key === "rumiq-bundles") { const b = setRows(); if (!same(b, S._bundles)) { S._bundles = b; said.add("cart"); } }
+    if (all || key === "rumiq-wish") { const w = words("rumiq-wish"); if (!same(w, S._wish)) { S._wish = w; said.add("wish"); } }
+    if (all || key === "rumiq-seen") S._seen = words("rumiq-seen");
+    if (!all && NAMES[key]) said.add(NAMES[key]);
+    S.remote = true; try { said.forEach(emit); } finally { S.remote = false; }
+  };
+  /* storage closed (some private windows): the cart lives only in this tab, so there is nothing to read */
+  const works = () => { try { localStorage.setItem("rumiq-tabs", "1"); return true; } catch (e) { return false; } };
+  window.addEventListener("storage", (e) => { if (e.key === null || /^rumiq-/.test(e.key)) S.syncTabs(e.key); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && works()) S.syncTabs(null); });
+  window.addEventListener("pageshow", (e) => { if (e.persisted && works()) S.syncTabs(null); });
 })();

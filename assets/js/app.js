@@ -692,8 +692,17 @@
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); PWA.ev = e; document.documentElement.classList.add("can-install"); const b = $("#appInstall"); if (b) b.hidden = false; });
   addEventListener("appinstalled", () => { PWA.ev = null; document.documentElement.classList.remove("can-install"); RQ.toast && RQ.toast("RumIQ finns nu på din hemskärm."); const b = $("#appInstall"); if (b) b.hidden = true; });
   if ("serviceWorker" in navigator && !navigator.webdriver && window.isSecureContext) {
-    addEventListener("load", () => { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} });
+    addEventListener("load", () => { try { navigator.serviceWorker.register("sw.js").catch(() => {});
+      /* the files of this first visit, and the start page, are kept as well (sw.js) */
+      navigator.serviceWorker.ready.then((reg) => setTimeout(() => { if (!reg.active || navigator.onLine === false || RQ.ss.get("rumiq-kept")) return; RQ.ss.set("rumiq-kept", "1");
+        const used = performance.getEntriesByType("resource").map((r) => r.name).filter((u) => u.startsWith(location.origin) && (/[?&]v=/.test(u) || /\.(woff2|json)(\?|$)/.test(u)));
+        const tools = window.RQ_TOOLS_SRC ? [new URL(window.RQ_TOOLS_SRC, document.baseURI).href] : [];
+        reg.active.postMessage({ rumiqKeep: [document.baseURI, location.href.split("#")[0], ...tools, ...used] }); }, 2500)).catch(() => {}); } catch (e) {} });
   }
+  /* the network went away, or came back: said once, in words */
+  let gone = false;
+  addEventListener("offline", () => { gone = true; RQ.toast("Du är utan nät just nu. Det du har sparat finns kvar.", 5000); });
+  addEventListener("online", () => { if (gone) RQ.toast("Nätet är tillbaka."); gone = false; });
   V.app = () => {
     const ua = navigator.userAgent || "", ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     const iosSafari = ios && !/CriOS|FxiOS|EdgiOS/.test(ua);
@@ -783,6 +792,10 @@
   window.addEventListener("load", () => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => RQ.loadTools().catch(() => {})), 2500));
   // "/varukorg" (typed, shared or opened in a new tab): the shop with the cart open on top
   // the address becomes the shop's at once, so closing the cart leaves you in the shop and a reload does not open it again
+  /* signed in: a form that asks for your own e-mail (or name) already knows it */
+  RQ.fillMe = (root) => { const c = S.customer(); if (!c) return;
+    $$("input[type=email][autocomplete=email]", root).forEach((i) => { if (!i.value) i.value = c.email; });
+    if (c.name) $$("input[name=name][autocomplete=name]", root).forEach((i) => { if (!i.value) i.value = c.name; }); };
   V.cartLink = () => { const v = V.butik(); return { ...v, mount(root) { const un = v.mount ? v.mount(root) : null, t = setTimeout(() => { if (current === "varukorg") { current = "butik"; try { history.replaceState(history.state, "", pathFor("butik")); } catch (e) {} } RQ.openCart(); }, 80); return () => { clearTimeout(t); if (typeof un === "function") un(); }; } }; };
   /* founder 24 dec ("svårt att förstå"): the tools are presented by what the customer wants to do, in plain words, with the tool's
      name beside it. One list, used by the Studio page and the overview in Min profil. [address, name, what you want, how, icon] */
@@ -967,6 +980,9 @@
     document.body.classList.toggle("on-checkout", /^kassa$/.test(raw));
     if (RQ.dockMark) RQ.dockMark(raw);
     if (RQ.askMark) RQ.askMark(raw);
+    /* you left the sign-in page for another page: the reason you were asked (and where to go after) is forgotten, so "Logga in"
+       later does not say "Fråga stylisten". The first page of a visit keeps it: Google may have brought you back there. */
+    if (moved && !first && !S.customer() && !/^(logga-in|konto|skapa-konto|mitt-hem|jamfor|studio-stylist|svep-ihop)$/.test(raw)) { RQ.ss.set("rumiq-login-why", ""); RQ.ss.set("rumiq-after-login", ""); }
     root.innerHTML = view.html;
     toPathLinks(root);
     paintHead(raw, view, root, found && !view.crashed);
@@ -982,7 +998,7 @@
     const offs = [], add = root.addEventListener.bind(root);
     root.addEventListener = (t, f, o) => { offs.push(() => root.removeEventListener(t, f, o)); add(t, f, o); };
     let un = null;
-    try { un = view.mount ? view.mount(root) : null; }
+    try { un = view.mount ? view.mount(root) : null; RQ.fillMe(root); }
     catch (e) { // the page was written out but could not be started: show the way forward instead of dead buttons
       console.error(e);
       if (!view.crashed) { const c = V.crashed(e); root.innerHTML = c.html; toPathLinks(root); document.title = c.title; try { c.mount(root); } catch (x) {} }
@@ -1208,6 +1224,11 @@
     foot.innerHTML = `<div class="sum"><span>Delsumma</span><span>${kr(sub)}</span></div>${RQ.discRows(disc)}<div class="sum small"><span>Frakt till ombud eller paketskåp</span><span>${free ? "Fri" : kr(ship)}</span></div><div class="sum total"><span>Totalt</span><span>${kr(net + ship)}</span></div><div class="sum small"><span>Varav moms (25 %)</span><span>${kr(S.vatIncluded(net + ship))}</span></div><a class="btn block" href="#kassa" data-close>Till kassan</a><button class="btn ghost block cart-room" type="button" data-cart-room>${RQ.roomIco}Se varorna i ditt rum</button>`;
     refocus();
   }
+  /* signed in or out in another tab: the profile and the sign-in page show what is true now */
+  let inn0 = !!S.customer();
+  S.onChange((w) => { if (w !== "customer" && w !== "all") return; const inn = !!S.customer(), other = inn !== inn0; inn0 = inn; if (other && S.remote && /^(konto|mitt-hem|logga-in|skapa-konto|onskelista)$/.test(current || "")) setTimeout(() => RQ.router()); });
+  /* a heart pressed in another tab */
+  S.onChange((w) => { if (w === "wish" && S.remote) $$("[data-wish]").forEach((b) => { const on = S.isWished(b.dataset.wish), t = $("span", b); b.setAttribute("aria-pressed", String(on)); if (t && /^(Spara|Sparad)$/.test(t.textContent.trim())) t.textContent = on ? "Sparad" : "Spara"; }); });
   S.onChange((w) => { RQ.paintShell(); if (drawer.classList.contains("open")) renderCart(); });
   // the browser's storage is full: say that this will not be kept, instead of a cart that is empty after a reload
   let fullAt = 0;

@@ -798,10 +798,12 @@
         if (paid(st)) { node.innerHTML = `<p class="sp-have">${st.plan === id ? `${pro ? "Du har Studio Pro." : "Du har Studio Plus."} ${esc(balanceLine(st))}.` : st.plan === "pro" ? "Du har Studio Pro. Byt abonnemang under Min profil." : "Du har Studio Plus. Byt abonnemang under Min profil."}</p><a class="btn ghost block" href="#mitt-hem" data-hem-jump="mh-abo">Hantera i Min profil</a>`; return; }
         if (!st.signed_in) { node.innerHTML = `<a class="btn block" href="#konto" data-after="studio-plus">${pro ? "Välj Studio Pro" : "Välj Studio Plus"}</a><p class="small">Du loggar in eller skapar ett gratis konto först, sedan kommer du tillbaka hit.</p>`; return; }
         node.innerHTML = `<label class="check sp-consent"><input type="checkbox" id="spOk${x}"> ${pro ? "Starta Studio Pro direkt. Jag förstår att om jag ångrar mig inom 14 dagar betalar jag för den del jag har använt." : "Starta Studio Plus direkt. Jag förstår att om jag ångrar mig inom 14 dagar betalar jag för den del jag har använt."}</label>
-        <button class="btn block" type="button" id="spGo${x}" disabled>${pro ? "Teckna Studio Pro" : "Teckna Studio Plus"}</button><p class="small" id="spMsg${x}" role="status">${st.demo ? "Förhandsversion: betalningen öppnas när butiken är i gång." : "Du betalar i Stripes säkra kassa. Vi ser aldrig ditt kort."}</p>`;
+        <button class="btn block" type="button" id="spGo${x}">${pro ? "Teckna Studio Pro" : "Teckna Studio Plus"}</button><p class="small" id="spMsg${x}" role="status">${st.demo ? "Förhandsversion: betalningen öppnas när butiken är i gång." : "Du betalar i Stripes säkra kassa. Vi ser aldrig ditt kort."}</p>`;
         const go = $("#spGo" + x, root), msg = $("#spMsg" + x, root);
-        $("#spOk" + x, root).addEventListener("change", (e) => (go.disabled = !e.target.checked));
+        const tick = $("#spOk" + x, root), said = msg.textContent;
+        tick.addEventListener("change", () => { if (tick.checked) { tick.removeAttribute("aria-invalid"); msg.textContent = said; msg.classList.remove("err"); } });
         go.addEventListener("click", async () => {
+          if (!tick.checked) { tick.setAttribute("aria-invalid", "true"); msg.textContent = "Kryssa i rutan ovanför först, så startar vi abonnemanget direkt."; msg.classList.add("err"); tick.focus(); return; }
           if (st.demo) { msg.textContent = "Förhandsversion: när butiken är i gång öppnas Stripes kassa här."; return; }
           go.disabled = true; msg.textContent = "Öppnar kassan…";
           try { await AI.checkout(id); } catch (e) { msg.textContent = errText(e.message); go.disabled = false; }

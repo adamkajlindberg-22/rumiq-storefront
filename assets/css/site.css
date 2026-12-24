@@ -4682,3 +4682,12 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 @media(pointer:coarse){.sec-row .link,.sec-end .link,.nt-open{position:relative}.sec-row .link::before,.sec-end .link::before,.nt-open::before{content:"";position:absolute;inset:-.65rem -.4rem}footer.site .bottom button,footer.site .bottom a{min-height:2.75rem;display:inline-flex;align-items:center}}
 /* the smallest phones: the cards behind the first one end above the buttons, not on them */
 @media (max-width:350px) and (max-height:640px){.svep .sv-wrap:not(.compact) .sv-ctrl{margin-top:.75rem}}
+
+/* 24 dec, second round. The foot of the page leaves room for the chat button: it never lies on "Ångra avtalet här" or "English" */
+@media(min-width:901px){body.ask-on footer.site .bottom{padding-right:10.5rem}}
+@media(max-width:900px){body.ask-on footer.site .bottom{padding-right:4.4rem}body.ask-on footer.site .bottom > span:last-child{row-gap:.2rem!important}}
+/* the consent for Studio Plus and Pro, when the button was pressed first */
+.sp-consent input[aria-invalid=true]{outline:none;box-shadow:0 0 0 2px var(--paper),0 0 0 4px #B3402E}
+#spMsg.err,#spMsgPro.err{color:#9E3423;font-weight:600}
+:root[data-light=kvall] #spMsg.err,:root[data-light=kvall] #spMsgPro.err{color:#F0A08F}
+:root[data-light=kvall] .lg-why{background:#2C3530;color:#E9EBE6}

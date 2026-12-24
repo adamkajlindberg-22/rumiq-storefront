@@ -566,7 +566,7 @@ def write_manifest():
     man = {"name": "RumIQ", "short_name": "RumIQ", "description": "Skandinavisk inredning du ser i ditt eget rum innan du köper.", "lang": "sv",
            "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "background_color": "#EDEDEA", "theme_color": "#EDEDEA",
            "categories": ["shopping", "lifestyle"], "icons": icons,
-           "shortcuts": [{"name": n, "url": u} for n, u in (("Butik", "butik/"), ("Studio", "studio/"), ("Svep", "svep/"), ("Mitt rum", "mitt-hem/"))]}
+           "shortcuts": [{"name": n, "url": u} for n, u in (("Butik", "butik/"), ("Studio", "studio/"), ("Svep", "svep/"), ("Mitt rum", "mitt-rum/"))]}
     (ROOT / "manifest.webmanifest").write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

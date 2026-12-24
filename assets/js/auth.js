@@ -178,7 +178,7 @@
           if (su && (ev === "SIGNED_IN" || ev === "USER_UPDATED")) { const c = fromUser(su); S.signIn(c.email, c.name, c.provider); setTimeout(() => pullProfile(su), 0); }
           if (ev === "SIGNED_OUT") { userId = null; if (S.customer()) S.signOut(); }
         });
-        S.onChange((what) => { if (["customer", "wish", "lists", "style", "articles", "looks", "orders"].includes(what) && S.customer()) pushProfile(); });
+        S.onChange((what) => { if (["customer", "wish", "lists", "style", "articles", "looks", "orders"].includes(what) && S.customer() && !S.remote) pushProfile(); });
         if (onAccount()) RQ.router();
       } catch (e) {
         // A real shop never signs anyone in with a made-up account. Only a developer's own machine falls back to the demo.
@@ -199,7 +199,7 @@
         A.socials = A.socials.filter((p) => A.live[p]);
         let back = false; try { back = !!(await auth.getRedirectResult(au)); } catch (e) {}
         await new Promise((ok) => { let first = true; auth.onAuthStateChanged(au, async (u) => { await fbUser(u); if (first) { first = false; ok(); } }); });
-        S.onChange((what) => { if (["customer", "wish", "lists", "style", "articles", "looks", "orders"].includes(what) && S.customer()) pushProfile(); });
+        S.onChange((what) => { if (["customer", "wish", "lists", "style", "articles", "looks", "orders"].includes(what) && S.customer() && !S.remote) pushProfile(); });
         if (back && S.customer() && RQ.ss && RQ.ss.get("rumiq-after-login") && RQ.afterLogin) { setTimeout(() => RQ.afterLogin(), 0); return; } /* back from Google's page: on to where you were */
         if (onAccount()) RQ.router();
       } catch (e) {
