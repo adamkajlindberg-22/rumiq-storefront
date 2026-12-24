@@ -103,7 +103,7 @@ with sync_playwright() as p:
     for q, want in (("Kan jag se hur huset ser ut i svart?", "Måla fasaden svart"), ("Jag vill se huset med svart tak", "Lägg ett svart tak på huset"), ("Kan jag se mitt kök i grönt?", "Måla köksluckorna gröna")):
         r = pg.evaluate("(q) => { const a = RQ.stylistAnswer(q); return { see: a.see, kb: a.kb }; }", q)
         ok(r["see"] == want and r["kb"] == "skapa", f"[chatt] {q!r} leads to Skapa fritt with {want!r}: {r}")
-    for q in ("Vi ska byta gardiner i köket", "Behöver jag bygglov för altan?", "Jag vill ha en ny lampa till hallen", "Något grönt till vardagsrummet"):
+    for q in ("Vi ska byta gardiner i köket", "Behöver jag bygglov för altan?", "Jag vill ha en ny lampa till hallen", "Något grönt till vardagsrummet", "Badrummet ser tråkigt ut"):
         ok(not pg.evaluate("(q) => RQ.wantsToSee(q)", q), f"[chatt] {q!r} is not a wish for a picture")
     ok("kan jag inte svara på än" in str(pg.evaluate("JSON.stringify(RQ.stylistAnswer('asdf qwerty'))")), "[chatt] an unknown question gets an honest not yet")
     pg.evaluate("RQ.ask.open('Kan jag se hur huset ser ut i svart?')"); pg.wait_for_selector("#ask [data-sk-todo]", timeout=8000); pg.wait_for_timeout(500)

@@ -231,7 +231,7 @@
   const LOOK = / (se|ser|visa|skulle|rita) /, HOWOUT = / (ut|bild|bilden|blir|med|utan|i svart|i vitt|i grönt|i blått|i gult|i rött|i grått|i beige) /;
   const REDO = / (måla om|måla|bygga|bygga om|göra om|renovera|riva|rita|anlägga) /, WANT = / (kan|vill|ska|skulle|hjälp|hjälpa|drömmer|går det) /;
   RQ.wantsToSee = (text) => { const t = norm(text); if (/ can i see my (house|garden|kitchen|room|facade)/.test(t)) return true;
-    return BIG.test(t) && !THINGS.test(t) && !/ (kostar|kostnad|bygglov|vilken|vilket|vilka|hur mycket|hemma|hur gör) /.test(t) && ((LOOK.test(t) && HOWOUT.test(t)) || (REDO.test(t) && WANT.test(t))); };
+    return BIG.test(t) && !THINGS.test(t) && !/ (kostar|kostnad|bygglov|vilken|vilket|vilka|hur mycket|hemma|hur gör) /.test(t) && ((LOOK.test(t) && HOWOUT.test(t) && / (hur|kan|vill|visa|skulle|rita) /.test(t)) || (REDO.test(t) && WANT.test(t))); };
   RQ.KB = SITE.map((e) => ({ ...e, site: true }));
   RQ.kbAdd = (list) => { (list || []).forEach((e) => { if (e && e.id && Array.isArray(e.k) && !RQ.KB.some((x) => x.id === e.id)) RQ.KB.push(e); }); };
   /* the best entry for a question: { e, score, strong, text, go, cats } or null. strong: two keys, or the topic's two ideas together */

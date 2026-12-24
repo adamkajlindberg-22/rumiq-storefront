@@ -120,7 +120,7 @@ with sync_playwright() as p:
     ok(a["first"].startswith("Målet är"), f"stylist: a delivery time question still gets the time first: {a['first'][:40]!r}")
     for q, want in (("Har ni en tv-bänk?", "Tv-bänkar"), ("Har ni speglar?", "Speglar har vi inte"), ("Jag letar efter en golvlampa", "golvlampor har vi inte"), ("Har ni växter?", "Växter"),
                     ("Det billigaste ni har", "billigaste"), ("Vad är populärast?", "precis börjat"), ("Kan jag hämta i butik?", "ingen fysisk butik"), ("Har ni rea?", "erbjudanden"),
-                    ("Är det här en riktig butik?", "förhandsversion"), ("Kan du rita mitt rum?", "Mitt rum"), ("Är du en AI?", "AI-tjänst"), ("Har ni presentkort?", "Presentkorten"),
+                    ("Är det här en riktig butik?", "förhandsversion"), ("Kan du rita mitt rum?", "Mitt rum"), ("Är du en AI?", "AI-tjänst"), ("Har ni presentkort?", "Presentkortet"),
                     ("Är lampan dimbar?", "inte svara säkert"), ("Hur stor är jutemattan?", "160 × 230"), ("Jag hyr och får inte borra i väggarna", "hyr"),
                     ("Barnrummet är alltid stökigt", "barnen"), ("Tips för en liten etta på 25 kvadrat", "litet hem"), ("Jag gillar japandi", "Japandi"),
                     ("Kan jag få kuddfodralet i grönt?", "salvia"), ("Vilken färg har vasen?", "en färg"), ("Hur hänger jag tavlan?", "ögonhöjd"), ("Det luktar instängt i hallen", "Vädra")):
@@ -188,11 +188,11 @@ with sync_playwright() as p:
         r = pg.evaluate("""(() => { const res = document.querySelector('.svep-result'); const vis = (e) => !!e && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden';
           // svep2: 'Mer som det här' belongs to the saved things (it was a link on each one before), so it is counted with them
           // studio2 ai: the result ends in the room proposal card (its two actions, Se det i ditt rum and Köp allt, are counted on their own)
-          const acts = [...res.querySelectorAll('a, button, input')].filter((e) => vis(e) && !e.closest('.sv-liked') && !e.closest('.ml-way') && !e.closest('form[hidden]') && !e.closest('.hem-prop'));
+          const acts = [...res.querySelectorAll('a, button, input')].filter((e) => vis(e) && !e.closest('.sv-liked') && !e.closest('.ml-way') && !e.closest('form[hidden]') && !e.closest('.hem-prop') && !e.closest('details:not([open])'));
           const sm = res.querySelector('.sp-look small');
           return { two: [...document.querySelectorAll('.sv-two-link, .sp-two')].filter(vis).length, acts: acts.map((e) => e.textContent.trim().slice(0, 30)), watch: !!res.querySelector('input[type=email]'), small: sm ? getComputedStyle(sm).display : 'none' }; })()""")
         ok(r["two"] == 1, f"svep result {tag}: 'Inreder ni tillsammans?' once: {r['two']}")
-        ok(not r["watch"] and len(r["acts"]) <= 8, f"svep result {tag}: few actions, no e-mail form: {r['acts']}")
+        ok(not r["watch"] and len(r["acts"]) <= 6, f"svep result {tag}: few actions, no e-mail form: {r['acts']}")
         ok(r["small"] == "block", f"svep result {tag}: the look text is a block with even lines: {r['small']}")
         ok(not errs, f"svep result {tag}: no script errors {errs[:2]}")
         ctx.close()

@@ -654,7 +654,7 @@
   const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const TOUCH = { skandinavisk: "skandinaviskt ljus", minimalistisk: "minimalismens lugn", klassisk: "det klassiska", mjuk: "mjukt och ombonat" };
   const personaHtml = (top) => { const a = top[0], P = a && PERSONA[a.id]; if (!P) return ""; const b = top[1];
-    return `<div class="sv-persona"><span class="sv-persona-ic" aria-hidden="true">${LOVE_ICO}</span><div><span class="eyebrow">Du är</span><b>${esc(P[0])}</b><p><span>${esc(P[1])}</span>${b && TOUCH[b.id] ? ` <span>${esc("Med inslag av " + TOUCH[b.id] + ".")}</span>` : ""}</p></div></div>`; };
+    return `<div class="sv-persona"><span class="sv-persona-ic" aria-hidden="true">${LOVE_ICO}</span><div><span class="eyebrow">Du är</span><b>${esc(P[0])}</b><p><span>${esc(P[1])}</span>${b && TOUCH[b.id] ? ` <span>${esc("Med inslag av " + TOUCH[b.id] + ".")}</span>` : ""}</p>${RQ.styleWish && RQ.styleWish(a.id) ? `<a class="tl sp-make" href="#skapa" data-sk-todo="${esc(RQ.styleWish(a.id))}">Se ditt eget rum i din stil</a>` : ""}</div></div>`; };
   /* today's round: a theme a day, from the filters, only themes with enough cards */
   const THEMES = [
     { id: "kvall", name: "Mysig kväll", line: "Lampor och ljus för mörka kvällar", f: { type: "lampa" } },
@@ -738,7 +738,6 @@
 </div>` : ""}
       ${st.bagged.length ? `<p class="small">${st.bagged.length} ${st.bagged.length === 1 ? "vara ligger" : "varor ligger"} redan i varukorgen. <a href="#kassa">Till kassan</a></p>` : ""}
       ${voteLine(st)}
-      ${top.length && RQ.styleWish ? `<a class="sp-make" href="#skapa" data-sk-todo="${esc(RQ.styleWish(top[0].id))}"><span class="sp-make-ic" aria-hidden="true">${ICO.spark}</span><span><b>Se ditt eget rum i din stil</b><small>Lägg in ett foto, så gör vi om rummet i en bild.</small></span></a>` : ""}
       ${ra.hs.length >= 3 ? `<div class="sp-two"><span class="sp-two-ic" aria-hidden="true">${SV.two}</span><div class="sp-two-tx"><b>Inreder ni tillsammans?</b><p>Skicka samma kort till en eller flera. När de har svept ser ni vad ni gillar gemensamt.</p>
         <button class="btn ghost sm" type="button" id="svTwoOpen" aria-expanded="false" aria-controls="svTwo">${SV.link}<span>Skicka korten</span></button>
         ${linkForm("svTwo", "Ditt namn", "Skicka korten", ls.get(NKEY, ""), "").replace("<form ", "<form hidden ")}</div></div>` : ""}
