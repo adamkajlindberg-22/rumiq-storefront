@@ -146,7 +146,7 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 
 ## 2z. Genomgång 3, 24 december: två flikar, utan nät och småsaker
 
-Ny på grenen, publiceras efter grundarens ja.
+Publicerad 24 december (commit 849ab7f).
 
 - **Två flikar** (`commerce.js`, `S.syncTabs`): varukorg, hjärtan och inloggning är desamma i alla öppna flikar. Förut skrev den ena fliken över det den andra hade lagt till. `S.remote` är sant när ändringen kom från en annan flik; då skickas inget till kontot en gång till.
 - **Utan nät** (`sw.js`, slutet av PWA-delen i `app.js`): efter ett enda besök öppnas appen utan nät, även på sidor som aldrig öppnats (`standIn`). Sidan säger när nätet försvinner och kommer tillbaka.
