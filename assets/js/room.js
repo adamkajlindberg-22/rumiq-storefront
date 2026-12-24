@@ -838,17 +838,15 @@
       <div class="rm-empty-in">
         ${want ? `<p class="rm-want"><img src="${RQ.cut(want)}" alt=""><span><b>${esc(want.name)}</b> kommer in i rummet så fort bilden är inne.</span></p>` : ""}
         ${pre.length ? `<p class="rm-want rm-prewant"><span class="rm-preims">${pre.slice(0, 3).map((it) => `<img src="${RQ.cut(RQ.byHandle(it.h))}" alt="">`).join("")}</span><span><b>${pre.length} ${pre.length === 1 ? "sak vald" : "saker valda"}</b> <span>· ${kr(preTotal(pre))}</span> <span>De kommer in i rummet så fort bilden är inne.</span> <button type="button" class="tlink" data-room-prepick>Ändra</button></span></p>` : ""}
+        ${RQ.how(["Välj rum", "Välj saker", "Se dem på plats"])}
         <h2 class="h3 rm-q">Hur vill du börja?</h2>
-        <p class="lead">Se sakerna i ditt eget rum, i rätt storlek, innan du köper.</p>
         <div class="rm-starts">
           <div class="rm-start"><div><h3 class="h3">Börja med ditt rum</h3><p class="small">Ta en bild med telefonen, eller välj ett av sju exempelrum. Gratis och utan konto.</p><div class="ctrl-row rm-empty-acts">${acts}</div></div></div>
           <div class="rm-start"><div><h3 class="h3">Börja med sakerna</h3><p class="small">Välj upp till fem saker först, i den färg du vill ha. Sedan väljer du rummet.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-prepick>${pre.length ? "Ändra sakerna" : "Välj saker"}</button>${pre.length ? `<button class="btn" type="button" data-room-pregp>Välj rum</button>` : ""}</div></div></div>
           <div class="rm-start"><div><h3 class="h3">Få ett förslag</h3><p class="small">Välj ett rum, så föreslår vi saker ur sortimentet som passar rummets färger. Allt i förslaget går att köpa.</p><div class="ctrl-row rm-empty-acts"><button class="btn ghost" type="button" data-room-suggestgo>Föreslå åt mig</button></div></div></div>
         </div>
       </div>${RQ.demoFig ? RQ.demoFig({ bare: true }) : ""}
-      <div class="rm-how"><p class="rm-how-h">Så går det till</p>
-        <ol class="rm-steps"><li><b>Välj rum</b><span>Ditt eget foto eller ett exempelrum.</span></li><li><b>Välj saker och peka ut</b><span>Upp till fem saker, och var de ska stå.</span></li><li><b>Skapa bilden</b><span>Se rummet med sakerna på plats och handla allt med en knapp.</span></li></ol>
-        <p class="small">Bilden sparas bara i din webbläsare. Den skickas till oss först om du själv väljer att skapa en AI-bild.</p></div></div>`; }; /* the picture shows what it does; no way out of Studio in it */
+      <div class="rm-how"><p class="small">Bilden sparas bara i din webbläsare. Den skickas till oss först om du själv väljer att skapa en AI-bild.</p></div></div>`; }; /* the picture shows what it does; no way out of Studio in it */
 
   /* founder 22 dec: the house in the header opens this page for a guest, so what they have kept, and the way to an account, is said here */
   const guestBar = () => { if (S.customer()) return ""; const n = S._wish.length;

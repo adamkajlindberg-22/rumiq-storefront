@@ -199,12 +199,27 @@ with sync_playwright() as p:
     # ------------------------------------------------------------ Sparat headings, Önska rows, konto counts
     ctx, pg, errs = new(b, True)
     go(pg, "mitt-hem", 900)
-    heads = pg.evaluate("[...document.querySelectorAll('.mh .sec-head .h3')].filter(h => h.offsetHeight > 0).map(h => h.textContent)")
-    # studio ai: Sparat has a seventh part, Mina rumsbilder (the AI picture library)
-    # studio2 ai: Sparat is the customer's home: Mina rum first (rooms with their measurements), seven parts
-    # Konto is part of Min profil (founder 17 dec): the plan, orders, details and settings have their own headings too
-    # Skapa fritt (founder 23 dec): the projects from the open picture chat
-    ok(heads[0] == "Mina rum" and len(heads) == 12 and "Alla bilder" in heads and "Skapa fritt" in heads and "Produkter" in heads and "Ditt abonnemang" in heads and heads[-1] == "Inställningar", f"sparat: every part has a visible heading: {heads}")
+    # founder 24 dec: an overview and five tabs instead of one long page; each tab names its parts
+    tabs = pg.evaluate("[...document.querySelectorAll('[data-mh-tab]')].map((x) => x.querySelector('span').textContent)")
+    ok(tabs == ["Översikt", "Rum och bilder", "Sparat", "Beställningar", "Abonnemang", "Konto"], f"min profil: six clear tabs: {tabs}")
+    ok(pg.evaluate("(() => { const r = [...document.querySelectorAll('[data-mh-tab]')].map((x) => x.getBoundingClientRect()); return r.every((x) => x.left >= 0 && x.right <= innerWidth && x.height >= 44); })()"), "min profil: every tab is on the phone's screen, nothing to scroll sideways for")
+    ok(pg.evaluate("!!document.querySelector('.mh-next .btn') && document.querySelectorAll('[data-mh-panel=oversikt] .goal').length") == 6, "min profil: the overview has one next step and six things to do")
+    heads = {}
+    for k in ("rum", "sparat", "order", "abo", "konto"):
+        pg.evaluate("(k) => document.querySelector(`[data-mh-tab=${k}]`).click()", k); pg.wait_for_timeout(150)
+        heads[k] = pg.evaluate("[...document.querySelectorAll('.mh .sec-head .h3')].filter(h => h.offsetHeight > 0).map(h => h.textContent)")
+    ok(heads == {"rum": ["Mina rum", "Alla bilder", "Skapa fritt"], "sparat": ["Produkter", "Min stil", "Stylistsamtal", "Sparade looks och moodboards", "Sparade artiklar"], "order": ["Beställningar"], "abo": ["Ditt abonnemang"], "konto": ["Uppgifter och adress", "Inställningar"]}, f"min profil: every part has a visible heading in its tab: {heads}")
+    # Back returns to the tab you left; coming here anew opens the overview; the arrow keys move between tabs
+    pg.evaluate("document.querySelector('[data-mh-tab=sparat]').click()"); go(pg, "butik", 600); pg.go_back(); pg.wait_for_timeout(800)
+    ok(pg.evaluate("document.querySelector('[data-mh-tab][aria-selected=true]').dataset.mhTab") == "sparat", "min profil: Back returns to the tab you left")
+    pg.focus("[data-mh-tab=sparat]"); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(150)
+    ok(pg.evaluate("[document.activeElement.dataset.mhTab, document.querySelector('[data-mh-panel=order]').hidden]") == ["order", False], "min profil: the arrow keys move between the tabs")
+    pg.evaluate("RQ.router()"); pg.wait_for_timeout(500)
+    ok(pg.evaluate("document.querySelector('[data-mh-tab][aria-selected=true]').dataset.mhTab") == "order", "min profil: the tab stays when the page is drawn again")
+    pg.evaluate("RQ.go('butik')"); pg.wait_for_timeout(600); pg.evaluate("RQ.go('mitt-hem')"); pg.wait_for_timeout(700)
+    ok(pg.evaluate("document.querySelector('[data-mh-tab][aria-selected=true]').dataset.mhTab") == "oversikt", "min profil: a new visit opens the overview")
+    pg.evaluate("RQ.go('butik')"); pg.wait_for_timeout(500); pg.evaluate("RQ.go('konto')"); pg.wait_for_timeout(1200)
+    ok(pg.evaluate("!document.querySelector('[data-mh-panel=abo]').hidden"), "min profil: Konto opens the subscription tab")
     ctx.close()
     ctx, pg, errs = new(b, False)
     go(pg, "onska", 900)

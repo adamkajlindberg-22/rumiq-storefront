@@ -46,7 +46,7 @@ document.body.insertAdjacentHTML("afterbegin",'<div id="splash" aria-hidden="tru
 var go=function(){var el=document.getElementById("splash");if(!el||el.className==="out")return;el.className="out";r.classList.remove("splash");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},450);};
 var min=function(){setTimeout(go,Math.max(0,(sa?1800:1500)-(Date.now()-(window.RQ_SPLASH||0))));};
 if(document.readyState==="complete")min();else addEventListener("load",min);setTimeout(go,sa?3200:2600);});}}catch(e){}})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=88acb363">
+<link rel="stylesheet" href="assets/css/site.min.css?v=9186ac8c">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -112,8 +112,8 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
 <noscript><p class="noscript">Butiken behöver JavaScript för varukorg, sök och Mitt rum. Slå på det i webbläsaren, så fungerar allt.</p></noscript>
 <main id="view" class="view first" tabindex="-1"><section class="wrap sp-hero"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><a href="studio/">Studio</a></li><li><span aria-current="page">Studio Plus och Pro</span></li></ol></nav>
         <div id="spThanks" role="status"></div>
-        <div class="sp-top"><div><span class="eyebrow">Mitt rum</span><h1 class="display">Se allt hemma hos dig, i en verklighetstrogen bild.</h1>
-        <p class="lead">Peka ut var produkterna ska stå i ditt eget rum och få en verklighetstrogen bild med rätt ljus och skuggor. Med Studio Plus eller Studio Pro kan du också prova väggfärg, golv, ljus och stil, och använda alla dina bilder i Skapa fritt för huset, trädgården och altanen.</p><a class="btn ghost sp-jump" href="#spPlans" data-sp-jump="">Se abonnemangen</a></div>
+        <div class="sp-top"><div><span class="eyebrow">Studio Plus och Pro</span><h1 class="display">Se ditt hem innan du ändrar något.</h1>
+        <p class="lead">Du får 10 AI-bilder gratis varje månad. Vill du göra fler väljer du ett abonnemang. Det går att säga upp när du vill.</p><a class="btn ghost sp-jump" href="#spPlans" data-sp-jump="">Se abonnemangen</a></div>
         <figure class="sp-pair"><div><img src="assets/img/rum/sovrum-fore-900.webp" srcset="assets/img/rum/sovrum-fore-600.webp 600w, assets/img/rum/sovrum-fore-900.webp 900w, assets/img/rum/sovrum-fore-1344.webp 1344w, assets/img/rum/sovrum-fore-2016.webp 2016w, assets/img/rum/sovrum-fore-2688.webp 2688w" sizes="(max-width: 700px) 46vw, 24rem" alt="Ett sovrum med tomt nattduksbord och bar säng" width="900" height="504" decoding="async"><span>Ditt foto</span></div><div><img src="assets/img/rum/sovrum-efter-900.webp" srcset="assets/img/rum/sovrum-efter-600.webp 600w, assets/img/rum/sovrum-efter-900.webp 900w, assets/img/rum/sovrum-efter-1344.webp 1344w, assets/img/rum/sovrum-efter-2016.webp 2016w, assets/img/rum/sovrum-efter-2688.webp 2688w" sizes="(max-width: 700px) 46vw, 24rem" alt="Samma sovrum med lampa, pläd och korg på plats" width="900" height="504" decoding="async"><span>Med sakerna på plats</span></div><figcaption>Exempel: samma rum före och efter.</figcaption></figure></div></section>
       <section class="wrap sp-plans" id="spPlans">
         <article class="sp-plan"><span class="eyebrow">Gratis</span><h2>0 kr</h2><p class="sp-for">För att prova. Ett gratis konto räcker.</p><ul><li>10 AI-bilder i månaden</li><li>3 av dem i Skapa fritt</li><li>Produkterna så nära dina punkter som möjligt</li><li>Kräver ett konto</li></ul><a class="btn ghost block" href="mitt-rum/">Börja i Mitt rum</a></article>
@@ -122,7 +122,7 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
         <article class="sp-plan pro"><span class="eyebrow">Studio Pro</span><h2>499 kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder hela hemmet, eller jobbar med inredning.</p><ul><li>Ingen månadsgräns för AI-bilder</li><li>Upp till 100 bilder per dygn</li><li>Skapa fritt med alla: rum, fasad, trädgård och altan</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
           <div id="spBuyPro"><a class="btn block" href="konto/" data-after="studio-plus">Välj Studio Pro</a><p class="small">Du loggar in eller skapar ett gratis konto först, sedan kommer du tillbaka hit.</p></div></article></section>
       <section class="wrap"><ul class="sp-trust" aria-label="Tryggt att välja"><li>Ingen bindningstid</li><li>Säg upp med ett klick</li><li>14 dagars ångerrätt</li><li>Säker betalning med Stripe</li></ul></section>
-      <section class="wrap sp-steps"><ol><li><b>Ta en bild av ditt rum</b><span>Eller välj ett exempelrum.</span></li><li><b>Peka ut</b><span>Visa var sakerna ska stå, upp till fem på en gång.</span></li><li><b>Skapa bilden</b><span>AI:n gör ljus, skuggor och perspektiv verkliga.</span></li></ol></section>
+      <section class="wrap sp-steps"><h2 class="h3">Så gör du en AI-bild</h2><ol><li><b>Ta en bild av ditt rum</b><span>Eller välj ett exempelrum.</span></li><li><b>Peka ut</b><span>Visa var sakerna ska stå, upp till fem på en gång.</span></li><li><b>Skapa bilden</b><span>Du får en verklighetstrogen bild med rätt ljus och skuggor.</span></li></ol></section>
       <section class="wrap sp-faq"><h2 class="h2">Frågor</h2>
         <details><summary>Blir bilden exakt?</summary><p>Nästan. AI:n håller platserna och produkternas form så nära som möjligt, men färg och storlek kan skilja sig något. Blev en produkt fel får du tillbaka bilden till ditt saldo, upp till tre gånger i månaden.</p></details>
         <details><summary>Hur många bilder kan jag göra?</summary><p>10 i månaden utan kostnad, eller 50 i månaden med Studio Plus, högst 30 på ett dygn. Med Studio Pro finns ingen månadsgräns, upp till 100 bilder per dygn. En bild rymmer upp till 6 produkter.</p></details>
@@ -172,8 +172,8 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=c489a11c"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=a2a566dc"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=02f5e739"; window.RQ_HEADS_SRC = "assets/heads.json?v=aac4f228";</script>
-<script src="assets/js/i18n.min.js?v=2e51adf1"></script>
-<script src="assets/js/site.min.js?v=8a079665"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=098d511e"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=bc2c929a"; window.RQ_HEADS_SRC = "assets/heads.json?v=5fba515b";</script>
+<script src="assets/js/i18n.min.js?v=cf43028f"></script>
+<script src="assets/js/site.min.js?v=e758ada7"></script>
 </body>
 </html>

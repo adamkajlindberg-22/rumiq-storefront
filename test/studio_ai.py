@@ -204,7 +204,7 @@ with sync_playwright() as p:
         ok("på den här enheten" in pg.evaluate("document.getElementById('aiLibNote').innerText"), f"{tag} the page says honestly that the pictures are on this device only")
         ok(pg.evaluate("document.getElementById('aiAuto').checked && document.getElementById('aiAuto').getAttribute('role') === 'switch'"), f"{tag} 'Spara mina AI-bilder automatiskt' is a switch, on by default")
         ok(pg.evaluate("document.querySelector('.ai-lcard [data-lib-buy]').innerText.replace(/[\\u00a0\\u202f]/g, ' ')") == "Köp allt · 2 737 kr", f"{tag} the card's Köp allt says the total: {pg.evaluate('document.querySelector(\".ai-lcard [data-lib-buy]\").innerText')}")
-        order = pg.evaluate("[[...document.querySelectorAll('.mh > [id]')].map((e) => e.id), [...document.querySelectorAll('.jump-nav a')].map((a) => a.getAttribute('href'))]")
+        order = pg.evaluate("[[...document.querySelectorAll('[data-mh-panel=rum] > [id]')].map((e) => e.id), [...document.querySelectorAll('[data-mh-panel=rum] .mh-sub a')].map((a) => a.getAttribute('href'))]")
         # studio2: the overview (Mina rum) comes first, then Mina rumsbilder (Alla bilder), easy to reach in the jump menu
         ok(order[0][:2] == ["mh-rum", "mh-bilder"] and order[1][1].endswith("mh-bilder"), f"{tag} the overview first, then Mina rumsbilder in Sparat and in its menu, the empty parts after: {order}")
         # studio2: Rumsprojekt is merged into Mina rum (one place); the old part is gone

@@ -784,27 +784,37 @@
   // "/varukorg" (typed, shared or opened in a new tab): the shop with the cart open on top
   // the address becomes the shop's at once, so closing the cart leaves you in the shop and a reload does not open it again
   V.cartLink = () => { const v = V.butik(); return { ...v, mount(root) { const un = v.mount ? v.mount(root) : null, t = setTimeout(() => { if (current === "varukorg") { current = "butik"; try { history.replaceState(history.state, "", pathFor("butik")); } catch (e) {} } RQ.openCart(); }, 80); return () => { clearTimeout(t); if (typeof un === "function") un(); }; } }; };
-  /* Studio: one page that gathers the tools and says which one to start with (evaluation 27 nov: /studio/ showed Mitt rum) */
+  /* founder 24 dec ("svårt att förstå"): the tools are presented by what the customer wants to do, in plain words, with the tool's
+     name beside it. One list, used by the Studio page and the overview in Min profil. [address, name, what you want, how, icon] */
+  const gi = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+  const GOALS = {
+    rum: ["mitt-rum", "Mitt rum", "Se saker hemma hos dig", "Lägg in ett foto av rummet och ställ in saker från butiken.", roomIco],
+    skapa: ["skapa", "Skapa fritt", "Gör om rum, hus eller trädgård", "Lägg in ett foto, skriv vad du vill ändra och få en bild.", gi('<path d="M12 3.5l1.8 4.9 4.9 1.8-4.9 1.8L12 16.9l-1.8-4.9-4.9-1.8 4.9-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>')],
+    svep: ["svep", "Svep", "Hitta din stil", "Svep tio kort. Det tar en minut.", gi('<rect x="5" y="4" width="10" height="15" rx="2.5" transform="rotate(-8 10 11.5)"/><rect x="9.5" y="5" width="10" height="15" rx="2.5" transform="rotate(8 14.5 12.5)"/>')],
+    ratt: ["hitta-ratt", "Hitta rätt", "Få förslag på rätt sak", "Välj rum, behov och budget.", I.search],
+    fraga: ["studio-stylist", "Stylisten", "Fråga om inredning", "Skriv din fråga och få råd direkt.", I.chat],
+    looks: ["looks", "Looks", "Få idéer från färdiga rum", "Allt i bilden hör ihop och går att köpa.", gi('<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15l4.5-4 4 3.5 3-2.5 5.5 4.5"/><circle cx="15.5" cy="9" r="1.5"/>')],
+    ihop: ["svep-ihop", "Svep tillsammans", "Bestäm tillsammans", "Skicka korten till dem du bor med och se vad ni alla gillar.", gi('<circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8M14.5 14.6c.6-.2 1.3-.3 2-.3 2.3 0 4 1.5 4.5 4.2"/>')],
+    plus: ["studio-plus", "Studio Plus och Pro", "Skaffa fler AI-bilder", "", I.spark],
+  };
+  RQ.goals = (keys) => `<ul class="goals">${keys.map((k) => { const [href, name, want, how, ico] = GOALS[k];
+    return `<li><a class="goal" href="#${href}"><span class="goal-i" aria-hidden="true">${ico}</span><span class="goal-t"><small>${name}</small><b>${want}</b><span>${k === "plus" ? `Du får ${((window.RQ_CONFIG || {}).studio || {}).freeImages || 10} gratis varje månad. Fler från ${((window.RQ_CONFIG || {}).studio || {}).plusPrice || 99} kr i månaden.` : how}</span></span><svg class="goal-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>`; }).join("")}</ul>`;
+  /* three short steps that say how a tool works, the same everywhere */
+  RQ.how = (steps) => `<ol class="how" aria-label="Så funkar det">${steps.map((t) => `<li><span>${t}</span></li>`).join("")}</ol>`;
+  /* Studio: one page that gathers the tools. The two you use a photo in come first, each with a picture and its three steps */
   V.studio = () => {
-    const step = (n, q, a, href, name, ico, img, big) => `<a class="st-step" href="#${href}"><span class="st-pic"><img src="assets/img/${img}-600.webp" srcset="assets/img/${img}-600.webp 600w, assets/img/${img}-${big}.webp ${big}w" sizes="(max-width:900px) 92vw, 30vw" alt="" width="600" height="450" loading="lazy" decoding="async"></span><span class="st-n" aria-hidden="true">${n}</span><span class="st-q">${q}</span><b>${ico}<span>${name}</span></b><span class="st-a">${a}</span><span class="st-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>`; /* a picture per tool: the page is the way into the tools, so it shows them (review 3 dec) */
-    const more = (href, name, text) => `<a class="st-more" href="#${href}"><b>${name}</b><span>${text}</span></a>`;
+    const big = (k, pic, steps, btn) => { const [href, name, want] = GOALS[k];
+      return `<a class="st-big" href="#${href}">${pic}<span class="st-big-tx"><small>${name}</small><b>${want}</b>${RQ.how(steps)}<span class="btn">${btn}</span></span></a>`; };
+    const im = (f, w) => `<img src="assets/img/rum/${f}-900.webp" srcset="assets/img/rum/${f}-600.webp 600w, assets/img/rum/${f}-900.webp 900w, assets/img/rum/${f}-${w}.webp ${w}w" sizes="(max-width:760px) 92vw, 46vw" alt="" width="900" height="504" decoding="async">`;
     return {
       title: "Studio · RumIQ",
-      html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Studio"]]), "Studio", "Verktygen som hjälper dig att välja, se det hemma och bestämma tillsammans. Gratis, och det mesta fungerar utan konto.")}
-        <section class="wrap st"><a class="st-hero" href="#skapa"><span class="st-hero-tx"><h2>Skapa fritt</h2><p>Lägg in ett foto av rummet, huset eller trädgården. Skriv vad du vill ändra och se det i en bild. Bygg vidare, jämför före och efter, spara och dela.</p><ul class="st-hero-sm"><li>Rum</li><li>Fasad</li><li>Trädgård</li><li>Altan</li></ul><span class="btn">Börja skapa</span></span><span class="st-hero-pic" aria-hidden="true"><img src="assets/img/rum/sovrum-fore-900.webp" alt="" width="900" height="504" decoding="async"><img src="assets/img/rum/sovrum-efter-900.webp" alt="" width="900" height="504" decoding="async"><span>Före</span><span>Efter</span></span></a>
-          <h2 class="h3 st-h">Hitta och välj saker</h2>
-          <div class="st-steps">
-            ${step(1, "Vet du inte riktigt vad du gillar?", "Svep tio kort så ser du din stil, dina färger och vad som passar.", "svep", "Svep", I.heart, "d/dagsljus-linnegardin-2-pack", 1200)}
-            ${step(2, "Vet du vad du behöver?", "Berätta vilket rum, vad du letar efter och din budget, så får du förslag.", "hitta-ratt", "Hitta rätt", I.search, "rum/kok", 900)}
-            ${step(3, "Har du hittat något?", "Ställ det i ett exempelrum eller i ett foto av ditt eget rum och se storleken.", "mitt-rum", "Mitt rum", RQ.roomIco, "rum/sovrum-efter", 900)}
+      html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Studio"]]), "Studio", "Vad vill du göra? Allt är gratis att prova.")}
+        <section class="wrap st"><h2 class="sr">Med ett foto</h2><div class="st-bigs">
+            ${big("rum", `<span class="st-pic2 split" aria-hidden="true">${im("sovrum-fore", 1344)}${im("sovrum-efter", 1344)}<i>Före</i><i>Efter</i></span>`, ["Lägg in ett foto", "Välj saker", "Se dem på plats"], "Öppna Mitt rum")}
+            ${big("skapa", `<span class="st-pic2" aria-hidden="true">${im("uteliv", 1600)}<em>Bygg en altan med soffa och olivträd</em></span>`, ["Lägg in ett foto", "Skriv vad du vill ändra", "Se före och efter"], "Börja skapa")}
           </div>
-          <h2 class="h3 st-h">Mer i Studio</h2>
-          <div class="st-mores">
-            ${more("svep-ihop", "Svep tillsammans", "Skicka korten till dem du bor med och se vad ni gillar tillsammans.")}
-            ${more("looks", "Looks", +(window.RQ_CONFIG || {}).lookDiscount ? `Färdiga uppställningar som hör ihop, ${Math.round(window.RQ_CONFIG.lookDiscount * 100)} % lägre när du tar hela looken.` : "Färdiga uppställningar som hör ihop.")}
-            ${more("studio-stylist", "Stylisten", "Beskriv rummet med egna ord och få förslag.")}
-            ${more("studio-plus", "Studio Plus och Pro", `Fler bilder av rummet, huset och trädgården, och väggfärg, golv, ljus och stil. Från ${((window.RQ_CONFIG || {}).studio || {}).plusPrice || 99} kr i månaden.`)}
-          </div></section>`,
+          <h2 class="h3 st-h">Hitta rätt sak och rätt stil</h2>
+          ${RQ.goals(["svep", "ratt", "fraga", "looks", "ihop", "plus"])}</section>`,
     };
   };
 

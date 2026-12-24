@@ -86,7 +86,7 @@ def shot(pg, name):
 
 def first_room(pg, label="Vardagsrummet", style="skandinavisk", how="sample"):
     go(pg, "mitt-hem", 1300)
-    pg.evaluate("document.querySelectorAll('.hem-first-wrap').forEach((d) => { d.open = true; })")  # v15.8: behind one button when other things are saved
+    pg.evaluate("document.querySelector('[data-mh-tab=rum]').click()");  # founder 24 dec: the rooms have a tab of their own
     pg.fill("#hemFirstF [name=label]", label)
     if style:
         pg.evaluate("(s) => document.querySelector(`#hemFirstF [data-first-style=${s}]`).click()", style)
@@ -107,8 +107,8 @@ with sync_playwright() as p:
         tag = f"[hem {W}]"
         ctx, pg, errs = new(b, mob, W, Hh)
         go(pg, "mitt-hem", 1300)
-        first = pg.evaluate("document.querySelector('.mh > [id]').id")
-        ok(first == "mh-rum" and pg.evaluate("!!document.getElementById('hemFirst')") and "Skapa ditt första rum" in pg.evaluate("document.getElementById('hemFirst').innerText"), f"{tag} a new customer sees 'Skapa ditt första rum' first: {first}")
+        first = pg.evaluate("document.querySelector('[data-mh-panel=rum] > [id]').id")
+        ok(first == "mh-rum" and pg.evaluate("!!document.getElementById('hemFirst')") and "Skapa ditt första rum" in pg.evaluate("document.getElementById('hemFirst').innerText"), f"{tag} a new customer sees 'Skapa ditt första rum' first in the rooms tab: {first}")
         ok(pg.evaluate("document.querySelector('#hemFirstF input[name=label]').compareDocumentPosition(document.querySelector('#hemFirstF button[value=own]')) & 4") != 0, f"{tag} the first step is the name and the room type, the photo comes after")
         ok("10 AI-bilder gratis i månaden med konto, när AI-bilderna är igång. Bilderna sparas privat på den här enheten." in pg.evaluate("document.getElementById('hemFirst').innerText") and pg.evaluate("RQ.ai.promise(true)") in pg.evaluate("document.getElementById('hemFirst').innerText"), f"{tag} the free AI pictures are said, honestly as a preview, from config, in the one promise used everywhere before sign-in")
         ok(not pg.evaluate("!!document.getElementById('hrOpen')") and pg.evaluate("document.querySelector('#hemFirstF input[name=label]').placeholder").startswith("Till exempel"), f"{tag} the empty page has one way to start (no second 'Lägg till ditt första rum' under it), and the name field does not look filled in")
@@ -126,7 +126,7 @@ with sync_playwright() as p:
         pg.evaluate("RQ.room.remove(RQ.room.scene()[0].h)"); pg.wait_for_timeout(700)
         ok(len(pg.evaluate(ROOM0)["items"]) == len(r["items"]) - 1, f"{tag} what changes in Mitt rum follows into the room project")
         go(pg, "mitt-hem", 1700)
-        ok(pg.evaluate("document.querySelector('#mh-rum h2').innerText") == "Fortsätt där du slutade" and pg.evaluate("document.querySelectorAll('.hem-card.big').length") == 1, f"{tag} the overview: big room cards, 'Fortsätt där du slutade'")
+        ok(pg.evaluate("document.querySelector('.mh-next .mh-eye').textContent") == "Fortsätt där du slutade" and pg.evaluate("document.querySelectorAll('.hem-card.big').length") == 1, f"{tag} the overview: big room cards, 'Fortsätt där du slutade'")
         ok(pg.evaluate("document.querySelector('.hem-card.has-pic img').src.startsWith('blob:') && !document.querySelector('.hem-card.has-pic .hem-card-col')"), f"{tag} the card shows the newest after-picture")
         prog = pg.evaluate("document.querySelector('[data-room-prog]').innerText")
         ok("✓ Stil" in prog and "✓ 1 bild" in prog and "produkter valda" in prog and pg.evaluate("document.querySelector('[data-hem-next]').innerText") == "Välj budget", f"{tag} progress and the next step: {prog} → {pg.evaluate('document.querySelector(\"[data-hem-next]\").innerText')}")
@@ -152,7 +152,7 @@ with sync_playwright() as p:
         sees = pg.evaluate("[...document.querySelectorAll('#hemSheet button')].filter((b) => b.offsetParent && /Se det i ditt rum/.test(b.innerText)).length")
         ok(sees == 1 and pg.evaluate("!!document.querySelector('#hemPropSec details.hem-other:not([open]) .hem-prop')") and pg.evaluate("[...document.querySelectorAll('#hemSheet [data-hem-ask]')].filter((b) => b.offsetParent).length") == 0, f"{tag} the room sheet does not repeat itself: one 'Se det i ditt rum', one 'Vad tycker du?', another proposal behind one line ({sees})")
         pg.keyboard.press("Escape"); pg.wait_for_timeout(600)
-        ok(pg.evaluate("document.activeElement && document.activeElement.matches('.hem-card-name, [data-hem-next]')"), f"{tag} Esc closes the room sheet and gives the focus back to the room's card: {pg.evaluate('document.activeElement && document.activeElement.outerHTML.slice(0, 60)')}")
+        ok(pg.evaluate("document.activeElement && document.activeElement.matches('.hem-card-name, [data-hem-next], [data-mh-go]')"), f"{tag} Esc closes the room sheet and gives the focus back to the room's card: {pg.evaluate('document.activeElement && document.activeElement.outerHTML.slice(0, 60)')}")
         # a second room; the picture moves to it from Alla bilder
         pg.evaluate("RQ.hem.create({ label: 'Sovrummet', type: 'sovrum' })"); go(pg, "mitt-hem", 1600)
         ok(pg.evaluate("!!document.querySelector('#mh-bilder [data-lib-move]')") and pg.evaluate("!!document.querySelector('#mh-bilder [data-lib-cont]')") and pg.evaluate("document.querySelector('#mh-bilder [data-lib-cont]').innerText") == "Prova igen i Studio", f"{tag} Alla bilder: Flytta till rum and Prova igen i Studio")
@@ -425,7 +425,7 @@ with sync_playwright() as p:
         # your own photo from Skapa ditt första rum: the room type and style go with it, the editor never asks again
         pg.evaluate("RQ.hem.rooms().forEach((r) => RQ.hem.remove(r.id))")  # the demo picture above was saved into a room of its own (M8); this part starts with none
         go(pg, "mitt-hem", 1200)
-        pg.evaluate("document.querySelectorAll('.hem-first-wrap').forEach((d) => { d.open = true; })")
+        pg.evaluate("document.querySelector('[data-mh-tab=rum]').click()"); 
         pg.fill("#hemFirstF [name=label]", "Hallen"); pg.select_option("#hemFirstF select[name=type]", "hall")
         pg.evaluate("document.querySelector('#hemFirstF [data-first-style=minimalistisk]').click()")
         pg.evaluate("document.querySelector('#hemFirstF button[value=own]').click()"); pg.wait_for_timeout(900)

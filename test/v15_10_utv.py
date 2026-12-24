@@ -61,8 +61,8 @@ with sync_playwright() as p:
         ctx, pg, errs = new(b, mobile)
         # Studio: its own page, three steps
         pg.goto(BASE + "studio/"); pg.wait_for_timeout(900)
-        ok(pg.evaluate("document.querySelector('#view h1').textContent") == "Studio" and pg.evaluate("document.querySelectorAll('.st-step').length") == 3, f"{tag} /studio/ is the Studio page with three steps")
-        ok(pg.evaluate("[...document.querySelectorAll('.st-step')].map((a) => a.getAttribute('href').replace(/^#|\\/$/g, ''))") == ["svep", "hitta-ratt", "mitt-rum"], f"{tag} Studio: Svep, Hitta rätt, Mitt rum in that order")
+        ok(pg.evaluate("document.querySelector('#view h1').textContent") == "Studio" and pg.evaluate("document.querySelectorAll('.st-big').length") == 2 and pg.evaluate("document.querySelectorAll('.st .goal').length") == 6, f"{tag} /studio/ is the Studio page with three steps")
+        ok(pg.evaluate("[...document.querySelectorAll('.st-big, .st .goal')].map((a) => a.getAttribute('href').replace(/^#|\\/$/g, ''))") == ["mitt-rum", "skapa", "svep", "hitta-ratt", "studio-stylist", "looks", "svep-ihop", "studio-plus"], f"{tag} Studio: Svep, Hitta rätt, Mitt rum in that order")
         # the hero is calm (founder 27 nov); the tool is shown in "Prova produkterna i ditt rum": pins, then the slide
         pg.goto(BASE); pg.wait_for_timeout(1200)
         ok(not pg.evaluate("!!document.querySelector('#hero .hdemo, #hero a.hdemo')"), f"{tag} the hero holds only the picture, the title and two buttons")
@@ -101,10 +101,10 @@ with sync_playwright() as p:
         # Mitt hem: the empty parts together; a room marked done
         pg.evaluate("RQ.hem.create({ label: 'Testrum', type: 'vardagsrum', items: [{ h: 'lysa-keramiklampa' }], budget: 2000 })")
         pg.goto(BASE + "mitt-hem/"); pg.wait_for_timeout(1100)
-        nav = pg.evaluate("[...document.querySelectorAll('.jump-nav a')].map((a) => a.getAttribute('href'))")
-        ok("#mh-chat" not in nav and "#mh-art" not in nav and pg.evaluate("!!document.querySelector('details.mh-quiet:not([open]) #mh-chat')"), f"{tag} Mitt hem: the menu names only what holds something, the rest waits closed: {nav}")
+        nav = pg.evaluate("[...document.querySelectorAll('[data-mh-tab]')].map((a) => a.dataset.mhTab)")
+        ok(nav[:3] == ["oversikt", "rum", "sparat"] and "konto" in nav and pg.evaluate("!!document.querySelector('[data-mh-panel=sparat][hidden] .mh-empty #mh-chat')"), f"{tag} Mitt hem: a few clear tabs, the empty parts wait last in theirs: {nav}")
         ok("kvar av budgeten" in pg.evaluate("document.querySelector('.hem-card').textContent"), f"{tag} the room card says what is left of the budget")
-        pg.click("[data-hem-done]"); pg.wait_for_timeout(700)
+        pg.click("[data-mh-tab=rum]"); pg.wait_for_timeout(200); pg.click("[data-hem-done]"); pg.wait_for_timeout(700)
         ok(pg.evaluate("RQ.hem.rooms()[0].done") is True and pg.evaluate("document.querySelector('[data-hem-done]').getAttribute('aria-pressed')") == "true" and not pg.evaluate("!!document.querySelector('.hem-card [data-hem-next]')"), f"{tag} a room marked done says so and stops asking for the next step")
         ok(not errs, f"{tag} no page errors: {errs[:2]}")
         ctx.close()
@@ -130,7 +130,7 @@ with sync_playwright() as p:
     # English
     ctx, pg, errs = new(b, False, en=True)
     pg.goto(BASE + "studio/"); pg.wait_for_timeout(1000)
-    ok("Find and choose things" in pg.evaluate("document.body.innerText"), "en: Studio in English")
+    ok("Find the right thing and the right style" in pg.evaluate("document.body.innerText"), "en: Studio in English")
     pg.goto(BASE); pg.wait_for_timeout(1400)
     ok("Room of the week" in pg.evaluate("document.getElementById('veckans-rum').innerText"), "en: Veckans rum in English")
     ctx.close()

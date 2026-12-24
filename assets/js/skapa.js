@@ -120,7 +120,7 @@
   const place = (k) => `<button class="sk-pl" type="button" data-sk-place="${k}"><span class="sk-ico">${I[k]}</span><b>${PL[k].name}</b><small>${PL[k].sub}</small></button>`;
   const SAMPLES = [["vardagsrum", "Vardagsrum", "rum"], ["kok", "Kök", "rum"], ["sovrum", "Sovrum", "rum"], ["uteliv", "Balkong", "uteplats"]];
   const start = () => `<div class="sk-start"><h2 class="h2">Vad vill du skapa?</h2>
-      <p class="sk-startp">Välj en plats, lägg in ett foto och skriv vad du vill ändra. Bilden är din att jämföra, spara och dela.</p>
+      ${RQ.how(["Lägg in ett foto", "Skriv vad du vill ändra", "Se före och efter"])}
       <div class="sk-pls">${Object.keys(PL).map(place).join("")}</div>
       <div class="sk-smp"><span>Inget foto till hands? Prova med ett av våra:</span><div>${SAMPLES.map(([f, n]) => `<button type="button" data-sk-sample="${f}"><img src="assets/img/rum/${f}-600.webp" alt="" width="600" height="336" loading="lazy" decoding="async"><b>${n}</b></button>`).join("")}</div></div></div>`;
   const chips = (list, label) => `<div class="sk-ideas"><span>${label}</span><div class="chips">${list.map((t) => `<button class="chip" type="button" data-sk-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>`;
@@ -296,7 +296,7 @@
   V.skapa = () => ({
     title: "Skapa fritt · RumIQ",
     html: `<section class="wrap sk">
-      <header class="sk-head">${RQ.crumbs([["Hem", "hem"], ["Studio", "studio"], ["Skapa fritt"]])}<h1 class="h1">Skapa fritt</h1><p class="lead">Lägg in ett foto av rummet, huset eller trädgården, skriv vad du vill ändra och se det i en bild.</p></header>
+      <header class="sk-head">${RQ.crumbs([["Hem", "hem"], ["Studio", "studio"], ["Skapa fritt"]])}<h1 class="h1">Skapa fritt</h1><p class="lead">Gör om rummet, huset eller trädgården i en bild.</p></header>
       <div class="sk-lay"><aside class="sk-side" aria-label="Projekt"><button class="btn ghost sm" type="button" data-sk-new>Nytt projekt</button>
           <details class="sk-projs" hidden><summary><span>Mina projekt</span> <span id="skProjN"></span></summary><ul id="skProj"></ul></details><div class="sk-upb" id="skUp" hidden></div></aside>
         <div class="sk-main"><div class="sk-bar" id="skBar" hidden></div><div class="sk-log" id="skLog" role="log" aria-label="Samtalet"></div>

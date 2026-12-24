@@ -144,6 +144,16 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Förstasidan är cirka tio skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2v. Enklare konto och verktyg (24 december)
+Grundaren: upplägget är bra, men svårt att förstå. Innehållet är kvar, presentationen är ny.
+- **Min profil** (`hemsida.js`): var en sida på cirka 5 000 px i mobilen. Nu sex flikar, `data-mh-tab` och `data-mh-panel`: Översikt, Rum och bilder, Sparat, Beställningar, Abonnemang, Konto.
+  - Översikten har ett nästa steg (`nextUp`), sex saker man kan göra och hur många AI-bilder som är kvar.
+  - Fliken sparas i `history.state.hemTab`, så Bakåt går till fliken man lämnade. `RQ.hemShow(el)` öppnar fliken som en del ligger i; `#mh-…` och `data-hem-jump` fungerar som förut.
+- **Verktygen** beskrivs efter vad kunden vill göra: `RQ.goals([...])` i `app.js` används på Studio-sidan och i översikten.
+- **Tre korta steg** (`RQ.how([...])`) i Studio, Mitt rum och Skapa fritt.
+- **Studio Plus-sidan** börjar med vad man får gratis och när ett abonnemang behövs.
+- Engelska: `tools/i18n-add/enkelt.json`.
+
 ## 2u. Skapa fritt: bildchatten i Studio (23 december)
 
 Grundaren 23 dec: Studio ska ha en öppen bildchatt för hela hemmet, inte bara för sortimentet. Sidan heter **Skapa fritt** (`skapa/`,

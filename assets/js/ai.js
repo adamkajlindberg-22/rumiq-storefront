@@ -698,9 +698,9 @@
     }
     const lk = e.target.closest("[data-ai-lib]"); if (lk) { RQ.ss.set("rumiq-ai-jump", "1"); if (RQ.currentRoute && RQ.currentRoute() === "mitt-hem") setTimeout(jump, 80); return; }
     const gt = e.target.closest("[data-ai-goto]");
-    if (gt) { e.preventDefault(); const i = libState.groups.findIndex((g) => g.key === gt.dataset.aiGoto), card = $(`.ai-lcard[data-lib="${i}"]`); if (card) { card.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" }); const f = $("[data-lib-share]", card); if (f) f.focus({ preventScroll: true }); } }
+    if (gt) { e.preventDefault(); const i = libState.groups.findIndex((g) => g.key === gt.dataset.aiGoto), card = $(`.ai-lcard[data-lib="${i}"]`); if (card) { if (RQ.hemShow) RQ.hemShow(card); card.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" }); const f = $("[data-lib-share]", card); if (f) f.focus({ preventScroll: true }); } }
   });
-  const jump = () => { const s = document.getElementById("mh-bilder"); if (s) { s.scrollIntoView({ block: "start" }); const h = $("h2", s); if (h) h.focus({ preventScroll: true }); } };
+  const jump = () => { const s = document.getElementById("mh-bilder"); if (s) { if (RQ.hemShow) RQ.hemShow(s); s.scrollIntoView({ block: "start" }); const h = $("h2", s); if (h) h.focus({ preventScroll: true }); } };
 
   RQ.aiLib = {
     store: Lib,
@@ -763,8 +763,8 @@
     title: "Studio Plus · RumIQ",
     html: `<section class="wrap sp-hero">${RQ.crumbs([["Hem", "hem"], ["Studio", "studio"], ["Studio Plus och Pro"]])}
         <div id="spThanks" role="status"></div>
-        <div class="sp-top"><div><span class="eyebrow">Mitt rum</span><h1 class="display">Se allt hemma hos dig, i en verklighetstrogen bild.</h1>
-        <p class="lead">Peka ut var produkterna ska stå i ditt eget rum och få en verklighetstrogen bild med rätt ljus och skuggor. Med Studio Plus eller Studio Pro kan du också prova väggfärg, golv, ljus och stil, och använda alla dina bilder i Skapa fritt för huset, trädgården och altanen.</p><a class="btn ghost sp-jump" href="#spPlans" data-sp-jump>Se abonnemangen</a></div>
+        <div class="sp-top"><div><span class="eyebrow">Studio Plus och Pro</span><h1 class="display">Se ditt hem innan du ändrar något.</h1>
+        <p class="lead">Du får ${FREE_IMAGES} AI-bilder gratis varje månad. Vill du göra fler väljer du ett abonnemang. Det går att säga upp när du vill.</p><a class="btn ghost sp-jump" href="#spPlans" data-sp-jump>Se abonnemangen</a></div>
         <figure class="sp-pair"><div><img src="assets/img/rum/sovrum-fore-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-fore-900.webp")}" sizes="(max-width: 700px) 46vw, 24rem" alt="Ett sovrum med tomt nattduksbord och bar säng" width="900" height="504" decoding="async"><span>Ditt foto</span></div><div><img src="assets/img/rum/sovrum-efter-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-efter-900.webp")}" sizes="(max-width: 700px) 46vw, 24rem" alt="Samma sovrum med lampa, pläd och korg på plats" width="900" height="504" decoding="async"><span>Med sakerna på plats</span></div><figcaption>Exempel: samma rum före och efter.</figcaption></figure></div></section>
       <section class="wrap sp-plans" id="spPlans">
         <article class="sp-plan"><span class="eyebrow">Gratis</span><h2>0 kr</h2><p class="sp-for">För att prova. Ett gratis konto räcker.</p><ul><li>${FREE_IMAGES} AI-bilder i månaden</li><li>${LIM.createFree} av dem i Skapa fritt</li><li>Produkterna så nära dina punkter som möjligt</li><li>Kräver ett konto</li></ul><a class="btn ghost block" href="#mitt-rum">Börja i Mitt rum</a></article>
@@ -773,7 +773,7 @@
         <article class="sp-plan pro"><span class="eyebrow">Studio Pro</span><h2>${PRO_PRICE} kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder hela hemmet, eller jobbar med inredning.</p><ul><li>Ingen månadsgräns för AI-bilder</li><li>Upp till ${PRO_DAILY} bilder per dygn</li><li>Skapa fritt med alla: rum, fasad, trädgård och altan</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
           <div id="spBuyPro"></div></article></section>
       <section class="wrap"><ul class="sp-trust" aria-label="Tryggt att välja"><li>Ingen bindningstid</li><li>Säg upp med ett klick</li><li>14 dagars ångerrätt</li><li>Säker betalning med Stripe</li></ul></section>
-      <section class="wrap sp-steps"><ol><li><b>Ta en bild av ditt rum</b><span>Eller välj ett exempelrum.</span></li><li><b>Peka ut</b><span>Visa var sakerna ska stå, upp till fem på en gång.</span></li><li><b>Skapa bilden</b><span>AI:n gör ljus, skuggor och perspektiv verkliga.</span></li></ol></section>
+      <section class="wrap sp-steps"><h2 class="h3">Så gör du en AI-bild</h2><ol><li><b>Ta en bild av ditt rum</b><span>Eller välj ett exempelrum.</span></li><li><b>Peka ut</b><span>Visa var sakerna ska stå, upp till fem på en gång.</span></li><li><b>Skapa bilden</b><span>Du får en verklighetstrogen bild med rätt ljus och skuggor.</span></li></ol></section>
       <section class="wrap sp-faq"><h2 class="h2">Frågor</h2>
         <details><summary>Blir bilden exakt?</summary><p>Nästan. AI:n håller platserna och produkternas form så nära som möjligt, men färg och storlek kan skilja sig något. Blev en produkt fel får du tillbaka bilden till ditt saldo, upp till tre gånger i månaden.</p></details>
         <details><summary>Hur många bilder kan jag göra?</summary><p>${FREE_IMAGES} i månaden utan kostnad, eller ${PLUS_IMAGES} i månaden med Studio Plus, högst ${LIM.dailyPlus} på ett dygn. Med Studio Pro finns ingen månadsgräns, upp till ${PRO_DAILY} bilder per dygn. En bild rymmer upp till ${MAXP} produkter.</p></details>

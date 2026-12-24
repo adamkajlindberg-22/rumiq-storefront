@@ -83,6 +83,8 @@ Committa aldrig hemligheter. Ta bort skräp som `gc.log` och skärmbildsmappar i
   - `RQ_CONFIG.studio.aiLive` är `false` tills servern finns; då visas en ärlig förhandsvisning.
   - Lyssnar på `rq-place-create`.
 - `assets/js/hem.js` / `hemsida.js` / `myhome.js`: din sida "Mitt rum" (adressen mitt-hem/, kräver inloggning), rum per projekt, moodboard. Grundaren 28 nov: ett namn, "Mitt rum", och en knapp i sidhuvudet; "Mitt hem" används inte längre. Grundaren 22 dec: knappen öppnar rumsverktyget för en gäst och din sida för den som är inloggad; eget foto och hjärtat kräver inget konto.
+  - Grundaren 24 dec: profilen är en översikt med ett nästa steg och flikar (`data-mh-tab`): Rum och bilder, Sparat, Beställningar, Abonnemang, Konto. Länka till en del med `#mh-…` eller `data-hem-jump`; `RQ.hemShow(el)` öppnar rätt flik. Bygg inte tillbaka till en lång sida.
+  - Verktygen presenteras efter vad kunden vill göra (`RQ.goals` i app.js) och med tre korta steg (`RQ.how`).
   - `RQ.vault` för lagring; synk bakom `RQ_CONFIG.studio.serverSync`.
 - `assets/js/djup.js`: "Kliv in i rummet", looken Mjuk kväll som ett rum med djup (WebGL). Lager i `assets/img/djup/`, gjorda med `tools/djup/`.
 - `assets/js/svep.js`: Svep (hitta min stil, även tillsammans 2–6 personer).

@@ -133,7 +133,7 @@ def flow(b, w, h, mobile):
     if pg.locator("#mh-skapa").count() == 0:
         pg.evaluate("RQ.shop.signIn('kund@example.se', 'Kund', 'email'); RQ.router()"); pg.wait_for_timeout(900)
     ok(pg.locator("#skMine a").count() == 1 and "Sovrummet" in pg.inner_text("#mh-skapa"), f"{t} the project is in the profile")
-    pg.click("#skMine a"); pg.wait_for_selector(".sk-msg.pic"); ok(True, "opened from the profile")
+    pg.evaluate("document.querySelector('[data-mh-tab=rum]').click()"); pg.click("#skMine a"); pg.wait_for_selector(".sk-msg.pic"); ok(True, "opened from the profile")
     if w < 1000:
         pg.click(".sk-projs summary")
     pg.click("[data-sk-del]"); ok(pg.locator("[data-sk-open]").count() == 1, f"{t} removing asks first"); pg.click("[data-sk-del]"); pg.wait_for_timeout(400); ok(pg.locator("[data-sk-open]").count() == 0 and pg.locator(".sk-pl").count() == 5, f"{t} removed")
@@ -204,10 +204,10 @@ def english(b):
 
 def ways(b):
     c, pg = page(b, 390, 844, True)
-    for r, sel in (("studio", ".st-hero"), ("studio-plus", "#view")):
+    for r, sel in (("studio", ".st-big[href*=skapa]"), ("studio-plus", "#view")):
         pg.goto(B + "#" + r); pg.wait_for_timeout(700); ok("Skapa fritt" in pg.inner_text(sel), f"{r} tells of Skapa fritt")
     ok(pg.locator("#mnav a[href*='skapa/'], #mnav a[href='#skapa']").count() >= 1 and pg.locator("footer.site a[href*='skapa/'], footer.site a[href='#skapa']").count() >= 1, "in the menu and the footer")
-    pg.goto(B + "#studio"); pg.click(".st-hero"); pg.wait_for_selector(".sk-pl"); ok("Skapa fritt" in pg.title(), "the title is the page's"); c.close()
+    pg.goto(B + "#studio"); pg.click(".st-big[href*=skapa]"); pg.wait_for_selector(".sk-pl"); ok("Skapa fritt" in pg.title(), "the title is the page's"); c.close()
 
 
 def run(job):

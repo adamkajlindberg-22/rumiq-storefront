@@ -33,16 +33,16 @@
         <p class="hem-prog" data-room-prog="${esc(r.id)}">${progHtml(r, 0)}</p>
         <p class="small">${its.length ? `${its.length} ${its.length === 1 ? "produkt" : "produkter"} · ${kr(m.total)}${r.budget ? (r.budget >= m.total ? ` · ${kr(r.budget - m.total)} kvar av budgeten` : ` · ${kr(m.total - r.budget)} över budgeten`) : ""}` : typeName(r.type)}</p>
         <div class="hem-card-acts">${r.done ? "" : `<button class="btn${big ? "" : " ghost"} sm" type="button" data-hem-next="${esc(r.id)}">${esc(H.progress(r, 0).next.label)}</button>`}<button class="hem-done" type="button" data-hem-done="${esc(r.id)}" aria-pressed="${!!r.done}">${r.done ? "✓ Rummet är klart" : "Markera som klart"}</button></div></div></article>`; };
-  /* a link to a part that waits in "Här hamnar också" opens it first, so the jump lands on it */
-  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[href^="#mh-"]'); if (!a) return; const t = document.getElementById(a.getAttribute("href").slice(1)), d = t && t.closest("details.mh-quiet"); if (d) d.open = true; }, true);
-  new MutationObserver(() => { const id = (location.hash || "").slice(1); if (!/^mh-/.test(id)) return; const t = document.getElementById(id), d = t && t.closest("details.mh-quiet:not([open])"); if (d) { d.open = true; t.scrollIntoView(); } }).observe(document.getElementById("view") || document.body, { childList: true });
+  /* a link to a part (#mh-…) opens its tab first, so the jump lands on it */
+  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[href^="#mh-"]'); if (!a) return; const t = document.getElementById(a.getAttribute("href").slice(1)); if (t && RQ.hemShow(t)) t.scrollIntoView({ block: "start" }); }, true);
+  new MutationObserver(() => { const id = (location.hash || "").slice(1); if (!/^mh-/.test(id)) return; const t = document.getElementById(id), p = t && t.closest("[data-mh-panel][hidden]"); if (p) { RQ.hemShow(t); t.scrollIntoView(); } }).observe(document.getElementById("view") || document.body, { childList: true });
   /* a room marked done: the card says so and stops asking for the next step (evaluation 27 nov, "Rummet som projekt") */
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-hem-done]"); if (!b) return; const id = b.dataset.hemDone, r = H.room(id); if (!r) return;
     H.patch(id, { done: !r.done }); RQ.toast(r.done ? `${H.name(r)} är inte markerat som klart.` : `${H.name(r)} är klart. Snyggt!`); if (RQ.currentRoute && RQ.currentRoute() === "mitt-hem") { RQ.router(); const nb = [...document.querySelectorAll("[data-hem-done]")].find((x) => x.dataset.hemDone === id); if (nb) nb.focus({ preventScroll: true }); } });
   // never an empty room on a card: the products' cut-outs over the sample photo, until the editor can draw the room (R.snapshot)
   const collage = (r) => { const its = H.items(r).slice(0, 4); return its.length ? `<span class="hem-card-col" data-room-col="${esc(r.id)}">${its.map((it) => `<img src="${RQ.cut(RQ.byHandle(it.h))}" alt="">`).join("")}</span>` : ""; };
-  const snap = (r, im) => { const R = RQ.room; if (!R || typeof R.snapshot !== "function" || !im) return; Promise.resolve(R.snapshot(r.id, 900)).then((u) => { if (!u || !im.isConnected || im.closest(".hem-card").classList.contains("has-pic")) return; im.src = u; const c = im.parentNode.querySelector(".hem-card-col"); if (c) c.remove(); im.closest(".hem-card").classList.add("snap"); }).catch(() => {}); };
-  const progHtml = (r, pics) => H.progress(r, pics).parts.map(([t, ok]) => `<span class="${ok ? "ok" : ""}">${ok ? "✓ " : ""}${esc(t)}</span>`).join("<i aria-hidden=\"true\"> · </i>");
+  const snap = (r, im) => { const R = RQ.room; if (!R || typeof R.snapshot !== "function" || !im) return; Promise.resolve(R.snapshot(r.id, 900)).then((u) => { if (!u || !im.isConnected || im.closest(".hem-card, .mh-next").classList.contains("has-pic")) return; im.src = u; const c = im.parentNode.querySelector(".hem-card-col"); if (c) c.remove(); im.closest(".hem-card, .mh-next").classList.add("snap"); }).catch(() => {}); };
+  const progHtml = (r, pics) => H.progress(r, pics).parts.map(([t, ok]) => `<span class="${ok ? "ok" : ""}">${ok ? "✓ " : ""}<span>${esc(t)}</span></span>`).join("<i aria-hidden=\"true\"> · </i>");
   const chatPart = () => { const h = S.store.get("rumiq-chat-saved", []); const qs = (Array.isArray(h) ? h : []).filter((m) => m && m.who === "me");
     return qs.length ? `<div class="hem-chat"><p><b>${esc(qs[0].text.slice(0, 80))}</b> <span class="small">${qs.length} ${qs.length === 1 ? "fråga" : "frågor"}</span></p><a class="btn ghost sm" href="#studio-stylist">Fortsätt samtalet</a></div>` : ""; };
 
@@ -71,18 +71,32 @@
     return `${nSv ? `<div class="chips mh-favf" role="group" aria-label="Visa"><button type="button" class="chip" data-favf="" aria-pressed="true">Alla (${wish.length})</button><button type="button" class="chip" data-favf="svep" aria-pressed="false">Från Svep (${nSv})</button>${nLove ? `<button type="button" class="chip" data-favf="love" aria-pressed="false">Älskar (${nLove})</button>` : ""}</div>` : ""}<div id="mhFavGrid">${RQ.grid(favSorted(wish, ""))}</div>`; };
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-favf]"); if (!b) return; const g = document.getElementById("mhFavGrid"); if (!g) return;
     g.innerHTML = RQ.grid(favSorted(S.wishlist(), b.dataset.favf)); document.querySelectorAll("[data-favf]").forEach((x) => x.setAttribute("aria-pressed", x === b)); if (RQ.watch) RQ.watch(g); if (RQ.markImages) RQ.markImages(g); });
-  /* founder 3 dec: the profile is where the header's Mitt rum button leads (after signing in); from here every tool is one tap away */
-  const TOOLS = [["mitt-rum", "Mitt rum", "Se sakerna i ditt eget rum"], ["skapa", "Skapa fritt", "Gör om rum, hus och trädgård"], ["svep", "Svep", "Hitta din stil på en minut"], ["hitta-ratt", "Hitta rätt", "Rätt sak till rätt rum"], ["studio-stylist", "Stylisten", "Fråga med egna ord"], ["looks", "Looks", "Färdiga uppställningar"]];
-  const toolsRow = () => `<nav class="mh-tools" aria-label="Dina verktyg">${TOOLS.map(([r, n, t]) => `<a class="mh-tool${r === "mitt-rum" ? " main" : ""}" href="#${r}"><b>${n}</b><small>${t}</small></a>`).join("")}</nav>`;
+  /* founder 24 dec: the profile was one page of 5 000 px. Now it opens on an overview (one next step, and the tools by what you
+     want to do), and everything else is under a tab of its own. The tab is kept in the history entry, so Back returns to it */
+  const TI = { oversikt: '<path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/>', rum: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15l4.5-4 4 3.5 3-2.5 5.5 4.5"/><circle cx="15.5" cy="9" r="1.5"/>', sparat: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', order: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>', abo: '<path d="M12 3.5l1.8 4.9 4.9 1.8-4.9 1.8L12 16.9l-1.8-4.9-4.9-1.8 4.9-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>', konto: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' };
+  let tab = "oversikt";
+  const setTab = (k, keep) => { const t = document.querySelector(`[data-mh-tab="${k}"]`); if (!t) return false; tab = k;
+    $$("[data-mh-tab]").forEach((b) => { const on = b === t; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+    $$("[data-mh-panel]").forEach((p) => { p.hidden = p.dataset.mhPanel !== k; });
+    if (!keep) { try { history.replaceState({ ...(history.state || {}), hemTab: k }, "", location.href); } catch (e) {} }
+    return true; };
+  /* a part can be asked for from anywhere (a link, a toast, another tool): its tab opens first */
+  RQ.hemShow = (el) => { const p = el && el.closest && el.closest("[data-mh-panel]"); if (p && p.hidden) setTab(p.dataset.mhPanel); return !!p; };
+  /* one clear next step: the room you are working on, else what you have found so far, else where to start */
+  const nextUp = (rooms, wish, style) => {
+    const card = (pic, eye, h, tx, btn, id) => `<div class="mh-next"><span class="mh-next-im"${id ? ` data-mh-pic="${esc(id)}"` : ""}>${pic}</span><div class="mh-next-tx"><span class="mh-eye">${eye}</span><h2 class="h2">${h}</h2><p>${tx}</p>${btn}</div></div>`;
+    const im = (src) => `<img src="${esc(src)}" alt="" decoding="async">`, r = rooms.find((x) => !x.done);
+    if (r) { const n = H.items(r).length; return card(`${im(H.picture(r) || sampleImg(r.type))}${H.picture(r) ? "" : collage(r)}`, "Fortsätt där du slutade", esc(H.name(r)), n ? `<span>${n} ${n === 1 ? "produkt" : "produkter"} · ${kr(H.money(r).total)}</span>` : "Rummet är skapat. Nu väljer du vad som ska stå där.", `<div class="ctrl-row"><button class="btn" type="button" data-mh-go="${esc(r.id)}">${esc(H.progress(r, 0).next.label)}</button><button class="btn ghost" type="button" data-mh-part="mh-rum">Alla mina rum</button></div>`, r.id); }
+    if (wish.length) return card(`${im(sampleImg("vardagsrum"))}`, "Nästa steg", "Se det du sparat i ett rum", `<span>${wish.length === 1 ? "Du har sparat 1 sak." : `Du har sparat ${wish.length} saker.`}</span> <span>Se hur det passar hemma innan du köper.</span>`, `<div class="ctrl-row"><a class="btn" href="#mitt-rum">Öppna Mitt rum</a><button class="btn ghost" type="button" data-mh-part="mh-fav">Visa det sparade</button></div>`);
+    if (style) return card(`${im(sampleImg("vardagsrum"))}`, "Nästa steg", "Prova din stil i ett rum", `<span>Din stil är ${esc(RQ.STYLES[style.style].name.toLowerCase())}.</span> <span>Börja med ett exempelrum eller ditt eget foto.</span>`, `<div class="ctrl-row"><a class="btn" href="#mitt-rum">Öppna Mitt rum</a></div>`);
+    return card(`${im(sampleImg("vardagsrum"))}`, "Börja här", "Hitta din stil på en minut", "Svep tio kort. Sedan får du din stil och förslag på saker som passar.", `<div class="ctrl-row"><a class="btn" href="#svep">Börja svepa</a></div>`); };
   RQ.hemPage = () => {
     const rooms = H.rooms().sort((a, b) => ((b.updated || b.at || "") > (a.updated || a.at || "") ? 1 : -1)), wish = S.wishlist(), looks = S.looks(), bs = boards(), arts = S.savedArticles().map(RQ.articleBySlug).filter(Boolean);
     const st0 = S.style(), style = st0 && RQ.STYLES[st0.style] ? st0 : null, aiN = RQ.aiLib ? RQ.aiLib.count() : 0, skN = RQ.skapa ? RQ.skapa.count() : 0, chat = chatPart();
-    /* review N7: with things saved and no room yet, what you saved comes first and the room form waits behind one button */
-    const other = !rooms.length && (wish.length || looks.length || bs.length || aiN > 0 || !!style);
     const none = (title, text, href, label) => `<div class="mh-none"><p><b>${title}</b> <span>${text}</span></p><a class="link" href="${href}">${label}</a></div>`;
     const parts = [
-      ["rum", true, `<a href="#mh-rum">Mina rum (${rooms.length})</a>`, `<div id="mh-rum" class="hem-rooms"><div class="sec-row"><div class="sec-head"><h2 class="h3">${rooms.length ? "Fortsätt där du slutade" : "Mina rum"}</h2></div>${rooms.length ? `<button class="btn ghost sm" type="button" id="hemNew">Nytt rum</button>` : ""}</div>
-        ${rooms.length ? `<div class="hem-cards">${rooms.slice(0, 3).map((r) => roomCard(r, true)).join("")}</div>${rooms.length > 3 ? `<div class="hem-cards small">${rooms.slice(3).map((r) => roomCard(r, false)).join("")}</div>` : ""}<div id="hemNewBox" hidden>${firstRoom().replace("Skapa ditt första rum", "Skapa ett nytt rum").replace('<span class="eyebrow">Börja här</span>', "")}</div>` : other ? `<details class="hem-first-wrap"><summary class="btn ghost">Skapa ditt första rum</summary>${firstRoom().replace('<span class="eyebrow">Börja här</span><h3 class="h3">Skapa ditt första rum</h3>', "")}</details>` : firstRoom()}
+      ["rum", true, `<a href="#mh-rum">Mina rum (${rooms.length})</a>`, `<div id="mh-rum" class="hem-rooms"><div class="sec-row"><div class="sec-head"><h2 class="h3">Mina rum</h2></div>${rooms.length ? `<button class="btn ghost sm" type="button" id="hemNew">Nytt rum</button>` : ""}</div>
+        ${rooms.length ? `<div class="hem-cards">${rooms.slice(0, 3).map((r) => roomCard(r, true)).join("")}</div>${rooms.length > 3 ? `<div class="hem-cards small">${rooms.slice(3).map((r) => roomCard(r, false)).join("")}</div>` : ""}<div id="hemNewBox" hidden>${firstRoom().replace("Skapa ditt första rum", "Skapa ett nytt rum").replace('<span class="eyebrow">Börja här</span>', "")}</div>` : firstRoom()}
         ${groupsHtml()}${benefits()}${rooms.length && RQ.homeRooms ? RQ.homeRooms.html() : ""}</div>`],
       ["bilder", aiN > 0 || !!(((window.RQ_CONFIG || {}).studio || {}).serverLibrary), RQ.aiLib ? `<a href="#mh-bilder" data-ai-count>Alla bilder (${aiN})</a>` : "", RQ.aiLib ? RQ.aiLib.html() : ""],
       ["skapa", skN > 0, `<a href="#mh-skapa">Skapa fritt (${skN})</a>`, RQ.skapa ? RQ.skapa.html() : ""],
@@ -94,31 +108,40 @@
         ${looks.length ? `<div class="mylooks">${RQ.savedLooksHtml()}</div>` : bs.length ? "" : none("Inga looks än.", "Spara en färdig look, eller gör en moodboard av det du gillar.", "#looks", "Se alla looks")}</div>`],
       ["art", arts.length > 0, `<a href="#mh-art">Artiklar (${arts.length})</a>`, `<div id="mh-art"><div class="sec-head"><h2 class="h3">Sparade artiklar</h2></div>${arts.length ? `<div class="mag-grid">${arts.map(RQ.magCard).join("")}</div>` : none("Inga sparade artiklar.", "Spara en artikel i magasinet, så hamnar den här.", "#magasin", "Till magasinet")}</div>`],
     ];
-    // the overview first (the room cards, or "Skapa ditt första rum"), then Alla bilder and the parts that hold something, the empty ones last
-    const order = other ? [...parts.filter((x) => x[0] === "bilder" && x[1]), ...parts.filter((x) => x[0] !== "rum" && x[0] !== "bilder" && x[1]), ...parts.filter((x) => x[0] === "rum"), ...parts.filter((x) => x[0] !== "rum" && !x[1])]
-      : [...parts.filter((x) => x[0] === "rum"), ...parts.filter((x) => x[0] === "bilder" && x[1]), ...parts.filter((x) => x[0] !== "rum" && x[0] !== "bilder" && x[1]), ...parts.filter((x) => x[0] !== "rum" && !x[1])];
-    /* founder 17 dec: Mitt konto is part of this page. Ditt abonnemang right after the first part, orders, details and
-       settings at the end (account.js) */
-    const acc = RQ.accountParts ? RQ.accountParts() : [], abo = acc.filter((x) => x[0] === "abo"), accRest = acc.filter((x) => x[0] !== "abo");
-    const shown = order.filter((x) => x[0] === "rum" || x[1]), k = shown[1] && shown[1][0] === "bilder" ? 2 : 1, seen = [...shown.slice(0, k), ...abo, ...shown.slice(k)]; /* the overview and the customer's own pictures first, then the plan */
+    /* each part in its tab: what holds something first, the empty ones after, each with one line that says how it fills */
+    const acc = RQ.accountParts ? RQ.accountParts() : [], of = (id) => (acc.find((x) => x[0] === id) || [])[3] || "";
+    const pick = (ids) => { const l = parts.filter((x) => ids.includes(x[0])), on = l.filter((x) => x[0] === "rum" || x[1]), off = l.filter((x) => x[0] !== "rum" && !x[1]);
+      return `${on.length > 1 ? `<nav class="mh-sub" aria-label="På fliken">${on.map((x) => x[2]).join("")}</nav>` : ""}${on.map((x) => x[3]).join("\n")}${off.length ? `<div class="mh-empty">${on.length ? `<h2 class="h3">Här hamnar också</h2>` : ""}<div class="mh-quiet-in">${off.map((x) => x[3]).join("")}</div></div>` : ""}`; };
+    const nPic = aiN + skN, nSaved = wish.length + looks.length + bs.length + arts.length, nOrd = acc.length ? S.orders().length : 0;
+    const keep = RQ.vault.where() === "account" ? "Det du sparar följer med ditt konto. Du kan ta bort allt när du vill." : RQ.auth && RQ.auth.mode === "firebase" && S.customer() ? "Dina favoriter, listor och din stil följer med ditt konto. Rum och bilder finns bara i den här webbläsaren. Du kan ta bort allt när du vill." : "I förhandsversionen finns allt du sparat bara i den här webbläsaren. Inget skickas till oss. Du kan ta bort allt när du vill.";
+    const tabs = [
+      ["oversikt", "Översikt", 0, `${nextUp(rooms, wish, style)}
+          <div class="mh-do"><h2 class="h3">Vad vill du göra?</h2>${RQ.goals(["rum", "skapa", "svep", "ratt", "fraga", "looks"])}</div>
+          ${acc.length ? `<div class="mh-plan"><span class="goal-i" aria-hidden="true"><svg viewBox="0 0 24 24">${TI.abo}</svg></span><div><b>Dina AI-bilder</b><span data-ai-balance>${RQ.ai && RQ.ai.promise ? RQ.ai.promise() : ""}</span></div><button class="btn ghost sm" type="button" data-mh-part="mh-abo">Se ditt abonnemang</button></div>` : ""}
+          <p class="small mh-priv">Allt du sparar här är privat.</p>`],
+      ["rum", "Rum och bilder", rooms.length + nPic, pick(["rum", "bilder", "skapa"])],
+      ["sparat", "Sparat", nSaved, pick(["fav", "stil", "chat", "looks", "art"])],
+      ...(acc.length ? [["order", "Beställningar", nOrd, of("order")], ["abo", "Abonnemang", 0, of("abo")]] : []),
+      ["konto", "Konto", 0, `${of("uppg")}${of("inst")}<div class="panel" id="mh-data"><h2 class="h3">Det du har sparat</h2><p class="small" style="margin-top:.5rem">${keep}</p><button class="btn ghost sm" type="button" id="clearAll" style="margin-top:1rem">Rensa allt sparat</button><p class="small" id="clearNote" role="status" style="margin-top:.6rem"></p></div>`],
+    ];
+    /* drawn again on the same visit: the tab stays. Coming here: the overview, or on Back the tab you left */
+    if (!(RQ.currentRoute && RQ.currentRoute() === "mitt-hem")) tab = (history.state && history.state.hemTab) || "oversikt";
+    if (!tabs.some((t) => t[0] === tab)) tab = "oversikt";
     return {
       title: "Min profil · RumIQ",
-      html: `<header class="page-head wrap">${RQ.crumbs([["Hem", "hem"], ["Min profil"]])}<span class="eyebrow">Min profil</span><h1 class="h1">${S.customer() && S.customer().name ? `Hej, ${esc(String(S.customer().name).split(" ")[0])}` : "Min profil"}</h1><p class="lead">Dina rum, bilderna, det du gillar och din stil, samlat så att du kan fortsätta där du slutade. Allt du sparar här är privat.</p>
-          ${toolsRow()}
-          <nav class="jump-nav" aria-label="På sidan">${[...seen, ...accRest].map((x) => x[2]).join("")}</nav></header>
-        <section class="wrap mh" style="padding-bottom:5rem;display:grid;gap:3.2rem">
-          ${seen.map((x) => x[3]).join("\n          ")}
-          ${order.some((x) => x[0] !== "rum" && !x[1]) ? `<details class="mh-quiet"><summary><span class="h3">Här hamnar också</span><span class="small">${order.filter((x) => x[0] !== "rum" && !x[1]).map((x) => ({ bilder: "Alla bilder", skapa: "Skapa fritt", fav: "Produkter", stil: "Min stil", chat: "Stylistsamtal", looks: "Looks och moodboards", art: "Artiklar" })[x[0]]).filter(Boolean).map((t) => `<span>${t}</span>`).join(", ")}</span></summary><div class="mh-quiet-in">${order.filter((x) => x[0] !== "rum" && !x[1]).map((x) => x[3]).join("")}</div></details>` : ""}
-          ${accRest.map((x) => x[3]).join("\n          ")}
-          <div class="panel"><h3 class="h3">Det du har sparat</h3><p class="small" style="margin-top:.5rem">${RQ.vault.where() === "account" ? "Det du sparar följer med ditt konto. Du kan ta bort allt när du vill." : RQ.auth && RQ.auth.mode === "firebase" && S.customer() ? "Dina favoriter, listor och din stil följer med ditt konto. Rum och bilder finns bara i den här webbläsaren. Du kan ta bort allt när du vill." : "I förhandsversionen finns allt du sparat bara i den här webbläsaren. Inget skickas till oss. Du kan ta bort allt när du vill."}</p><button class="btn ghost sm" type="button" id="clearAll" style="margin-top:1rem">Rensa allt sparat</button><p class="small" id="clearNote" role="status" style="margin-top:.6rem"></p></div>
-        </section>`,
+      html: `<header class="page-head wrap mh-head">${RQ.crumbs([["Hem", "hem"], ["Min profil"]])}<span class="eyebrow">Min profil</span><h1 class="h1">${S.customer() && S.customer().name ? `Hej, ${esc(String(S.customer().name).split(" ")[0])}` : "Min profil"}</h1>
+          <div class="mh-tabs" role="tablist" aria-label="Min profil" data-n="${tabs.length}">${tabs.map(([k, n, c]) => `<button type="button" role="tab" id="mht-${k}" data-mh-tab="${k}" aria-controls="mhp-${k}" aria-selected="${k === tab}" tabindex="${k === tab ? 0 : -1}"><svg viewBox="0 0 24 24" aria-hidden="true">${TI[k]}</svg><span>${n}</span>${c ? `<em>${c}</em>` : ""}</button>`).join("")}</div></header>
+        <section class="wrap mh">${tabs.map(([k, , , h]) => `<div class="mh-panel" role="tabpanel" id="mhp-${k}" data-mh-panel="${k}" aria-labelledby="mht-${k}"${k === tab ? "" : " hidden"}>${h}</div>`).join("")}</section>`,
       mount(root) {
         RQ.homeRooms && RQ.homeRooms.mount(root);
         RQ.aiLib && RQ.aiLib.mount(root);
         RQ.skapa && RQ.skapa.mount(root);
         if (RQ.accountMount) RQ.accountMount(root);
         if (RQ.ai && RQ.ai.hydrate) RQ.ai.hydrate();
-        { const j = RQ.ss.get("rumiq-hem-jump"); if (j) { RQ.ss.set("rumiq-hem-jump", ""); if (document.getElementById(j)) { let moved = false; const mv = () => { moved = true; }; ["wheel", "touchstart", "keydown"].forEach((k) => window.addEventListener(k, mv, { once: true, passive: true })); /* the page can still grow above the part (pictures, the subscription box), so the jump is checked again until the customer moves */ let want = null; [120, 600, 1300].forEach((ms) => setTimeout(() => { const t = document.getElementById(j); /* looked up each time: the page can be drawn again meanwhile */ if (moved || !t) return; if (want === null || Math.abs(t.getBoundingClientRect().top - want) > 40) { t.scrollIntoView({ block: "start" }); want = t.getBoundingClientRect().top; } }, ms)); } } }
+        { const bar = $(".mh-tabs", root), list = $$("[data-mh-tab]", bar);
+          bar.addEventListener("click", (e) => { const b = e.target.closest("[data-mh-tab]"); if (b) setTab(b.dataset.mhTab); });
+          bar.addEventListener("keydown", (e) => { const i = list.indexOf(document.activeElement), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: list.length - 1 }[e.key]; if (i < 0 || n === undefined) return; e.preventDefault(); const b = list[(n + list.length) % list.length]; setTab(b.dataset.mhTab); b.focus(); }); }
+        { const j = RQ.ss.get("rumiq-hem-jump"); if (j) { RQ.ss.set("rumiq-hem-jump", ""); if (document.getElementById(j)) { RQ.hemShow(document.getElementById(j)); let moved = false; const mv = () => { moved = true; }; ["wheel", "touchstart", "keydown"].forEach((k) => window.addEventListener(k, mv, { once: true, passive: true })); /* the page can still grow above the part (pictures, the subscription box), so the jump is checked again until the customer moves */ let want = null; [120, 600, 1300].forEach((ms) => setTimeout(() => { const t = document.getElementById(j); /* looked up each time: the page can be drawn again meanwhile */ if (moved || !t) return; if (want === null || Math.abs(t.getBoundingClientRect().top - want) > 40) { t.scrollIntoView({ block: "start" }); want = t.getBoundingClientRect().top; } }, ms)); } } }
         // the newest after-picture on each room card, and its progress with the picture count
         // (again when a picture moves to another room: the card it left shows its own state again)
         const cards = () => RQ.aiLib && RQ.aiLib.pics().then((pics) => { if (!root.isConnected) return; H.rooms().forEach((r) => { const mine = pics.filter((p) => p.roomId === r.id), im = $(`[data-room-pic="${r.id}"]`, root), pr = $(`[data-room-prog="${r.id}"]`, root), nx = $(`[data-hem-next="${r.id}"]`, root);
@@ -126,10 +149,13 @@
             { const K = RQ.aiLib.setKey, card = im.closest(".hem-card"), old = K && H.items(r).length && K(mine[0].items) !== K(H.items(r)); let tag = $(".hem-card-old", card); // device4 D5: an older picture says so
               if (old && !tag) { tag = document.createElement("span"); tag.className = "hem-card-old"; tag.textContent = "Bild från tidigare"; im.parentNode.appendChild(tag); } else if (!old && tag) tag.remove(); } const c = im.parentNode.querySelector(".hem-card-col"); if (c) c.remove(); } else if (im) { const card = im.closest(".hem-card"); if (card.classList.contains("has-pic")) { card.classList.remove("has-pic"); im.src = H.picture(r) || sampleImg(r.type); } snap(r, im); } if (pr) pr.innerHTML = progHtml(r, mine.length); if (nx) nx.textContent = H.progress(r, mine.length).next.label; }); });
         cards();
+        { const f = $("[data-mh-pic]", root); if (f) { const r = H.room(f.dataset.mhPic); if (r) (RQ.aiLib ? RQ.aiLib.pics(r.id) : Promise.resolve([])).then((l) => { const im = $("img", f); if (!im || !im.isConnected) return; if (l[0]) { im.src = l[0].url; const c = $(".hem-card-col", f); if (c) c.remove(); } else snap(r, im); }); } } /* the overview shows the room as it stands: the newest picture, else the room drawn with its things */
         firstForm(root);
         const nw = $("#hemNew", root); if (nw) nw.addEventListener("click", () => { const b = $("#hemNewBox", root); b.hidden = !b.hidden; if (!b.hidden) $("input", b).focus(); });
         root.addEventListener("click", (e) => {
           const o = e.target.closest("[data-hem-open]"); if (o) { e.preventDefault(); openRoom(o.dataset.hemOpen); return; }
+          const go = e.target.closest("[data-mh-go]"); if (go) { nextStep(go.dataset.mhGo, go); return; }
+          const pt = e.target.closest("[data-mh-part]"); if (pt) { const t = document.getElementById(pt.dataset.mhPart); if (t) { RQ.hemShow(t); const b = $('[data-mh-tab][aria-selected="true"]', root); if (b) b.focus({ preventScroll: true }); scrollTo(0, 0); } return; }
           const n = e.target.closest("[data-hem-next]"); if (n) { nextStep(n.dataset.hemNext, n); return; }
           const dl = e.target.closest("[data-dellook]"); if (dl) { S.deleteLook(dl.dataset.dellook); RQ.router(); return; }
         });
@@ -147,7 +173,7 @@
         const want = RQ.ss.get("rumiq-hem-open"); if (want) { RQ.ss.set("rumiq-hem-open", ""); if (H.room(want)) setTimeout(() => openRoom(want), 60); }
         let ct = 0; const off = () => document.removeEventListener("rq-hem", again); const again = () => { if (!root.isConnected) return off(); clearTimeout(ct); ct = setTimeout(cards, 150); };
         document.addEventListener("rq-hem", again);
-        return RQ.jumpSpy($(".jump-nav", root), root);
+        return () => {};
       },
     };
   };
@@ -190,7 +216,7 @@
   const sclose = () => { const was = sid, back = sret && sret.matches && sret.matches("[data-hem-open], [data-hem-next]") ? (sret.matches("[data-hem-next]") ? `[data-hem-next="${was}"]` : `.hem-card-name[data-hem-open="${was}"]`) : null;
     sheet.classList.remove("open"); sheet.setAttribute("aria-hidden", "true"); sheet.inert = true; document.documentElement.classList.remove("sheet-lock"); sid = null; RQ.aiLib && RQ.aiLib.restore(); if (sret && document.contains(sret)) sret.focus({ preventScroll: true });
     if (RQ.currentRoute() !== "mitt-hem") return; const y = scrollY; RQ.router(); // the page is drawn again with what changed; the focus goes back to the same room
-    requestAnimationFrame(() => { const t = (back && $(back)) || (was && $(`.hem-card-name[data-hem-open="${was}"]`)) || $("#mh-rum h2"); if (t && RQ.currentRoute() === "mitt-hem" && !sheet.classList.contains("open") && !board.classList.contains("open")) { if (t.tagName === "H2") t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: true }); scrollTo(0, y); } }); };
+    requestAnimationFrame(() => { const t = (tab === "oversikt" && $("[data-mh-go]")) || (back && $(back)) || (was && $(`.hem-card-name[data-hem-open="${was}"]`)) || $("#mh-rum h2"); if (t && RQ.currentRoute() === "mitt-hem" && !sheet.classList.contains("open") && !board.classList.contains("open")) { if (t.tagName === "H2") t.setAttribute("tabindex", "-1"); RQ.hemShow(t); t.focus({ preventScroll: true }); scrollTo(0, y); } }); };
   sheet.addEventListener("click", (e) => { if (e.target.closest("[data-hem-close]")) sclose(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && sheet.classList.contains("open") && !board.classList.contains("open")) { e.stopPropagation(); sclose(); } }, true);
   const listRows = (r) => { const b = H.boughtSet(r), m = H.money(r);
