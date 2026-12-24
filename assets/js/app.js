@@ -1274,27 +1274,62 @@
     ["presentkort", "Presentkort", /^(present|gava|julklapp|gift)/],
     ["juridik-garanti", "Reklamation & garanti", /^(reklam|garanti|trasig|skad|warranty)/],
   ];
+  /* våra egna sidor och verktyg i sökrutan (genomgången 24 dec): adress, namn, vad man gör där, orden som leder dit */
+  const TOOLS = [
+    ["mitt-rum", "Mitt rum", "Se sakerna på ett foto av ditt eget rum", /(mitt rum|prova hemma|se hemma|placera|exempelrum|rumsbild|ladda upp|foto)/],
+    ["skapa", "Skapa fritt", "Gör om rum, hus eller trädgård i en bild", /(skapa|mala om|mala vagg|mala fasad|mala |fasad|\bhus|tradgard|altan|balkong|renover|bygga|golv|ai-bild|tapet|garden|paint)/],
+    ["svep", "Svep", "Hitta din stil på en minut", /(svep|min stil|hitta stil|swipe|stiltest)/],
+    ["svep-ihop", "Svep tillsammans", "Se vad ni båda gillar", /(tillsammans|sambo|partner|together)/],
+    ["studio-stylist", "Fråga stylisten", "Råd om inredning, material och mått", /(stylist|radgiv|inredningshjalp|chatt|\btips)/],
+    ["hitta-ratt", "Hitta rätt", "Svara på två frågor och få ett urval", /(hitta ratt|guide|hjalp mig valja)/],
+    ["looks", "Looks", "Färdiga rum där allt passar ihop", /(\blook|moodboard|inspiration|ideer|fardiga rum)/],
+    ["studio-plus", "Studio Plus och Pro", "Fler AI-bilder varje månad", /(abonnemang|prenumer|studio plus|studio pro|subscription)/],
+    ["studio", "Studio", "Alla verktyg på ett ställe", /(verktyg|studio|\btools)/],
+    ["mitt-hem", "Min profil", "Det du sparat, beställningar och konto", /(profil|konto|logga in|login|mina sidor|installning|losenord|account|favorit|sparat|sparade)/],
+    ["app", "RumIQ som app", "Lägg butiken på hemskärmen", /^(app|appen|hemskarm|installera|download)/],
+    ["onska", "Önska", "Rösta fram nästa produkt", /^(onska|onskemal|rosta|wish)/],
+    ["erbjudanden", "Erbjudanden", "Kampanjer och rabatter", /^(rea|rabatt|erbjud|kampanj|sale)/],
+  ];
+  /* "lampa under 500", "max 300 kr", "under 1 000": priset läses ut och resten söks som vanligt */
+  const priceIn = (q) => { const m = / (?:under|max|högst|upp till|mindre än|billigare än|below|less than)\s+(\d[\d\s]*)\s*(?:kr|kronor|:-|sek)?(?= |$)/i.exec(" " + q); if (!m) return null; const max = +m[1].replace(/\s/g, ""); return max ? { max, rest: (" " + q).replace(m[0], " ").replace(/\s+/g, " ").trim() } : null; };
+  /* en fråga i sökrutan får ett svar, inte noll träffar: chattens kunskap laddas när rutan öppnas */
+  const ASKS = /(\?\s*$)|^\s*(hur|vad|vilken|vilket|vilka|var|vart|när|varför|vem|kan|får|är|har|ska|måste|går|how|what|which|where|when|why|can|do|is)\s+\S+/i;
+  const answerIn = (q) => { if (!RQ.stylistAnswer || q.length < 6) return ""; const isQ = ASKS.test(q), k = RQ.kbAnswer(q); if (!isQ && !(k && k.sure)) return ""; const a = RQ.stylistAnswer(q); if (a.unknown || a.hi || !a.text || !a.text.length) return "";
+    return `<section class="s-ans" aria-label="Svar"><p class="eyebrow">Svar</p><p>${esc(a.text[0])}</p><div class="s-ans-go">${a.help ? `<a class="btn sm" href="#${esc(a.help.route)}" data-close>${esc(a.help.label)}</a>` : a.see ? `<a class="btn sm" href="#skapa" data-sk-todo="${esc(a.see)}" data-close>Prova på ditt foto</a>` : ""}<button class="tlink" type="button" data-ask-q="${esc(q)}">Läs mer i chatten</button></div></section>`; };
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-ask-q]"); if (!b || !RQ.ask) return; e.preventDefault(); const q = b.dataset.askQ; closeAll(); RQ.ask.open(q); });
+  /* en önskan som följer med till Skapa fritt: chatten, sökrutan och Svep skriver texten åt dig */
+  RQ.WISH = "rumiq-skapa-todo";
+  RQ.styleWish = (id) => ({ skandinavisk: "Gör om rummet i skandinavisk stil med ljust trä, linne och mycket ljus", minimalistisk: "Gör om rummet i minimalistisk stil med få saker, rena linjer och lugna ytor", klassisk: "Gör om rummet i klassisk stil med mörkare trä, mässing och tidlösa former", mjuk: "Gör rummet mjukt och ombonat med textil i lager, varma toner och dämpat ljus" })[id] || "";
+  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("[data-sk-todo]"); if (!a) return; RQ.ss.set(RQ.WISH, a.dataset.skTodo); if (RQ.currentRoute() === "skapa") { e.preventDefault(); RQ.router(); } }, true);
+  const toolRow = (l, title) => (l.length ? `<div class="s-tools"><p class="eyebrow">${title}</p><div>${l.map((x) => `<a class="s-tool" href="#${x[0]}" data-close><b>${x[1]}</b><span>${x[2]}</span></a>`).join("")}</div></div>` : "");
+  const toolsFor = (q) => { const f = S.fold(q), own = (x) => S.fold(x[1]).startsWith(f); return f.length < 2 ? [] : TOOLS.filter((x) => own(x) || x[3].test(f)).sort((a, b) => own(b) - own(a)).slice(0, 3); };
   RQ.nProd = nProd;
   const POPULAR = () => `<p class="eyebrow" style="margin-bottom:1rem">Populärt</p><div class="chips">${["Lampa", "Ek", "Lin", "Förvaring", "Badrum", "Present", "Hall", "Lugnt och varmt", "Mjukt i sovrummet"].map((t) => `<button class="chip" type="button" data-q="${t}">${t}</button>`).join("")}</div>`;
   // the number of hits is read out from one status line that stays (a status drawn anew with the hits is often not read)
   const said = (t) => { const el = $("#searchSaid"); if (el && el.textContent !== t) el.textContent = t; };
   const doSearch = () => {
-    const q = sInput.value.trim(), tones = RQ.toneChips ? RQ.toneChips() : "", ext = RQ.flowSearch ? RQ.flowSearch(q) : null;
+    const q = sInput.value.trim(), pr = priceIn(q), tones = RQ.toneChips ? RQ.toneChips() : "", ans = answerIn(q), st0 = RQ.searchState, ext = RQ.flowSearch && !(pr && !(st0 && st0.tone)) && !(ans && ASKS.test(q)) ? RQ.flowSearch(q) : null;
     said(!q && !ext ? "" : ext ? (ext.list.length ? nProd(ext.list.length) : "Inga träffar") : "");
     $("#search").classList.toggle("has-q", !!q);
-    if (!q && !ext) { sRes.innerHTML = `${POPULAR()}${tones}`; return; }
+    if (!q && !ext) { sRes.innerHTML = `${toolRow(TOOLS.slice(0, 3), "Gå direkt till")}${POPULAR()}${tones}`; return; }
     if (ext) { sRes.innerHTML = `${tones}${ext.note ? `<p class="small s-note">${ext.note}</p>` : ""}${ext.list.length ? `<p class="eyebrow" style="margin-bottom:1rem">${nProd(ext.list.length)}</p>${RQ.grid(ext.list)}` : `<div class="empty"><h3>Inga träffar</h3><p>Prova en annan färg eller ett annat ord.</p></div>`}`; RQ.watch(sRes); pick(); return; }
-    const found = S.search(q), words = S._words(q), raw = S.norm(q).split(/\s+/);
+    const base = pr ? pr.rest : q; let found = pr && !base ? { list: RQ.PRODUCTS.slice() } : S.search(base), sized = "";
+    /* a size nobody has ("matta 200x300"): the thing itself, with a line that says so */
+    if (!found.list.length && !found.short) { const m = /\d+\s*(?:[x×*]\s*\d+)?\s*(?:cm|mm|m)?/i.exec(base), rest = m && base.replace(m[0], " ").replace(/\s+/g, " ").trim(); if (rest && rest.length > 2) { const f2 = S.search(rest); if (f2.list.length) { found = f2; sized = m[0].trim(); } } }
+    const words = S._words(base || q), raw = S.norm(q).split(/\s+/);
     // with the room switch on the cards show "% färgmatch": then the best match comes first (the search order breaks ties)
-    const list = found.list;
+    const list = pr ? found.list.filter((p) => p.price <= pr.max).sort((a, b) => b.price - a.price) : found.list, near = pr && !list.length ? found.list.slice().sort((a, b) => a.price - b.price).slice(0, 4) : [];
+    const tools = pr ? [] : toolsFor(q);
     if (found.short) { sRes.innerHTML = `<p class="small s-note">Skriv minst två bokstäver.</p>${POPULAR()}`; said("Skriv minst två bokstäver."); return; }
     const arts = RQ.ARTICLES.filter((a) => S.norm(a.title + " " + a.lead).includes(S.norm(q)));
     const cats = RQ.CATEGORIES.filter((c) => S.fold(c.name).includes(S.fold(q)));
     const help = HELP.filter((h) => words.some((w) => h[2].test(w)) || (h[3] && raw.some((w) => h[3].test(w))) || h[2].test(S.fold(q)));
     const links = `${cats.map((c) => `<a class="chip" href="#kategori-${c.id}" data-close>${esc(c.name)}</a>`).join("")}${help.map((h) => `<a class="chip s-help" href="#${h[0]}" data-close>${h[1]}</a>`).join("")}`;
-    said(list.length ? nProd(list.length) : help.length || cats.length ? `${help.length + cats.length} ${help.length + cats.length === 1 ? "länk" : "länkar"}` : "Inga träffar");
-    sRes.innerHTML = `${found.fixed ? `<p class="s-fix">Menade du <b>${esc(found.fixed)}</b>? Här är träffarna för det.</p>` : ""}${links ? `<div class="chips" style="margin-bottom:1.6rem">${links}</div>` : ""}
-      ${list.length ? `<p class="eyebrow" style="margin-bottom:1rem">${nProd(list.length)}</p>${RQ.grid(list)}` : help.length || cats.length ? "" : `<div class="empty"><h3>Inga träffar på ”${esc(q)}”</h3><p>Prova ett annat ord, eller beskriv med egna ord vad du behöver.</p><a class="btn ghost" href="#studio-sok" data-close>Beskriv med egna ord</a></div>${RQ.svepNudge ? RQ.svepNudge("Hittar du inte rätt ord?", "Svep i stället. Tio kort, så visar vi vad som passar dig.").replace('class="sv-nudge"', 'class="sv-nudge" data-close') : ""}`}
+    if (near.length) { said("Inga träffar"); sRes.innerHTML = `<p class="s-fix">Inget under ${kr(pr.max)} just nu. Det här ligger närmast.</p>${RQ.grid(near)}`; RQ.watch(sRes); pick(); return; }
+    const nl = tools.length + help.length + cats.length;
+    said(ans && ASKS.test(q) ? "Svar" : list.length ? nProd(list.length) : tools.length ? `${nl} ${nl === 1 ? "länk" : "länkar"}` : help.length || cats.length ? `${help.length + cats.length} ${help.length + cats.length === 1 ? "länk" : "länkar"}` : "Inga träffar");
+    sRes.innerHTML = `${found.fixed ? `<p class="s-fix">Menade du <b>${esc(found.fixed)}</b>? Här är träffarna för det.</p>` : ""}${sized ? `<p class="s-fix">Inget med måttet ${esc(sized)} just nu. Det här har vi.</p>` : ""}${ans}${toolRow(tools, "Verktyg och sidor")}${links ? `<div class="chips" style="margin-bottom:1.6rem">${links}</div>` : ""}
+      ${list.length ? `<p class="eyebrow" style="margin-bottom:1rem">${nProd(list.length)}</p>${RQ.grid(list)}` : nl || ans ? "" : `<div class="empty"><h3>Inga träffar på ”${esc(q)}”</h3><p>Prova ett annat ord, eller beskriv med egna ord vad du behöver.</p><div class="ctrl-row"><button class="btn" type="button" data-ask-q="${esc(q)}">Fråga RumIQ</button><a class="btn ghost" href="#studio-sok" data-close>Beskriv med egna ord</a></div></div>${RQ.svepNudge ? RQ.svepNudge("Hittar du inte rätt ord?", "Svep i stället. Tio kort, så visar vi vad som passar dig.").replace('class="sv-nudge"', 'class="sv-nudge" data-close') : ""}`}
       ${arts.length ? `<p class="eyebrow" style="margin:2.4rem 0 1rem">Från magasinet</p><div class="mag-grid">${arts.slice(0, 3).map(RQ.magCard).join("")}</div>` : ""}`;
     RQ.watch(sRes);
     pick();
@@ -1303,7 +1338,7 @@
   const pick = () => { const fine = matchMedia("(hover:hover) and (pointer:fine)").matches; $$(".s-pick", sRes).forEach((e) => e.classList.remove("s-pick")); const f = fine && sInput.value.trim() ? sItems().find((el) => el.matches(".card .ct a")) || sItems().find((el) => el.matches("a.chip")) : null; if (f) (f.closest(".card") || f).classList.add("s-pick"); return f; };
   RQ.doSearch = doSearch;
   let sT; sInput.addEventListener("input", () => { clearTimeout(sT); sT = setTimeout(doSearch, 140); });
-  RQ.openSearch = () => { const from = document.activeElement; closeAll(); opener = from && from !== document.body ? from : null; $("#toast").classList.remove("show"); $("#search").classList.add("open"); behind(true); $("#search").scrollTop = 0; document.documentElement.style.overflow = "hidden"; doSearch(); const into = (n) => { sInput.focus(); if (document.activeElement === sInput) sInput.select(); else if (n) requestAnimationFrame(() => into(n - 1)); }; setTimeout(() => into(30), 60); }; // the field may still be turning visible (reduced motion): try again on the next frames
+  RQ.openSearch = () => { const from = document.activeElement; closeAll(); opener = from && from !== document.body ? from : null; $("#toast").classList.remove("show"); $("#search").classList.add("open"); behind(true); $("#search").scrollTop = 0; document.documentElement.style.overflow = "hidden"; doSearch(); RQ.loadTools().then(() => { if ($("#search").classList.contains("open") && sInput.value.trim()) doSearch(); }, () => {}); const into = (n) => { sInput.focus(); if (document.activeElement === sInput) sInput.select(); else if (n) requestAnimationFrame(() => into(n - 1)); }; setTimeout(() => into(30), 60); }; // the field may still be turning visible (reduced motion): try again on the next frames
   /* Enter, or the keyboard's own Sök key (Android sends it as a form submit, sometimes without a plain Enter keydown):
      with a mouse the marked first hit opens; on a phone the keyboard goes away so the hits show, and a single product opens */
   const searchGo = () => {

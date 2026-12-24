@@ -1056,10 +1056,11 @@
         const endDrag = () => { if (!drag) return; const d = drag; drag = null; if (d.moved) { dragged = Date.now(); sel = d.h; R.movePin(d.h, d.x, d.y); moved(d.h); } };
         stage.addEventListener("pointerup", endDrag); stage.addEventListener("pointercancel", () => { drag = null; paint(); });
         // a tap, a click or Enter on a pin chooses it; a tap elsewhere in the picture moves the chosen one there
-        stage.addEventListener("click", (e) => { const pb = e.target.closest("[data-pin]"); if (pb) { if (Date.now() - dragged > 300) select(sel === pb.dataset.pin && e.detail !== 0 ? null : pb.dataset.pin); return; }
+        stage.addEventListener("click", (e) => { if (!e.target.isConnected || e.target.closest("button:not([data-pin]):not([data-thing]), a, label")) return; /* the buttons on the picture ("Föreslå saker") are not a tap in the room */
+          const pb = e.target.closest("[data-pin]"); if (pb) { if (Date.now() - dragged > 300) select(sel === pb.dataset.pin && e.detail !== 0 ? null : pb.dataset.pin); return; }
           if (Date.now() - dragged <= 300) return; /* the end of a drag of the thing itself */
           const tb = e.target.closest("[data-thing]"); if (tb) { select(sel === tb.dataset.thing ? null : tb.dataset.thing); return; } /* a tap on a thing chooses it (a rug and a curtain let the tap through: see the stylesheet) */
-          if (!sel) { say(R.scene().length ? "Välj först en punkt, i bilden eller i listan." : "Lägg till en sak först."); return; } const [x, y] = at(e); R.movePin(sel, x, y); moved(sel); });
+          if (!sel) { say(R.scene().length ? "Vill du flytta något? Tryck först på dess siffra." : "Lägg till en sak först."); return; } const [x, y] = at(e); R.movePin(sel, x, y); moved(sel); });
         marks.addEventListener("keydown", (e) => { const b = e.target.closest("[data-pin]"); if (!b) return; const h = b.dataset.pin, it = R.scene().find((x) => x.h === h); if (!it) return;
           const st = e.shiftKey ? 5 : 1, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
           if (mv) { e.preventDefault(); sel = h; R.movePin(h, it.x + mv[0], it.y + mv[1]); const n = R.scene().find((x) => x.h === h); if (n) say(`${Math.round(n.x)} % från vänster, ${Math.round(n.y)} % ned, ${onSurf(n)}.${R.pinNote ? " " + R.pinNote : ""}`); return; }
@@ -1096,6 +1097,9 @@
         zoomB.addEventListener("click", () => { setZoom(!stage.classList.contains("big")); zoomTo(sel || (R.scene()[0] || {}).h); });
         const zoomBack = (e) => { if (!stage.isConnected) { window.removeEventListener("popstate", zoomBack); return; } if (stage.classList.contains("big") && !(e.state && e.state.rqZoom)) setZoom(false, true); };
         window.addEventListener("popstate", zoomBack);
+        /* a phone: the bar with Skapa bilden belongs to the tool, so it steps aside when you have scrolled past it to the foot of the site */
+        const goBar = $(".pl-go", root), grid = $(".pl-grid", root);
+        if (goBar && grid && "IntersectionObserver" in window) new IntersectionObserver(([e]) => goBar.classList.toggle("aside", !e.isIntersecting), { rootMargin: "0px 0px -35% 0px" }).observe(grid);
         $("#plCreate", root).addEventListener("click", async () => {
           const detail = { pins: R.pins(), room: { src: R.url(), w: room.w, h: room.h, type: room.type || null, sample: !!room.sample, map: room.map || null, known: room.known || null } };
           const ev = new CustomEvent("rq-place-create", { detail, cancelable: true }); document.dispatchEvent(ev); if (ev.defaultPrevented) return; // the AI side makes the picture

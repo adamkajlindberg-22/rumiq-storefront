@@ -149,7 +149,7 @@
       return `${f(c.minDays)} – ${f(c.maxDays)}`;
     },
     /* said in the chat: the dates for an order placed today */
-    today() { const r = this.range(this.cfg()); return r ? `Beställer du i dag är målet att paketet är framme ${r}.` : ""; },
+    today() { const r = this.range(this.cfg()); return r ? `Beställer du i dag är målet att paketet är framme ${r.replace(/\.$/, "")}.` : ""; },
     /* the last day to order for the target to be home before Christmas Eve (from 1 Nov, never after that day) */
     xmas(c, now = new Date()) {
       if (!c.maxDays || now.getMonth() < 10) return null; const eve = new Date(now.getFullYear(), 11, 23, 23, 59);

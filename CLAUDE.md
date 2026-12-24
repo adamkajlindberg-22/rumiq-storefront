@@ -54,6 +54,7 @@ Playwright-tester i `test/*.py` (cirka 27 filer). De startar en egen lokal serve
   - AI-sidan: `studio_ai.py`, `studio2_ai.py`, `place_ai.py`
   - Svep: `svep2.py`
   - Telefoner: `device1.py`
+  - Sök, chatt och vägen till Skapa fritt: `svar.py`, `fraga_chat.py`, `skapa.py`
   - Hela köpresan: `v15_dator-kopresa.py`, `v15_mobil-kopresa.py`
   - SEO: `v15_seo-fart.py`
 - Riktiga enheter testas med BrowserStack (MCP, produkten "devicecontrol"). Fungerande enheter:

@@ -144,6 +144,16 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Förstasidan är cirka tio skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2x. Granskning 24 december: systemen hänger ihop
+Grundaren bad om en granskning av systemen, inte av exempelprodukterna. Ny på grenen, publiceras efter grundarens ja.
+- **Sökrutan** hittar även våra verktyg och sidor (`TOOLS` i `app.js`), svarar på frågor (`answerIn`), förstår "lampa under 500" (`priceIn`) och mått. Finns inget säger den det och visar det närmaste.
+- **Chatten**: poster i `kunskap.js` och `inredning.js` kan ha `re: [/…/]` för vanliga sätt att fråga. De vinner över nyckelord. Skriv dem snävt och prova även frågor som *inte* ska träffa.
+- **Från fråga till bild**: `RQ.wantsToSee` och `RQ.seePrompt` ger länken "Prova på ditt foto". Den lägger önskan i `RQ.WISH`, och Skapa fritt öppnas med texten ifylld (`data-sk-todo`).
+- **Svep** leder till "Se ditt eget rum i din stil". Nya märken visas som en rad i stället för en ruta ovanpå köpknappen.
+- **Mitt rum** på mobil: raden med Skapa bilden går undan vid sidfoten (`.pl-go.aside`).
+- **Engelska**: svaren om sajten finns i `tools/i18n-add/svar.json`. Råden om inredning finns bara på svenska, så en engelsk fråga om det får ett ärligt "inte än".
+- Test: `test/svar.py`.
+
 ## 2v. Enklare konto och verktyg (24 december)
 Grundaren: upplägget är bra, men svårt att förstå. Innehållet är kvar, presentationen är ny.
 - **Min profil** (`hemsida.js`): var en sida på cirka 5 000 px i mobilen. Nu sex flikar, `data-mh-tab` och `data-mh-panel`: Översikt, Rum och bilder, Sparat, Beställningar, Abonnemang, Konto.

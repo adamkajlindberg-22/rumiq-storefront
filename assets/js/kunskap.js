@@ -22,13 +22,13 @@
     { id: "skapa", sure: ["skapa fritt", "måla om huset i bild", "se huset i en annan färg", "bild på mitt hus", "bild av mitt hus", "bild på min trädgård", "bild av min trädgård", "göra om trädgården i en bild"], k: ["skapa fritt", "bildchatt", "generera", "foto av huset", "fasad i bild", "rita om", "före och efter"],
       a: () => [`I Skapa fritt lägger du in ett foto av rummet, huset, trädgården eller altanen och skriver vad du vill ändra. Du får en bild tillbaka, och kan bygga vidare på den, jämföra före och efter, ladda ner och dela.`, `Med ett gratis konto kan ${ST().createFree} av månadens ${ST().freeImages} bilder göras där. Med Studio Plus eller Studio Pro kan du använda alla. Frågor är gratis, bara bilder räknas.`],
       go: ["skapa", "Öppna Skapa fritt"] },
-    { id: "abonnemang", k: ["abonnemang", "studio plus", "studio pro", "prenumer", "månadskostnad", "subscription", "plus eller pro", "plus och pro", "pro och plus"],
+    { id: "abonnemang", re: [/ (ingår|får jag|innehåller).* (pro|plus) /, / (pro|plus) .*(ingår|innehåller|kostar) /, / skillnad.* (pro|plus) /], k: ["abonnemang", "studio plus", "studio pro", "prenumer", "månadskostnad", "subscription", "plus eller pro", "plus och pro", "pro och plus"],
       a: () => { const s = ST(); return [`Gratis: ${s.freeImages} AI-bilder i månaden med konto. Studio Plus: ${s.plusPrice} kr i månaden för ${s.plusImages} bilder, ungefär ${perPic(s.plusPrice, s.plusImages)} per bild, och du kan prova väggfärg, golv, ljus och stil. Studio Pro: ${s.proPrice} kr i månaden utan månadsgräns, upp till ${s.dailyPro} bilder per dygn.`, "Plus passar när du inreder ett rum i taget, Pro när du gör om hela hemmet eller jobbar med inredning. Ingen bindningstid, och du har 14 dagars ångerrätt."]; },
       go: ["studio-plus", "Jämför abonnemangen"] },
-    { id: "saga-upp", need: [["säga", "säg", "säger", "sägs", "avsluta", "avbryt", "cancel", "uppsägning", "sluta"], ["abonnemang", "plus", "pro", "prenumer", "subscription", "uppsägning"]], k: ["säga upp", "säger", "säga", "sägs", "avsluta", "avbryt", "uppsägning", "abonnemang", "upp", "cancel subscription"],
+    { id: "saga-upp", re: [/ (how|can) .*(cancel|end) .*(plan|subscription|plus|pro)/, / how do i cancel /, / säger jag upp /, / (säga|sägs?) upp /, / (avsluta|avslutar|avbryta|avbryter)( jag)? (mitt |min )?(abonnemang|prenumeration|studio|plus|pro)/, / bindningstid/], need: [["säga", "säg", "säger", "sägs", "avsluta", "avbryt", "cancel", "uppsägning", "sluta"], ["abonnemang", "plus", "pro", "prenumer", "subscription", "uppsägning"]], k: ["säga upp", "säger", "säga", "sägs", "avsluta", "avbryt", "uppsägning", "abonnemang", "upp", "cancel subscription"],
       a: () => ["Du säger upp under Min profil, med ett klick. Abonnemanget gäller perioden ut, och bilderna du har gjort finns kvar. Det finns ingen bindningstid."],
       go: ["mitt-hem", "Min profil"] },
-    { id: "svep", sure: ["vilken stil har jag", "vad har jag för stil", "vad är min stil", "hitta min stil"], k: ["svep", "swipe", "hitta min stil", "vilken stil har jag", "min stil", "stilprofil", "stiltest"],
+    { id: "svep", re: [/ (vet inte|ingen aning) .*(vill ha|gillar|stil|börja)/], sure: ["vilken stil har jag", "vad har jag för stil", "vad är min stil", "hitta min stil"], k: ["svep", "swipe", "hitta min stil", "vilken stil har jag", "min stil", "stilprofil", "stiltest"],
       a: () => ["I Svep ser du ett kort i taget och sveper åt höger på det du gillar. Efter en stund vet vi vilken stil du har, och du får förslag som passar den. Det tar ungefär en minut.", "Bor ni flera? Med Svep tillsammans sveper 2 till 6 personer var för sig, och ni ser vad alla gillade."],
       go: ["svep", "Öppna Svep"] },
     { id: "svep-ihop", k: ["svep tillsammans", "tillsammans", "min partner", "sambo", "vi är oense", "oense", "bestämma tillsammans", "flera personer", "familjen tycker"],
@@ -46,14 +46,14 @@
       go: ["looks", "Se Looks"] },
     { id: "stylisten", k: ["stylisten", "vad kan du", "vad kan jag fråga", "hur fungerar chatten", "vem svarar", "fråga rumiq"],
       a: () => ["Jag svarar på frågor om inredning, som material, ljus, färger, mått och skötsel, och om allt på RumIQ: verktygen, abonnemangen, frakt och returer. När det passar visar jag produkter ur sortimentet.", "Svaren kommer ur RumIQs egen kunskapsbank, inte från en AI-tjänst. Är du osäker på något om en viss produkt, kontrollera produktsidan."] },
-    { id: "profil", k: ["min profil", "mitt konto", "skapa konto", "logga in", "inloggning", "registrera", "account", "sign in", "glömt lösenord"],
+    { id: "profil", re: [/ (log|sign) in /, / (loggar jag in|logga in|inloggning|skapar jag( ett)? konto|skapa( ett)? konto|registrera)/, / min profil /], k: ["min profil", "mitt konto", "skapa konto", "logga in", "inloggning", "registrera", "account", "sign in", "glömt lösenord"],
       a: () => ["Du loggar in med Google eller med e-post och lösenord. Under Min profil samlas allt: dina rum och bilder, det du sparat, din stil, abonnemanget, beställningar och dina uppgifter.", "Kontot är gratis och behövs för AI-bilder, för att spara rum och för Svep tillsammans."],
       go: ["mitt-hem", "Min profil"] },
     { id: "ta-bort-konto", k: ["ta bort", "tar bort", "radera", "konto", "mitt konto", "uppgifter", "gdpr", "delete account", "bort"],
       need: [["bort", "radera", "delete", "gdpr", "avsluta"], ["konto", "uppgifter", "account", "data", "gdpr"]],
       a: () => ["Under Min profil, Inställningar, finns Ta bort konto och sparad data. Det går inte att ångra, och allt du sparat försvinner."],
       go: ["mitt-hem", "Min profil"] },
-    { id: "foto-integritet", k: ["mitt foto", "fotot", "fotot av", "händer med", "bilden av mitt rum", "integritet", "sparas bilden", "vem ser", "privat", "privacy"],
+    { id: "foto-integritet", re: [/ (ser|kan) (andra|någon|ni) (se )?(mina|mitt) /, / (my|the) (photo|photos|pictures) .*(safe|stored|private|saved)/, / (sparar|sparas|raderas|raderar|delar|säljer) .*(foto|bild)/, / (foto|foton|fotona|bild|bilder|bilderna) .*(sparas|raderas|privat|säkra|säkert)/, / händer med (mitt|mina|min) (foto|foton|bild|bilder)/], k: ["mitt foto", "fotot", "fotot av", "händer med", "bilden av mitt rum", "integritet", "sparas bilden", "vem ser", "privat", "privacy"],
       need: [["foto", "bild", "integritet", "privat", "privacy", "data"], ["sparas", "ser", "skickas", "händer", "integritet", "privat", "privacy", "säkert", "raderas"]],
       a: () => ["Fotot stannar i din webbläsare medan du ställer in produkterna. Först när du själv godkänner en AI-bild skickas fotot till vår server, och där raderas det efter 30 dagar. Ingen annan ser dina rum."],
       go: ["juridik-integritet", "Integritetspolicy"] },
@@ -94,6 +94,92 @@
       need: [["kvalitet", "håller", "hållbar", "tillverk", "ursprung", "made"], ["produkt", "era", "ni", "sakerna", "varorna", "rumiq", "kvalitet"]],
       a: () => ["Vi väljer färre saker som ska hålla länge: naturliga material som linne, ull, ek, stengods och mässing. Var en produkt är tillverkad och vad den är gjord av står på produktsidan när produkten är verifierad."],
       go: ["om", "Om RumIQ"] },
+    /* frågor som kunder ställer om sajten (genomgången 24 dec): hela frågan känns igen, så att ett enda ord i den inte styr svaret */
+    { id: "bilder-antal", re: [/ (prova|testa) (det )?gratis /, / how many (ai )?(pictures|images)/, / (hur många|antal) .*(ai-bild|bild|bilder|försök).*(får|har|kan|ingår|gratis|kvar|månad)/, / (bilder|försök) .*(kvar|gratis) /, / är (ai-bilderna|bilderna|det) gratis /, / kostar (en|det att (göra|skapa) en) (ai-)?bild/], k: [],
+      a: () => { const s = ST(); return [`Med ett gratis konto får du ${s.freeImages} AI-bilder i månaden, och ${s.createFree || 3} av dem kan du göra i Skapa fritt. Studio Plus ger ${s.plusImages} bilder i månaden och Studio Pro har ingen månadsgräns.`, "Hur många du har kvar ser du i Min profil och där du skapar bilden. Att ställa ut saker i Mitt rum utan AI är alltid gratis."]; },
+      go: ["studio-plus", "Jämför abonnemangen"] },
+    { id: "bild-fel", re: [/ (bild|bilden|bilder|bilderna) .*(konstig|konstiga|fel|dålig|dåliga|inte bra|ful|misslyck|suddig)/, / (konstig|dålig|misslyckad|suddig) (ai-)?bild/], k: [],
+      a: () => ["Ett försök som inte ger någon bild räknas inte. Har bilden blivit fel finns en knapp under den som ger dig försöket tillbaka, några gånger i månaden.", "Bäst blir det med ett foto i dagsljus där hela rummet syns, och en ändring i taget. Skriv gärna färg och material, till exempel \"måla väggarna salviagröna\"."] },
+    { id: "bild-ladda-ner", re: [/ (ladda ner|spara ner|spara|skriva ut|dela|skicka) .*(bild|bilden|bilder|bilderna|resultatet)( |$)/, / (bilden|bilderna) .*(ladda ner|dela|skicka)/], k: [],
+      a: () => ["Ja. Under varje bild finns knappar för att ladda ner och dela. Bilderna är märkta som gjorda med AI, och i Skapa fritt kan du också ladda ner före och efter i samma bild."],
+      go: ["skapa", "Öppna Skapa fritt"] },
+    { id: "bilder-slut", re: [/ (bilder|bilderna|försöken) .*(tar|tagit) slut/, / (köpa|få) (fler|extra) (ai-)?bilder/], k: [],
+      a: () => { const s = ST(); return [`Du får nya bilder när en ny månad börjar. Vill du fortsätta direkt ger Studio Plus ${s.plusImages} bilder i månaden för ${s.plusPrice} kr. Mitt rum utan AI fungerar alltid, hur mycket du vill.`]; },
+      go: ["studio-plus", "Jämför abonnemangen"] },
+    { id: "byta-plan", re: [/ (byta|byter|uppgradera|uppgraderar|gå över) .*(plus|pro|abonnemang)/], k: [],
+      a: () => ["Du byter under Min profil, i fliken Abonnemang. Allt du har gjort och sparat finns kvar när du byter."],
+      go: ["mitt-hem", "Min profil"] },
+    { id: "plus-vart", re: [/ (värt|lönar) .*(plus|pro|abonnemang|pengarna)/, / (plus|pro) .*(värt|lönar) /], k: [],
+      a: () => { const s = ST(); return [`Börja gratis med ${s.freeImages} bilder i månaden och känn efter. Plus passar när du inreder ett rum i taget och vill jämföra flera färger och stilar. Pro passar när du gör om hela hemmet eller arbetar med inredning.`, "Det finns ingen bindningstid, så du kan ha det en månad och sedan säga upp."]; },
+      go: ["studio-plus", "Jämför abonnemangen"] },
+    { id: "forsenad", re: [/ (paket|paketet|leverans|leveransen|beställning|beställningen) .*(försena|sen |inte kommit|dröjer|borta|försvunn)/], k: ["försenad", "försenat"],
+      a: () => ["Kontrollera först spårningen med ordernumret och din e-post. Står paketet still eller har datumet passerat skriver du till oss med ordernumret, så tar vi det med fraktbolaget åt dig."],
+      go: ["spara-order", "Spåra min beställning"] },
+    { id: "fel-vara", re: [/ (fel|trasig|skadad|sprucken|defekt) (vara|varan|produkt|storlek|färg|sak)/, / (varan|paketet|den|lampan|vasen|mattan) (är|var|kom|har gått) (trasig|sönder|skadad|sprucken|defekt)/, / (saknas|fattas) .*(paket|beställning|leverans)/], k: ["trasig", "sönder", "skadad"],
+      a: () => ["Vad tråkigt. Skriv till oss med ordernumret och gärna en bild, så löser vi det. Du har rätt att reklamera fel i tre år."],
+      go: ["kontakt", "Kontakta oss"] },
+    { id: "foretag", re: [/ (er|eran) adress /, / (organisationsnummer|orgnummer|org nr|företagsnamn|vilket företag)/], k: ["organisationsnummer"],
+      a: () => ["Företagsnamn, organisationsnummer, adress och telefon står under Företagsinformation. Mejla gärna oss om du undrar något."],
+      go: ["juridik-foretag", "Företagsinformation"] },
+    { id: "inslaget", re: [/ (inslag|slå in|slår ni in|presentinslag|presentpapper)/], k: ["inslagen", "presentinslagning"],
+      a: () => ["Presentinslagning har vi inte just nu. Vill du ge bort något utan att välja själv kan du ge ett presentkort med en egen hälsning."],
+      go: ["presentkort", "Se presentkortet"] },
+    { id: "hjalp", re: [/ vad heter du /, /^ (hej )?hej hej $/, /^ (hjälp|help|hjälp mig|support) $/], k: [],
+      a: () => ["Självklart. Fråga mig om inredning, material, ljus, färg och mått, eller om något på RumIQ. Gäller det en beställning går det snabbast att skriva till kundservice."],
+      go: ["kontakt", "Kundservice"] },
+    { id: "utanfor", re: [/ (vädret|regn|klockan|matchen|lag vinner|skämt|politik|val(et)? 20|aktier|bitcoin|börsen|läxa|recept på) /], k: [],
+      a: () => ["Det vet jag inte. Jag kan hem och inredning: material, ljus, färg, mått och allt som finns på RumIQ."] },
+    { id: "bild-tid", re: [/ (hur lång tid|hur länge|hur snabbt) .*(bild|bilden|skapa)/], k: [],
+      a: () => ["Det brukar ta 15 till 40 sekunder. Ha sidan öppen så länge."] },
+    { id: "losenord", re: [/ (glömt|byta|byter|ändra|ändrar|återställ\S*|nytt) .*lösenord/, / lösenord\S* (fungerar|funkar) inte /], k: ["lösenord", "lösenordet", "password"],
+      a: () => ["Välj Logga in med e-post och tryck på Glömt lösenordet?. Då får du ett mejl med en länk där du väljer ett nytt. Loggar du in med Google byter du lösenordet hos Google."],
+      go: ["logga-in", "Till inloggningen"] },
+    { id: "uppgifter", re: [/ (ändra|ändrar|byta|byter|uppdatera|uppdaterar) .*(adress|adressen|e-post|e-posten|mejl|mejladress|namn|telefon|telefonnummer|uppgifter)/], k: [],
+      a: () => ["Adress, namn och telefon ändrar du under Min profil, i fliken Konto. Gäller det en beställning som redan är lagd skriver du till oss med ordernumret, så hjälper vi dig om den inte har skickats."],
+      go: ["mitt-hem", "Min profil"] },
+    { id: "mina-ordrar", re: [/ (var|hur) .*(ser|hittar) .*(beställning|beställningar|order|ordrar|köp|kvitto|kvittot)/, / (mina beställningar|mina ordrar|orderhistorik|kvitto|kvittot) /], k: [],
+      a: () => ["Är du inloggad ser du dina beställningar under Min profil, i fliken Beställningar. Kvittot kommer i orderbekräftelsen via e-post. Som gäst följer du paketet med ordernumret och din e-post."],
+      go: ["spara-order", "Spåra min beställning"] },
+    { id: "avbestalla", re: [/ (avbeställ\S*|makulera\S*|avbryt\S* (min |en )?(beställning|order|köp))/, / (ändra|ändrar|lägga till) .*(beställning|beställningen|order|ordern) /, / ångra(r)? .*(beställning|beställningen|order)/], k: ["avbeställa"],
+      a: () => [`Skriv till oss med ordernumret innan beställningen har skickats, så ändrar eller avbryter vi den om det går. Har den redan skickats kan du använda Ångra avtalet här. Du har ${D().openPurchaseDays} dagars öppet köp.`],
+      go: ["angra", "Ångra avtalet här"] },
+    { id: "byta-vara", re: [/ byta .*(vara|färg|storlek|köpt|köpte|produkt)( |$)/, / byter .*(vara|varan)/], k: [],
+      a: () => [`Ångra köpet av den vara du har och beställ den du vill ha i stället. Du har ${D().openPurchaseDays} dagars öppet köp från att du tog emot varan.`],
+      go: ["returer", "Returer & återbetalning"] },
+    { id: "frakt-pris", re: [/ (kostar|kostnad|pris) .*(hemleverans|frakt|frakten|leverans|ombud|paketskåp)/, / (hemleverans|ombud|paketskåp) /], k: ["hemleverans"],
+      a: () => { const f = { pickup: 49, home: 89, ...(C().shipping || {}) }, free = C().freeShippingFrom || 799; return [`Hämta hos ombud eller i paketskåp kostar ${f.pickup} kr och hemleverans ${f.home} kr. Handlar du för ${free} kr eller mer är frakten till ombud och paketskåp fri.`, "Du ser alltid summan innan du betalar."]; },
+      go: ["frakt", "Frakt & leverans"] },
+    { id: "sakert", re: [/ (säkert|tryggt|lita på|bluff|seriös|seriösa|pålitlig|pålitliga|scam|legit) /], k: [],
+      a: () => [`Betalningen sker i Shopifys kassa, och vi ser eller sparar aldrig dina kortuppgifter. Du har ${D().openPurchaseDays} dagars öppet köp och rätt att reklamera fel i tre år.`, "Vi säger också vad som är exempel och vad som är gjort med AI, så att du vet vad du ser."],
+      go: ["juridik-sakerhet", "Så skyddar vi dig"] },
+    { id: "presentkort", re: [/ presentkort/], k: ["presentkort", "presentkortet", "gift card"],
+      a: () => ["Presentkortet gäller i ett år och går att använda på allt i butiken, flera gånger. Du väljer belopp, skriver en egen hälsning och skickar det med e-post direkt eller på ett datum du väljer.", "Det går att köpa när butiken öppnar. På sidan kan du få ett mejl när det är dags."],
+      go: ["presentkort", "Se presentkortet"] },
+    { id: "rabatt-forsta", re: [/ (10 %|10%|tio procent|välkomstrabatt|rabatt på första|rabattkod)/], k: [],
+      a: () => ["Skriv upp dig för vårt mejl på startsidan, så får du 10 % på första köpet när vi öppnar. En hel look ger också 10 %, och det gör minst tre saker från Svep som du köper tillsammans."],
+      go: ["looks", "Se våra looks"] },
+    { id: "mobler", re: [/ (har|säljer|finns) (ni |det )?(några )?möbler /, / vad säljer ni /, / vad har ni (för|i) (sortiment|butiken)/], k: [],
+      a: () => ["Vi säljer inredning: belysning, textil, förvaring, dukning, väggkonst och detaljer. Möbler som soffor, bord och sängar har vi inte.", "Vill du ändå se hur en ny soffa eller ett nytt kök skulle se ut hemma kan du prova det i en bild i Skapa fritt."],
+      go: ["butik", "Se allt i butiken"] },
+    { id: "komma-hem", re: [/ (komma|kommer|kom) hem .*(inreda|hjälp|hos|till)/, / (hembesök|inredningsarkitekt|inredare|boka en stylist|personlig hjälp) /], k: [],
+      a: () => ["Vi gör inte hembesök. Men du kan få hjälp direkt här: fråga mig om rummet, låt Svep hitta din stil och se sakerna på ett foto av ditt eget rum i Mitt rum."],
+      go: ["studio", "Se alla verktyg"] },
+    { id: "mork-lage", re: [/ (mörkt läge|mörkt tema|dark mode|nattläge|ljust läge|ljust tema)/, / (ändra|byta|byter|ändrar) .*(tema|ljuset på sidan)/], k: ["dark mode"],
+      a: () => ["Tryck på lampan högst upp på datorn. På mobilen öppnar du menyn och väljer Ljus. Valet sparas till nästa gång."] },
+    { id: "sprak", re: [/ (byta|byter|ändra|ändrar|välja) .*språk/, / (på engelska|in english|engelska|english) /], k: ["språk", "language"],
+      a: () => ["Tryck på EN högst upp på datorn, eller English högst upp i menyn på mobilen. Tillbaka till svenska kommer du på samma ställe."] },
+    { id: "konto-kravs", re: [/ (måste|behöver|krävs) .*konto/, / utan (ett )?konto /], k: [],
+      a: () => ["Nej. Du kan handla som gäst, prova saker i Mitt rum med ditt eget foto, svepa och spara favoriter utan konto.", "Ett gratis konto behövs för AI-bilder, och för att det du sparar ska finnas både på mobilen och datorn."],
+      go: ["logga-in", "Skapa ett gratis konto"] },
+    { id: "lagga-in-foto", re: [/ (lägger|lägga|laddar|ladda|tar|ta) .*(in|upp) .*(foto|bild|bilder)( |$)/, / (ta|tar) (ett|en) bra (foto|bild)/], k: [],
+      a: () => ["Öppna Mitt rum och välj Lägg in ditt rum. På mobilen kan du ta en bild direkt eller välja en du redan har. På datorn kan du också dra dit den.", "Ställ dig i dörröppningen, ta bilden i dagsljus och håll mobilen på bredden, så kommer hela rummet med."],
+      go: ["mitt-rum", "Öppna Mitt rum"] },
+    { id: "se-hemma", re: [/ can i see .*(at home|in my room)/, / (kan jag|går det att|hur) (se|ser|prova|provar|testa) .*(hemma|mitt rum|hos mig|vårt rum|hem)( |$)/], k: [],
+      a: () => ["Ja, i Mitt rum. Lägg in ett foto av rummet eller välj ett exempelrum, så ställer du ut sakerna i bilden och ser hur de passar innan du köper. Det är gratis och kräver inget konto."],
+      go: ["mitt-rum", "Öppna Mitt rum"] },
+    { id: "vad-kan-jag", re: [/ vad kan (jag|man) göra (här|på)/, / (hur|vad) (fungerar|funkar|gör) (rumiq|sidan|sajten|det här)/, / vad är rumiq /, / var (börjar|ska) jag( börja)?( |$)/], k: [],
+      a: () => ["Hitta din stil på en minut i Svep. Se våra saker på ett foto av ditt eget rum i Mitt rum. Gör om rummet, huset eller trädgården i en bild i Skapa fritt. Och fråga mig om allt som har med hemmet att göra."],
+      go: ["studio", "Se alla verktyg"] },
   ];
 
   /* inredning: fylls på av RQ.KB_INREDNING längre ner */
@@ -111,6 +197,7 @@
   const scoreOf = (e, t, words) => {
     /* a need is met by a word or the start of one, not by a piece inside another word ("temperatur" in "färgtemperatur") */
     const met = (k) => (k.includes(" ") ? t.includes(" " + k) : k.length <= 3 ? words.includes(k) : words.some((w) => w.startsWith(k)));
+    if (e.re && e.re.some((r) => r.test(t))) return 24; /* a whole question we know: goes before single words */
     if (e.sure && e.sure.some((k) => t.includes(" " + k))) return 20; /* the customer's own words for exactly this */
     if (e.need && !e.need.every((g) => g.some(met))) return 0;
     /* each word of the question counts once: "sovrum" and "sovrummet" both in "sovrummet" is one hit */
@@ -122,6 +209,29 @@
     if (head.length >= 4 && words.some((w) => fold(w).startsWith(head))) s += 0.5; /* a tie goes to the topic named: "hallen" asks about the hall, not about storage in general */
     return e.need ? s + 2 : s; /* a topic that needs two things named together is the more precise answer */
   };
+  /* "Prova på ditt foto": frågor om färg, golv, fasad och trädgård går vidare till Skapa fritt med texten ifylld.
+     Kunden nämner en färg och något att måla: då blir det kundens egen idé. Annars en idé som hör till svaret. */
+  const SEE = { "fasad-farg": "Måla fasaden i en varm, bruten vit", "altan-tra": "Bygg en altan i trä med inbyggda bänkar", "tradgard-lattskott": "Gör en lättskött trädgård med prydnadsgräs och grus", insyn: "Sätt upp ett insynsskydd i ribbat trä", "entre-ute": "Gör entrén välkomnande med krukor, belysning och en ny ytterdörr", balkong: "Lägg trall på balkongen och ställ in två stolar",
+    "vaggfarg-vaderstreck": "Måla väggarna i en varm beige", "farg-sma-rum": "Måla väggar och tak i samma ljusa färg", fondvagg: "Måla fondväggen i en dov grön", "vit-farg": "Måla väggarna i en varm vit", "farg-60-30-10": "Måla väggarna i en varm salviagrön", gardinupphangning: "Häng golvlånga linnegardiner strax under taket", tavelvagg: "Gör en tavelvägg ovanför soffan", "mork-lagenhet": "Gör rummet ljusare med ljusa väggar och varma lampor", "vardagsrum-moblering": "Möblera om rummet så att det känns större och lugnare", "sovrum-inreda": "Gör sovrummet lugnt med linne och dämpade färger", "gratt-underton": "Måla väggarna i en varm grå", ek: "Byt golvet till ljus ek i fiskbensmönster", "ljust-golv": "Måla väggarna i en dämpad salviagrön", lister: "Måla väggar och lister i samma varma färg", pallkrage: "Bygg upphöjda odlingslådor i trä", homestaging: "Töm rummet på småsaker och måla väggarna i en varm, ljus ton" };
+  const COL = [["svart", "svart", "svarta"], ["vit", "vit", "vita"], ["gul", "gul", "gula"], ["röd", "falurröd", "röda"], ["falurö", "falurröd", "röda"], ["grön", "grön", "gröna"], ["blå", "blå", "blå"], ["grå", "grå", "grå"], ["beige", "beige", "beige"], ["rosa", "rosa", "rosa"], ["brun", "brun", "bruna"], ["salvia", "salviagrön", "salviagröna"], ["terrakotta", "terrakottafärgad", "terrakottafärgade"]];
+  const THINGS = / (soff|matta|mattan|kudd|lampa|lampan|lampor|gardin|pläd|vas|tavl|något|någon|köpa|säljer|har ni )/;
+  RQ.seePrompt = (text, id) => {
+    const t = norm(text), c = COL.filter((x) => t.includes(" " + x[0])).pop();
+    const en = / can i see my (house|garden|kitchen|room|facade)(?: in (\w+))?/.exec(t); if (en) return en[2] ? `Paint the ${en[1]} ${en[2]}` : "";
+    if (/ utan möbler /.test(t)) return "Töm rummet på alla möbler";
+    if (/ mörk\S* (golv|trägolv)/.test(t)) return "Byt golvet till mörkt trä";
+    if (/ ljus\S* (golv|trägolv)/.test(t)) return "Byt golvet till ljus ek";
+    if (c && / tak(et)? /.test(t)) return `Lägg ett ${({ svart: "svart", röd: "rött", grå: "grått" })[c[0]] || "nytt"} tak på huset`;
+    const obj = / (fasad|huset|hus |villa|stuga)/.test(t) ? ["fasaden", 1] : / (kökslucko|köket|kök |luckorna)/.test(t) ? ["köksluckorna", 2] : / (vägg|sovrum|vardagsrum|hallen|rummet|badrummet)/.test(t) ? ["väggarna", 2] : null;
+    if (c && obj && !THINGS.test(t)) return `Måla ${obj[0]} ${c[obj[1]]}`;
+    return SEE[id] || (/ måla .*(rum|rummet|sovrum|sovrummet|vardagsrum|vardagsrummet|hall|hallen|kök|köket|väggar|väggarna|väggen) /.test(t) && !THINGS.test(t) ? "Måla väggarna i en varm salviagrön" : "");
+  };
+  /* "Kan jag se hur huset ser ut i svart?", "bygga om min altan": den som vill se det får veta att det går, i stället för råd om något annat */
+  const BIG = / (huset|hus|fasad|fasaden|villan|stugan|taket|altan|altanen|trädgård|trädgården|tomten|tomt|uteplats|uteplatsen|balkong|balkongen|köket|kök|köksluckor|köksluckorna|badrummet|sovrummet|vardagsrummet|rummet|hallen|väggarna|väggen|vägg|golvet|entré|entrén)( |$)/;
+  const LOOK = / (se|ser|visa|skulle|rita) /, HOWOUT = / (ut|bild|bilden|blir|med|utan|i svart|i vitt|i grönt|i blått|i gult|i rött|i grått|i beige) /;
+  const REDO = / (måla om|måla|bygga|bygga om|göra om|renovera|riva|rita|anlägga) /, WANT = / (kan|vill|ska|skulle|hjälp|hjälpa|drömmer|går det) /;
+  RQ.wantsToSee = (text) => { const t = norm(text); if (/ can i see my (house|garden|kitchen|room|facade)/.test(t)) return true;
+    return BIG.test(t) && !THINGS.test(t) && !/ (kostar|kostnad|bygglov|vilken|vilket|vilka|hur mycket|hemma|hur gör) /.test(t) && ((LOOK.test(t) && HOWOUT.test(t)) || (REDO.test(t) && WANT.test(t))); };
   RQ.KB = SITE.map((e) => ({ ...e, site: true }));
   RQ.kbAdd = (list) => { (list || []).forEach((e) => { if (e && e.id && Array.isArray(e.k) && !RQ.KB.some((x) => x.id === e.id)) RQ.KB.push(e); }); };
   /* the best entry for a question: { e, score, strong, text, go, cats } or null. strong: two keys, or the topic's two ideas together */

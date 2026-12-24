@@ -37,7 +37,7 @@
     fritt: { name: "Fri idé", sub: "Utan foto, beskriv det du drömmer om", ideas: ["Ett litet orangeri med stengolv och citronträd", "Ett sovrum i jordfärger med stora linnegardiner", "En sommarstuga vid havet med svart träfasad", "Ett platsbyggt kök i ljus ek med stenbänk", "En japansk innergård med mossa och sten", "En läshörna under en trappa"], next: ["Visa det från en annan vinkel", "Gör det ljusare och luftigare", "Lägg till mer grönska", "Prova varmare färger"] },
   };
   const guess = (t) => { t = " " + String(t || "").toLowerCase() + " ";
-    return /(altan|balkong|uteplats|terrass|pergola|trall|utekök)/.test(t) ? "uteplats" : /(trädgård|tomt|gräsmatt|rabatt|häck|odling|uppfart|växthus|garden|lawn|driveway)/.test(t) ? "tomt" : /(fasad|huset|villa|ytterdörr|veranda|takpann|entrén|facade|roof)/.test(t) ? "hus" : /(vägg|golv|rummet|soff|säng|kök|badrum|sovrum|vardagsrum|hall|tapet|gardin|matta|room|wall|floor)/.test(t) ? "rum" : ""; };
+    return /(altan|balkong|uteplats|terrass|pergola|trall|utekök)/.test(t) ? "uteplats" : /(trädgård|tomt|gräsmatt|rabatt|häck|odling|uppfart|växthus|garden|lawn|driveway)/.test(t) ? "tomt" : /(fasad|huset|villa|ytterdörr|veranda|takpann|entrén|facade|roof|house)/.test(t) ? "hus" : /(vägg|golv|rummet|soff|säng|kök|badrum|sovrum|vardagsrum|hall|tapet|gardin|matta|room|wall|floor)/.test(t) ? "rum" : ""; };
 
   /* ------------------------------------------------------------------ lagring: ett projekt = samtalet och bilderna */
   const DB = (() => {
@@ -124,10 +124,12 @@
       <div class="sk-pls">${Object.keys(PL).map(place).join("")}</div>
       <div class="sk-smp"><span>Inget foto till hands? Prova med ett av våra:</span><div>${SAMPLES.map(([f, n]) => `<button type="button" data-sk-sample="${f}"><img src="assets/img/rum/${f}-600.webp" alt="" width="600" height="336" loading="lazy" decoding="async"><b>${n}</b></button>`).join("")}</div></div></div>`;
   const chips = (list, label) => `<div class="sk-ideas"><span>${label}</span><div class="chips">${list.map((t) => `<button class="chip" type="button" data-sk-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>`;
+  /* the first idea is your own style from Svep */
+  const mine = (k) => { const s = k === "rum" && S.style(), w = s && RQ.styleWish ? RQ.styleWish(s.style) : ""; return w ? [w] : []; };
   const placed = () => { const k = P.place, own = Object.values(P.pics).length > 0;
     return `<div class="sk-msg ai"><p><b>${PL[k].name}.</b> <span>${own ? "Fin bild. Skriv vad du vill göra, eller välj en idé." : k === "fritt" ? "Beskriv det du ser framför dig, så gör jag en bild av det." : "Lägg in ett foto och skriv vad du vill göra, eller börja med en idé."}</span></p>
       ${own || k === "fritt" ? "" : `<div class="sk-acts"><label class="btn sm sk-file">${I.foto}<span>Lägg in ett foto</span><input type="file" accept="image/*,.heic,.heif" data-sk-file></label></div>`}
-      ${chips(PL[k].ideas.slice(0, 5), "Idéer")}<button class="tlink sk-surp" type="button" data-sk-surprise>Överraska mig</button></div>`; };
+      ${chips([...mine(k), ...PL[k].ideas].slice(0, 5), "Idéer")}<button class="tlink sk-surp" type="button" data-sk-surprise>Överraska mig</button></div>`; };
   const thing = (it) => { const p = RQ.byHandle(it.h); return `<li><button type="button" class="sk-ti" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt="" loading="lazy"></button><div><b>${esc(p.name)}</b><span>${kr(priceOf(it))}</span></div>`; };
   const prodHtml = (x, m) => { const inn = itemsOf(x.items), fit = suits(x.text || "", P.place, inn.map((i) => i.h));
     return `${inn.length ? `<div class="sk-prods"><h3>Från butiken i bilden</h3><ul>${inn.map((it) => `${thing(it)}<button class="btn sm" type="button" data-sk-buy="${it.h}::${it.v || 0}">Lägg i varukorgen</button></li>`).join("")}</ul></div>` : ""}
@@ -307,7 +309,10 @@
     mount(root) {
       ROOT = root; const form = $("#skForm", root), ta = $("#skText", root), wide = matchMedia("(min-width: 1000px)"); let ht = 0;
       $(".sk-projs", root).open = wide.matches; paint(); side2(); sidebar(); saldo();
-      if (!loaded) { loaded = true; const id = S.store.get(ACTIVE, ""); if (id && !P.msgs.length) openProj(id); }
+      /* a wish from the chat, the search box or Svep: a new project with the text already written. A picture being made is never left */
+      const wish = busy ? "" : RQ.ss.get(RQ.WISH); try { sessionStorage.removeItem(RQ.WISH); } catch (e) {}
+      if (wish) { loaded = true; newProj(guess(wish) || "rum"); fill(wish); }
+      else if (!loaded) { loaded = true; const id = S.store.get(ACTIVE, ""); if (id && !P.msgs.length) openProj(id); }
       form.addEventListener("submit", (e) => { e.preventDefault(); send(ta.value); });
       ta.addEventListener("input", () => { size(); clearTimeout(ht); ht = setTimeout(hint, 220); });
       ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(hover: hover)").matches) { e.preventDefault(); send(ta.value); } });

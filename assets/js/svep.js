@@ -731,12 +731,14 @@
       <span class="eyebrow">Din stilprofil</span>
       <h2 class="h2">${top.length ? styleTitle(top) : "Vi lär oss fortfarande"}</h2>
       ${personaHtml(top) || `<p class="lead">${top.length ? esc(RQ.STYLES[top[0].id].text) : "Spara några saker du gillar, så kan butiken sortera efter dig."}</p>`}
+      ${(nb || []).length ? `<p class="sv-newb"><span aria-hidden="true">${CHECK}</span><span>${esc(nb.length === 1 ? `Nytt märke: ${nb[0].name}` : `Nya märken: ${nb.map((b) => b.name).join(", ")}`)}</span></p>` : ""}
       ${allDone}
       ${top.length && RQ.hem ? RQ.hem.slot({ type: scope || "vardagsrum", style: top[0].id, from: "svep", compact: true, prefer: saved.map((p) => p.handle) }) : ""}
       ${saved.length ? `<div class="sp-saved"><span class="eyebrow">Sparat i den här rundan · ${saved.length}</span>${savedTiles(saved, true)}
 </div>` : ""}
       ${st.bagged.length ? `<p class="small">${st.bagged.length} ${st.bagged.length === 1 ? "vara ligger" : "varor ligger"} redan i varukorgen. <a href="#kassa">Till kassan</a></p>` : ""}
       ${voteLine(st)}
+      ${top.length && RQ.styleWish ? `<a class="sp-make" href="#skapa" data-sk-todo="${esc(RQ.styleWish(top[0].id))}"><span class="sp-make-ic" aria-hidden="true">${ICO.spark}</span><span><b>Se ditt eget rum i din stil</b><small>Lägg in ett foto, så gör vi om rummet i en bild.</small></span></a>` : ""}
       ${ra.hs.length >= 3 ? `<div class="sp-two"><span class="sp-two-ic" aria-hidden="true">${SV.two}</span><div class="sp-two-tx"><b>Inreder ni tillsammans?</b><p>Skicka samma kort till en eller flera. När de har svept ser ni vad ni gillar gemensamt.</p>
         <button class="btn ghost sm" type="button" id="svTwoOpen" aria-expanded="false" aria-controls="svTwo">${SV.link}<span>Skicka korten</span></button>
         ${linkForm("svTwo", "Ditt namn", "Skicka korten", ls.get(NKEY, ""), "").replace("<form ", "<form hidden ")}</div></div>` : ""}
@@ -826,7 +828,6 @@
             const fresh = !(keep && keep.done.length === st.done.length), x = RQ.svepTheme();
             const nb = fresh && st.done.length ? noteRound(!scope && themeOn(x)) : [];
             const r = resultHtml(st, scope, nb); deckEl.outerHTML = r.html;
-            if (nb.length) setTimeout(() => RQ.toast(esc(nb.length === 1 ? `Nytt märke: ${nb[0].name}` : `Nya märken: ${nb.map((b) => b.name).join(", ")}`)), 600);
             const res = $(".svep-result", root); res.focus({ preventScroll: true });
             { const see = $("[data-hem-see]", res); if (see && see.getBoundingClientRect().bottom > innerHeight - 90) see.scrollIntoView({ block: "nearest" }); } // a short phone: the room proposal's first button above the dock (D4)
             const tl = $(".sv-two-link", root); if (tl) tl.hidden = true; // the result asks "Inreder ni tillsammans?" itself, once

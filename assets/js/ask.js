@@ -38,13 +38,15 @@
       <p class="small ask-note"><span data-ask-note></span> <button class="tlink" type="button" data-ask-clear>Rensa samtalet</button></p>`;
     un = RQ.chatMount({ log: $(".log", body), inp: $("#askIn", body), form: $(".ask-form", body), starters: $(".starters", body), list, note: $("[data-ask-note]", body), clear: $("[data-ask-clear]", body), chat: $(".chat", body), fit: false, about: about, reset: () => { draw(); $("#askIn", body).focus(); } });
   };
-  const show = () => {
-    if (open) return; open = true; back = document.activeElement;
+  const send = (q) => { const i = $("#askIn", body), f = $(".ask-form", body); if (!q || !i || !f) return; i.value = q; if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true })); };
+  const show = (q) => {
+    if (typeof q !== "string") q = "";
+    if (open) { send(q); return; } open = true; back = document.activeElement;
     RQ.closeAll && RQ.closeAll();
     panel.inert = false; panel.setAttribute("aria-hidden", "false"); panel.classList.add("open"); btn.setAttribute("aria-expanded", "true");
     document.documentElement.classList.add("ask-lock");
     body.innerHTML = body.innerHTML || '<p class="small ask-wait">Ett ögonblick …</p>';
-    RQ.loadTools().then(() => { if (!open) return; draw(); const i = $("#askIn", body); if (i) i.focus({ preventScroll: true }); }, () => { body.innerHTML = '<p class="small">Chatten kunde inte laddas. Försök igen om en stund.</p>'; });
+    RQ.loadTools().then(() => { if (!open) return; draw(); const i = $("#askIn", body); if (i) i.focus({ preventScroll: true }); send(q); }, () => { body.innerHTML = '<p class="small">Chatten kunde inte laddas. Försök igen om en stund.</p>'; });
     setTimeout(() => { if (!$("#askIn", body)) inn.focus({ preventScroll: true }); }, 30);
   };
   const hide = () => {
