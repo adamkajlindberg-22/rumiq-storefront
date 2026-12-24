@@ -55,10 +55,23 @@
     return () => offs.forEach((f) => f());
   };
 
+  /* Skapa fritt on the start page (24 dec): a wish pressed here is written in the field when the page opens (data-sk-todo) */
+  const WISHES = ["Måla fasaden svart", "Bygg en altan i trä med inbyggda bänkar", "Måla väggarna i en varm salviagrön", "Byt golvet till ljus ek i fiskbensmönster", "Gör entrén välkomnande med krukor, belysning och en ny ytterdörr"];
+  const skapaHome = () => { const L = (RQ.ai && RQ.ai.kit && RQ.ai.kit.LIM) || {}, free = L.createFree == null ? 3 : L.createFree;
+    return `<section class="sec skh" id="skapa-hem" aria-labelledby="skhH"><div class="wrap skh-in">
+        <a class="skh-im" href="#skapa" tabindex="-1" aria-hidden="true"><img src="assets/img/rum/uteliv-900.webp" srcset="${RQ.srcset("assets/img/rum/uteliv-1600.webp")}" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" width="1600" height="893"><em>Bygg en altan med soffa och olivträd</em></a>
+        <div class="skh-tx"><span class="eyebrow">Skapa fritt</span><h2 class="display" id="skhH">Vad drömmer du om?</h2>
+          <p class="lead">Lägg in ett foto av rummet, huset eller trädgården och skriv vad du vill ändra. Du ser det före och efter.</p>
+          <ul class="skh-w" aria-label="Börja med en idé">${WISHES.map((w) => `<li><a href="#skapa" data-sk-todo="">${esc(w)}</a></li>`).join("")}</ul>
+          <div class="ctrl-row"><a class="btn" href="#skapa">Börja skapa</a><span class="small">Med ett gratis konto får du ${free} bilder i månaden här.</span></div></div></div></section>`; };
+
   V.home = () => {
     const forYou = RQ.taste && RQ.taste.has();
     // for you: what you have not seen yet first, then what you liked; never what you said no to (svep2)
     const featured = forYou ? (RQ.why ? RQ.why.forYou(RQ.PRODUCTS).filter((p) => !RQ.why.rejected(p.handle)) : RQ.taste.sort(RQ.PRODUCTS)).slice(0, 8) : RQ.PRODUCTS.filter((p) => p.featured).slice(0, 8);
+    /* a customer who comes back goes on where they stopped, instead of being asked to begin */
+    const me = S.customer(), hasRoom = !!(RQ.hem && RQ.hem.rooms().some((r) => !r.done)), saved = forYou || hasRoom || (S.wishlist ? S.wishlist().length : 0) > 0, first = me && me.name ? String(me.name).trim().split(/\s+/)[0] : "";
+    const back = me && saved ? { b: first ? `Välkommen tillbaka, ${esc(first)}.` : "Välkommen tillbaka.", t: "Dina rum och det du sparat finns där du lämnade det.", go: '<a class="btn" href="#mitt-hem">Fortsätt där du slutade</a>' } : null;
     return {
       html: `
       <section class="hero" id="hero" aria-label="Välkommen till RumIQ">
@@ -70,8 +83,8 @@
           <canvas id="dust" aria-hidden="true"></canvas>
           <div class="scrim" aria-hidden="true"></div>
           <div class="bands">
-            <div class="band settle"><h1>Ditt hem.<br>Din vision.<br>Din stil.</h1><p class="sub"><b>Se ditt hem innan du köper.</b> Ta en bild av ditt rum, så visar vi sakerna på plats och vad som passar där.</p>
-              <div class="row"><button class="btn" type="button" data-room-setup="#mitt-rum">Börja med ditt rum</button><a class="btn ghost" href="#butik">Upptäck butiken</a></div></div>
+            <div class="band settle"><h1>Ditt hem.<br>Din vision.<br>Din stil.</h1><p class="sub">${back ? `<b>${back.b}</b> <span>${back.t}</span>` : `<b>Se ditt hem innan du köper.</b> Ta en bild av ditt rum, så visar vi sakerna på plats och vad som passar där.`}</p>
+              <div class="row">${back ? back.go : `<button class="btn" type="button" data-room-setup="#mitt-rum">Börja med ditt rum</button>`}<a class="btn ghost" href="${forYou ? "#for-dig" : "#butik"}">${forYou ? "Butiken för dig" : "Upptäck butiken"}</a></div></div>
           </div>
           <div class="hero-add" id="heroAdd"></div>
           <div class="cue" id="cue" aria-hidden="true"><span>Scrolla</span><i></i></div>
@@ -112,7 +125,7 @@
 
       ${RQ.svepHome ? RQ.svepHome.html() : ""}
 
-
+      ${skapaHome()}
 
       ${weekly()}
 
@@ -226,12 +239,13 @@
       if (!alive || isStatic) { running = false; return; }
       const p = prog(), u = filmU(p);
       if (!cueHidden && p > 0.03) { cue.style.opacity = 0; cueHidden = true; }
-      bandFade(p); addShow(Math.min(STEPS, Math.floor(u + 0.5)));
+      bandFade(p); if (!phone || !ready) addShow(Math.min(STEPS, Math.floor(u + 0.5)));
       if (phone) {
         /* a phone plays forward to the next rest once you are a little way into a step, and jumps back when you scroll up */
         const goal = Math.min(STEPS, Math.floor(u + 0.6));
         if (!ready) { restShow(goal); running = false; return; }
         const end = Math.min(duration - 0.05, goal * SEG), cur = video.currentTime;
+        addShow(Math.min(goal, Math.floor(cur / SEG + 0.35))); /* the sign names a thing when it has come into the picture, not before */
         if (cur < end - 0.04) {
           restHide(); video.playbackRate = end - cur > SEG * 1.2 ? 2.5 : 1.3;
           if (video.paused && !video.seeking) { const pl = video.play(); if (pl && pl.catch) pl.catch(() => { video.currentTime = end; }); }

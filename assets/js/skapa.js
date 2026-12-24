@@ -130,10 +130,11 @@
     return `<div class="sk-msg ai"><p><b>${PL[k].name}.</b> <span>${own ? "Fin bild. Skriv vad du vill göra, eller välj en idé." : k === "fritt" ? "Beskriv det du ser framför dig, så gör jag en bild av det." : "Lägg in ett foto och skriv vad du vill göra, eller börja med en idé."}</span></p>
       ${own || k === "fritt" ? "" : `<div class="sk-acts"><label class="btn sm sk-file">${I.foto}<span>Lägg in ett foto</span><input type="file" accept="image/*,.heic,.heif" data-sk-file></label></div>`}
       ${chips([...mine(k), ...PL[k].ideas].slice(0, 5), "Idéer")}<button class="tlink sk-surp" type="button" data-sk-surprise>Överraska mig</button></div>`; };
+  const put = (p) => `<span class="sk-do"><button class="btn ghost sm" type="button" data-sk-put="${p.handle}">Lägg in i bilden</button>${S.isSoldOut(p) ? "" : `<button class="iconbtn sk-buy" type="button" data-add="${S.vid(p.handle)}" aria-label="Lägg till ${esc(p.name)} i varukorgen" title="Lägg i varukorgen">${I.butik}</button>`}</span>`;
   const thing = (it) => { const p = RQ.byHandle(it.h); return `<li><button type="button" class="sk-ti" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt="" loading="lazy"></button><div><b>${esc(p.name)}</b><span>${kr(priceOf(it))}</span></div>`; };
   const prodHtml = (x, m) => { const inn = itemsOf(x.items), fit = suits(x.text || "", P.place, inn.map((i) => i.h));
     return `${inn.length ? `<div class="sk-prods"><h3>Från butiken i bilden</h3><ul>${inn.map((it) => `${thing(it)}<button class="btn sm" type="button" data-sk-buy="${it.h}::${it.v || 0}">Lägg i varukorgen</button></li>`).join("")}</ul></div>` : ""}
-      ${fit.length ? `<div class="sk-prods"><h3>Passar till din bild</h3><ul>${fit.map((p) => `${thing({ h: p.handle, v: 0 })}<button class="btn ghost sm" type="button" data-sk-put="${p.handle}">Lägg in i bilden</button></li>`).join("")}</ul></div>` : ""}`; };
+      ${fit.length ? `<div class="sk-prods"><h3>Passar till din bild</h3><ul>${fit.map((p) => `${thing({ h: p.handle, v: 0 })}${put(p)}</li>`).join("")}</ul></div>` : ""}`; };
   const orig = (x) => chain(x.id)[0];
   const cmpOf = (x) => { const o = orig(x), f = P.pics[x.from]; return x._cmp === "prev" && f ? f : o && o !== x ? o : null; };
   const verOf = (x) => { const c = cmpOf(x); return { id: x.id, url: urlOf(x), before: c ? urlOf(c) : "", w: x.w, h: x.h, n: 1, demo: false }; };
@@ -147,13 +148,14 @@
     put(moment); el._put = put; return el; };
   const textMsg = (m) => { const el = document.createElement("div"); el.className = "sk-msg " + (m.who === "me" ? "me" : "ai");
     if (m.who === "me") { const its = itemsOf(m.items);
-      el.innerHTML = m.kind === "photo" ? `<img class="sk-ph" src="${esc(urlOf(P.pics[m.pic]))}" alt="Ditt foto" width="${P.pics[m.pic].w}" height="${P.pics[m.pic].h}">` : `${m.text ? `<p translate="no">${esc(m.text)}</p>` : ""}${its.length ? `<div class="sk-mine">${its.map((it) => `<img src="${RQ.cut(RQ.byHandle(it.h))}" alt="${esc(RQ.byHandle(it.h).name)}">`).join("")}</div>` : ""}${m.point ? `<small>På platsen du pekade ut</small>` : ""}`;
+      el.innerHTML = m.kind === "photo" ? `<img class="sk-ph" src="${esc(urlOf(P.pics[m.pic]))}" alt="Ditt foto" style="width:${(19 * P.pics[m.pic].w / P.pics[m.pic].h).toFixed(2)}rem" width="${P.pics[m.pic].w}" height="${P.pics[m.pic].h}">` : `${m.text ? `<p translate="no">${esc(m.text)}</p>` : ""}${its.length ? `<div class="sk-mine">${its.map((it) => `<img src="${RQ.cut(RQ.byHandle(it.h))}" alt="${esc(RQ.byHandle(it.h).name)}">`).join("")}</div>` : ""}${m.point ? `<small>På platsen du pekade ut</small>` : ""}`;
       if (m.kind === "photo") el.classList.add("photo"); return el; }
     const picks = (m.picks || []).map((h) => RQ.byHandle(h)).filter(Boolean);
-    el.innerHTML = `${m.text.map((t) => `<p>${esc(t)}</p>`).join("")}${m.go ? `<p><a class="msg-help" href="#${esc(m.go[0])}">${esc(m.go[1])}</a></p>` : ""}${picks.length ? `<div class="sk-prods"><ul>${picks.map((p) => `${thing({ h: p.handle, v: 0 })}<button class="btn ghost sm" type="button" data-sk-put="${p.handle}">Lägg in i bilden</button></li>`).join("")}</ul></div>` : ""}${m.q ? `<div class="sk-acts"><button class="btn ghost sm" type="button" data-sk-make="${esc(m.q)}">Gör en bild av det</button></div>` : ""}`;
+    el.innerHTML = `${m.text.map((t) => `<p>${esc(t)}</p>`).join("")}${m.go ? `<p><a class="msg-help" href="#${esc(m.go[0])}">${esc(m.go[1])}</a></p>` : ""}${picks.length ? `<div class="sk-prods"><ul>${picks.map((p) => `${thing({ h: p.handle, v: 0 })}${put(p)}</li>`).join("")}</ul></div>` : ""}${m.q ? `<div class="sk-acts"><button class="btn ghost sm" type="button" data-sk-make="${esc(m.q)}">Gör en bild av det</button></div>` : ""}`;
     return el; };
   const node = (m, moment) => { const el = m.kind === "pic" ? picMsg(m, moment) : textMsg(m); el.dataset.m = m.id; return el; };
   const log = () => $("#skLog", ROOT);
+  const ideas = () => { const l = $$(".sk-ideas", ROOT).pop(); return l ? l.closest(".sk-msg") || l : null; }; /* the ideas are what comes next: never behind the writing box */
   const toView = (el) => { if (!el || !el.isConnected) return; const r = el.getBoundingClientRect(), comp = $("#skForm", ROOT).offsetHeight, room = innerHeight - comp - 90; window.scrollTo({ top: Math.max(0, scrollY + (r.height > room ? r.top - 84 : r.bottom - (innerHeight - comp - 18))), behavior: K.calm() ? "auto" : "smooth" }); };
   const card = (html, cls) => { drop(); const el = document.createElement("div"); el.className = "sk-msg ai sk-card " + (cls || ""); el.innerHTML = html; log().appendChild(el); live = el; toView(el); return el; };
   const drop = () => { if (live) live.remove(); live = null; };
@@ -188,7 +190,7 @@
     ROOT.classList.add("sk-reading");
     try { const ph = await RQ.room.readPhoto(f); await usePhoto(ph.cv.toDataURL("image/jpeg", 0.92), ph.cv.width, ph.cv.height);
       if (ph.dark || ph.blurry) RQ.toast(ph.blurry ? "Bilden är lite suddig. Ett skarpare foto ger ett bättre resultat." : "Bilden är ganska mörk. Ett ljusare foto ger ett bättre resultat.");
-      if (after) after(); else if (!P.msgs.some((m) => m.kind !== "photo")) { if (!P.place) P.place = "rum"; paint(); toView(live); } else composer(); }
+      if (after) after(); else if (!P.msgs.some((m) => m.kind !== "photo")) { if (!P.place) P.place = "rum"; paint(); toView(live || ideas()); } else composer(); }
     catch (e) { RQ.toast("Bilden gick inte att läsa. Prova en JPG eller PNG."); }
     finally { if (ROOT) ROOT.classList.remove("sk-reading"); } };
 
@@ -321,8 +323,8 @@
       root.addEventListener("dragover", (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { e.preventDefault(); root.classList.add("sk-drop"); } }); root.addEventListener("dragleave", (e) => { if (!root.contains(e.relatedTarget)) root.classList.remove("sk-drop"); }); root.addEventListener("drop", (e) => { root.classList.remove("sk-drop"); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) { e.preventDefault(); takeFile(f); } });
       root.addEventListener("click", async (e) => {
         const t = (s) => e.target.closest(s); let b;
-        if ((b = t("[data-sk-place]"))) { P.place = b.dataset.skPlace; paint(); toView(live); return; }
-        if ((b = t("[data-sk-sample]"))) { if (busy) return; const s = SAMPLES.find((x) => x[0] === b.dataset.skSample); b.disabled = true; try { const src = `assets/img/rum/${s[0]}-1600.webp`, im = await K.load(src); P.place = s[2]; await usePhoto(src, im.naturalWidth, im.naturalHeight, true); paint(); toView(live); } catch (x) { b.disabled = false; RQ.toast("Bilden gick inte att hämta. Kontrollera uppkopplingen och försök igen."); } return; }
+        if ((b = t("[data-sk-place]"))) { P.place = b.dataset.skPlace; paint(); toView(live || ideas()); return; }
+        if ((b = t("[data-sk-sample]"))) { if (busy) return; const s = SAMPLES.find((x) => x[0] === b.dataset.skSample); b.disabled = true; try { const src = `assets/img/rum/${s[0]}-1600.webp`, im = await K.load(src); P.place = s[2]; await usePhoto(src, im.naturalWidth, im.naturalHeight, true); paint(); toView(live || ideas()); } catch (x) { b.disabled = false; RQ.toast("Bilden gick inte att hämta. Kontrollera uppkopplingen och försök igen."); } return; }
         if ((b = t("[data-sk-idea]"))) { fill(b.dataset.skIdea); return; }
         if (t("[data-sk-surprise]")) { const l = PL[P.place].ideas, now = ta.value; fill(l.filter((x) => x !== now)[Math.floor(Math.random() * (l.length - 1))]); return; }
         if (t("[data-sk-shop]")) { shopSheet(); return; } if (t("[data-sk-point]")) { pointSheet(); return; } if (t("[data-sk-unpoint]")) { point = null; composer(); return; }

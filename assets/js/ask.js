@@ -56,6 +56,7 @@
     if (back && back.isConnected && back.focus) back.focus({ preventScroll: true });
   };
   RQ.ask = { open: show, close: hide, isOpen: () => open };
+  if (RQ.layers && RQ.layers.watch) RQ.layers.watch(panel); /* Back on the phone closes the chat and the page stays */
   btn.addEventListener("click", () => (open ? hide() : show()));
   panel.addEventListener("click", (e) => {
     if (e.target.closest("[data-ask-close]")) { hide(); return; }

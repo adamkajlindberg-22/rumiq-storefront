@@ -144,6 +144,15 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Förstasidan är cirka tio skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2y. Genomgång 2, 24 december: startsidan, stor text och engelska råd
+Ny på grenen, publiceras efter grundarens ja.
+- **Startsidan** har en egen del om Skapa fritt (`skapaHome` i `home.js`). En idé som kunden trycker på skrivs i fältet (`data-sk-todo`, tomt värde = länkens egen text). Den som är inloggad och har sparat något möts av "Välkommen tillbaka" och "Fortsätt där du slutade". Filmens skylt "Nytt i rummet" följer filmen på telefon, så att den inte visar en sak före bilden.
+- **Chatten**: Bakåt stänger panelen (`RQ.layers.watch`). På telefon viker knappen undan med bottenmenyn när man rullar nedåt.
+- **Skapa fritt**: varje produktförslag har en varukorgsknapp (`.sk-buy`). Efter ett foto syns idéerna ovanför skrivrutan. Fotot får sin storlek innan det laddas, annars rullar sidan fel.
+- **Stor text, smal skärm, liggande telefon**: loggan behåller formen, Svep-kortet och köpraden går att använda. Reglerna ligger sist i `site.css`. `em` i mediefrågor följer kundens egen textstorlek.
+- **Engelska råd**: alla 194 råd finns i `assets/js/inredning-en.json` (samma id som `inredning.js`) och hämtas först när någon skriver på engelska (`RQ.kbEn`). Matchningen (`enBest` i `kunskap.js`) väger varje ord i frågan. Ett nytt råd i `inredning.js` behöver också en engelsk post, testet säger till annars.
+- Test: `test/aterkomst.py`.
+
 ## 2x. Granskning 24 december: systemen hänger ihop
 Grundaren bad om en granskning av systemen, inte av exempelprodukterna. Publicerad 24 december (commit 4881749).
 - **Sökrutan** hittar även våra verktyg och sidor (`TOOLS` i `app.js`), svarar på frågor (`answerIn`), förstår "lampa under 500" (`priceIn`) och mått. Finns inget säger den det och visar det närmaste.
@@ -151,7 +160,7 @@ Grundaren bad om en granskning av systemen, inte av exempelprodukterna. Publicer
 - **Från fråga till bild**: `RQ.wantsToSee` och `RQ.seePrompt` ger länken "Prova på ditt foto". Den lägger önskan i `RQ.WISH`, och Skapa fritt öppnas med texten ifylld (`data-sk-todo`).
 - **Svep** leder till "Se ditt eget rum i din stil". Nya märken visas som en rad i stället för en ruta ovanpå köpknappen.
 - **Mitt rum** på mobil: raden med Skapa bilden går undan vid sidfoten (`.pl-go.aside`).
-- **Engelska**: svaren om sajten finns i `tools/i18n-add/svar.json`. Råden om inredning finns bara på svenska, så en engelsk fråga om det får ett ärligt "inte än".
+- **Engelska**: svaren om sajten finns i `tools/i18n-add/svar.json`. Råden om inredning på engelska: se 2y.
 - Test: `test/svar.py`.
 
 ## 2v. Enklare konto och verktyg (24 december)

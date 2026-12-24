@@ -1294,13 +1294,13 @@
   const priceIn = (q) => { const m = / (?:under|max|högst|upp till|mindre än|billigare än|below|less than)\s+(\d[\d\s]*)\s*(?:kr|kronor|:-|sek)?(?= |$)/i.exec(" " + q); if (!m) return null; const max = +m[1].replace(/\s/g, ""); return max ? { max, rest: (" " + q).replace(m[0], " ").replace(/\s+/g, " ").trim() } : null; };
   /* en fråga i sökrutan får ett svar, inte noll träffar: chattens kunskap laddas när rutan öppnas */
   const ASKS = /(\?\s*$)|^\s*(hur|vad|vilken|vilket|vilka|var|vart|när|varför|vem|kan|får|är|har|ska|måste|går|how|what|which|where|when|why|can|do|is)\s+\S+/i;
-  const answerIn = (q) => { if (!RQ.stylistAnswer || q.length < 6) return ""; const isQ = ASKS.test(q), k = RQ.kbAnswer(q); if (!isQ && !(k && k.sure)) return ""; const a = RQ.stylistAnswer(q); if (a.unknown || a.hi || !a.text || !a.text.length) return "";
+  const answerIn = (q) => { if (!RQ.stylistAnswer || q.length < 6) return ""; if (RQ.kbEn && !RQ.KB_EN && RQ.isEnglish(q)) RQ.kbEn().then(() => { if (sInput.value.trim() === q) sInput.dispatchEvent(new Event("input", { bubbles: true })); }, () => {}); const isQ = ASKS.test(q), k = RQ.kbAnswer(q); if (!isQ && !(k && k.sure)) return ""; const a = RQ.stylistAnswer(q); if (a.unknown || a.hi || !a.text || !a.text.length) return "";
     return `<section class="s-ans" aria-label="Svar"><p class="eyebrow">Svar</p><p>${esc(a.text[0])}</p><div class="s-ans-go">${a.help ? `<a class="btn sm" href="#${esc(a.help.route)}" data-close>${esc(a.help.label)}</a>` : a.see ? `<a class="btn sm" href="#skapa" data-sk-todo="${esc(a.see)}" data-close>Prova på ditt foto</a>` : ""}<button class="tlink" type="button" data-ask-q="${esc(q)}">Läs mer i chatten</button></div></section>`; };
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-ask-q]"); if (!b || !RQ.ask) return; e.preventDefault(); const q = b.dataset.askQ; closeAll(); RQ.ask.open(q); });
   /* en önskan som följer med till Skapa fritt: chatten, sökrutan och Svep skriver texten åt dig */
   RQ.WISH = "rumiq-skapa-todo";
   RQ.styleWish = (id) => ({ skandinavisk: "Gör om rummet i skandinavisk stil med ljust trä, linne och mycket ljus", minimalistisk: "Gör om rummet i minimalistisk stil med få saker, rena linjer och lugna ytor", klassisk: "Gör om rummet i klassisk stil med mörkare trä, mässing och tidlösa former", mjuk: "Gör rummet mjukt och ombonat med textil i lager, varma toner och dämpat ljus" })[id] || "";
-  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("[data-sk-todo]"); if (!a) return; RQ.ss.set(RQ.WISH, a.dataset.skTodo); if (RQ.currentRoute() === "skapa") { e.preventDefault(); RQ.router(); } }, true);
+  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("[data-sk-todo]"); if (!a) return; RQ.ss.set(RQ.WISH, a.dataset.skTodo || a.textContent.trim()); if (RQ.currentRoute() === "skapa") { e.preventDefault(); RQ.router(); } }, true);
   const toolRow = (l, title) => (l.length ? `<div class="s-tools"><p class="eyebrow">${title}</p><div>${l.map((x) => `<a class="s-tool" href="#${x[0]}" data-close><b>${x[1]}</b><span>${x[2]}</span></a>`).join("")}</div></div>` : "");
   const toolsFor = (q) => { const f = S.fold(q), own = (x) => S.fold(x[1]).startsWith(f); return f.length < 2 ? [] : TOOLS.filter((x) => own(x) || x[3].test(f)).sort((a, b) => own(b) - own(a)).slice(0, 3); };
   RQ.nProd = nProd;
@@ -1477,6 +1477,7 @@
       closeAll();
       watched.forEach((el) => { if (!el.classList.contains("open")) return;
         if (el.classList.contains("lb")) RQ.lightbox.close();
+        else if (el.id === "ask") RQ.ask.close();
         else { const x = el.querySelector("[data-sheet-close], .sheet-x, [data-close], .close, [data-hem-close]:not(.sheet-scrim), [data-mb-close]:not(.sheet-scrim)"); if (x) x.click(); else el.classList.remove("open"); } });
       const d = dlg(); if (d) d.close();
     };
@@ -1489,7 +1490,7 @@
     // a link inside a layer: the new page takes the layer's place in the history (no dead step on the way back)
     window.addEventListener("click", (e) => {
       if (!onTop() || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = e.target.closest && e.target.closest("a[href]"); if (!a || !a.closest("#cart,#search,#mnav") || a.hasAttribute("data-open-cart") || (a.target && a.target !== "_self")) return;
+      const a = e.target.closest && e.target.closest("a[href]"); if (!a || !a.closest("#cart,#search,#mnav,#ask") || a.hasAttribute("data-open-cart") || (a.target && a.target !== "_self")) return;
       const h = a.getAttribute("href"); let raw = null;
       if (h[0] === "#") raw = h.length > 1 ? decodeURIComponent(h.slice(1)) : null;
       else { try { const u = new URL(a.href), base = new URL(".", document.baseURI); if (u.origin === location.origin && u.pathname.startsWith(base.pathname) && !u.hash) raw = decodeURIComponent(u.pathname.slice(base.pathname.length).replace(/index\.html$/, "").replace(/\/+$/, "")) || "hem"; } catch (x) {} }

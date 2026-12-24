@@ -4190,7 +4190,7 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 @media (max-width:900px){
   .ask-btn{right:.9rem;bottom:calc(5.1rem + env(safe-area-inset-bottom));width:3.1rem;height:3.1rem;padding:0;justify-content:center}
   .ask-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .dock.away ~ .ask-btn{bottom:calc(.9rem + env(safe-area-inset-bottom))}
+  .dock.away ~ .ask-btn{opacity:0;visibility:hidden;transform:translateY(1rem)} /* it steps away with the menu while you scroll down, so it never lies on a price or a plus */
   .dock.off ~ .ask-btn{display:none}
   body.on-product .dock.off ~ .ask-btn{display:inline-flex;bottom:calc(5.4rem + env(safe-area-inset-bottom))}
   .ask-in{top:auto;left:0;width:100%;height:88vh;height:min(88dvh,44rem);border-radius:18px 18px 0 0;transform:translateY(102%)}
@@ -4419,7 +4419,7 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 .sk-ideas .chip{white-space:normal;text-align:left;line-height:1.3;min-height:2.75rem}
 .sk-prods{border-top:1px solid var(--line2);padding-top:.8rem}
 .sk-prods h3{font-size:.95rem;font-weight:600;margin-bottom:.6rem}
-.sk-prods ul{list-style:none;padding:0;margin:0;display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+.sk-prods ul{list-style:none;padding:0;margin:0;display:grid;gap:.5rem 1.6rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
 .sk-prods li{display:grid;grid-template-columns:3.6rem minmax(0,1fr) auto;gap:.8rem;align-items:center;min-width:0}
 .sk-prods li > div{display:grid;min-width:0;line-height:1.3}
 .sk-prods li b{font-weight:560;font-size:.94rem}
@@ -4636,3 +4636,47 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 .sv-newb svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2}
 .sp-make{display:inline-block;margin-top:.45rem;padding:.35rem 0;font-weight:600;color:var(--ink)}
 @media(max-width:900px){.pl-right>.pl-go{transition:opacity .2s,transform .2s}.pl-right>.pl-go.aside{opacity:0;transform:translateY(1rem);pointer-events:none;visibility:hidden}}
+
+/* ---------------------------------------------------------------- Genomgången 24 dec (kväll): startsidan visar Skapa fritt, stor text, liggande telefon */
+.skh{border-top:1px solid var(--line2)}
+.skh-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(2rem,5vw,5rem);align-items:center}
+.skh-im{position:relative;display:block;aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;background:var(--img-bg)}
+.skh-im img{width:100%;height:100%;object-fit:cover;display:block}
+.skh-im em{position:absolute;right:1rem;bottom:1rem;max-width:min(82%,20rem);font-style:normal;background:#2C4A3E;color:#F7F7F4;font-size:.98rem;line-height:1.35;padding:.7rem 1rem;border-radius:1.1rem 1.1rem .3rem 1.1rem;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
+.skh-tx{display:grid;gap:1.1rem;justify-items:start}
+.skh-w{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.skh-w a{display:inline-flex;align-items:center;min-height:2.75rem;padding:.45rem .95rem;border:1px solid var(--line);border-radius:var(--r-btn);background:var(--paper);color:var(--ink);text-decoration:none;font-size:.95rem;font-weight:500;line-height:1.3;transition:border-color .2s}
+.skh-w a:focus-visible{outline:0;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.skh .ctrl-row{align-items:center}
+@media(hover:hover){.skh-w a:hover{border-color:var(--ink)}}
+.skh .display{font-size:clamp(2.2rem,4.4vw,4.2rem)}
+@media(max-width:900px){.skh{padding-block:0 2.6rem;border-top:0}.skh-in{grid-template-columns:minmax(0,1fr);gap:1.3rem}.skh-im{aspect-ratio:16/10;border-radius:0;margin-inline:calc(var(--gutter) * -1)}.skh-tx{gap:.8rem}.skh .lead{font-size:1rem}
+  .skh-w{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:none;width:calc(100% + var(--gutter) * 2);margin-inline:calc(var(--gutter) * -1);padding:.25rem var(--gutter);scroll-padding-inline:var(--gutter)}.skh-w::-webkit-scrollbar{display:none}.skh-w li{flex:none}.skh-w a{white-space:nowrap}}
+.sk-do{display:flex;align-items:center;gap:.35rem}
+.sk-do .sk-buy{flex:none;border:1px solid var(--line);width:2.75rem;height:2.75rem}
+.sk-do .sk-buy svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+@media(max-width:430px){.sk-ti{width:3.2rem;height:3.2rem}.sk-prods li{gap:.6rem;grid-template-columns:3.2rem minmax(0,1fr) auto}.sk-prods li .btn{padding:0 .6rem;white-space:normal;max-width:6.4rem;line-height:1.15}}
+/* the logo keeps its shape however narrow it gets */
+.nav-logo{flex:none}
+.nav-logo img{max-width:none;object-fit:contain;object-position:left center}
+/* large text or a very small screen (em follows the reader's own text size): the parts that shrank to nothing keep a size you can use */
+@media(max-width:19.9em){
+  .nav-logo img{height:1.55rem}
+  .nav .iconbtn{width:2.2rem;height:2.4rem}
+  .svep .sv-wrap:not(:has(.svep-result)) .sv-deck,.svep .sv-wrap:not(:has(.svep-result)) .sv-prog{width:min(74vw,26rem)}
+  .buybar .bb-t{display:none}
+  .buybar .bb-p{flex:none}
+  .buybar .btn{flex:1}
+  .sk-row{flex-wrap:wrap}
+  .sk-row textarea{flex:1 0 100%;order:-1}
+  .sk-row > .btn:last-child,.sk-row > button:last-child{margin-left:auto}
+}
+/* a phone on its side: little height, so nothing sticks over what you are doing */
+@media(orientation:landscape) and (max-height:480px){
+  .sk-comp{position:static}
+  .svep .sv-daily,.svep .sv-scope{display:none}
+  .svep .sv-head{margin-top:0}
+  .svep .sv-wrap:not(:has(.svep-result)) .sv-deck{width:max(9.5rem,calc((100svh - var(--nav-h) - 6.5rem) * .77))}
+}
+/* a finger needs room: small text links get a larger area to press, without looking larger */
+@media(pointer:coarse){.sec-row .link,.sec-end .link,.nt-open{position:relative}.sec-row .link::before,.sec-end .link::before,.nt-open::before{content:"";position:absolute;inset:-.65rem -.4rem}footer.site .bottom button,footer.site .bottom a{min-height:2.75rem;display:inline-flex;align-items:center}}

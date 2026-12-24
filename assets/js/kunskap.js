@@ -235,13 +235,27 @@
   RQ.KB = SITE.map((e) => ({ ...e, site: true }));
   RQ.kbAdd = (list) => { (list || []).forEach((e) => { if (e && e.id && Array.isArray(e.k) && !RQ.KB.some((x) => x.id === e.id)) RQ.KB.push(e); }); };
   /* the best entry for a question: { e, score, strong, text, go, cats } or null. strong: two keys, or the topic's two ideas together */
+  /* the advice on interiors in English (inredning-en.json, same ids): fetched the first time somebody writes in English */
+  let enP = null, enIx = null;
+  /* the match in English: every word of the question is weighed against each piece of advice (its question, its keys, a little its text).
+     A rare word ("limescale") says more than a common one ("living"), and share = how much of the question the advice covers. */
+  const STOP = new Set("the a an and or do does did you your i im my me we our is are was be been what which who whom how have has had for with to of on in at it its can could should would will shall may there this that these those from as so if than then when where why get got gets make makes need want please just not no dont doesnt isnt s t m re ve much many best good right kind type".split(" "));
+  const SAME = { lamp: "light", lighting: "light", lamps: "light", carpet: "rug", colour: "color", colours: "color", colors: "color", couch: "sofa", settee: "sofa", drapes: "curtain", flat: "apartment", cosier: "cosy", cozy: "cosy", cozier: "cosy", larger: "big", bigger: "big", large: "big", decorating: "decorate", picture: "picture", art: "picture", painting: "picture", poster: "picture", gray: "grey", facade: "facade", balcony: "balcony", kids: "child", children: "child", childs: "child", cleaning: "clean", wash: "wash", washing: "wash", dishwasher: "dishwasher", present: "gift", darker: "dark", tidy: "organise", organize: "organise", stains: "stain", spill: "stain", terrace: "patio", decking: "deck", hallway: "hall", entryway: "hall" };
+  const stem = (w) => { if (SAME[w]) return SAME[w]; const b = w.length > 4 ? w.replace(/(ings|ing|ies|es|ed|s)$/, (m) => (m === "ies" ? "y" : "")) : w.length > 3 ? w.replace(/s$/, "") : w; return SAME[b] || b.replace(/e$/, ""); };
+  const enWords = (s) => String(s || "").toLowerCase().replace(/[’']/g, "").replace(/(\d+)-(\d+)-(\d+)/g, "$1$2$3").split(/[^\p{L}\p{N}]+/u).filter((w) => w && !STOP.has(w)).map(stem);
+  const enIndex = () => { if (enIx) return enIx; const df = {}, docs = Object.keys(RQ.KB_EN).map((id) => { const e = RQ.KB_EN[id], w = {}; enWords(e.a.join(" ")).forEach((x) => { w[x] = Math.max(w[x] || 0, 0.35); }); enWords(e.k.join(" ")).forEach((x) => { w[x] = Math.max(w[x] || 0, 0.8); }); enWords(e.q).forEach((x) => { w[x] = 1; }); Object.keys(w).forEach((x) => { df[x] = (df[x] || 0) + (w[x] > 0.5 ? 1 : 0.4); }); return { id, w, n: new Set(enWords(e.q)).size, ph: e.k.filter((k) => k.includes(" ")).map((k) => enWords(k)).filter((k) => k.length > 1) }; }); return (enIx = { df, docs, N: docs.length }); };
+  const enBest = (text) => { const { df, docs, N } = enIndex(), q = [...new Set(enWords(text))]; if (!q.length) return null; const wt = q.map((x) => Math.log(1 + N / (df[x] || 0.5))), all = wt.reduce((a, b) => a + b, 0), hits = [];
+    docs.forEach((d) => { let s = 0, strong = 0; q.forEach((x, i) => { const h = d.w[x] || 0; s += h * wt[i]; if (h > 0.5) strong++; }); if (!strong) return; const ph = d.ph.reduce((m, k) => (k.every((x) => q.includes(x)) ? Math.max(m, k.length) : m), 0), share = Math.min(1, s / all + (ph ? 0.2 : 0)); hits.push({ id: d.id, r: s - 0.12 * Math.max(0, d.n - strong) + ph * 1.4, share }); });
+    hits.sort((a, b) => b.r - a.r); return hits[0] && hits[0].share >= 0.5 ? { ...hits[0], more: hits.slice(1).filter((h) => h.r > hits[0].r * 0.35).slice(0, 2).map((h) => RQ.KB_EN[h.id].q) } : null; };
+  RQ.kbEn = () => enP || (enP = fetch("assets/js/inredning-en.json?v=" + (String(window.RQ_TOOLS_SRC || "").split("v=")[1] || "1")).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => { RQ.KB_EN = d; }).catch((e) => { enP = null; throw e; }));
   RQ.kbAnswer = (text) => {
-    const t = norm(text), words = t.trim().split(" ");
+    const t = norm(text), words = t.trim().split(" "), en = RQ.KB_EN && RQ.isEnglish && RQ.isEnglish(text) ? RQ.KB_EN : null;
     let best = null;
-    RQ.KB.forEach((e) => { const s = scoreOf(e, t, words); if (s && (!best || s > best.score)) best = { e, score: s }; });
+    RQ.KB.forEach((e) => { if (en && !e.site) return; const s = scoreOf(e, t, words); if (s && (!best || s > best.score)) best = { e, score: s }; });
+    if (en && !(best && best.score >= 20)) { const m = enBest(text), e = m && RQ.KB.find((x) => x.id === m.id); if (e) best = { e, score: 1 + m.share * 5, en: true, more: m.more }; }
     if (!best) return null;
-    const e = best.e, a = typeof e.a === "function" ? e.a() : e.a;
-    return { e, score: best.score, strong: best.score >= 3, sure: best.score >= 20, text: a, go: e.go ? { route: e.go[0], label: e.go[1] } : null, cats: e.cats || [] };
+    const e = best.e, a = best.en ? en[e.id].a : typeof e.a === "function" ? e.a() : e.a;
+    return { e, score: best.score, strong: best.score >= 3, sure: best.score >= 20, text: a, go: e.go ? { route: e.go[0], label: e.go[1] } : null, cats: e.cats || [], en: !!best.en, more: best.more || [] };
   };
   /* what the chat may say about itself and the shop, for a future AI chat's system prompt (studio-server.md) */
   RQ.kbFacts = () => SITE.map((e) => (typeof e.a === "function" ? e.a() : e.a).join(" ")).join("\n");

@@ -610,9 +610,13 @@
   };
   const answer1 = (text, max) => {
     const a = answer0(text, max);
-    if (!RQ.kbAnswer || a.hi || (RQ.isEnglish(text) && !a.unknown)) return a; /* the knowledge bank is in Swedish; English questions keep the answers that have English */
+    const eng = RQ.isEnglish(text);
+    if (!RQ.kbAnswer || a.hi || (eng && !a.unknown && !(RQ.KB_EN && (a.general || a.soft || !a.help || !/^(frakt|returer)$/.test(a.help.route))))) return a;
     const k = RQ.kbAnswer(text); if (!k) return a;
-    if (!k.e.site && RQ.isEnglish(text)) return a; /* the advice on interiors is in Swedish only: an English question gets an honest "not yet" instead of Swedish text */
+    /* English: the advice comes from its own file. Until that is fetched the answer is an honest "not yet"; a shopping question keeps the rules' answer */
+    if (eng && !k.e.site && !k.en) return a;
+    if (eng && !a.unknown && (k.e.site || k.score < 4 || / (do you (have|sell|ship|deliver)|show me|looking for|cheapest|buy|under \d+) /.test(" " + S.norm(text).replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ") + " "))) return a;
+    const engTake = eng && k.en;
     if (k.sure) return { ...a, text: k.text, picks: k.cats.length ? RQ.PRODUCTS.filter((p) => k.cats.includes(p.cat) && priceOk(p, max)).sort((x, y) => (y.featured ? 1 : 0) - (x.featured ? 1 : 0)).slice(0, 3) : [], tags: null, help: k.go, unknown: false, general: false, soft: false, kb: k.e.id, more: [], cheaper: null };
     /* a product named by its name ("Lysa", "Glob"): the rules answer from the product itself */
     const t = " " + S.norm(text).replace(/[^\p{L}\p{N} ]/gu, " ") + " ", named = RQ.PRODUCTS.some((p) => { const w = S.norm(p.name.split(/[ ,]/)[0]); return w.length >= 4 && t.includes(" " + w + " "); });
@@ -627,14 +631,14 @@
     const need = RQ.parseNeed(text), lacks = /^[A-ZÅÄÖ][a-zåäö]+t har vi inte/.test((a.text || [])[0] || "");
     /* only the room matched ("mitt sovrum är för mörkt"): the rules read what is wrong in it, the bank's room advice is for "hur inreder jag ..." */
     const roomOnly = ["sovrum-inreda", "vardagsrum-moblering", "hall", "badrum-spa", "barnrum", "balkong", "hemmakontor", "kok-styling"].includes(k.e.id) && k.score < 3 && !/( hur | tips | inred| råd | idé| ide | vad ska | vad behöver | ordna| mysig)/.test(t);
-    if (!a.unknown && roomOnly && (a.picks || []).length) return a;
-    if (!a.unknown && !k.e.site && (need.max || (((need.colors || []).length || lacks) && ((need.rooms || []).length || (need.cats || []).length)))) return a;
+    if (!engTake && !a.unknown && roomOnly && (a.picks || []).length) return a;
+    if (!engTake && !a.unknown && !k.e.site && (need.max || (((need.colors || []).length || lacks) && ((need.rooms || []).length || (need.cats || []).length)))) return a;
     const asked = want ? need.cats || [] : [], other = k.score < 4 && k.cats.length && asked.length && !asked.some((c) => k.cats.includes(c));
     /* "vilken matta passar i ett litet vardagsrum?": the small room is the setting, the rug is the question */
     const small = (a.text || [])[0] === SMALL_SAY.room && !k.e.site && k.score >= 5 && (need.cats || []).length;
     /* the house and the garden (Skapa fritt): the rules only know the shop's rooms and things, so the bank answers unless something is to be bought */
     const outside = ["fasad-farg", "bygglov", "altan-tra", "tradgard-lattskott", "insyn", "entre-ute"].includes(k.e.id) && !shop && !named;
-    const take = small || outside ? true : k.e.site ? a.unknown || (a.general && k.strong) || (k.strong && !a.help && !(a.picks || []).length)
+    const take = small || outside || engTake ? true : k.e.site ? a.unknown || (a.general && k.strong) || (k.strong && !a.help && !(a.picks || []).length)
       : a.unknown || (!shop && !other && (a.soft || (!named && (!ours || k.score >= 5.5) && (a.general ? !a.firm : !a.help) && k.score >= 2)));
     /* the advice on interiors: when the rules had only general advice to give, or something the bank knows well. A shopping question
        ("har ni", "letar efter", "billigast"), something the rules read from the question (reading, a small home, a gift) and a fact
@@ -648,7 +652,7 @@
     picks = picks.slice(0, 3);
     /* two more questions on the same subject, to ask next: the same topic first ("matta-..."), then the same kind of thing */
     const head = k.e.id.split("-")[0], near = (RQ.KB_INREDNING || []).filter((e) => e.id !== k.e.id && /\?$/.test(e.q || ""));
-    const more = k.e.site ? [] : [...near.filter((e) => e.id.split("-")[0] === head), ...near.filter((e) => e.id.split("-")[0] !== head && (e.cats || []).some((c) => k.cats.includes(c)))].slice(0, 2).map((e) => e.q);
+    const more = k.e.site ? [] : k.en ? k.more : [...near.filter((e) => e.id.split("-")[0] === head), ...near.filter((e) => e.id.split("-")[0] !== head && (e.cats || []).some((c) => k.cats.includes(c)))].slice(0, 2).map((e) => e.q);
     return { ...a, text: k.text, picks, tags: null, help: k.go, unknown: false, general: false, soft: false, kb: k.e.id, more, cheaper: picks.length ? a.cheaper : null };
   };
 
@@ -707,6 +711,7 @@
         busy = true; armed = false; if (clr) clr.textContent = "Rensa samtalet";
         const q = opt.q || (el.about ? el.about(text) : text);
         const me = add("me", esc(text)); const typing = add("ai", '<span class="typing"><i></i><i></i><i></i></span>');
+        const reply = () => {
         const a = RQ.stylistAnswer(q, opt.max || (el.maxP ? maxOf(el.maxP) : null));
         const stored = { q, text: a.text, picks: a.picks.map((p) => p.handle), tags: a.tags || null, hi: !!a.hi, help: a.help, unknown: a.unknown, cheaper: a.cheaper, en: RQ.isEnglish(q), more: a.more || [], see: a.see || "" };
         if (toEn(stored)) window.RQ_toEn(opt.q ? me : null).catch(() => {}); // start loading the English words while the dots show ("Billigare förslag" in English too)
@@ -718,6 +723,8 @@
         else setTimeout(done, 700);
         hist.push(entry);
         save(hist);
+        };
+        if (RQ.isEnglish(q) && !RQ.KB_EN && RQ.kbEn) RQ.kbEn().then(reply, reply); else reply();
       };
       el.form.addEventListener("submit", (e) => { e.preventDefault(); if (busy) return; const v = inp.value; inp.value = ""; ask(v); });
       log.addEventListener("click", (e) => {

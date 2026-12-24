@@ -83,11 +83,11 @@ with sync_playwright() as p:
 
     # ---------------------------------------------------------------- 1, 2: phone
     ctx = ctx_for(b, 390, 844, True); pg = new_page(ctx)
-    go(pg, "butik/"); pg.evaluate("scrollBy(0, 700)"); pg.wait_for_timeout(500)
+    go(pg, "butik/"); pg.evaluate("scrollBy(0, 700)"); pg.wait_for_timeout(500); pg.evaluate("scrollBy(0, -80)"); pg.wait_for_timeout(150); pg.evaluate("scrollBy(0, -80)"); pg.wait_for_timeout(800) # it steps away while you scroll down (24 dec) and comes back when you scroll up
     btn = pg.evaluate(BTN); dock = pg.evaluate("document.getElementById('dock').getBoundingClientRect().top")
     ok(btn and btn["on"] and btn["bottom"] <= dock - 4 and btn["right"] <= 390, f"[tel] the button sits above the bottom menu: {btn} dock {dock}")
     ok(pg.evaluate("document.getElementById('askBtn').getAttribute('aria-label') || document.getElementById('askBtn').innerText").strip() == "Fråga RumIQ", "[tel] the button is named Fråga RumIQ")
-    go(pg, "produkt-lysa-keramiklampa/"); pg.evaluate("scrollBy(0, 1200)"); pg.wait_for_timeout(800)
+    go(pg, "produkt-lysa-keramiklampa/"); pg.evaluate("scrollBy(0, 1200)"); pg.wait_for_timeout(800); pg.evaluate("scrollBy(0, -80)"); pg.wait_for_timeout(150); pg.evaluate("scrollBy(0, -80)"); pg.wait_for_timeout(800)
     btn = pg.evaluate(BTN); bar = pg.evaluate("(() => { const e = document.querySelector('.buybar.show'); return e ? e.getBoundingClientRect().top : null; })()")
     ok(btn and btn["on"] and bar and btn["bottom"] <= bar - 4, f"[tel] on a product page it sits above the buy bar: {btn} bar {bar}")
     for path in ("kassa/", "mitt-rum/", "svep/", "logga-in/"):
