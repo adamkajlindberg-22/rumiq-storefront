@@ -145,7 +145,7 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Förstasidan är cirka tio skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
 ## 2x. Granskning 24 december: systemen hänger ihop
-Grundaren bad om en granskning av systemen, inte av exempelprodukterna. Ny på grenen, publiceras efter grundarens ja.
+Grundaren bad om en granskning av systemen, inte av exempelprodukterna. Publicerad 24 december (commit 4881749).
 - **Sökrutan** hittar även våra verktyg och sidor (`TOOLS` i `app.js`), svarar på frågor (`answerIn`), förstår "lampa under 500" (`priceIn`) och mått. Finns inget säger den det och visar det närmaste.
 - **Chatten**: poster i `kunskap.js` och `inredning.js` kan ha `re: [/…/]` för vanliga sätt att fråga. De vinner över nyckelord. Skriv dem snävt och prova även frågor som *inte* ska träffa.
 - **Från fråga till bild**: `RQ.wantsToSee` och `RQ.seePrompt` ger länken "Prova på ditt foto". Den lägger önskan i `RQ.WISH`, och Skapa fritt öppnas med texten ifylld (`data-sk-todo`).
