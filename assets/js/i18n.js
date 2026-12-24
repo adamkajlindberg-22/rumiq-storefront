@@ -28,7 +28,7 @@
     const L = "ABCDEFGH";
     const cache = new Map();
 
-    const fmtNum = (n) => (/^\d{1,3}([  ]\d{3})+$/.test(n) ? n.replace(/[  ]/g, ",") : n);
+    const fmtNum = (n) => (/^\d{1,3}([  ]\d{3})+$/.test(n) ? n.replace(/[  ]/g, ",") : /^\d+,\d{1,2}$/.test(n) ? n.replace(",", ".") : n); /* 1 290 is 1,290 and 1,98 is 1.98 in English */
 
     function viaTemplate(s, withEmail) {
       const prods = [], nums = [], mails = [];
@@ -44,7 +44,8 @@
     const POSE_EN = { "vikt": "folded", "över kanten": "over the edge", "utbredd": "spread out", "lutad mot ryggen": "leaning against the back", "liggande": "lying flat", "bäddad": "made up", "vikt vid fotänden": "folded at the foot end", "långsidan mot väggen": "long side to the wall", "kortsidan mot väggen": "short side to the wall", "åt vänster": "to the left", "rakt fram": "straight ahead", "åt höger": "to the right", "ai:n väljer": "the AI chooses" };
     const RULES = [
       [/^Matchar: (.+)$/, (m) => { const p = m[1].split(", ").map(one); return p.every(Boolean) ? "Matches: " + p.join(", ") : null; }],
-      [/^Hej (.+)$/, (m) => "Hi " + m[1]],
+      [/^Hej,? (.+)$/, (m) => "Hi " + m[1]],
+      [/^(.+), illustration$/, (m) => { const a = one(m[1]); return a ? `${a}, illustration` : null; }],
       [/^Hela looken (.+)$/, (m) => { const a = one(m[1]); return a ? "Whole look " + a : null; }],
       [/^Sparad i (.+)\.$/, (m) => "Saved in " + (one(m[1]) || m[1]) + "."],
       [/^Inga träffar på [”"](.*)[”"]$/, (m) => `No results for “${m[1]}”`],

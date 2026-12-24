@@ -4691,3 +4691,38 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 #spMsg.err,#spMsgPro.err{color:#9E3423;font-weight:600}
 :root[data-light=kvall] #spMsg.err,:root[data-light=kvall] #spMsgPro.err{color:#F0A08F}
 :root[data-light=kvall] .lg-why{background:#2C3530;color:#E9EBE6}
+
+/* 24 dec, third round: the tablet and the phone lying down */
+/* Svep: the head is as wide as the cards' own row, so the filter ends where the page ends */
+@media (min-width:641px) and (max-width:900px){.svep:not(:has(.svep-result)):not(.group-join) .sv-head{max-width:none}.svep:not(:has(.svep-result)):not(.group-join) .sv-head>.h1{flex:1 1 60%}.svep:not(:has(.svep-result)):not(.group-join) .sv-head>.lead{flex:0 0 100%;max-width:none}}
+/* Mitt rum: the ways to begin are as wide as the picture above them */
+@media (min-width:641px) and (max-width:1100px){.rm-empty-in{max-width:none}}
+/* Studio: the two buttons stand on the same line, also when the steps take two rows in one card */
+@media (min-width:761px){.st-big-tx{grid-template-rows:auto auto 1fr auto;align-content:stretch}.st-big-tx .how{align-self:start}}
+/* Skapa fritt: five ways to begin, three and two, without a hole */
+@media (min-width:641px) and (max-width:900px){.sk-pls{grid-template-columns:repeat(6,minmax(0,1fr))}.sk-pl{grid-column:span 2}.sk-pl:nth-child(n+4){grid-column:span 3}}
+/* a phone lying down: the menu is one low row, and the sign-in starts with its words */
+@media (max-width:900px) and (max-height:480px) and (orientation:landscape){
+  .dock{height:2.9rem;border-radius:16px;bottom:calc(.4rem + env(safe-area-inset-bottom))}
+  .dock a{flex-direction:row;gap:.45rem}
+  .dock svg{width:1.2rem;height:1.2rem}
+  .dock a.on::after{bottom:.15rem}
+  .ask-btn{bottom:calc(3.9rem + env(safe-area-inset-bottom))}
+  .lg-arches{display:none}
+}
+/* the start page on a phone lying down: the promise and both buttons fit on the first screen */
+@media (min-width:701px) and (max-height:480px) and (orientation:landscape){
+  .hero .stage{min-height:22rem}
+  .hero .band h1{font-size:2.5rem}
+  .hero .band .sub{font-size:.95rem;margin-top:.8rem}
+  .hero .band .row{flex-wrap:nowrap;width:max-content;margin-top:1rem}
+  .hero .band .row .btn{flex:none;min-height:2.75rem;padding:.6rem 1.05rem;white-space:nowrap}
+}
+/* Placera och skapa on a phone lying down: the two buttons are one low row in the corner, so the room stays in sight */
+@media (max-width:900px) and (max-height:480px) and (orientation:landscape){
+  .pl-right>.pl-go{left:auto;width:min(26rem,60vw);bottom:calc(.5rem + env(safe-area-inset-bottom));padding:.4rem}
+  .pl-right>.pl-go .small{display:none}
+  .pl-go-b .btn{min-height:2.75rem;padding-top:.35rem;padding-bottom:.35rem}
+}
+/* the second button lies on the picture there: it gets its own ground */
+@media (min-width:701px) and (max-height:480px) and (orientation:landscape){.hero .band .row .btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--paper)}}

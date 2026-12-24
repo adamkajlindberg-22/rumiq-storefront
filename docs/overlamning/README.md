@@ -144,6 +144,15 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Förstasidan är cirka tio skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2å. Genomgång 4, 24 december: surfplatta, liggande telefon och engelska
+
+Ny på grenen, publiceras efter grundarens ja.
+
+- **Surfplatta** (sist i `site.css`): rubrikdelen i Svep, startvalen i Mitt rum, knapparna i Studio och de fem valen i Skapa fritt följer sidans kanter.
+- **Liggande telefon** (`max-height:480px` och `orientation:landscape`): menyn längst ner är en låg rad, startsidan visar rubrik och båda knapparna direkt, inloggningen börjar med texten, och knapparna i Placera och skapa ligger i hörnet så att rummet syns.
+- **Engelska** (`tools/i18n-add/runda4.json` och reglerna i `i18n.js`): de sista svenska orden är översatta, och 1,98 kr skrivs 1.98 kr.
+- Test: `skarmar.py`.
+
 ## 2z. Genomgång 3, 24 december: två flikar, utan nät och småsaker
 
 Publicerad 24 december (commit 849ab7f).

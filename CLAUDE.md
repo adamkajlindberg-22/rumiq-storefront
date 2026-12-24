@@ -57,6 +57,7 @@ Playwright-tester i `test/*.py` (cirka 27 filer). De startar en egen lokal serve
   - Sök, chatt och vägen till Skapa fritt: `svar.py`, `fraga_chat.py`, `skapa.py`
   - Startsidan, återkommande kund, stor text och engelska råd: `aterkomst.py`
   - Två flikar, ifyllda uppgifter och sidfoten: `tva_flikar.py`. Utan nät: `utan_nat.py`
+  - Surfplatta, liggande telefon och engelska ord: `skarmar.py`
   - Hela köpresan: `v15_dator-kopresa.py`, `v15_mobil-kopresa.py`
   - SEO: `v15_seo-fart.py`
 - Riktiga enheter testas med BrowserStack (MCP, produkten "devicecontrol"). Fungerande enheter:
