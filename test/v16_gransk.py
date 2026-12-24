@@ -57,7 +57,7 @@ with sync_playwright() as p:
         over = """(() => { const a = document.getElementById('askBtn'), k = document.getElementById('add').getBoundingClientRect(), r = a.getBoundingClientRect();
           return getComputedStyle(a).visibility !== 'hidden' && r.width > 0 && r.left < k.right && r.right > k.left && r.top < k.bottom && r.bottom > k.top; })()"""
         ok(not pg.evaluate(over), f"{t} the chat button is not on Lägg i varukorgen")
-        pg.evaluate("scrollTo(0, 2200)"); pg.wait_for_timeout(700)
+        pg.evaluate("scrollTo(0, 2200)"); pg.wait_for_timeout(700); pg.evaluate("scrollBy(0, -90)"); pg.wait_for_timeout(150); pg.evaluate("scrollBy(0, -90)"); pg.wait_for_timeout(700) # it steps away on the way down and is back on the way up (24 dec)
         ok(pg.evaluate("(() => { const a = document.getElementById('askBtn'), r = a.getBoundingClientRect(); return getComputedStyle(a).visibility === 'visible' && r.width > 0; })()"), f"{t} the chat button is there further down")
         over2 = over.replace("getElementById('add')", "querySelector('#lpBuy .btn.ghost, #lpBuy .btn:last-child')")
         for y in (0, 150, 300):

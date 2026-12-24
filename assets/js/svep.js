@@ -1062,7 +1062,7 @@
       const t = RQ.taste.get(), top = RQ.taste.top(t)[0];
       return `<section class="sec svh" id="svep-hem" aria-label="Svep fram din stil">
         <div class="wrap svh-in">
-          <div class="svh-tx"><span class="eyebrow">${top ? `Din stil: ${esc(RQ.STYLES[top].name)}` : "Ny här? Börja här"}</span>
+          <div class="svh-tx"><span class="eyebrow">${top ? `Din stil: ${esc(RQ.STYLES[top].name)}` : RQ.shop.customer() ? "Svep" : "Ny här? Börja här"}</span>
             <h2 class="display">${top ? "Svep vidare." : "Hitta din stil på en minut."}</h2>
             <p class="lead">${top ? "Ju mer du sveper, desto bättre blir butiken och förslagen för dig." : "Svep höger på det du gillar och vänster på resten. Efter tio kort får du din stilprofil, och hela butiken sorterar sig efter dig."}</p>
             <ul class="svh-how"><li><i aria-hidden="true">→</i>Spara</li><li><i aria-hidden="true">←</i>Hoppa över</li><li><i aria-hidden="true">↑</i>I varukorgen</li></ul>

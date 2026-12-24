@@ -230,6 +230,7 @@ with sync_playwright() as p:
         pg.errs.clear(); go(pg, "produkt-" + hs[5])
         if pg.evaluate("!!document.querySelector('#askBtn')"):
             pg.evaluate("scrollTo(0, document.querySelector('#add').getBoundingClientRect().bottom + scrollY - 200)"); pg.wait_for_timeout(500)  # the chat button waits while the buy button is under it
+            pg.evaluate("scrollBy(0, -90)"); pg.wait_for_timeout(150); pg.evaluate("scrollBy(0, -90)"); pg.wait_for_timeout(700)
             pg.click("#askBtn"); pg.wait_for_timeout(300)
             pg.fill("#askIn", "Hur sköter jag den?"); pg.press("#askIn", "Enter"); pg.wait_for_timeout(700)
         ok(not pg.errs, f"{tag} Fråga RumIQ on a product without texts: {pg.errs[:2]}")
