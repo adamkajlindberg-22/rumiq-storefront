@@ -146,7 +146,7 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 
 ## 2ä. Verktygen visar rummet (25 dec)
 
-Ny på grenen, publiceras efter grundarens ja.
+Publicerad 25 december (commit db5b665).
 
 - **Rumsförslaget är ett rum:** alla förslag (Svep, stylisten och chatten, Hitta rätt, profilen, Svep tillsammans) börjar med en bild av ett exempelrum med sakerna på plats. Tryck på bilden öppnar Mitt rum. `RQ.room.shot(typ, saker, antal)` ger märkningen, `RQ.room.sketch` ritar och `RQ.room.shotItems` säger vad som är med: högst fem saker, en lampa, och en gardin bara när den är ensam (platta urklipp ser fel ut). Inget sparas och ingen AI används.
 - **Svep-resultatet är kort på dator också:** bild, antal och pris, listan bakom "Visa alla".
