@@ -800,8 +800,8 @@
 
   /* what was found, seen in a room of the kind: the picture, how many things are in it and the way into Mitt rum */
   const inRoomShot = (type, list) => { const fit = RQ.room && RQ.room.shotItems ? RQ.room.shotItems(type, list.map((p) => p.handle)) : [], all = (fit.length ? fit.map((it) => it.h) : list.slice(0, 5).map((p) => p.handle)).join(","), pic = fit.length ? RQ.room.shot(type, fit) : "", sum = fit.reduce((t, it) => t + RQ.byHandle(it.h).price, 0);
-    const btn = `<button class="btn" type="button" data-room-all="${all}">Se dem i ditt rum</button>`; if (!pic) return `<div class="ctrl-row hr-room">${btn}</div>`;
-    return `<div class="hr-shot">${pic}<div class="hr-shot-t"><h3 class="h3">Så kan det se ut.</h3><p class="small">${fit.length} ${fit.length === 1 ? "sak" : "saker"} på plats, ${kr(sum)}. Prova dem i ditt eget rum också.</p>${btn}</div></div>`; };
+    const btn = `<button class="btn" type="button" data-room-all="${all}">Se ${all.includes(",") ? "dem" : "den"} i ditt rum</button>`; if (!pic) return `<div class="ctrl-row hr-room">${btn}</div>`;
+    return `<div class="hr-shot">${pic}<div class="hr-shot-t"><h3 class="h3">Så kan det se ut.</h3><p class="small">${fit.length} ${fit.length === 1 ? "sak" : "saker"} på plats, ${kr(sum)}. Prova ${fit.length === 1 ? "den" : "dem"} i ditt eget rum också.</p>${btn}</div></div>`; };
 
   /* ---------------------------------------------------------------- Hitta ditt hemurval */
   const softWrap = (s) => s.replace("Inredningsdetaljer", "Inrednings\u00addetaljer");

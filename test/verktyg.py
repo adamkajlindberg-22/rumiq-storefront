@@ -107,6 +107,13 @@ with sync_playwright() as pw:
           pic: f.dataset.rskI.split(',').map((x) => x.split('.')[0]).join(), btn: s.querySelector('[data-room-all]').dataset.roomAll, text: s.querySelector('p').innerText, n: document.querySelectorAll('#gOut [data-room-all]').length }; }""")
         ok(r["first"] and r["n"] == 1, f"{t} Hitta rätt: the room before the products, one way in: {r}")
         ok(r["pic"] == r["btn"] and r["text"].startswith(f"{len(r['pic'].split(','))} sak"), f"{t} Hitta rätt: the button takes along what the picture shows: {r}")
+        ok("glod-doftljus-keramik" in r["pic"] and r["pic"].count("lampa") == 1, f"{t} Hitta rätt: one lamp, and what it leaves room for: {r['pic']}")
+        one = p.evaluate("""() => { const g = document.getElementById('gmax'); return !!g; }""")
+        p.fill("#gmax", "350")
+        p.click("#gGo")
+        p.wait_for_timeout(600)
+        q = p.evaluate("(() => { const s = document.querySelector('#gOut .hr-shot'); return s && [s.querySelector('p').innerText, s.querySelector('[data-room-all]').innerText.trim()]; })()")
+        ok(one and q and q[0].startswith("1 sak på plats") and "Prova den i" in q[0] and q[1] == "Se den i ditt rum", f"{t} Hitta rätt: one thing is 'den', not 'dem': {q}")
         ok(p.evaluate(WIDE) and not p.errs, f"{t} Hitta rätt: nothing sticks out, no errors: {p.errs[:2]}")
         c.close()
 

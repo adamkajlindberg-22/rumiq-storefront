@@ -815,7 +815,10 @@
   const skCache = new Map(), skDone = new Map(), skKey = (type, its, W) => `${type}|${W}|${its.map((it) => `${it.h}.${it.v || 0}`).join()}`;
   const skRoom = (type) => (MAPS[type] ? RQ.SAMPLE_ROOMS.find((x) => x.id === type) : null);
   /* what goes in the picture: at most one lamp, and a curtain only when it is all there is (a flat cut-out over the room's own curtain looks wrong) */
-  const skItems = (type, items) => { let lamp = false; const f = R.fits(items, type), l = (Array.isArray(f) ? f : f.fit).filter((it) => { if (!/lampa/.test(it.h)) return true; const first = !lamp; lamp = true; return first; }), calm = l.filter((it) => kindOf(RQ.byHandle(it.h)) !== "window"); return (calm.length ? calm : l).slice(0, PLACE_MAX); };
+  const skItems = (type, items) => { const h = (it) => it.h || it, isWin = (it) => { const p = RQ.byHandle(h(it)); return !!p && kindOf(p) === "window"; }, fit = (l) => { const f = R.fits(l, type); return Array.isArray(f) ? f : f.fit; };
+    /* chosen before the room is filled, so what is left out takes no one's place */
+    let lamp = false; const one = items.filter((it) => { if (!/lampa/.test(h(it))) return true; const first = !lamp; lamp = true; return first; }), calm = fit(one.filter((it) => !isWin(it)));
+    return (calm.length ? calm : fit(one)).slice(0, PLACE_MAX); };
   R.shotItems = (type, items) => (skRoom(type) ? skItems(type, items) : []);
   R.sketch = (type, items, W = 900) => { const sm = skRoom(type), its = sm ? skItems(type, items) : []; if (!its.length) return Promise.resolve(null);
     const key = skKey(type, its, W); if (skCache.has(key)) return skCache.get(key);
