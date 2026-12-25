@@ -19,7 +19,7 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
-## 2ö. Bildrundan (25 dec, på grenen, inte publicerad)
+## 2ö. Bildrundan (25 dec, publicerad, commit c2f1a24)
 Grundaren: "Allt ska vara i absolut toppskick såsom bilder, bakgrunder, exempelbilder, funktioner, verktyg." Inga krediter användes.
 - **Frilagda saker** (`assets/img/cut/`): kuddar, plädar, gardin, matta, sängkläder, burkar, vas, pump, porslin, bestick, dukar och servetter är nya, tagna ur våra egna 4K-bilder. `-rum` finns bara för kudden, `-sang` är pläden och linnet som ligger på sovrummets egen säng.
 - **Exempelrummen**: `rum/vardagsrum-tomt-*` och `rum/sovrum-tomt-*` används där man placerar saker (`RQ.SAMPLE_ROOMS`). `rum/vardagsrum-*` och `rum/sovrum-*` är möblerade och visas på sidorna. Vardagsrummet är samma rum som i startsidans film, och prickarna på rumssidan visar våra egna saker.
