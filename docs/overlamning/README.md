@@ -19,7 +19,7 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
-## 2å. Designrundan (25 dec, inte publicerad förrän grundaren sagt ja)
+## 2å. Designrundan (25 dec, publicerad)
 - **Looks:** sidan öppnar med en stor look (Mjuk kväll, den man kan kliva in i). `lookFeature` i `flow.js`. De andra ligger under, och "Bygg din egen look" är ett kort bland dem.
 - **Butik:** en look över hela raden efter 12 och 24 saker, bara när inget filter är valt (`RQ.lookBreak`). På telefon ligger kategorierna i en rad under rubriken (`.cat-rail`).
 - **Mitt rum:** inga lådor i lådor vid starten. Raden om konto ligger sist när det inte finns något sparat.

@@ -4804,7 +4804,7 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 @media (max-width:760px){.lkb{grid-template-columns:1fr;margin:0 calc(-1*var(--gutter));border-radius:0}.lkb-tx{padding:1.2rem var(--gutter) 1.5rem;gap:.4rem}}
 .cat-rail{display:none}
 @media (max-width:900px){
-  .cat-rail{display:block;margin-bottom:.9rem}
+  .cat-rail{display:block;margin-bottom:.6rem}
   .cat-rail > div{display:flex;gap:.45rem;overflow-x:auto;margin:0 calc(-1*var(--gutter));padding:.15rem var(--gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .cat-rail > div::-webkit-scrollbar{display:none}
   .cat-rail .chip{flex:none;min-height:2.75rem;display:inline-flex;align-items:center;text-decoration:none}
@@ -4866,3 +4866,5 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 .sp-steps li{grid-template-columns:auto minmax(0,1fr);column-gap:.9rem;align-content:start}
 .sp-steps li::before{grid-row:1/span 2;display:grid;place-items:center;width:2.1rem;height:2.1rem;border:1px solid var(--accent);border-radius:50%;font-size:.95rem;font-weight:600;letter-spacing:0}
 .sp-steps li span{grid-column:2}
+/* phones: the first product starts high, so the line under "Alla produkter" gives way to the categories */
+@media (max-width:640px){.shop-head.all .lead{display:none}.shop .toolbar{margin-bottom:1rem}}

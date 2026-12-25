@@ -252,7 +252,7 @@
     const rail = room || col || only ? "" : `<nav class="wrap cat-rail" aria-label="Kategorier"><div>${[["butik", "Alla"], ...RQ.CATEGORIES.filter((c) => RQ.PRODUCTS.some((p) => p.cat === c.id)).map((c) => ["kategori-" + c.id, c.name])].map(([h, n]) => { const on = cat ? h === "kategori-" + cat : h === "butik"; return `<a class="chip${on ? " on" : ""}" href="#${h}"${on ? ' aria-current="page"' : ""}>${esc(n)}</a>`; }).join("")}</div></nav>`;
     const first = listFor(st.sort);
     return {
-      html: `${head(crumbs(trail), esc(title), lead, banner ? `<div class="banner-img reveal"><img src="${banner}" srcset="${RQ.srcset(banner)}" sizes="(min-width: 1400px) 1320px, 94vw" alt="" loading="eager" decoding="async" width="1600" height="893"></div>` : "").replace('class="page-head wrap"', 'class="page-head wrap shop-head"')}
+      html: `${head(crumbs(trail), esc(title), lead, banner ? `<div class="banner-img reveal"><img src="${banner}" srcset="${RQ.srcset(banner)}" sizes="(min-width: 1400px) 1320px, 94vw" alt="" loading="eager" decoding="async" width="1600" height="893"></div>` : "").replace('class="page-head wrap"', `class="page-head wrap shop-head${cat || room || col || only ? "" : " all"}"`)}
         ${rail}${extraTop}
         <section class="wrap" style="padding-bottom:${extraBottom ? "3rem" : "6rem"}">
           <div class="shop${groups ? "" : " nofilters"}">
