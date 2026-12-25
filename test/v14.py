@@ -89,7 +89,7 @@ with sync_playwright() as p:
         ok(60 < lamp[1] < 72 and lamp[0] > 70, f"{tag} lamp stands on the side table")
         ok(art[1] < 55, f"{tag} print hangs on the wall")
         ok(basket[1] > 78 and rug[1] > 90, f"{tag} basket and rug are on the floor")
-        ok(55 < throw[0] < 86 and 60 < throw[1] < 76 and 55 < cush[0] < 86, f"{tag} throw and cushions are on the sofa")
+        ok(38 < throw[0] < 78 and 60 < throw[1] < 84 and 40 < cush[0] < 78 and 60 < cush[1] < 68, f"{tag} throw and cushions are on the sofa")
         ok(lamp[2] < 12 and basket[2] < 12 and art[2] < 12, f"{tag} sizes follow real measurements (lamp {lamp[2]}, basket {basket[2]})")
         ok(rug[2] > 35, f"{tag} the rug is much wider than a lamp")
         pg.evaluate("RQ.room.add('sand-keramikvas', true)")

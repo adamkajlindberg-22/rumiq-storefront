@@ -223,7 +223,7 @@ with sync_playwright() as p:
     go(pg, BASE + "mitt-rum/"); pg.wait_for_timeout(300); pg.evaluate(SAMPLE, "vardagsrum")
     pg.evaluate("RQ.room.saveScene([]); ['plad-ullblandning-havre'].forEach((h) => RQ.room.add(h, true))")
     sp = pg.evaluate("RQ.room.scene()[0]")
-    ok(sp["x"] - sp["w"] / 2 > 58 and sp["y"] < 71.5, f"[polish 3] a throw in the sample living room goes beside its own white throw: {sp}")
+    ok(38 < sp["x"] < 53 and 76 < sp["y"] < 84, f"[polish 3] a throw in the sample living room hangs over the edge of the sofa's left seat: {sp}")
     pg.evaluate("RQ.room.saveScene([]); ['glob-bordslampa-opalglas', 'skrivbordsorganisator-ek'].forEach((h) => RQ.room.add(h, true))")
     sc = {it["h"]: it for it in pg.evaluate("RQ.room.scene()")}
     org = sc["skrivbordsorganisator-ek"]
