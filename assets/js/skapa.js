@@ -232,11 +232,19 @@
     card(free ? `<div class="sk-up"><b>Fortsätt skapa med Studio Plus.</b><p>Du har använt månadens gratisbilder i Skapa fritt. Med Studio Plus får du ${LIM.plusImages} bilder i månaden, ${K.perPic(LIM.plusPrice, LIM.plusImages)} per bild.</p><div class="sk-acts"><a class="btn sm" href="#studio-plus">Se Studio Plus · ${LIM.plusPrice} kr/mån</a></div><small>Ingen bindningstid. Säg upp med ett klick.</small>${d ? `<small>Nya gratisbilder kommer ${esc(d)}.</small>` : ""}${st.balance > 0 ? `<small>Du har ${st.balance} ${st.balance === 1 ? "bild" : "bilder"} kvar i <a href="#mitt-rum">Mitt rum</a>.</small>` : ""}</div>`
       : `<div class="sk-up"><b>Du har använt periodens bilder.</b><p>Med Studio Pro finns ingen månadsgräns.${d ? ` Nya bilder kommer ${esc(d)}.` : ""}</p><div class="sk-acts"><a class="btn sm" href="#studio-plus">Se Studio Pro · ${LIM.proPrice} kr/mån</a></div></div>`); };
 
+  /* one tip at a time while the picture is made, for the place it is about */
+  const TIPS = {
+    rum: ["Häng gardinstången 15–20 cm ovanför fönstret, så känns taket högre.", "Tre ljuskällor på olika höjd ger ett mjukare rum än en stark taklampa.", "Låt mattan nå in under soffans framben, så hålls möblerna ihop.", "Upprepa en färg på tre ställen, så ser rummet genomtänkt ut.", "Måla ett provark och flytta runt det under dagen innan du bestämmer färg."],
+    hus: ["Titta på fasadfärgen i både sol och skugga innan du bestämmer dig.", "Mörka foder och ljus fasad gör att fönstren ser större ut.", "Lampor på båda sidor om dörren gör entrén välkomnande.", "Fråga kommunen om bygglov innan du byter fasadfärg eller tak."],
+    tomt: ["Plantera i grupper om tre eller fem, så ser rabatten naturlig ut.", "Högst längst bak och lägst längst fram, så syns alla växter.", "En gång på minst 120 cm låter två gå bredvid varandra.", "Välj växter efter din odlingszon, så klarar de vintern."],
+    uteplats: ["En matta utomhus gör balkongen till ett rum till.", "Häng växter på väggen, så blir golvet fritt.", "Laddbara lampor ger mysigt ljus utan sladdar.", "Kolla med föreningen innan du bygger fast något."],
+    fritt: ["Skriv gärna material, färg och känsla, så blir bilden mer som du tänkt.", "Ändra en sak i taget, så ser du vad som gör skillnad.", "Peka i bilden när ändringen bara gäller ett ställe."] };
   const WAIT = ["Jag tittar på bilden…", "Jag ritar om det du bad om…", "Ljus och skuggor faller på plats…", "Snart klart…"];
   const run = async (m, again) => {
     const mine = P, base = P.pics[m.from], items = itemsOf(m.items); m.idem = again || m.idem || uid("s-"); busy = true; composer();
-    const el = card(`<div class="sk-wait">${base ? `<figure class="ai-fig shimmer" style="--ar:${base.w} / ${base.h}"><img src="${esc(urlOf(base))}" alt=""></figure>` : `<div class="sk-blank shimmer ai-fig"></div>`}<p role="status">${WAIT[0]}</p><small>Det brukar ta 15–40 sekunder.</small><button class="btn ghost sm" type="button" data-stop>Avbryt</button></div>`, "pic");
-    let i = 0; const tick = setInterval(() => { i = Math.min(WAIT.length - 1, i + 1); const p = $("[role=status]", el); if (p) p.textContent = WAIT[i]; }, 7000);
+    const tips = TIPS[mine.place] || TIPS.fritt; let ti = Math.floor(Math.random() * tips.length);
+    const el = card(`<div class="sk-wait">${base ? `<figure class="ai-fig shimmer" style="--ar:${base.w} / ${base.h}"><img src="${esc(urlOf(base))}" alt=""></figure>` : `<div class="sk-blank shimmer ai-fig"></div>`}<p role="status">${WAIT[0]}</p><small>Det brukar ta 15–40 sekunder.</small><div class="sk-tip"><b>Medan du väntar</b><span data-tip>${tips[ti]}</span></div><button class="btn ghost sm" type="button" data-stop>Avbryt</button></div>`, "pic");
+    let i = 0; const tick = setInterval(() => { i = Math.min(WAIT.length - 1, i + 1); const p = $("[role=status]", el); if (p) p.textContent = WAIT[i]; const t = $("[data-tip]", el); if (t) { const n = document.createElement("span"); n.dataset.tip = ""; n.textContent = tips[ti = (ti + 1) % tips.length]; t.replaceWith(n); } }, 7000);
     $("[data-stop]", el).addEventListener("click", () => AI.stop());
     const back = (html, retry) => { if (mine !== P || !ROOT) return; const c = card(html); const g = $("[data-go]", c); if (g) g.addEventListener("click", () => make(m, retry ? m.idem : "")); };
     try {

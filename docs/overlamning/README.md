@@ -144,6 +144,17 @@ Grundaren sa ja till genomgångens förslag: förstasidan börjar med kundens ru
 - Magasin och Upptäck är borta ur telefonmenyn och sidfoten. Sidorna finns kvar och fungerar.
 - Förstasidan är cirka tio skärmar på telefon (toppfilmen är tre av dem). Engelskan är inte avstängd.
 
+## 2ä. Verktygen visar rummet (25 dec)
+
+Ny på grenen, publiceras efter grundarens ja.
+
+- **Rumsförslaget är ett rum:** alla förslag (Svep, stylisten och chatten, Hitta rätt, profilen, Svep tillsammans) börjar med en bild av ett exempelrum med sakerna på plats. Tryck på bilden öppnar Mitt rum. `RQ.room.shot(typ, saker, antal)` ger märkningen, `RQ.room.sketch` ritar och `RQ.room.shotItems` säger vad som är med: högst fem saker, en lampa, och en gardin bara när den är ensam (platta urklipp ser fel ut). Inget sparas och ingen AI används.
+- **Svep-resultatet är kort på dator också:** bild, antal och pris, listan bakom "Visa alla".
+- **Hitta rätt:** "Så kan det se ut." med rummet före produkterna, och knappen tar med samma saker.
+- **Placera och skapa:** "Ett annat förslag" byter hela förslaget med ett tryck så länge du inte ändrat något själv. Ångra tar tillbaka det förra. Knappraden på telefon flyttar sig när sidfoten kommer.
+- **Skapa fritt:** ett inredningsråd i taget medan bilden görs (`TIPS` i `skapa.js`), och Dela, Ladda ner och Ny variant på en rad på telefon.
+- Test: `test/verktyg.py`. Engelska: `tools/i18n-add/runda5.json`.
+
 ## 2å. Genomgång 4, 24 december: surfplatta, liggande telefon och engelska
 
 Publicerad 24 december (commit 864343f).

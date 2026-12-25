@@ -143,6 +143,9 @@
   // the card: style, colours, the set, total, budget; one obvious next step ("Se det i ditt rum"). Self-contained (delegated events).
   const cardState = new Map(); let seq = 0;
   H.slot = (spec) => { const id = "hp" + ++seq; cardState.set(id, { ...spec, budget: spec.budget || null }); return `<div class="hem-prop" data-hem-prop="${id}">${cardInner(id)}</div>`; };
+  /* the room itself with the set in it, drawn at once (RQ.room.shot, room.js); a tap on it is "Se det i ditt rum" */
+  const shot = (pr) => (RQ.room && RQ.room.shot ? RQ.room.shot(pr.type, pr.items, pr.items.length) : "");
+  document.addEventListener("click", (e) => { const f = e.target.closest("[data-hem-prop] .rsk"); if (!f) return; const b = $("[data-hem-see]", f.closest("[data-hem-prop]")); if (b) b.click(); });
   const cardInner = (id) => {
     const s = cardState.get(id), pr = fitted(H.propose(s)); s.pr = pr;
     const its = pr.items.map((it) => RQ.byHandle(it.h)), room = s.room ? H.room(s.room) : null;
@@ -151,13 +154,14 @@
     /* review N8: on the Svep result the card leads with what it offers; what is left out follows the buttons */
     /* a Svep-paket: the price you pay, the full price struck through beside it (evaluation 27 nov) */
     const off = s.from === "svep" && S.bundleSave ? S.bundleSave(pr.items.map((it) => it.h)) : 0, price = `${off ? `<s class="hem-was"><span class="sr">Ordinarie pris </span>${kr(pr.total)}</s> ` : ""}<b>${kr(pr.total - off)}</b>`;
-    const outNote = pr.out.length ? `<p class="small hem-left">${pr.out.length === 1 ? "1 sak får" : `${pr.out.length} saker får`} inte plats på borden i rummet och är inte med: ${pr.out.map((h) => esc(RQ.byHandle(h).name)).join(", ")}.</p>` : "";
+    const outNote = pr.out.length ? `<p class="small hem-left">Borden är fulla, så ${pr.out.length === 1 ? "den här" : "de här"} står utanför: ${pr.out.map((h) => esc(RQ.byHandle(h).name)).join(", ")}.</p>` : "";
     return `<div class="hem-prop-h"><span class="eyebrow">${s.from === "room" ? "Förslag för rummet" : "Ett färdigt rumsförslag"}</span><h3 class="h3">${esc(H.title(pr))}</h3>
         <p class="small hem-promise">${PROMISE}</p></div>
+      ${shot(pr)}
       ${s.compact ? "" : typeChips(s, pr, types)}
       ${pr.colours.length && !s.compact ? `<div class="hem-cols" role="img" aria-label="Färgerna i förslaget">${pr.colours.map((c) => `<i style="background:${esc(c)}"></i>`).join("")}</div>` : ""}
-      ${s.compact ? `<div class="hem-prop-row${s.all ? " open" : ""}"><span class="hem-prop-thumbs" aria-hidden="true">${its.slice(0, 2).map((p) => `<img src="${RQ.cut(p)}" alt="">`).join("")}${its.length > 2 ? `<i>+${its.length - 2}</i>` : ""}</span><span class="hem-price">${price}</span>${its.length > 3 ? `<button class="tlink" type="button" data-hem-all aria-expanded="${!!s.all}">${s.all ? "Visa färre" : `Visa alla ${its.length}`}</button>` : ""}</div>` : ""}
-      <ul class="hem-prop-items${s.compact ? " compact" : ""}${s.all ? " open" : ""}">${its.map((p) => { const w = why(s, room, p); return `<li data-h="${p.handle}">${s.compact ? `<span class="hem-prop-im"><img src="${RQ.cut(p)}" alt=""></span>` : `<button type="button" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt=""></button>`}<span>${esc(p.name)}${w ? `<small class="why">${esc(w)}</small>` : ""}</span><b>${kr(p.price)}</b></li>`; }).join("")}</ul>
+      ${s.compact ? `<div class="hem-prop-row${s.all ? " open" : ""}"><span class="hem-prop-n">${its.length} ${its.length === 1 ? "sak" : "saker"}</span><span class="hem-price">${price}</span>${its.length > 1 ? `<button class="tlink" type="button" data-hem-all aria-expanded="${!!s.all}">${s.all ? "Visa färre" : `Visa alla ${its.length}`}</button>` : ""}</div>` : ""}
+      <ul class="hem-prop-items${s.compact ? " compact" : ""}${s.all || its.length === 1 ? " open" : ""}">${its.map((p) => { const w = why(s, room, p); return `<li data-h="${p.handle}">${s.compact ? `<span class="hem-prop-im"><img src="${RQ.cut(p)}" alt=""></span>` : `<button type="button" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt=""></button>`}<span>${esc(p.name)}${w ? `<small class="why">${esc(w)}</small>` : ""}</span><b>${kr(p.price)}</b></li>`; }).join("")}</ul>
       ${s.compact ? "" : outNote}
       ${pr.left.length ? `<p class="small hem-left">Budgeten räcker till ${its.length} av ${its.length + pr.left.length}. Kvar: ${pr.left.map((h) => esc(RQ.byHandle(h).name)).join(", ")}.</p>` : ""}
       ${s.compact ? "" : budgetHtml}

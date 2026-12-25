@@ -808,6 +808,27 @@
       return (await drawScene(await imgOf(sm.img), list, W, () => "none")).toDataURL("image/jpeg", 0.82); })();
     snapCache.set(key, job); job.catch(() => snapCache.delete(key)); return job; };
 
+  /* A proposal seen at once: a sample room of the kind with these things placed by the editor's rules, nothing saved.
+       RQ.room.sketch(type, items, W) -> the picture (cached), or null when nothing in the set has a place there
+       RQ.room.shot(type, items)      -> the markup: the empty room first, then the same room with the things in it.
+     The drawing starts when the empty room has loaded, so any page can put the markup where it likes. */
+  const skCache = new Map(), skDone = new Map(), skKey = (type, its, W) => `${type}|${W}|${its.map((it) => `${it.h}.${it.v || 0}`).join()}`;
+  const skRoom = (type) => (MAPS[type] ? RQ.SAMPLE_ROOMS.find((x) => x.id === type) : null);
+  /* what goes in the picture: at most one lamp, and a curtain only when it is all there is (a flat cut-out over the room's own curtain looks wrong) */
+  const skItems = (type, items) => { let lamp = false; const f = R.fits(items, type), l = (Array.isArray(f) ? f : f.fit).filter((it) => { if (!/lampa/.test(it.h)) return true; const first = !lamp; lamp = true; return first; }), calm = l.filter((it) => kindOf(RQ.byHandle(it.h)) !== "window"); return (calm.length ? calm : l).slice(0, PLACE_MAX); };
+  R.shotItems = (type, items) => (skRoom(type) ? skItems(type, items) : []);
+  R.sketch = (type, items, W = 900) => { const sm = skRoom(type), its = sm ? skItems(type, items) : []; if (!its.length) return Promise.resolve(null);
+    const key = skKey(type, its, W); if (skCache.has(key)) return skCache.get(key);
+    const job = (async () => { const l = []; its.forEach((it) => { const p = RQ.byHandle(it.h), sp = spotFor(p, l, true, MAPS[type]); l.push({ h: it.h, v: it.v || 0, x: sp.x, y: sp.y, w: sp.w, ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}) }); });
+      const u = (await drawScene(await imgOf(sm.img), l, W, () => "none", true)).toDataURL("image/jpeg", 0.84); skDone.set(key, u); return u; })();
+    skCache.set(key, job); if (skCache.size > 16) { const k = skCache.keys().next().value; skCache.delete(k); skDone.delete(k); } job.catch(() => skCache.delete(key)); return job; };
+  R.shot = (type, items, of = 0) => { const sm = skRoom(type), its = sm ? skItems(type, items) : []; if (!its.length) return "";
+    const u = skDone.get(skKey(type, its, 900)), small = sm.img.replace("-1600", "-600"), mid = sm.img.replace("-1600", "-900");
+    return `<figure class="rsk${u ? " on" : ""}" data-rsk="${type}" data-rsk-i="${its.map((it) => `${it.h}.${it.v || 0}`).join()}"><img class="rsk-a" src="${mid}" srcset="${small} 600w, ${mid} 900w" sizes="(max-width:760px) 92vw, 42rem" alt="" width="900" height="504" decoding="async"><img class="rsk-b" ${u ? `src="${u}"` : "hidden"} alt="Sakerna på plats i ett exempelrum" width="900" height="504" decoding="async"><figcaption><span>Exempelrum</span>${of > its.length ? ` · <span>${its.length} av ${of} saker</span>` : ""}</figcaption></figure>`; };
+  document.addEventListener("load", (e) => { const a = e.target, f = a && a.classList && a.classList.contains("rsk-a") && a.closest("[data-rsk]"); if (!f || f.classList.contains("on") || f._rsk) return; f._rsk = 1;
+    const its = f.dataset.rskI.split(",").map((x) => { const i = x.lastIndexOf("."); return { h: x.slice(0, i), v: +x.slice(i + 1) || 0 }; });
+    R.sketch(f.dataset.rsk, its).then((u) => { const b = $(".rsk-b", f); if (!u || !b) return; b.onload = () => requestAnimationFrame(() => f.classList.add("on")); b.hidden = false; b.src = u; }).catch(() => {}); }, true);
+
   /* ---------------------------------------------------------------- the room editor (#mitt-rum) */
   const V = RQ.views;
   const ICO = {
@@ -980,14 +1001,14 @@
             <button type="button" class="tlink pl-zoom" id="plZoom" aria-pressed="false">Förstora bilden</button>
             <div class="pl-hintrow"><p class="pl-hint" id="plHint" role="status"></p><button type="button" class="tlink pl-undo" id="plUndo" hidden>Ångra</button></div>
           </div><div class="pl-right">
-            <div class="pl-list"><div class="pl-list-h"><h2 class="h3" id="plListT">Dina saker</h2><span class="small" id="plCount"></span></div><ol id="plList" aria-labelledby="plListT"></ol><p class="pl-sum" id="plSum" hidden></p><p class="small pl-out" id="plOut" hidden></p><button type="button" class="btn ghost sm" id="plAdd">${ICO.plus}<span>Lägg till en sak</span></button><p class="small pl-scale" id="plScale" hidden>Saker utan mått visas i ungefärlig storlek.</p><div class="pl-more"><button type="button" class="tlink pl-show" id="plShow" hidden>${ICO.share}<span>Visa någon</span></button><button type="button" class="tlink pl-edit" id="plEdit" hidden>Justera storlek och läge själv</button></div></div>
+            <div class="pl-list"><div class="pl-list-h"><h2 class="h3" id="plListT">Dina saker</h2><span class="small" id="plCount"></span></div><ol id="plList" aria-labelledby="plListT"></ol><p class="pl-sum" id="plSum" hidden></p><p class="small pl-out" id="plOut" hidden></p><div class="pl-addrow"><button type="button" class="btn ghost sm" id="plAdd">${ICO.plus}<span>Lägg till en sak</span></button><button type="button" class="btn ghost sm" id="plAgain" hidden>${ICO.wand}<span>Ett annat förslag</span></button></div><p class="small pl-scale" id="plScale" hidden>Saker utan mått visas i ungefärlig storlek.</p><div class="pl-more"><button type="button" class="tlink pl-show" id="plShow" hidden>${ICO.share}<span>Visa någon</span></button><button type="button" class="tlink pl-edit" id="plEdit" hidden>Justera storlek och läge själv</button></div></div>
             <div class="pl-go" data-toast-above><div class="pl-go-b"><button type="button" class="btn block pl-create" id="plCreate">${ICO.spark}<span>Skapa bilden</span></button><button type="button" class="btn ghost pl-buyall" id="plBuyAll"><span>Köp allt</span><b id="plBuyKr"></b></button></div><p class="small" id="plGoNote"></p></div>
           </div></div>
           <div class="pl-result" id="plResult" role="region" aria-label="Bilden" hidden></div>
         </section>${S.customer() ? "" : `<div class="wrap pl-guest">${guestBar()}</div>`}`,
       mount(root) {
         const stage = $("#plStage", root), marks = $("#plMarks", root), things = $("#plThings", root), hint = $("#plHint", root), narrow = matchMedia("(max-width: 900px)"); let sel = null, drag = null;
-        let lastN = -1, sugKey = ""; const panTo = (pins) => { if (!pins.length || stage.scrollWidth <= stage.clientWidth + 2) return; const mid = pins.reduce((t, x) => t + x.x, 0) / pins.length; stage.scrollTo({ left: Math.max(0, inner.offsetWidth * mid / 100 - stage.clientWidth / 2), behavior: calmNow() ? "auto" : "smooth" }); };
+        let lastN = -1, sugKey = "", sugSeen = []; const panTo = (pins) => { if (!pins.length || stage.scrollWidth <= stage.clientWidth + 2) return; const mid = pins.reduce((t, x) => t + x.x, 0) / pins.length; stage.scrollTo({ left: Math.max(0, inner.offsetWidth * mid / 100 - stage.clientWidth / 2), behavior: calmNow() ? "auto" : "smooth" }); };
         let undoKey = null; /* the things as they were right after the removal: Ångra is only offered while nothing else has changed (review 3 dec) */
         const pinKey = () => R.pins().map((x) => x.h + ":" + (x.v || "")).join();
         const undoB = $("#plUndo", root), say = (t, undo) => { hint.textContent = ""; undoB.hidden = !undo; undoKey = undo ? pinKey() : null; setTimeout(() => { hint.textContent = t; }, 30); };
@@ -1033,7 +1054,7 @@
           out.innerHTML = (lo.length ? `<span>Fick inte plats: ${esc(lo.map(name).join(", "))}. Det finns ingen ledig bordsyta för ${lo.length === 1 ? "den" : "dem"} i rummet.</span>` : "")
             + (lt.length ? `<span>Väntar: ${esc(lt.map(name).join(", "))}.</span> <button type="button" class="tlink" id="plLater">Lägg till ${lt.length === 1 ? "den" : "dem"}</button>` : ""); /* your own photo starts calm; what waits is one tap away here too */
           if (undoKey != null && !undoB.hidden && undoKey !== pinKey()) { undoKey = null; undoB.hidden = true; hint.textContent = ""; }
-          if (sugKey && sugKey !== pins.map((x) => x.h).join()) { sugKey = ""; hint.textContent = ""; undoB.hidden = true; } /* the suggestion's sum no longer tells the truth once the things change (QA) */
+          if (sugKey && sugKey !== pins.map((x) => x.h).join()) { sugKey = ""; hint.textContent = ""; undoB.hidden = true; } $("#plAgain", root).hidden = !sugKey; /* the suggestion's sum no longer tells the truth once the things change (QA) */
           stepNow(pins.length ? 3 : 2); $("#plZoom", root).hidden = !pins.length; $("#plEdit", root).hidden = !pins.length; $("#plShow", root).hidden = !pins.length; $("#plScale", root).hidden = !pins.length || R.pins().every((x) => x.scale.sure);
           $("#plCreate", root).disabled = !pins.length; $("#plBuyAll", root).disabled = !pins.length; $("#plBuyKr", root).textContent = pins.length ? kr(pins.reduce((t, it) => t + (RQ.byHandle(it.h).price || 0), 0)) : ""; $("#plAdd", root).disabled = false; $(".pl-go", root).classList.toggle("none", !pins.length); $("#pl", root).classList.toggle("none", !pins.length);
           $("#plEmpty", root).hidden = !!pins.length;
@@ -1084,7 +1105,15 @@
         $("#plEmpty", root).addEventListener("click", (e) => { if (e.target.closest("[data-pl-add]")) R.openPicker(); else if (e.target.closest("[data-pl-suggest]")) { const s2 = $("#plSuggest", root); if (s2) s2.click(); } });
         $("#plList", root).addEventListener("click", (e) => { if (!e.target.closest("#plSuggest")) return; const set = R.suggestSet(); const hs = set.items.slice(0, PLACE_MAX).map((x) => x.h);
           if (!hs.length) { say("Vi hittade inget som passar just det här rummet. Lägg till en sak själv."); return; }
-          R.group(() => hs.forEach((h) => R.add(h, true))); say(`${hs.length} saker föreslagna, ${kr(hs.reduce((t, h) => t + RQ.byHandle(h).price, 0))}. Flytta punkterna dit du vill ha dem.`); sugKey = R.scene().slice(0, PLACE_MAX).map((x) => x.h).join(); const f = $("[data-pin]", marks); if (f) f.focus({ preventScroll: true }); });
+          sugSeen = hs.slice(); R.group(() => hs.forEach((h) => R.add(h, true))); say(`${hs.length} saker föreslagna, ${kr(hs.reduce((t, h) => t + RQ.byHandle(h).price, 0))}. Flytta punkterna dit du vill ha dem.`); sugKey = R.scene().slice(0, PLACE_MAX).map((x) => x.h).join(); $("#plAgain", root).hidden = false; const f = $("[data-pin]", marks); if (f) f.focus({ preventScroll: true }); });
+        /* another set while the suggestion stands untouched: it takes the first one's place, and Ångra brings that one back */
+        $("#plAgain", root).addEventListener("click", () => { const was = R.scene(), old = was.map((x) => x.h), held = document.activeElement === $("#plAgain", root), price = (l) => kr(l.reduce((t, h) => t + RQ.byHandle(h).price, 0)); let hs = [];
+          R.group(() => { R.saveScene([]); let set = R.suggestSet({ avoid: sugSeen }); hs = set.items.slice(0, PLACE_MAX).map((x) => x.h);
+            if (!hs.length || hs.slice().sort().join() === old.slice().sort().join()) { sugSeen = old.slice(); hs = R.suggestSet({ avoid: old }).items.slice(0, PLACE_MAX).map((x) => x.h); }
+            if (!hs.length) { R.saveScene(was); return; } hs.forEach((h) => R.add(h, true)); });
+          if (!hs.length) { say("Det här är det vi har för rummet just nu."); return; }
+          sugSeen = [...new Set([...sugSeen, ...hs])].slice(-14); sugKey = R.scene().slice(0, PLACE_MAX).map((x) => x.h).join(); select(null, true); inner.classList.remove("swapin"); void inner.offsetWidth; inner.classList.add("swapin");
+          say(`Nytt förslag: ${hs.length === 1 ? "1 sak" : hs.length + " saker"}, ${price(hs)}.`); if (held) $("#plAgain", root).focus({ preventScroll: true }); });
         /* a phone: the chosen thing's controls sit right under the picture, so they are in view above the dock (review M3) */
         stage.addEventListener("scroll", () => requestAnimationFrame(edges), { passive: true });
         // a phone: the picture twice as wide (swipe sideways), so pins close together are easy to tell apart and to place
@@ -1099,7 +1128,9 @@
         window.addEventListener("popstate", zoomBack);
         /* a phone: the bar with Skapa bilden belongs to the tool, so it steps aside when you have scrolled past it to the foot of the site */
         const goBar = $(".pl-go", root), grid = $(".pl-grid", root);
-        if (goBar && grid && "IntersectionObserver" in window) new IntersectionObserver(([e]) => goBar.classList.toggle("aside", !e.isIntersecting), { rootMargin: "0px 0px -35% 0px" }).observe(grid);
+        if (goBar && grid && "IntersectionObserver" in window) { let past = false, foot = false; const set = () => goBar.classList.toggle("aside", past || foot), site = document.querySelector("footer.site");
+          new IntersectionObserver(([e]) => { past = !e.isIntersecting; set(); }, { rootMargin: "0px 0px -35% 0px" }).observe(grid);
+          if (site) new IntersectionObserver(([e], o) => { if (!goBar.isConnected) return o.disconnect(); foot = e.isIntersecting; set(); }, { rootMargin: "0px 0px -90px 0px" }).observe(site); }
         $("#plCreate", root).addEventListener("click", async () => {
           const detail = { pins: R.pins(), room: { src: R.url(), w: room.w, h: room.h, type: room.type || null, sample: !!room.sample, map: room.map || null, known: room.known || null } };
           const ev = new CustomEvent("rq-place-create", { detail, cancelable: true }); document.dispatchEvent(ev); if (ev.defaultPrevented) return; // the AI side makes the picture

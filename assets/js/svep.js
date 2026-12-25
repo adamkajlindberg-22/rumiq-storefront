@@ -894,7 +894,7 @@
     const its = H.items(r), gr = r.group || {}, w = gr.words || "";
     return `<div class="gr-room" data-gr-r="${esc(r.id)}"><span class="eyebrow">I Mitt rum</span><h3 class="h3" tabindex="-1">${esc(H.name(r))}</h3>
         ${w ? `<p class="small">${esc(w.charAt(0).toLocaleUpperCase("sv") + w.slice(1))}, er gemensamma stil.</p>` : ""}
-        <span class="gr-room-ims" aria-hidden="true">${its.slice(0, 5).map((it) => `<img src="${RQ.cut(RQ.byHandle(it.h))}" alt="">`).join("")}</span>
+        ${(RQ.room && RQ.room.shot && RQ.room.shot(r.type, its, its.length)) || `<span class="gr-room-ims" aria-hidden="true">${its.slice(0, 5).map((it) => `<img src="${RQ.cut(RQ.byHandle(it.h))}" alt="">`).join("")}</span>`}
         <div class="ai-row"><button class="btn" type="button" data-gr-see>${RQ.roomIco}<span>Se det i ditt rum</span></button><button class="btn ghost" type="button" data-gr-buy>Köp allt · ${kr(H.money(r).total - S.bundleSave(H.items(r).map((it) => it.h)))}</button></div>${S.bundleSave(H.items(r).map((it) => it.h)) ? `<p class="small hem-bundle">Gruppris: ${Math.round(S.bundleRule().rate * 100)} % lägre pris när ni köper allt ni gillar, ${kr(H.money(r).total)} utan gruppris.</p>` : ""}
         <div class="ai-row small-row"><button class="tlink" type="button" data-gr-ask>Vad tycker du?</button><a class="tlink" href="#mitt-hem" data-hem-open="${esc(r.id)}">Öppna din profil</a></div></div>`;
   };

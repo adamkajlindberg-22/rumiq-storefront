@@ -765,7 +765,7 @@
     html: `<header class="page-head wrap">${crumbs("Med egna ord")}<h1 class="h1">Med egna ord</h1><p class="lead">Beskriv i en mening vad du behöver, med egna ord. Rum, färg, stil och maxpris förstår vi.</p></header>
       <section class="wrap" style="padding-bottom:5rem"><form id="ssForm" class="ss-form" novalidate><label for="ssIn">Vad letar du efter?</label><div class="field"><input id="ssIn" autocomplete="off" enterkeyhint="search" placeholder="Till exempel: något grönt och mjukt till soffan under 300 kr"><button class="btn" type="submit">Sök</button></div></form>
         <div class="chips" style="margin-top:1rem">${["Mjukt ljus till sovrummet", "Ordning i hallen under 400 kr", "Något i ek till köket", "Present till en värd"].map((s) => `<button class="chip" type="button" data-ss="${s}">${s}</button>`).join("")}</div>
-        <p class="note">Sökningen läser meningen med våra egna regler och letar bara i vårt sortiment. Ingen AI används.</p>
+        <p class="note ss-note">Sökningen läser meningen med våra egna regler och letar bara i vårt sortiment. Ingen AI används.</p>
         <div id="ssOut" style="margin-top:2.4rem"></div></section>`,
     mount(root) {
       const out = $("#ssOut", root), inp = $("#ssIn", root);
@@ -785,7 +785,7 @@
         const inTone = (p) => q.colors.some((h) => colorsOf(p).includes(fam(h))); // the colour you named, itself, first
         const wider = r.length && r.length < 3 && q.max ? RQ.rank({ ...q, max: null }).filter((x) => !r.some((y) => y.p === x.p)).sort((x, y) => inTone(y.p) - inTone(x.p)).slice(0, 4 - r.length).map((x) => x.p) : [];
         out.innerHTML = `${understood.length ? `<p class="eyebrow" style="margin-bottom:.8rem">Det här förstod vi</p><ul class="chips ss-got" style="margin-bottom:${read ? ".8rem" : "2rem"}">${understood.map((u) => (Array.isArray(u) ? `<li class="chip tone"><i style="background:${u[1]}"></i>${esc(u[0])}</li>` : `<li class="chip">${esc(u)}</li>`)).join("")}</ul>` : ""}${read}
-          ${r.length ? `<div class="grid">${r.slice(0, 8).map((x) => RQ.card(x.p).replace("</article>", `<p class="small" style="margin-top:.3rem">Matchar: ${esc(x.why.slice(0, 3).join(", "))}</p></article>`)).join("")}</div><div class="ctrl-row hr-room"><button class="btn" type="button" data-room-all="${r.slice(0, 5).map((x) => x.p.handle).join(",")}">Se dem i ditt rum</button></div>${wider.length ? `<p class="eyebrow" style="margin:2.4rem 0 1.4rem">Utan prisgränsen:</p>${RQ.grid(wider)}` : ""}`
+          ${r.length ? `<div class="grid">${r.slice(0, 8).map((x) => RQ.card(x.p).replace("</article>", `<p class="small" style="margin-top:.3rem">Matchar: ${esc(x.why.slice(0, 3).join(", "))}</p></article>`)).join("")}</div>${inRoomShot(q.rooms[0] || r[0].p.rooms[0], r.map((x) => x.p))}${wider.length ? `<p class="eyebrow" style="margin:2.4rem 0 1.4rem">Utan prisgränsen:</p>${RQ.grid(wider)}` : ""}`
             : under ? `<p class="eyebrow" style="margin-bottom:1.4rem"><span>Inget under</span> ${kr(q.max)}<span>. Det här ligger närmast i pris:</span></p>${RQ.grid(byPrice(nearest).slice(0, 4))}<div class="ctrl-row" style="justify-content:center;margin-top:2rem"><button class="btn ghost" type="button" id="ssNoMax">Visa utan maxpris</button></div>`
             : `<div class="empty"><h3>Vi hittade inget som matchar</h3><p>Prova att nämna ett rum, en sak eller vad du vill uppnå. Eller fråga stylisten.</p><a class="btn ghost" href="#studio-stylist">Fråga stylisten</a></div>`}`;
         const nm = $("#ssNoMax", out); if (nm) nm.addEventListener("click", () => { const t = text.replace(/(?:under|max|högst|mindre än)\s*\d[\d\s]*(?:kr|kronor|:-)?/i, "").replace(/\d[\d\s]*(?:kr|kronor|:-)/i, "").trim(); inp.value = t; run(t, true); });
@@ -797,6 +797,11 @@
       const was = keep.get("rumiq-ord"); if (typeof was === "string" && was) { inp.value = was; run(was, false); }
     },
   });
+
+  /* what was found, seen in a room of the kind: the picture, how many things are in it and the way into Mitt rum */
+  const inRoomShot = (type, list) => { const fit = RQ.room && RQ.room.shotItems ? RQ.room.shotItems(type, list.map((p) => p.handle)) : [], all = (fit.length ? fit.map((it) => it.h) : list.slice(0, 5).map((p) => p.handle)).join(","), pic = fit.length ? RQ.room.shot(type, fit) : "", sum = fit.reduce((t, it) => t + RQ.byHandle(it.h).price, 0);
+    const btn = `<button class="btn" type="button" data-room-all="${all}">Se dem i ditt rum</button>`; if (!pic) return `<div class="ctrl-row hr-room">${btn}</div>`;
+    return `<div class="hr-shot">${pic}<div class="hr-shot-t"><h3 class="h3">Så kan det se ut.</h3><p class="small">${fit.length} ${fit.length === 1 ? "sak" : "saker"} på plats, ${kr(sum)}. Prova dem i ditt eget rum också.</p>${btn}</div></div>`; };
 
   /* ---------------------------------------------------------------- Hitta ditt hemurval */
   const softWrap = (s) => s.replace("Inredningsdetaljer", "Inrednings\u00addetaljer");
@@ -819,7 +824,7 @@
         const head = (text) => `<div class="result"><span class="eyebrow"><span>${esc(r.name)}</span> · <span>${RQ.NEEDS[a.need]}</span></span><h2 style="margin-top:.4rem">Ditt hemurval</h2><p style="margin-top:.6rem">${text}</p></div>`;
         const noMax = `<button class="btn ghost" type="button" id="gNoMax" style="margin-top:1.2rem">Visa utan maxpris</button>`;
         out.innerHTML = list.length
-          ? `${head(esc(ADVICE[a.need]))}<div style="margin-top:2rem">${RQ.grid(list)}</div><div class="ctrl-row hr-room"><button class="btn" type="button" data-room-all="${list.slice(0, 5).map((p) => p.handle).join(",")}">Se dem i ditt rum</button></div>${extra.length ? `<div class="list-more"><h3 class="h3"><span>Mer för</span> <span>${esc(rn)}</span></h3>${RQ.grid(extra.slice(0, 4))}</div>` : ""}`
+          ? `${head(esc(ADVICE[a.need]))}${inRoomShot(a.room, list)}<div style="margin-top:2rem">${RQ.grid(list)}</div>${extra.length ? `<div class="list-more"><h3 class="h3"><span>Mer för</span> <span>${esc(rn)}</span></h3>${RQ.grid(extra.slice(0, 4))}</div>` : ""}`
           // nothing for exactly this: say so, instead of advice about one thing above products for another
           : fits.length ? `${head(`<span>Inget under</span> ${kr(max)} <span>här. Det här ligger närmast i pris:</span>`)}<div style="margin-top:2rem">${RQ.grid(byPrice(fits).slice(0, 4))}</div>${noMax}`
           : extra.length ? `${head(`<span>Vi har inget för just</span> <span>${esc(nn)}</span> <span>i</span> <span>${esc(rn)}</span> <span>än. Det här passar i rummet:</span>`)}<div style="margin-top:2rem">${RQ.grid(extra.slice(0, 8))}</div>`

@@ -63,6 +63,7 @@
       [/^Bilden finns nu i (.+) under$/, (m) => `The image is now in ${one(m[1]) || m[1]} under`],
       [/^, under (.+), på den här enheten\.$/, (m) => `, under ${one(m[1]) || m[1]}, on this device.`],
       [/^Fick inte plats: (.+)\. Det finns ingen ledig bordsyta för (den|dem) i rummet\.$/, (m) => `No room for: ${list(m[1])}. There is no free table top for ${m[2] === "den" ? "it" : "them"} in the room.`],
+      [/^Borden är fulla, så (den|de) här står utanför: (.+)\.$/, (m) => `The tables are full, so ${m[1] === "den" ? "this one is" : "these are"} left out: ${list(m[2])}.`],
       [/^Väntar: (.+)\.$/, (m) => `Waiting: ${list(m[1])}.`],
       /* Mitt rum, founder 29 nov: the photo checks put together, a version with its own name */
       [/^Bilden är ganska (.+)\.$/, (m) => { const t = m[1].replace("ljus, med vita partier", "bright, with white patches").replace("mörk", "dark").replace("suddig", "blurry").replace("liten", "small").replace(/ och /g, " and "); return /[åäö]|ganska|mörk/.test(t) ? null : `The photo is quite ${t}.`; }],
