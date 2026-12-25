@@ -1245,7 +1245,7 @@
         </section>
         <div class="buybar rm-bar" id="rmBar"><div class="bb-t"><b>Hela rummet</b><span id="rmBarSum">0 kr</span></div><button class="btn sm" type="button" id="rmCart2">Lägg allt i varukorgen</button></div>
         <section class="sec tight kalk"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Passar ${room.sample ? "rummet" : "ditt rum"}</h2><p>Sorterat efter hur väl färgerna går ihop med ${room.sample ? "rummet" : "ditt foto"}. Ställ in en av dem med Lägg till vid rummet.</p></div><a class="link" href="#butik">Hela butiken</a></div><div id="rmCols"></div><div id="rmFits"></div></div></section>`
-        : `<section class="wrap" style="padding-bottom:2.5rem">${guestBar()}${setupBlock(want)}</section>${startWays()}`}`,
+        : `<section class="wrap" style="padding-bottom:2.5rem">${S._wish.length ? guestBar() : ""}${setupBlock(want)}${S._wish.length ? "" : guestBar()}</section>${startWays()}`}`,
       mount(root) {
         document.body.classList.add("on-room");
         document.body.classList.toggle("room-empty", !room);

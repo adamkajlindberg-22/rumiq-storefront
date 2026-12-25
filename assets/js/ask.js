@@ -57,6 +57,8 @@
   };
   RQ.ask = { open: show, close: hide, isOpen: () => open };
   if (RQ.layers && RQ.layers.watch) RQ.layers.watch(panel); /* Back on the phone closes the chat and the page stays */
+  /* on a computer: the words at the top of a page, the icon once you scroll, so it never lies on a price or a picture for long */
+  let low = false; addEventListener("scroll", () => { const on = window.scrollY > 240; if (on !== low) { low = on; btn.classList.toggle("mini", on); } }, { passive: true });
   btn.addEventListener("click", () => (open ? hide() : show()));
   panel.addEventListener("click", (e) => {
     if (e.target.closest("[data-ask-close]")) { hide(); return; }

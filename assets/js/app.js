@@ -141,7 +141,7 @@
       <p class="sub">${swatches(p)}</p>${why ? `<p class="card-why">${esc(why)}</p>` : ""}
     </article>`;
   };
-  RQ.grid = (list, cls = "", top = false, why = null) => (list.length ? `<div class="grid ${cls}">${list.map((p, i) => RQ.card(p, top && i < 2 ? "high" : top && i < 4 ? "eager" : "", why ? why(p) : "")).join("")}</div>` : `<div class="empty"><h3>Inga produkter här än</h3><p>Sortimentet växer. Titta in igen snart, eller se allt vi har just nu.</p><a class="btn ghost" href="#butik">Alla produkter</a></div>`);
+  RQ.grid = (list, cls = "", top = false, why = null, mix = null) => (list.length ? `<div class="grid ${cls}">${list.map((p, i) => RQ.card(p, top && i < 2 ? "high" : top && i < 4 ? "eager" : "", why ? why(p) : "") + ((mix && mix[i + 1]) || "")).join("")}</div>` : `<div class="empty"><h3>Inga produkter här än</h3><p>Sortimentet växer. Titta in igen snart, eller se allt vi har just nu.</p><a class="btn ghost" href="#butik">Alla produkter</a></div>`);
   const crumbs = (items) => `<nav aria-label="Brödsmulor"><ol class="crumbs">${items.map(([t, h], i) => `<li>${h ? `<a href="#${h}">${esc(t)}</a>` : i === items.length - 1 ? `<span aria-current="page">${esc(t)}</span>` : esc(t)}</li>`).join("")}</ol></nav>`;
   RQ.crumbs = crumbs;
   const head = (kicker, title, lead, extra = "") => `<header class="page-head wrap">${kicker}<h1 class="h1">${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}${extra}</header>`;
@@ -242,14 +242,18 @@
       if (!list.length) return `<div class="empty"><h3>Inget matchar dina filter</h3><p>Ta bort ett filter, eller rensa alla och börja om.</p><button class="btn ghost" type="button" data-f-clear>Rensa filter</button></div>`;
       const seen = new Set(list.map((p) => p.handle)), rooms = new Set(list.flatMap((p) => p.rooms));
       const cats = new Set(list.map((p) => p.cat)), more = list.length < 4 && !nActive() ? RQ.PRODUCTS.filter((p) => !seen.has(p.handle) && p.rooms.some((r) => rooms.has(r))).sort((a, b) => (cats.has(b.cat) ? 1 : 0) - (cats.has(a.cat) ? 1 : 0)).slice(0, 3) : [];
-      return `<div class="list-end"><p>${list.length === all.length ? `Du har sett alla ${nProd(list.length)}.` : `Du har sett ${list.length} av ${nProd(all.length)}.`}</p><span class="chips"><a class="chip" href="#looks">Looks</a><a class="chip" href="#hitta-ratt">Hitta rätt</a></span></div>
+      return `<div class="list-end"><p>${list.length === all.length && list.length === 1 ? "Det här är det vi har här just nu." : list.length === all.length ? `Du har sett alla ${nProd(list.length)}.` : `Du har sett ${list.length} av ${nProd(all.length)}.`}</p><span class="chips"><a class="chip" href="#looks">Looks</a><a class="chip" href="#hitta-ratt">Hitta rätt</a></span></div>
         ${more.length ? `<div class="list-more"><h2 class="h3">Mer som passar</h2>${RQ.grid(more, "three")}</div>` : ""}`;
     };
-    const results = (list) => (list.length ? RQ.grid(list, "three", true, st.sort === "dig" && RQ.why ? RQ.why.shop() : null) : "") + tail(list);
+    /* everything, unfiltered: a look after 12 and after 24 things (12 fills the rows with two, three and four columns) */
+    const pause = (list) => (cat || room || col || only || nActive() || !RQ.lookBreak || list.length < 20 ? null : { 12: RQ.lookBreak("sov-gott"), 24: list.length > 26 ? RQ.lookBreak("vardagsmiddag") : "" });
+    const results = (list) => (list.length ? RQ.grid(list, "three", true, st.sort === "dig" && RQ.why ? RQ.why.shop() : null, pause(list)) : "") + tail(list);
+    /* phones have no filter column: the categories lie in a row under the heading, one tap away */
+    const rail = room || col || only ? "" : `<nav class="wrap cat-rail" aria-label="Kategorier"><div>${[["butik", "Alla"], ...RQ.CATEGORIES.filter((c) => RQ.PRODUCTS.some((p) => p.cat === c.id)).map((c) => ["kategori-" + c.id, c.name])].map(([h, n]) => { const on = cat ? h === "kategori-" + cat : h === "butik"; return `<a class="chip${on ? " on" : ""}" href="#${h}"${on ? ' aria-current="page"' : ""}>${esc(n)}</a>`; }).join("")}</div></nav>`;
     const first = listFor(st.sort);
     return {
       html: `${head(crumbs(trail), esc(title), lead, banner ? `<div class="banner-img reveal"><img src="${banner}" srcset="${RQ.srcset(banner)}" sizes="(min-width: 1400px) 1320px, 94vw" alt="" loading="eager" decoding="async" width="1600" height="893"></div>` : "").replace('class="page-head wrap"', 'class="page-head wrap shop-head"')}
-        ${extraTop}
+        ${rail}${extraTop}
         <section class="wrap" style="padding-bottom:${extraBottom ? "3rem" : "6rem"}">
           <div class="shop${groups ? "" : " nofilters"}">
             ${groups ? `<aside class="filters" id="filters" aria-label="Filter">
@@ -273,6 +277,7 @@
           </div>
         </section>${extraBottom}`,
       mount(root) {
+        const cr = $(".cat-rail > div", root), now = cr && $(".on", cr); if (now && now.offsetLeft > cr.clientWidth * 0.6) cr.scrollLeft = now.offsetLeft - 40;
         const sel = $("#sort", root), aside = $("#filters", root), tf = $("#toggleFilters", root), form = $("#fForm", root);
         if (sel) { if (![...sel.options].some((o) => o.value === st.sort)) st.sort = sort; sel.value = st.sort; }
         /* the room switch was just turned on: every card shows its room picture for a moment, so the switch is seen to do something */
@@ -671,7 +676,7 @@
     return `<aside class="info-aside" aria-label="Kort och gott"><h2>Kort och gott</h2><ul>${rows.map(([h, k, v]) => `<li><a href="#${h}"><span>${k}</span><b>${esc(v)}</b></a></li>`).join("")}</ul><a class="lnk" href="#kontakt">Kontakta oss</a></aside>`; };
   RQ.infoPage = (route, kicker, title, lead, body, mount) => ({ title: `${title} · RumIQ`, html: `${head(crumbs([["Hem", "hem"], [title]]), esc(title), lead)}<section class="wrap layout-side${route === "kontakt" ? " two" : ""}" style="padding-bottom:6rem">${infoNav(route)}<div class="prose">${body}</div>${infoAside(route)}</section>`, mount });
   Object.entries(RQ.INFO).forEach(([k, v]) => {
-    V[k] = () => RQ.infoPage(k, v.kicker, v.title, v.lead, v.html(), k === "kontakt" ? mountContact : null);
+    V[k] = () => (v.page ? { title: `${v.title} · RumIQ`, html: `${head(crumbs([["Hem", "hem"], [v.title]]), esc(v.title), v.lead)}${v.page()}` } : RQ.infoPage(k, v.kicker, v.title, v.lead, v.html(), k === "kontakt" ? mountContact : v.mount || null));
   });
   /* ---------------- the footer on a phone: each list folds under its heading, so the page ends in one screen */
   (() => {

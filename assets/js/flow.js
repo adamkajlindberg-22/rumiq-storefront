@@ -494,6 +494,12 @@
       <div class="lc-tx"><h3><a href="#look-${l.id}">${esc(l.name)}</a></h3><p>${esc(l.lead)}</p>
         ${lookRow(l)}</div></article>`;
   };
+  /* the look that opens the Looks page: the one you can step into, as large as the page. The others follow as cards */
+  const lookLead = () => RQ.LOOKS.find((l) => RQ.djup && RQ.djup.can(l.id)) || RQ.LOOKS[0];
+  const lookFeature = (l) => { const deep = !!RQ.djup && RQ.djup.can(l.id);
+    return `<article class="lc lf"><a class="lc-im" href="#look-${l.id}" tabindex="-1" aria-hidden="true"><img src="${RQ.lookPic(l, 1600)}" srcset="${RQ.srcset(RQ.lookPic(l))}" sizes="(min-width:1400px) 1320px, (min-width:700px) 94vw, 160vw" alt="" fetchpriority="high" decoding="async" width="1600" height="893"></a>
+      <div class="lf-tx"><span class="eyebrow">Look · <span>${esc(RQ.roomById(l.room).name)}</span></span><h2 class="h1"><a href="#look-${l.id}">${esc(l.name)}</a></h2><p class="lead">${esc(l.lead)}</p>
+        <div class="lf-act"><a class="btn" href="#look-${l.id}">${deep ? "Kliv in i rummet" : "Se looken"}</a>${lookRow(l)}</div></div></article>`; };
   // the looks you have saved yourself (from Mitt rum or a ready-made one): the same block in Mitt rum and on Looks
   RQ.savedLooksHtml = () => S.looks().map((l) => {
     const ps = (l.handles || []).map(RQ.byHandle).filter(Boolean), ready = lookOf(ps.map((p) => p.handle));
@@ -510,12 +516,15 @@
     if (s && !RQ.needLogin("look")) return;
     if (s) { const l = lookById(s.dataset.lookSave); if (!S.looks().some((x) => x.name === l.name)) S.saveLook(l.items, l.name); s.disabled = true; s.textContent = "Sparad"; RQ.toast(`Looken är sparad. <a href="#mitt-hem">Se din profil</a>`); }
   });
+  /* the shop's long list gets a pause: a look, across the whole row, with things from the list in it */
+  RQ.lookBreak = (id) => { const l = lookById(id); if (!l) return ""; const net = lookNet(l), sum = lookTotal(l);
+    return `<a class="lkb" href="#look-${l.id}"><img src="${RQ.lookPic(l)}" srcset="${RQ.srcset(RQ.lookPic(l))}" sizes="(min-width:900px) 62rem, 100vw" alt="" loading="lazy" decoding="async" width="1600" height="893"><span class="lkb-tx"><small>Look</small><b>${esc(l.name)}</b><span class="lkb-l">${esc(l.lead)}</span><span class="lkb-p">${l.items.length} saker · ${net < sum ? `<s>${kr(sum)}</s> ` : ""}${kr(net)}</span><span class="lkb-go">Se looken</span></span></a>`; };
   V.looks = () => {
-    const mine = S.looks(), pct = Math.round(lookRate() * 100);
+    const mine = S.looks(), pct = Math.round(lookRate() * 100), lead = lookLead();
     return {
     title: "Looks · RumIQ",
     html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Looks"]]), "Looks", `Tre till fem saker som hör ihop. Lägg hela looken i varukorgen med ett tryck, eller välj det du vill ha.${pct ? ` <b class="look-off"><span>Hela looken ger</span> ${pct} % <span>rabatt.</span></b>` : ""}`)}
-      <section class="wrap" style="padding-bottom:6rem"><h2 class="sr">Alla looks</h2><div class="looks-grid stagger" data-watch>${RQ.LOOKS.map(RQ.lookCard).join("")}
+      <section class="wrap" style="padding-bottom:6rem">${lookFeature(lead)}<h2 class="sr">Alla looks</h2><div class="looks-grid stagger" data-watch>${RQ.LOOKS.filter((l) => l !== lead).map(RQ.lookCard).join("")}
         <a class="own-look" href="#mitt-rum"><span class="ol-plus" aria-hidden="true">+</span><span><b>Bygg din egen look i ditt rum</b><small>Ställ in det du gillar, se totalpriset och hur väl sakerna går ihop.</small></span></a></div>
         ${mine.length ? `<div class="sec-head" style="margin:4rem 0 1.4rem"><h2 class="h2">Dina sparade looks</h2></div><div class="mylooks">${RQ.savedLooksHtml()}</div>` : ""}
         <div class="sec-head" style="margin:4rem 0 1.4rem"><h2 class="h2">Samlat kring en idé</h2><p>Större urval för den som vill bläddra vidare.</p></div>${RQ.colCards()}</section>`,

@@ -19,6 +19,16 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
+## 2å. Designrundan (25 dec, inte publicerad förrän grundaren sagt ja)
+- **Looks:** sidan öppnar med en stor look (Mjuk kväll, den man kan kliva in i). `lookFeature` i `flow.js`. De andra ligger under, och "Bygg din egen look" är ett kort bland dem.
+- **Butik:** en look över hela raden efter 12 och 24 saker, bara när inget filter är valt (`RQ.lookBreak`). På telefon ligger kategorierna i en rad under rubriken (`.cat-rail`).
+- **Mitt rum:** inga lådor i lådor vid starten. Raden om konto ligger sist när det inte finns något sparat.
+- **Vanliga frågor:** sökfält. Finns ingen träff öppnas chatten med frågan.
+- **Om RumIQ:** berättas i bilder (`page()` i `content.js`), med samma texter som förut.
+- **Mörkt tema:** varma toner i stället för blågrå, ljusa rutor bakom sakerna på lookkorten.
+- **Chattknappen på dator** blir en ikon när man scrollar.
+- Test: `test/design.py`.
+
 ## 2. Senast: v15.9 (Svep) och v15.10 (utvärderingen 27 november)
 
 **v15.9, publicerad 27 november (commit 2f2d3f3):** Svep med filter (typ, stil, budget, Nyheter), Älskar, Svep-paket och

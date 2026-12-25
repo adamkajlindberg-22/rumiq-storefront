@@ -3465,7 +3465,7 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 /* review N10: on a phone the steps keep to one row (the step you are on says its name) */
 @media (max-width:600px){.pl-steps{gap:.35rem .6rem;flex-wrap:nowrap}.pl-steps li[data-step]:not([data-step="1"]):not(.now){font-size:0;gap:0}.pl-steps li[data-step]:not([data-step="1"]):not(.now) b{font-size:.78rem}}
 /* review: evening mode, the dark home section stands apart from the dark page */
-:root[data-light=kvall] .roomhero.dark{--bg:#2A2D31;--paper:#32363B;--line:#454A51;--line2:#3D4248}
+:root[data-light=kvall] .roomhero.dark{--bg:#262721;--paper:#2F302A;--sunk:#34352E;--line:#474840;--line2:#3C3D36}
 /* review N11: Svep's room chips are 44 px */
 .sv-scope .chip{min-height:2.75rem}
 
@@ -4753,3 +4753,116 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
   .sk-tools .tlink{flex:1 1 100%;margin-left:0;text-align:left}
   .ss-note{padding-right:3.6rem}
 }
+
+/* 25 dec, the design round. Looks opens with one look as large as the page: the room you can step into */
+.lf{position:relative;display:block;margin-bottom:1.6rem;border:0;border-radius:var(--r-img);overflow:hidden;background:#1b1512;color:#F7F5F0;isolation:isolate}
+.lf .lc-im{position:absolute;inset:0;aspect-ratio:auto;height:100%;z-index:-1}
+.lf .lc-im::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(24,17,12,.72) 0%,rgba(24,17,12,.42) 38%,rgba(24,17,12,0) 68%),linear-gradient(0deg,rgba(24,17,12,.55) 0%,rgba(24,17,12,0) 45%)}
+.lf .lc-im img{object-position:50% 55%}
+.lf-tx{display:grid;align-content:end;gap:.7rem;min-height:min(38rem,68vh);max-width:36rem;padding:clamp(1.4rem,4vw,3.2rem)}
+.lf-tx .eyebrow,.lf-tx .lead{color:#EDE8DF}
+.lf-tx h2{margin:0;font-size:clamp(2.6rem,6vw,5rem);letter-spacing:-.045em;line-height:.98}
+.lf-tx h2 a{color:inherit;text-decoration:none}
+.lf-act{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1rem;margin-top:.6rem}
+.lf-act > .btn{background:#F7F5F0;color:#1C1D1F;border-color:#F7F5F0}
+.lf .lc-row{margin:0;flex-direction:row-reverse;justify-content:flex-end;gap:.7rem 1rem}
+.lf .lc-row .btn{min-height:3rem;background:rgba(24,17,12,.28);color:#F7F5F0;border:1px solid rgba(247,245,240,.6)}
+.lf .lc-row .btn:hover{background:rgba(24,17,12,.55);border-color:#F7F5F0}
+.lf .lc-row .price,.lf .lc-row .price s{color:#EDE8DF}
+.lf .btn:focus-visible,.lf-tx a:focus-visible{outline:none;box-shadow:0 0 0 3px #1b1512,0 0 0 5px #F7F5F0}
+@media (max-width:699px){
+  .lf{margin-left:calc(-1*var(--gutter));margin-right:calc(-1*var(--gutter));border-radius:0}
+  .lf .lc-im::after{background:linear-gradient(0deg,rgba(24,17,12,.88) 0%,rgba(24,17,12,.62) 38%,rgba(24,17,12,0) 72%)}
+  .lf .lc-im img{object-position:30% 50%}
+  .lf-tx{min-height:min(27rem,58vh);padding:1.4rem var(--gutter) 1.5rem;gap:.55rem}
+  .lf-act{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:.6rem}
+  .lf .lc-row{display:contents}
+  .lf .lc-row .price{grid-column:1/-1;order:3}
+  .lf-act .btn{width:100%;padding-left:.5rem;padding-right:.5rem;min-height:3rem;font-size:.9rem;white-space:nowrap}
+}
+@media (max-width:359px){.lf-act{grid-template-columns:1fr;padding-right:3.6rem}}
+/* a look of five things: smaller tiles, the same height, so the names line up */
+.lc-line button:first-child:nth-last-child(n+5),.lc-line button:first-child:nth-last-child(n+5) ~ button{aspect-ratio:.79}
+@media (min-width:700px){
+  .looks-grid .own-look{grid-column:auto;grid-template-columns:1fr;justify-items:center;align-content:center;text-align:center;gap:1rem;padding:2rem 1.6rem}
+}
+/* the evening theme: the things keep a light tile, so they stand out from the photo */
+:root[data-light=kvall] .lc-line button{background:#CBC6BA}
+
+/* the shop: a look across the row, and the categories in a row on phones */
+.lkb{position:relative;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);align-items:stretch;border-radius:var(--r-img);overflow:hidden;background:var(--paper);color:var(--ink);text-decoration:none}
+.lkb img{width:100%;height:100%;aspect-ratio:16/9;object-fit:cover}
+.lkb-tx{display:grid;align-content:center;justify-items:start;gap:.5rem;padding:clamp(1.2rem,2.6vw,2.4rem)}
+.lkb-tx small{font-size:.86rem;color:var(--muted)}
+.lkb-tx b{font-size:clamp(1.6rem,2.4vw,2.2rem);font-weight:560;letter-spacing:-.035em;line-height:1.05}
+.lkb-l{color:var(--ink2);line-height:1.5}
+.lkb-p{font-size:.92rem;font-weight:560}
+.lkb-p s{color:var(--muted);font-weight:400}
+.lkb-go{margin-top:.5rem;font-weight:600;border-bottom:1px solid currentColor;padding-bottom:.15rem}
+.lkb:hover .lkb-go{border-bottom-width:2px;padding-bottom:calc(.15rem - 1px)}
+.lkb:focus-visible{outline:none;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+@media (max-width:760px){.lkb{grid-template-columns:1fr;margin:0 calc(-1*var(--gutter));border-radius:0}.lkb-tx{padding:1.2rem var(--gutter) 1.5rem;gap:.4rem}}
+.cat-rail{display:none}
+@media (max-width:900px){
+  .cat-rail{display:block;margin-bottom:.9rem}
+  .cat-rail > div{display:flex;gap:.45rem;overflow-x:auto;margin:0 calc(-1*var(--gutter));padding:.15rem var(--gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .cat-rail > div::-webkit-scrollbar{display:none}
+  .cat-rail .chip{flex:none;min-height:2.75rem;display:inline-flex;align-items:center;text-decoration:none}
+  .cat-rail .chip.on{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
+}
+
+/* Mitt rum: no boxes in boxes. The first way in stands free, the other two are rows under it */
+.rm-empty,:root[data-light=kvall] .rm-empty{background:none;border:0;border-radius:0;padding:0}
+.rm-start{padding:1.2rem 0;border:0;border-top:1px solid var(--line2);border-radius:0;background:none}
+.rm-starts{gap:0;margin-top:.9rem}
+.rm-start:first-child{border-top:0;padding-top:0}
+.rm-start:not(:first-child) > div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1.2rem;align-items:center}
+.rm-start:not(:first-child) .small{grid-column:1}
+.rm-start:not(:first-child) .rm-empty-acts{grid-column:2;grid-row:1/span 2;margin:0;flex-direction:column;align-items:stretch}
+.rm-guest{margin-top:1.4rem}
+.rm-empty + .rm-guest{margin-bottom:0}
+@media (max-width:640px){.rm-empty{gap:1.4rem}.rm-empty .rh-fig{margin:0 calc(-1*var(--gutter))}.rm-empty .rh-fig .rh-stage{border-radius:0}.rm-empty .bav .rh-card{margin-left:var(--gutter);margin-right:var(--gutter)}.rm-start .btn{padding-left:.9rem;padding-right:.9rem}}
+
+/* the questions: a search field */
+.faq-find{position:relative;margin-bottom:1.6rem}
+.faq-find svg{position:absolute;left:1rem;top:50%;width:1.25rem;height:1.25rem;transform:translateY(-50%);fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;pointer-events:none}
+.faq-find input{width:100%;min-height:3.2rem;padding-left:2.9rem}
+.faq-none{display:grid;justify-items:start;gap:.8rem;padding:1.2rem 0 2rem}
+.faq-none[hidden],.faq-group[hidden],.faq-group details[hidden]{display:none}
+
+/* Om RumIQ, told in pictures */
+.om{display:grid;gap:clamp(3.5rem,8vw,7rem);padding-bottom:clamp(4rem,8vw,7rem)}
+.om img{display:block;width:100%;object-fit:cover;border-radius:var(--r-img);background:var(--img-bg)}
+.om .om-top{height:auto;aspect-ratio:21/9}
+.om h2:not(.h2){font-size:1.5rem;font-weight:560;letter-spacing:-.03em;line-height:1.15;margin:0 0 .7rem}
+.om p{color:var(--ink2);line-height:1.65}
+.om .om-big{color:var(--ink);font-size:clamp(1.5rem,2.7vw,2.35rem);font-weight:540;letter-spacing:-.03em;line-height:1.25}
+.om-two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1.8rem clamp(2rem,7vw,7rem);align-items:start}
+.om-two.even{grid-template-columns:1fr 1fr}
+.om-three{list-style:none;margin:1.8rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,2vw,1.8rem)}
+.om-three img{aspect-ratio:4/3;height:auto}
+.om-three h3{font-size:1.3rem;font-weight:600;letter-spacing:-.02em;margin:1.1rem 0 .4rem}
+.om-ba{position:relative;display:block;border-radius:var(--r-img);overflow:hidden}
+.om-ba img{border-radius:0}
+.om-ba img + img{position:absolute;inset:0;height:100%;clip-path:inset(0 0 0 50%)}
+.om-ba i{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#fff}
+.om-end{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1.4rem 2rem}
+.om-end > div:first-child{display:grid;gap:.5rem}
+.om a:not(.btn){color:var(--ink)}
+@media (max-width:760px){.om-two,.om-two.even,.om-three{grid-template-columns:1fr}.om-three{gap:2.4rem}.om .om-top{aspect-ratio:4/3}}
+
+/* the chat button folds to its icon while you read, and gives way to a message on phones */
+@media (min-width:901px){
+  .ask-btn span{display:inline-block;max-width:8rem;overflow:hidden;white-space:nowrap;transition:max-width .35s var(--ease),opacity .2s,margin .35s var(--ease)}
+  .ask-btn.mini:not(:hover):not(:focus-visible){padding:0 .82rem}
+  .ask-btn.mini:not(:hover):not(:focus-visible) span{max-width:0;opacity:0;margin-left:-.5rem}
+}
+@media (max-width:900px){body:has(.toast.show) .ask-btn{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.ask-btn span{transition:none}}
+/* the evening theme: the card on the table picture follows the page */
+:root[data-light=kvall] .hduk-card{background:rgba(34,35,31,.92);color:#F2F0EA}
+:root[data-light=kvall] .hduk-card :is(.eyebrow,.hduk-p){color:#CFCCC5}
+/* Studio Plus: the steps look like the steps everywhere else */
+.sp-steps li{grid-template-columns:auto minmax(0,1fr);column-gap:.9rem;align-content:start}
+.sp-steps li::before{grid-row:1/span 2;display:grid;place-items:center;width:2.1rem;height:2.1rem;border:1px solid var(--accent);border-radius:50%;font-size:.95rem;font-weight:600;letter-spacing:0}
+.sp-steps li span{grid-column:2}

@@ -160,30 +160,43 @@
         ]],
       ],
       html() {
-        return this.groups.map(([g, qs], i) => `<section class="faq-group" id="faq-${i}"><h2>${g}</h2>${qs.map(([q, a]) => `<details><summary>${q}<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>${a}</p></div></details>`).join("")}</section>`).join("") +
+        return `<div class="faq-find" role="search"><label class="sr" for="faqQ">Sök bland frågorna</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="faqQ" type="search" placeholder="Sök bland frågorna" autocomplete="off" enterkeyhint="search" maxlength="80"></div>
+          <div class="faq-none" id="faqNone" role="status" hidden><p>Vi hittar ingen fråga om det här.</p><button class="btn ghost" type="button" id="faqAsk">Fråga i chatten</button></div>` + this.groups.map(([g, qs], i) => `<section class="faq-group" id="faq-${i}"><h2>${g}</h2>${qs.map(([q, a]) => `<details><summary>${q}<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>${a}</p></div></details>`).join("")}</section>`).join("") +
           `<div class="faq-more"><h3>Behöver du mer hjälp?</h3><a class="btn ghost" href="#kontakt">Kontakta oss</a></div>`;
+      },
+      /* every word you write must begin a word in the question or its answer; the first answers open by themselves */
+      mount(root) {
+        const q = root.querySelector("#faqQ"), none = root.querySelector("#faqNone"), all = [...root.querySelectorAll(".faq-group")]; if (!q) return () => {};
+        const words = (s) => " " + String(s).toLowerCase().replace(/[^0-9a-zåäöéü]+/g, " ") + " ";
+        const run = () => {
+          const w = words(q.value).trim().split(" ").filter((x) => x.length > 1); let n = 0;
+          all.forEach((g) => { let some = false; g.querySelectorAll("details").forEach((d) => { const t = words(d.textContent), hit = w.every((x) => t.includes(" " + x)); d.hidden = !hit; if (hit) { some = true; n++; } if (w.length) d.open = hit && n <= 2; else d.open = false; }); g.hidden = !some; });
+          none.hidden = n > 0;
+        };
+        q.addEventListener("input", run);
+        root.querySelector("#faqAsk").addEventListener("click", () => window.RQ.ask && window.RQ.ask.open(q.value.trim()));
+        return () => {};
       },
     },
     om: {
       title: "Om RumIQ", kicker: "Vår berättelse",
       lead: "Ett bättre hem kräver inte fler saker. Det kräver rätt saker.",
-      html: () => `
-        <p class="big">RumIQ är en skandinavisk webbutik för hemmet. Ett noga utvalt sortiment, inspiration för varje rum och verktyg som låter dig se produkterna hemma hos dig innan du köper.</p>
-        <h2>Vad RumIQ är</h2>
-        <p>Vi säljer belysning, textil, förvaring, allt för kök och badrum och smarta lösningar för vardagen. Kvaliteten ska kännas premium, priset ska kännas rimligt. Till det kommer ett magasin med idéer och verktyg som hjälper dig att välja: Mitt rum, Svep och Hitta rätt.</p>
-        <h2>Det här vill vi göra</h2>
-        <h3>Rätt saker, inte fler</h3>
-        <p>Vi vill hjälpa dig att välja färre och bättre saker. Varje produkt ska fylla en funktion i ett verkligt hem, hålla länge och fungera ihop med resten.</p>
-        <h3>Mindre gissande före köpet</h3>
-        <p>I Mitt rum ser du produkterna i ditt eget rum innan du köper. Målet är färre felköp, för en retur är det sämsta för både plånboken och miljön.</p>
-        <h3>Ärligt hela vägen</h3>
-        <p>AI-bilder märks som inspiration. Pris och frakt visas innan du betalar. Vi hittar inte på recensioner, lagersaldon eller leveranslöften.</p>
-        <h2>Så vill vi förbättra hela upplevelsen</h2>
-        <p>Från att du upptäcker något, till att du ser det i ditt rum, sparar det och beställer i några få steg. Utan att du behöver gissa.</p>
-        <h2>Där vi är i dag</h2>
-        <p>RumIQ är i en tidig fas. Sortimentet växer och vissa produkter är tydligt märkta exempel som inte går att köpa än. Vi har inget eget lager. Tanken är att leverantörerna skickar direkt till dig från lager inom EU, och leverantörerna bekräftas innan butiken öppnar.</p>
-        <h2>Frågor eller idéer?</h2>
-        <p>Skriv till ${mail} eller <a href="#onska">önska något</a>. Vi läser allt.</p>`,
+      page: () => {
+        const pic = (src, sizes, cls = "", lazy = true) => `<img class="${cls}" src="${src}" srcset="${window.RQ.srcset(src)}" sizes="${sizes}" alt="" ${lazy ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" width="1600" height="893">`;
+        const row = (img, h, t) => `<li>${img}<h3>${h}</h3><p>${t}</p></li>`, third = "(min-width:760px) 30vw, 94vw";
+        return `<div class="om">
+        <div class="wrap">${pic("assets/img/look/lugn-hall-900.webp", "(min-width:1400px) 1320px, 94vw", "om-top", false)}</div>
+        <section class="wrap om-two"><p class="om-big">RumIQ är en skandinavisk webbutik för hemmet. Ett noga utvalt sortiment, inspiration för varje rum och verktyg som låter dig se produkterna hemma hos dig innan du köper.</p>
+          <div><h2>Vad RumIQ är</h2><p>Vi säljer belysning, textil, förvaring, allt för kök och badrum och smarta lösningar för vardagen. Kvaliteten ska kännas premium, priset ska kännas rimligt. Till det kommer ett magasin med idéer och verktyg som hjälper dig att välja: Mitt rum, Svep och Hitta rätt.</p></div></section>
+        <section class="wrap"><h2 class="h2">Det här vill vi göra</h2><ul class="om-three">
+          ${row(pic("assets/img/look/frukostbanken-900.webp", third), "Rätt saker, inte fler", "Vi vill hjälpa dig att välja färre och bättre saker. Varje produkt ska fylla en funktion i ett verkligt hem, hålla länge och fungera ihop med resten.")}
+          ${row(`<span class="om-ba" aria-hidden="true">${pic("assets/img/rum/sovrum-fore-900.webp", third)}${pic("assets/img/rum/sovrum-efter-900.webp", third)}<i></i></span>`, "Mindre gissande före köpet", "I Mitt rum ser du produkterna i ditt eget rum innan du köper. Målet är färre felköp, för en retur är det sämsta för både plånboken och miljön.")}
+          ${row(pic("assets/img/look/spa-hemma-900.webp", third), "Ärligt hela vägen", "AI-bilder märks som inspiration. Pris och frakt visas innan du betalar. Vi hittar inte på recensioner, lagersaldon eller leveranslöften.")}
+        </ul></section>
+        <section class="wrap om-two even"><div><h2>Så vill vi förbättra hela upplevelsen</h2><p>Från att du upptäcker något, till att du ser det i ditt rum, sparar det och beställer i några få steg. Utan att du behöver gissa.</p></div>
+          <div><h2>Där vi är i dag</h2><p>RumIQ är i en tidig fas. Sortimentet växer och vissa produkter är tydligt märkta exempel som inte går att köpa än. Vi har inget eget lager. Tanken är att leverantörerna skickar direkt till dig från lager inom EU, och leverantörerna bekräftas innan butiken öppnar.</p></div></section>
+        <section class="wrap om-end"><div><h2 class="h2">Frågor eller idéer?</h2><p>Skriv till ${mail} eller <a href="#onska">önska något</a>. Vi läser allt.</p></div><div class="ctrl-row"><a class="btn" href="#mitt-rum">Prova i Mitt rum</a><a class="btn ghost" href="#butik">Alla produkter</a></div></section></div>`;
+      },
     },
   };
 
