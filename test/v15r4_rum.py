@@ -184,7 +184,7 @@ with sync_playwright() as p:
             if W >= 1280:
                 ok(d["img"] <= 1215, f"{tag} the 1 600 px photo is drawn at most about 1 200 px wide, so it stays sharp: {round(d['img'])}")
         pg.goto(BASE + "look-sov-gott/"); pg.wait_for_timeout(300); pg.evaluate("RQ.LOOK_SPOTS = {}; RQ.router()"); pg.wait_for_timeout(700)
-        ok(not pg.evaluate("[...document.querySelectorAll('.lp-stage .rc-box img')].some((i) => /paslakan/.test(i.src))"), f"[look {W}] Sov gott: the duvet set is the one on the bed in the photo, no pile on top")
+        ok(pg.evaluate("[...document.querySelectorAll('.lp-stage .rc-box img')].filter((i) => /paslakan/.test(i.src)).every((i) => /-sang\\.webp/.test(i.src))"), f"[look {W}] Sov gott: the duvet set lies on the room's own bed, no pile on top")
         pg.goto(BASE + "look-fokus/"); pg.wait_for_timeout(300); pg.evaluate("RQ.LOOK_SPOTS = {}; RQ.router()"); pg.wait_for_timeout(700)
         ok(not pg.evaluate("[...document.querySelectorAll('.lp-stage .rc-box img')].some((i) => /forvaringslada/.test(i.src))"), f"[look {W}] Fokus: one box, the one under the desk, not a second one in front")
         ok(not pg.errs, f"[look {W}] no script errors: {pg.errs[:2]}")
@@ -197,13 +197,13 @@ with sync_playwright() as p:
         dup = [h for h in picks if h in shown]
         ok(len(picks) >= 2 and (not dup or len(picks) - len(dup) < 2), f"[suggest {r}] Inred åt mig gives at least two things and doubles what the photo shows only when nothing else suits: {picks}")
     c.close()
-    # ---------------------------------------------------------------- the duvet set lies folded on the bed in the room, not as the shop's stacked pile
+    # ---------------------------------------------------------------- in the sample bedroom the bed itself is made with the linen (its own layer); elsewhere the set lies folded
     for W, Hh, mob in ((390, 844, True), (1440, 900, False)):
         c, pg = room_page(b, W, Hh, mob, room="sovrum", items=("vila-paslakanset-linne",))
         src = pg.evaluate("document.querySelector('.rm-item[data-h=\"vila-paslakanset-linne\"] img').src")
-        ok(src.endswith("vila-paslakanset-linne-rum.webp") and pg.evaluate("document.querySelector('.rm-item[data-h=\"vila-paslakanset-linne\"] img').naturalWidth") > 0, f"[duvet {W}] the room shows the duvet laid on the bed: {src.split('/')[-1]}")
+        ok(src.endswith("vila-paslakanset-linne-sang.webp") and pg.evaluate("document.querySelector('.rm-item[data-h=\"vila-paslakanset-linne\"] img').naturalWidth") > 0, f"[duvet {W}] the room shows the duvet laid on the bed: {src.split('/')[-1]}")
         it = pg.evaluate(SPOT, "vila-paslakanset-linne")
-        ok(18 <= it[2] <= 28 and 66 <= it[1] <= 72, f"[duvet {W}] it lies across the bed, about as wide as a folded duvet: {it}")
+        ok(abs(it[0] - 46.15) < .3 and abs(it[1] - 84.8) < .3 and abs(it[2] - 59) < .6, f"[duvet {W}] it lies exactly on the room's own bed: {it}")
         ok(not pg.errs, f"[duvet {W}] no script errors: {pg.errs[:2]}")
         c.close()
     # ---------------------------------------------------------------- C9: no product name cut by the before/after line (home demo, empty Mitt rum)

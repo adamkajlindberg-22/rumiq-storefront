@@ -214,7 +214,7 @@ with sync_playwright() as p:
         pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(500); pg.evaluate(SAMPLE, "vardagsrum")
         pg.evaluate("['lysa-keramiklampa', 'affisch-linje-ekram'].forEach((h) => RQ.room.add(h, true)); location.hash = '#mitt-rum'; RQ.router()"); pg.wait_for_timeout(1400); quiet(pg)
         pr = pg.evaluate("RQ.room.scene().find((i) => i.h === 'affisch-linje-ekram')")
-        ok(pr.get("real") and abs(pr["w"] - 70 * 0.17 / 1.3) < 0.15, f"{tag} sample room: the print is at true scale from the room's own scale: {pr['w']}")
+        ok(pr.get("real") and abs(pr["w"] - 70 * 0.19 / 1.3) < 0.15, f"{tag} sample room: the print is at true scale from the room's own scale: {pr['w']}")
         ok(pg.evaluate("document.getElementById('rmScale').textContent").startswith("I exempelrummet visas produkter med mått i rätt skala.") and not pg.evaluate("document.querySelector('[data-measure]')"), f"{tag} and no length to draw in a sample room, said plainly")
         pg.evaluate("document.querySelector('[data-pick=lysa-keramiklampa]').click()"); pg.wait_for_timeout(300)
         ok(pg.evaluate("document.getElementById('rmReal').textContent") == "Storleken är ungefärlig.", f"{tag} a product without measurements says its size is approximate")

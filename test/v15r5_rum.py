@@ -221,9 +221,10 @@ with sync_playwright() as p:
             ok(not pg.errs, f"{tag} no script errors: {pg.errs[:2]}")
             c.close()
 
-    # ---------------------------------------------------------------- P7: the duvet's sides fade into the bed
-    im = Image.open(ROOT / "assets/img/cut/vila-paslakanset-linne-rum.webp").convert("RGBA"); wv, hv = im.size; al = im.getchannel("A")
-    ok(al.getpixel((int(wv * 0.04), hv // 2)) < 150 and al.getpixel((int(wv * 0.96), hv // 2)) < 150 and al.getpixel((wv // 2, hv // 2)) == 255, "[P7] the duvet picture fades out at its left and right edges and is solid in the middle")
+    # ---------------------------------------------------------------- P7: the bed linen is a clean layer: open round the bed, solid on it, soft at the edge
+    im = Image.open(ROOT / "assets/img/cut/vila-paslakanset-linne-sang.webp").convert("RGBA"); wv, hv = im.size; al = im.getchannel("A")
+    edge = sum(al.histogram()[8:248]) / (wv * hv)
+    ok(al.getpixel((wv // 2, 4)) == 0 and al.getpixel((wv // 2, hv // 2)) == 255 and 0.001 < edge < 0.03, f"[P7] the bed linen is open above the bed, solid in the middle, its edge soft and thin: {edge:.4f}")
 
     # ---------------------------------------------------------------- D6: a look dot's name lies over the next dot
     for W, Hh in ((1280, 720), (1440, 900), (1920, 1080)):

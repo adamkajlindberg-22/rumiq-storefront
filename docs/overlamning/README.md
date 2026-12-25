@@ -19,6 +19,16 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
+## 2ö. Bildrundan (25 dec, på grenen, inte publicerad)
+Grundaren: "Allt ska vara i absolut toppskick såsom bilder, bakgrunder, exempelbilder, funktioner, verktyg." Inga krediter användes.
+- **Frilagda saker** (`assets/img/cut/`): kuddar, plädar, gardin, matta, sängkläder, burkar, vas, pump, porslin, bestick, dukar och servetter är nya, tagna ur våra egna 4K-bilder. `-rum` finns bara för kudden, `-sang` är pläden och linnet som ligger på sovrummets egen säng.
+- **Exempelrummen**: `rum/vardagsrum-tomt-*` och `rum/sovrum-tomt-*` används där man placerar saker (`RQ.SAMPLE_ROOMS`). `rum/vardagsrum-*` och `rum/sovrum-*` är möblerade och visas på sidorna. Vardagsrummet är samma rum som i startsidans film, och prickarna på rumssidan visar våra egna saker.
+- **Rumskartorna** (`MAPS` i room.js) är uppmätta på nytt. `INROOM` och `LAY` styr hur saker ligger i just det rummet. Ett rum som sparats före bytet (`pic` saknas) öppnas i den nya bilden med sakerna på sina platser.
+- **Prickarna** på rums- och looksbilder följer bilden, som ritas lite större än sin ram (`--zoom`). Förut låg de upp till ett tjugotal pixlar fel på dator.
+- **Rättat**: antalet saker som får plats stämmer nu alltid med redigeraren, och ett nyp med två fingrar fungerar även om det andra fingret hamnar på en knapp.
+- **Delningsbilderna** `og.jpg`, `og-svep.jpg` och `og-svep-solo.jpg` har den nya loggan.
+- Test: `test/bilder.py`.
+
 ## 2å. Designrundan (25 dec, publicerad)
 - **Looks:** sidan öppnar med en stor look (Mjuk kväll, den man kan kliva in i). `lookFeature` i `flow.js`. De andra ligger under, och "Bygg din egen look" är ett kort bland dem.
 - **Butik:** en look över hela raden efter 12 och 24 saker, bara när inget filter är valt (`RQ.lookBreak`). På telefon ligger kategorierna i en rad under rubriken (`.cat-rail`).

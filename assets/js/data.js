@@ -292,8 +292,8 @@
 
   // Sample rooms for Studio (images generated for RumIQ; illustrations, not customer homes)
   RQ.SAMPLE_ROOMS = [
-    { id: "vardagsrum", name: "Vardagsrum", img: "assets/img/rum/vardagsrum-1600.webp" },
-    { id: "sovrum", name: "Sovrum", img: "assets/img/rum/sovrum-1600.webp" },
+    { id: "vardagsrum", name: "Vardagsrum", img: "assets/img/rum/vardagsrum-tomt-1600.webp" },
+    { id: "sovrum", name: "Sovrum", img: "assets/img/rum/sovrum-tomt-1600.webp" },
     { id: "kok", name: "Kök", img: "assets/img/rum/kok-1600.webp" },
     { id: "hall", name: "Hall", img: "assets/img/rum/hall-1600.webp" },
     { id: "badrum", name: "Badrum", img: "assets/img/rum/badrum-1600.webp" },
@@ -328,7 +328,7 @@
   const RQ = window.RQ;
   RQ.HOTSPOTS = {
     hall: { pos: "52% 50%", spots: [["glob-bordslampa-opalglas", 10.5, 53], ["forvaringslada-filt", 37, 78], ["flatad-forvaringskorg", 61, 77]] },
-    vardagsrum: { pos: "68% 50%", spots: [["plad-ullblandning-havre", 62, 66], ["terrakottakruka-rafflad", 76, 48]] },
+    vardagsrum: { pos: "72% 50%", spots: [["lysa-keramiklampa", 80.8, 56], ["lin-kuddfodral", 63.5, 59], ["plad-ullblandning-havre", 45, 71], ["strand-jutematta", 57, 91], ["flatad-forvaringskorg", 89.6, 81], ["dagsljus-linnegardin-2-pack", 90.6, 34], ["affisch-horisont-ekram", 62.4, 30]] },
     kok: { pos: "38% 50%", spots: [["forradsburkar-glas-ek-3-pack", 27, 27], ["skarbrada-ek-med-handtag", 30, 49], ["tvalpump-stengods", 45.5, 58], ["sand-keramikvas", 64.5, 59], ["vaffelhandduk-bomull", 21, 85]] },
     sovrum: { pos: "34% 50%", spots: [["svamp-uppladdningsbar-lampa", 14, 65], ["lin-kuddfodral", 28, 55], ["vila-paslakanset-linne", 45, 67], ["plad-ullblandning-havre", 63, 64], ["forvaringslada-filt", 26, 88]] },
     badrum: { pos: "34% 50%", spots: [["tvalpump-stengods", 21, 53], ["vaffelhandduk-bomull", 19, 80], ["flatad-forvaringskorg", 66, 85]] },

@@ -15,7 +15,7 @@
   let room = ls.get(KEY, null), blobUrl = null, hist = [], lastTag = "", lastAt = 0;
   const emit = (what) => document.dispatchEvent(new CustomEvent("rq-room", { detail: what }));
   // only a picture kept in this browser counts as a room; anything else in the storage is ignored
-  if (!room || typeof room !== "object" || typeof room.img !== "string" || !(/^data:image\//.test(room.img) || (room.sample && /^assets\/img\/rum\/[a-z]+-\d+\.webp$/.test(room.img))) || !(+room.w > 0) || !(+room.h > 0)) room = null;
+  if (!room || typeof room !== "object" || typeof room.img !== "string" || !(/^data:image\//.test(room.img) || (room.sample && /^assets\/img\/rum\/[a-z-]+-\d+\.webp$/.test(room.img))) || !(+room.w > 0) || !(+room.h > 0)) room = null;
   if (room) { room.w = +room.w; room.h = +room.h; if (!Array.isArray(room.pal)) room.pal = []; room.pal = room.pal.filter((x) => x && /^#[0-9a-f]{6}$/i.test(x.hex)); }
   const FULL = "Webbläsarens lagring är full. Ta bort ett gammalt projekt i din profil och försök igen.";
 
@@ -25,17 +25,24 @@
      picture made for the room (the duvet set lies folded on the bed, not as the shop's stacked pile). */
   const KIND = {
     "glob-bordslampa-opalglas": ["surface", 20, 1.62], "lysa-keramiklampa": ["surface", 30.5, 1.11], "svamp-uppladdningsbar-lampa": ["surface", 17, 1.77],
-    "skarbrada-ek-med-handtag": ["surface", 22, 1.84], "forradsburkar-glas-ek-3-pack": ["surface", 36, 0.74], "sand-keramikvas": ["surface", 17, 1.85],
-    "tvalpump-stengods": ["surface", 26, 0.9], "glod-doftljus-keramik": ["surface", 9, 1.25], "stilla-ljusstake-massing-2-pack": ["surface", 12, 2.93],
+    "skarbrada-ek-med-handtag": ["surface", 22, 1.84], "forradsburkar-glas-ek-3-pack": ["surface", 36, 0.743], "sand-keramikvas": ["surface", 17, 1.12],
+    "tvalpump-stengods": ["surface", 9, 2.43], "glod-doftljus-keramik": ["surface", 9, 1.25], "stilla-ljusstake-massing-2-pack": ["surface", 12, 2.93],
     "skrivbordsorganisator-ek": ["surface", 30, 0.86], "vaffelhandduk-bomull": ["surface", 39, 0.64],
-    "plad-ullblandning-havre": ["throw", 66, 1.02, "rum"], "lin-kuddfodral": ["cushion", 50, 0.91, "rum"], /* their own room pictures: the throw without the shop photo's rail, one cushion in Havre (Salvia is tinted), not two (review P4) */ "vila-paslakanset-linne": ["bedding", 120, 0.231, "rum"],
+    "plad-ullblandning-havre": ["throw", 50, 1.086], "lin-kuddfodral": ["cushion", 50, 0.752, "rum"], /* one cushion in Havre in the room (Salvia is tinted), not the shop's two (review P4) */ "vila-paslakanset-linne": ["bedding", 48, 0.833],
     "affisch-linje-ekram": ["wall", 53, 1.3], "affisch-horisont-ekram": ["wall", 53, 1.3],
     "forvaringslada-filt": ["floor", 42, 0.81], "flatad-forvaringskorg": ["floor", 40, 1.19], "terrakottakruka-rafflad": ["floor", 36, 1.92],
-    "sten-mattallrik": ["surface", 27, 0.56], "sten-assiett": ["surface", 21, 0.48], "sten-djup-tallrik": ["surface", 22, 0.6], "sten-skal": ["surface", 15, 0.6], "sten-serveringsfat": ["surface", 36, 0.55], "sten-serveringsskal": ["surface", 26, 0.79],
-    "linje-bestick": ["surface", 16, 1.36], "salladsbestick-ek": ["surface", 13, 1.7], "lin-servett": ["surface", 24, 0.84], "lin-bordslopare": ["surface", 45, 0.84], "lin-duk": ["surface", 40, 0.77], "jute-tablett": ["surface", 38, 0.75],
-    "strand-jutematta": ["rug", 230, 0.37], "dagsljus-linnegardin-2-pack": ["window", 60, 2.63],
+    "sten-mattallrik": ["surface", 27, 0.543], "sten-assiett": ["surface", 21, 0.584], "sten-djup-tallrik": ["surface", 22, 0.578], "sten-skal": ["surface", 15, 0.796], "sten-serveringsfat": ["surface", 36, 0.525], "sten-serveringsskal": ["surface", 26, 0.753],
+    "linje-bestick": ["surface", 16, 1.355], "salladsbestick-ek": ["surface", 13, 1.756], "lin-servett": ["surface", 24, 0.839], "lin-bordslopare": ["surface", 45, 0.825], "lin-duk": ["surface", 40, 0.763], "jute-tablett": ["surface", 38, 0.75],
+    "strand-jutematta": ["rug", 230, 0.37], "dagsljus-linnegardin-2-pack": ["window", 34, 7.03],
   };
-  const meta = (p) => KIND[p.handle] || [p.wall ? "wall" : "surface", p.wall ? 50 : 20, 1.2];
+  /* In the sample bedroom two things have pictures of their own, taken in that very room: the bed made with the linen, and
+     the throw over the bed. Everywhere else the set lies folded and the throw hangs over an edge. */
+  const INROOM = { sovrum: { "plad-ullblandning-havre": ["throw", 100, 0.873, "sang"], "vila-paslakanset-linne": ["bedding", 215, 0.352, "sang"] } };
+  /* Seen from standing height a table top is almost a line: what lies on it is drawn lower than in its own photo, taken from above. */
+  const LAY = { "sten-mattallrik": 0.5, "sten-assiett": 0.5, "sten-djup-tallrik": 0.55, "sten-serveringsfat": 0.55, "linje-bestick": 0.24, "salladsbestick-ek": 0.24, "jute-tablett": 0.3, "lin-servett": 0.42, "lin-bordslopare": 0.42, "lin-duk": 0.62 };
+  let drawIn = null; // the sample room being drawn when it is not the one that is open (the look pictures, a proposal's picture)
+  const inMap = (M, fn) => { const was = drawIn; drawIn = typeof M === "string" ? M : Object.keys(MAPS).find((k) => MAPS[k] === M) || was; try { return fn(); } finally { drawIn = was; } };
+  const meta = (p) => (INROOM[drawIn || (room && (room.map || (room.sample ? room.type : ""))) || ""] || {})[p.handle] || KIND[p.handle] || [p.wall ? "wall" : "surface", p.wall ? 50 : 20, 1.2];
   /* a lamp's narrow foot: [how much of its height from the bottom, its width there as a share of the whole] (read off the cut-outs) */
   const BASE = { "glob-bordslampa-opalglas": [0.4, 0.45], "lysa-keramiklampa": [0.5, 0.55], "svamp-uppladdningsbar-lampa": [0.6, 0.63] };
   const kindOf = (p) => meta(p)[0];
@@ -48,48 +55,49 @@
      stands) and s = how many % of the photo's width one metre is at that depth. Floor spots get s from the
      horizon h and the slope k. Rugs and curtains are [x, y, width, squash]. sun = the side the light comes from. */
   const MAPS = {
-    vardagsrum: { h: 58, k: 0.91, sun: 1,
-      surface: [[82, 68.6, 25], [73.6, 68.4, 25], [80.6, 68.2, 25]], busy: [[75.6, 79.3, 67.5, 62.4]], edge: [[72.9, 84.6, 68.5]], // the side table's top runs from 73.1 to 84.4 (measured on a grid); a mug stands at 75.8-79.2, its top at 62.4
-      cushion: [[79.5, 64.5, 16.5], [66, 64.5, 16.5]], throw: [[65.5, 70.2, 17], [57.5, 73, 15]], bedding: [], // a throw over the backrest beside the room's own white one, not on top of it; the second over the left arm (the seat's right end is behind the side table)
-      wall: [[36, 50, 17], [23, 50, 17], [48, 52, 17]],
-      floor: [[49.5, 82.5], [40, 84.5], [28, 88], [15, 86]],
-      rug: [[45, 91, 50, 0.42]], window: [[93, 76.5, 15, 1.13]] }, /* the rug in front of the sofa and clear of the side table, not a flat mat across the foreground (review M5) */ // the curtain reaches the floor where the window wall meets it, its top above the picture
+    /* the room in the film on the first page, before anything has come in: an empty sofa, a bare round table, a window to the right */
+    vardagsrum: { h: 42, k: 0.524, sun: 1,
+      surface: [[82.4, 61.9, 22], [79.6, 62.1, 22], [85, 62.1, 22]], busy: [], edge: [[77.2, 87.4, 62]], // the round table's top
+      cushion: [[64.1, 64.2, 18.2], [48.6, 64, 18.2]], throw: [[45.6, 80.8, 20], [69, 80.8, 20]], bedding: [[52, 67, 22]], // a cushion against each back; the throw over the seat's edge
+      wall: [[55.9, 42, 19], [47, 42, 19], [65, 42, 19], [20, 50, 19]],
+      floor: [[30.5, 84], [92, 89], [20, 87], [10, 92]],
+      rug: [[56.6, 97.7, 67, 0.359]], window: [[90.5, 80.2, 6.4, 1]] }, // the curtain hangs from the rod's end, down the window wall
     sovrum: { h: 55, k: 0.95, sun: 1,
-      surface: [[13.6, 70.6, 27], [19.5, 70, 27], [10, 70.2, 27]], busy: [[17.8, 21.2, 69, 64]], edge: [[7.8, 23.5, 70.4]], /* the nightstand: its own lamp (a new lamp stands in for it), a mug on a book */
-      cushion: [[29, 64, 20], [38, 62, 19]], throw: [[63, 71.5, 19], [47, 70, 19]], bedding: [[47, 69.5, 19], [60, 69, 19]],
+      surface: [[14.2, 70.7, 27], [19.8, 70.2, 27], [10.4, 71, 27]], busy: [], edge: [[7.8, 23.5, 70.6]], /* the bare nightstand */
+      cushion: [[36.8, 65.2, 20], [30, 65.6, 20]], throw: [[61.9, 86, 19.35], [53, 85, 19.35]], bedding: [[46.15, 84.8, 27.46]], /* the linen lies exactly on the room's own bed */
       wall: [[50, 43, 15], [62, 43, 15], [40, 43, 15]],
       floor: [[87, 89], [77, 96], [45, 98], [60, 96]],
-      rug: [[63, 99, 52, 0.4]], window: [[80.6, 74, 13.5, 1.12]] },
-    kok: { h: 52, k: 0.58, sun: 1, // the only free floor is the passage to the right; the hob and the sink are not places to put things
+      rug: [[63, 99, 52, 0.4]], window: [[79.7, 75, 6.2, 0.98]] },
+    kok: { h: 52, k: 0.58, sun: 1, front: 1.7, // the only free floor is the passage to the right; the hob and the sink are not places to put things
       surface: [[70.6, 62.4, 26], [59.6, 62.2, 26], [23, 62.4, 26]], busy: [[25.8, 34.8, 62, 37], [39.3, 57, 62.5, 46], [62.8, 66, 62, 55]], edge: [[9, 75, 62.4]], /* the counter: the board, the bowl and the pump, the sink and its tap, the vase */
       cushion: [], throw: [], bedding: [],
       wall: [[62, 38, 15], [49, 38, 15]],
       floor: [[81.5, 93], [88, 98]],
-      rug: [[88, 99, 26, 0.5]], window: [[90.6, 97, 15, 1.33]] },
+      rug: [[88, 99, 26, 0.5]], window: [[89.4, 97.5, 8.2, 0.95]] },
     hall: { h: 56, k: 0.9, sun: 1,
       surface: [[49, 67.6, 18.5], [59, 67.6, 18.5], [39, 67.6, 18.5], [4.8, 60.4, 30], [17.3, 58.9, 30]], busy: [[9, 14, 59.5, 47.5]], edge: [[30.5, 67, 67.6], [0, 18.8, 59.6]], /* the bench; the shelf with its own lamp */
       cushion: [[42, 67.6, 18.5]], throw: [[59, 88, 18.5]], bedding: [[49, 67.6, 18.5]], /* the throw hangs over the bench's front edge, not above it */
       wall: [[41, 47, 15.5], [27, 30, 15.5]],
       floor: [[24.5, 87], [47, 94], [66, 93], [33, 96]], // beside and in front of the bench, never through it
-      rug: [[46, 98, 52, 0.4]], window: [[74.4, 83, 13, 1.27]] },
+      rug: [[46, 98, 52, 0.4]], window: [[74.6, 83.5, 6.6, 1]] },
     badrum: { h: 45, k: 0.69, sun: 1, // the vanity beside the basin, the shelf and the window sill; the floor between the stool and the basket
       surface: [[37.6, 58.8, 34], [48.5, 33, 30], [79.5, 54, 28]], busy: [[19.8, 37.2, 58.5, 41], [38.2, 41.4, 33, 28], [73.3, 77.7, 54.5, 34]], edge: [[16.6, 39.6, 58.8], [34.4, 53.6, 33], [72, 82.2, 54]], /* the pump and the basin, the jars on the shelf, the plant on the sill */
       cushion: [], throw: [], bedding: [],
       wall: [[56, 64, 24]],
       floor: [[50, 97], [41, 98.5], [57, 99.5]],
-      rug: [[50, 100, 40, 0.35]], window: [[76.5, 55, 11, 1.06]] },
+      rug: [[50, 100, 40, 0.35]], window: [[77.5, 55, 4.4, 1]] },
     hemmakontor: { h: 45, k: 0.55, sun: 1, // the desk around what already stands there, the empty wall, the strip of floor
       surface: [[60.5, 62.5, 27], [77.5, 62.5, 27], [64, 67, 28]], busy: [[65.3, 72.7, 64.5, 63.5], [82, 89, 66, 44]], edge: [[57.5, 86, 62.5], [59, 91, 67]], /* the desk: the phone lying on it, the plant; its own lamp and box stand behind */
       cushion: [], throw: [], bedding: [],
       wall: [[28, 50, 25], [40, 50, 25], [16, 50, 25]],
       floor: [[22, 97], [36, 97], [10, 98], [47, 97.5]],
-      rug: [[28, 100, 50, 0.3]], window: [[94.5, 100, 11, 1.6]] },
+      rug: [[28, 100, 50, 0.3]], window: [[91, 100, 7.4, 1.05]] },
     uteliv: { h: 40, k: 0.64, sun: 1, // the bench's bare end, the side table, the seat; the deck in front of the bench
       surface: [[38, 62, 27], [65.5, 61, 27], [42.5, 62, 27]], busy: [[64, 76, 60.5, 43]], edge: [[33, 44.5, 62], [63, 77, 60.5]], /* the bench's bare end; the round table holds the room's own lamp */
       cushion: [[55, 59.5, 27]], throw: [[84, 64, 26]], bedding: [],
       wall: [[39, 56, 25]],
       floor: [[38, 92], [52, 94], [24, 97]],
-      rug: [[50, 100, 60, 0.35]], window: [[97, 100, 8, 1.6]] },
+      rug: [[50, 100, 60, 0.35]], window: [[96.5, 100, 7, 1.12]] },
   };
   /* A room we have not seen before: sensible spots for each kind, until the customer shows where things stand. */
   // a photo from the doorway: tables and sofa seats are about mid-height, the wall above them; the first things land there, large enough to grab
@@ -97,8 +105,9 @@
   const GENERIC = { h: 48, k: 0.9, sun: 1,
     surface: [[86, 63, 38], [14, 63, 38]], cushion: [[50, 68, 24], [36, 68, 24]], throw: [[50, 76, 24], [40, 76, 24]], bedding: [[50, 70, 24]],
     wall: [[50, 40, 22], [30, 40, 22], [70, 40, 22]], floor: [[22, 92], [78, 92], [50, 94], [36, 90], [64, 90]],
-    rug: [[50, 98, 56, 0.45]], window: [[86, 92, 15, 1]] };
+    rug: [[50, 98, 56, 0.45]], window: [[92, 92, 8, 1]] };
   const FALLBACK = { cushion: ["throw", "floor"], throw: ["cushion", "floor"], bedding: ["throw", "cushion", "floor"], surface: ["floor"], wall: [], floor: [] };
+  const NEWPIC = ["vardagsrum", "sovrum"]; // these two sample rooms got new pictures on 25 December 2026: places kept from before are found again
   const LEARN = "rumiq-roomlearn";
   const mapOf = () => (room && MAPS[room.map || (room.sample ? room.type : "")]) || null;
   const floorScale = (y, M) => Math.max(6, (M || GENERIC).k * (y - (M || GENERIC).h));
@@ -136,7 +145,9 @@
     [...new Set(list.filter((it) => it.row).map((it) => it.y))].forEach((y) => { const row = list.filter((it) => it.row && it.y === y).sort((a, b) => a.x - b.x), sum = row.reduce((t, it) => t + it.w, 0), k = Math.min(1, (band - 2 * (row.length + 1)) / Math.max(1, sum));
       row.forEach((it) => { it.w = +(it.w * k).toFixed(1); }); const used = row.reduce((t, it) => t + it.w, 0), gap = (band - used) / (row.length + 1); let x = lo + gap;
       row.forEach((it) => { it.x = +(x + it.w / 2).toFixed(1); x += it.w + gap; }); }); return list; };
-  const spotFor = (p, list, raw, MX, over, row, near) => { /* MX: a sample room's map instead of the customer's room (the look pictures); over: put it on another kind of spot; row: may start a row on the floor; near: [x, y] the free place nearest to it (a pin put down by hand) */
+  const lampFirst = (its) => its.filter((it) => /lampa/.test(it.h)).concat(its.filter((it) => !/lampa/.test(it.h)));
+  const spotFor = (p, list, raw, MX, over, row, near) => { const sp = MX ? inMap(MX, () => spotIn(p, list, raw, MX, over, row, near)) : spotIn(p, list, raw, MX, over, row, near), lay = LAY[p.handle]; if (!lay || !sp || sp.sy) return sp; const M = MX || mapOf(), top = M && !sp.moved && !sp.row && (M.front || 0); return { ...sp, sy: lay, ...(top ? { y: +(sp.y + top).toFixed(1) } : {}) }; }; /* what lies flat lies a little in front of what stands against the wall */
+  const spotIn = (p, list, raw, MX, over, row, near) => { /* MX: a sample room's map instead of the customer's room (the look pictures); over: put it on another kind of spot; row: may start a row on the floor; near: [x, y] the free place nearest to it (a pin put down by hand) */
     const [kind0, cm] = meta(p), kind = over || kind0, M = MX || mapOf(), G = M || GENERIC;
     // in your own photo a curtain hangs down to the floor, so nothing is put on the floor in front of it
     /* something in the photo stands there (a mug on the side table, the basin on the vanity): [left, right, y, top]. The
@@ -146,7 +157,7 @@
     const busy = (x, y, w, k) => SORT[k || kind] === "s" && ((M && M.busy) || []).some(([a, b, yy, top]) => { if (Math.abs(yy - y) >= 4 || (top != null && y < top)) return false;
       const bs = BASE[p.handle], up = top != null ? (y - top + 1.5) / tallP(w) : 1, half = w * 0.5 * (bs && up <= bs[0] ? bs[1] : 1); /* a lamp's narrow foot may stand beside a mug that is lower than its shade */
       return x + half > a - 0.3 && x - half < b + 0.3; });
-    const foot = /lampa|vas|ljus|kruka/.test(p.handle) ? 0.25 : 0.4; /* a lamp's shade may reach past the edge, its foot may not; a tray or a box stands on all of its width */
+    const foot = /lampa|vas|ljus|kruka/.test(p.handle) ? 0.25 : /burkar/.test(p.handle) ? 0.48 : 0.4; /* a lamp's shade may reach past the edge, its foot may not; a tray or a box stands on all of its width */
     /* the tops of the tables at that height ([left, right, y]): the foot stands on one of them, never over its edge or in the air between two */
     const edgesAt = (y) => ((M && M.edge) || []).filter(([, , yy]) => Math.abs(yy - y) < 4);
     const overEdge = (x, y, w, k) => { if ((k || kind) !== "surface") return false; const es = edgesAt(y); return es.length > 0 && !es.some(([a, b]) => x - w * foot >= a && x + w * foot <= b); };
@@ -169,7 +180,7 @@
       const spots = G[kd] && G[kd].length ? G[kd] : null; if (!spots) return null;
       if (kd === "rug" || kd === "window") { const sp = spots[0];
         // a curtain in your own photo is a tall panel by the side, from near the ceiling to the floor (80 % of the picture), whatever its shape
-        if (kd === "window" && !M && room) { const w = clamp(80 / (meta(p)[2] * room.w / room.h), 8, 40); return { x: +Math.min(sp[0], 99 - w / 2).toFixed(1), y: sp[1], w: +w.toFixed(1), sy: sp[3] }; }
+        if (kd === "window" && !M && room) { const w = clamp(80 / (meta(p)[2] * room.w / room.h), 4, 40); return { x: +Math.min(sp[0], 99 - w / 2).toFixed(1), y: sp[1], w: +w.toFixed(1), sy: sp[3] }; }
         return { x: sp[0], y: sp[1], w: sp[2], sy: sp[3] }; }
       const width = (sp) => clamp(cm * (sp[2] || floorScale(sp[1], M)) / 100 * k, 2.5, 70);
       /* where on the surface a thing may stand: the table's top when the map knows it, else a little either side of its spots */
@@ -214,6 +225,7 @@
      stands that much higher (a usual height, below); on the wall it is taken to be as far away as the line. Everything
      else keeps its approximate size, and the page says so. */
   const HS = { golv: 0, bord: 65, sang: 50, soffa: 45 }; // usual heights in cm of what a thing stands on (approximate)
+  const FOLDED = /^lin-(servett|bordslopare|duk)$/; // shown folded or rolled up: the picture is not as wide as the cloth
   const sizeOf = (p) => (p && p.size && p.size.w > 0 ? p.size : null);
   const measures = (p) => { const z = sizeOf(p); return z ? `${z.w} × ${z.h || z.d} cm` : ""; };
   const k0 = () => { const K = room && room.known; if (!K || !(K.cm > 0)) return 0; return Math.hypot(K.x2 - K.x1, (K.y2 - K.y1) * room.h / room.w) / K.cm; }; // % of the photo's width per cm at the line
@@ -231,8 +243,8 @@
     return sp.slice().sort((a, b) => Math.abs(a[1] - it.y) - Math.abs(b[1] - it.y))[0][2] / 100; };
   const scaleAt = (it) => { const M = mapOf(); return M ? mapScale(it, M) : k0() ? kAt(it) : 0; };
   /* the width (in % of the photo) a measured thing has at its place, or null */
-  const trueW = (it) => { const p = RQ.byHandle(it.h), z = sizeOf(p), k = z && room ? scaleAt(it) : 0; if (!k) return null; const kind = kindOf(p);
-    const w = kind === "rug" ? (Math.max(z.w, z.d || 0) * k > 62 && z.d ? Math.min(z.w, z.d) * k : Math.max(z.w, z.d || 0) * k) /* a rug lies with its long side across the room; close to the camera, where that would fill the whole floor, it lies the other way (review 3 dec) */
+  const trueW = (it) => { const p = RQ.byHandle(it.h), z = FOLDED.test(it.h) ? null : sizeOf(p), k = z && room ? scaleAt(it) : 0; if (!k) return null; const kind = kindOf(p); if (kind === "window" && mapOf()) return null; /* in a sample room the curtain is measured for that very window */
+    const w = kind === "rug" ? (Math.max(z.w, z.d || 0) * k > Math.max(62, mapOf() && mapOf().rug[0] ? mapOf().rug[0][2] + 1 : 0) && z.d ? Math.min(z.w, z.d) * k : Math.max(z.w, z.d || 0) * k) /* a rug lies with its long side across the room; close to the camera, where that would fill the whole floor, it lies the other way (review 3 dec) */
       : z.h && (kind === "wall" || kind === "window") ? z.h * k / (meta(p)[2] * (it.sy || 1)) // a print and a curtain by their height: a hung curtain is gathered
       : z.w * k;
     return clamp(+w.toFixed(1), 1, 96); };
@@ -309,7 +321,7 @@
     async saveImage(img, meta = {}) {
       await new Promise((r) => setTimeout(r, 0)); // the tap's own feedback is drawn first
       // a sample room is its own file: kept by its address (no drawing, no re-encoding, no large write), its colours read after the first drawing
-      if (meta.src && /^assets\/img\/rum\/[a-z]+-\d+\.webp$/.test(meta.src)) return R._keep(meta.src, img.naturalWidth, img.naturalHeight, { pal: [], light: 0.6, warm: 0, later: img }, meta);
+      if (meta.src && /^assets\/img\/rum\/[a-z-]+-\d+\.webp$/.test(meta.src)) return R._keep(meta.src, img.naturalWidth, img.naturalHeight, { pal: [], light: 0.6, warm: 0, later: img }, meta);
       const nw = img.naturalWidth || img.width, nh = img.naturalHeight || img.height, sw = Math.min(nw, Math.round(nh * 2.2)), sh = Math.min(nh, Math.round(nw * 2.2)), sx = Math.round((nw - sw) / 2), sy0 = Math.round((nh - sh) / 2);
       const max = 1600, k = Math.min(1, max / Math.max(sw, sh)); // long side about 1600 px, as JPEG
       const W = Math.round(sw * k), H = Math.round(sh * k);
@@ -317,7 +329,7 @@
       return R._keep(cv.toDataURL("image/jpeg", 0.82), W, H, analyse(cv), meta, cv);
     },
     async _keep(data, W, H, a, meta, cv) {
-      const next = { img: data, w: W, h: H, pal: a.pal, light: a.light, warm: a.warm, type: meta.type || null, name: meta.name || "", sample: !!meta.sample, map: meta.map || null, at: new Date().toISOString() };
+      const next = { img: data, w: W, h: H, pal: a.pal, light: a.light, warm: a.warm, type: meta.type || null, name: meta.name || "", sample: !!meta.sample, map: meta.map || null, ...(meta.sample ? { pic: 2 } : {}), at: new Date().toISOString() };
       let ok = ls.set(KEY, next);
       if (!ok && cv) { data = cv.toDataURL("image/jpeg", 0.62); next.img = data; ok = ls.set(KEY, next); }
       if (!ok) { R.lastError = "Bilden fick inte plats i webbläsarens lagring. Ta bort gamla projekt i din profil och försök igen."; if (!sheet.classList.contains("open")) RQ.toast(R.lastError); return false; }
@@ -451,7 +463,7 @@
     /* a set handed to your own photo starts calm (studio3 review N1): at most three, the ones that stand well on their own
        first (floor, rug, curtain, then a print); a thing for a table only when the room knows a table (table: left out, said);
        the rest waits (later), one tap away. A sample room takes the whole set. */
-    calmSet(items) { const its = items.filter((it) => RQ.byHandle(it.h)); if (mapOf()) return { put: its.filter((it) => /lampa/.test(it.h)).concat(its.filter((it) => !/lampa/.test(it.h))), table: [], later: [] }; /* a lamp gets the table before a candlestick or a vase (QA) */
+    calmSet(items) { const its = items.filter((it) => RQ.byHandle(it.h)); if (mapOf()) return { put: lampFirst(its), table: [], later: [] }; /* a lamp gets the table before a candlestick or a vase (QA) */
       const rank = { floor: 0, rug: 1, window: 2, wall: 3, throw: 4, cushion: 4, bedding: 5, surface: 6 }, k = (it) => kindOf(RQ.byHandle(it.h));
       const table = tableKnown() ? [] : its.filter((it) => k(it) === "surface").map((it) => it.h), ok = its.filter((it) => !table.includes(it.h)).sort((a, b) => (rank[k(a)] ?? 9) - (rank[k(b)] ?? 9));
       if (!ok.length && table.length) ok.push(its.find((it) => it.h === table.shift())); // only table things: one stands in front, to be dragged to the table
@@ -465,9 +477,9 @@
     compose(id, handles) {
       const M = MAPS[id], ar = 1600 / 893; if (!M) return null; // every sample photo is 1600 x 893
       const list = [];
-      handles.forEach((h) => { const p = RQ.byHandle(h); if (!p) return; const sp = spotFor(p, list, true, M); list.push({ h, x: sp.x, y: sp.y, w: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}) }); });
+      lampFirst(handles.map((h) => ({ h }))).forEach(({ h }) => { const p = RQ.byHandle(h); if (!p) return; const sp = spotFor(p, list, true, M); list.push({ h, x: sp.x, y: sp.y, w: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}) }); });
       if (!list.length) return null;
-      const items = orderOf(list).map((it, i) => { const p = RQ.byHandle(it.h), r = meta(p)[2];
+      return inMap(M, () => { const items = orderOf(list).map((it, i) => { const p = RQ.byHandle(it.h), r = meta(p)[2];
         return `<div class="rm-item k-${kindOf(p)}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" decoding="async" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}"></div>`; }).join("");
       const hOf = (it) => it.w * meta(RQ.byHandle(it.h))[2] * (it.sy || 1) * ar; // height in % of the photo's height
       // each dot on its own thing: the middle of it, a lamp's dot on its body, and never on something standing in front of it.
@@ -478,7 +490,7 @@
         const [x, y] = tries.find(([x, y]) => !front.some((f) => x > f[0] && x < f[2] && y > f[1] && y < f[3])) || tries[0];
         return [it.h, +x.toFixed(1), +y.toFixed(1), true, +t.toFixed(1), +bt.toFixed(1), it.w]; });
       const box = [Math.min(...list.map((it) => it.x - it.w / 2)), Math.min(...list.map((it) => it.y - hOf(it))), Math.max(...list.map((it) => it.x + it.w / 2)), Math.max(...list.map((it) => it.y))];
-      return { box, layer: `<div class="rc-layer" aria-hidden="true"><div class="rc-box"><div class="rm-items">${items}</div></div></div>`, spots };
+      return { box, layer: `<div class="rc-layer" aria-hidden="true"><div class="rc-box"><div class="rm-items">${items}</div></div></div>`, spots }; });
     },
     /* how well the things in the room go together (style and colour), with one piece of advice */
     harmony() {
@@ -760,7 +772,7 @@
     let fit = [], out = [], later = [];
     if (own) { const plan = R.calmSet(its); out = its.filter((it) => plan.table.includes(it.h)); fit = plan.put.slice(); later = its.filter((it) => plan.later.includes(it.h)); }
     else { const M = MAPS[roomType || (room && room.map) || "vardagsrum"] || MAPS.vardagsrum, sim = [];
-      its.forEach((it) => { const q = RQ.byHandle(it.h), k = kindOf(q), sp = spotFor(q, sim, true, M);
+      lampFirst(its).forEach((it) => { const q = RQ.byHandle(it.h), k = kindOf(q), sp = spotFor(q, sim, true, M); /* in the editor's own order, so the two agree */
         if (sp.moved === "floor" && k !== "floor" && k !== "rug") { out.push(it); return; }
         sim.push({ h: it.h, x: sp.x, y: sp.y, w: sp.w, ...(sp.moved ? { on: sp.moved } : {}) }); fit.push(it); }); }
     return { fit, out, later, count: fit.length, total: sum(fit), outTotal: sum(out) }; };
@@ -776,14 +788,14 @@
      Resolves a data URL, or null when the room's photo is not in this browser. */
   const snapCache = new Map();
   const imgOf = (src) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
-  const drawScene = async (bg, list, W, lf, calm) => { const H = Math.round(W * (bg.naturalHeight || bg.height) / (bg.naturalWidth || bg.width)), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d"); cx.drawImage(bg, 0, 0, W, H);
-    for (const it of orderOf(list)) { const p = RQ.byHandle(it.h); let im; try { im = await imgOf(cutIn(p)); if (im.decode) await im.decode().catch(() => {}); } catch (e) { continue; }
+  const drawScene = async (bg, list, W, lf, calm, map) => { const H = Math.round(W * (bg.naturalHeight || bg.height) / (bg.naturalWidth || bg.width)), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d"); cx.drawImage(bg, 0, 0, W, H);
+    for (const it of map ? inMap(map, () => orderOf(list)) : orderOf(list)) { const p = RQ.byHandle(it.h); let im; try { im = await imgOf(map ? inMap(map, () => cutIn(p)) : cutIn(p)); if (im.decode) await im.decode().catch(() => {}); } catch (e) { continue; }
       if (calm) await new Promise((r) => setTimeout(r, 0)); /* one thing per task: the page can answer a tap between them */
       const w = W * it.w / 100, h = w * im.naturalHeight / im.naturalWidth * (it.sy || 1), x = W * it.x / 100 - w / 2, y = H * it.y / 100 - h; let src = im; const tone = R.tint(it);
       if (tone) { const t = document.createElement("canvas"); t.width = Math.max(1, Math.round(w)); t.height = Math.max(1, Math.round(h)); const tx = t.getContext("2d"); tx.drawImage(im, 0, 0, t.width, t.height); tx.globalCompositeOperation = "color"; tx.fillStyle = tone; tx.fillRect(0, 0, t.width, t.height); tx.globalCompositeOperation = "destination-in"; tx.drawImage(im, 0, 0, t.width, t.height); src = t; }
-      const k = kindOf(p), sf = surfOf(it); if (k !== "rug" && sf !== "vagg") { /* a soft contact shadow where it stands, so it rests on the surface instead of floating (review M5) */
+      const k = kindOf(p), sf = surfOf(it); if (k !== "rug" && k !== "throw" && k !== "bedding" && sf !== "vagg") { /* a throw hangs and the linen lies on the bed: only a soft edge there; a soft contact shadow where it stands, so it rests on the surface instead of floating (review M5) */
         const r = w * (k === "throw" || k === "cushion" || k === "bedding" ? 0.42 : 0.5); cx.save(); cx.translate(x + w / 2, y + h - h * 0.015); cx.scale(1, 0.14); const g = cx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, "rgba(30,24,18,.42)"); g.addColorStop(0.55, "rgba(30,24,18,.18)"); g.addColorStop(1, "rgba(30,24,18,0)"); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI * 2); cx.fill(); cx.restore(); }
-      cx.save(); cx.filter = lf(it.light || 100); if (k !== "rug") { cx.shadowColor = sf === "vagg" ? "rgba(20,16,12,.28)" : "rgba(20,16,12,.18)"; cx.shadowBlur = Math.max(2, w * 0.03); cx.shadowOffsetY = sf === "vagg" ? Math.max(1, w * 0.015) : 0; cx.shadowOffsetX = sf === "vagg" ? Math.max(1, w * 0.01) : 0; } if (it.flip) { cx.translate(x + w, y); cx.scale(-1, 1); cx.drawImage(src, 0, 0, w, h); } else cx.drawImage(src, x, y, w, h); cx.restore(); }
+      cx.save(); cx.filter = lf(it.light || 100); if (k === "rug") { cx.shadowColor = "rgba(24,16,8,.38)"; cx.shadowBlur = Math.max(2, w * 0.008); cx.shadowOffsetY = Math.max(1, w * 0.003); } else { cx.shadowColor = sf === "vagg" ? "rgba(20,16,12,.28)" : "rgba(20,16,12,.18)"; cx.shadowBlur = Math.max(2, w * 0.03); cx.shadowOffsetY = sf === "vagg" ? Math.max(1, w * 0.015) : 0; cx.shadowOffsetX = sf === "vagg" ? Math.max(1, w * 0.01) : 0; } if (it.flip) { cx.translate(x + w, y); cx.scale(-1, 1); cx.drawImage(src, 0, 0, w, h); } else cx.drawImage(src, x, y, w, h); cx.restore(); }
     return cv; };
   /* Svep (v15.9): the room as it stands with one more thing placed the way "Prova i Mitt rum" would place it, nothing saved.
      null without a room. Cached per thing and scene, so flipping back and forth is instant. */
@@ -802,10 +814,10 @@
     const job = (async () => {
       if (here) { const list = R.scene(); return list.length ? (await drawScene(await imgOf(R.url()), list, W, lightFilter)).toDataURL("image/jpeg", 0.82) : null; }
       const map = pr.sceneMap || pr.type, sm = RQ.SAMPLE_ROOMS.find((x) => x.id === map); if (!sm || !MAPS[sm.id]) return null;
-      const saved = pr.sceneMap === sm.id && Array.isArray(pr.scene) ? pr.scene.filter((it) => it && RQ.byHandle(it.h) && it.w > 0) : null;
+      const saved = pr.sceneMap === sm.id && Array.isArray(pr.scene) && !(NEWPIC.includes(sm.id) && String(pr.updated || pr.at || "") < "2026-12-25T14:10") ? pr.scene.filter((it) => it && RQ.byHandle(it.h) && it.w > 0) : null;
       const list = saved && saved.length ? saved : (() => { const l = []; its.forEach((it) => { const p = RQ.byHandle(it.h); if (!p) return; const sp = spotFor(p, l, true, MAPS[sm.id]); l.push({ h: it.h, v: it.v, x: sp.x, y: sp.y, w: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}) }); }); return l; })();
       if (!list.length) return null;
-      return (await drawScene(await imgOf(sm.img), list, W, () => "none")).toDataURL("image/jpeg", 0.82); })();
+      return (await drawScene(await imgOf(sm.img), list, W, () => "none", false, sm.id)).toDataURL("image/jpeg", 0.82); })();
     snapCache.set(key, job); job.catch(() => snapCache.delete(key)); return job; };
 
   /* A proposal seen at once: a sample room of the kind with these things placed by the editor's rules, nothing saved.
@@ -823,7 +835,7 @@
   R.sketch = (type, items, W = 900) => { const sm = skRoom(type), its = sm ? skItems(type, items) : []; if (!its.length) return Promise.resolve(null);
     const key = skKey(type, its, W); if (skCache.has(key)) return skCache.get(key);
     const job = (async () => { const l = []; its.forEach((it) => { const p = RQ.byHandle(it.h), sp = spotFor(p, l, true, MAPS[type]); l.push({ h: it.h, v: it.v || 0, x: sp.x, y: sp.y, w: sp.w, ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}) }); });
-      const u = (await drawScene(await imgOf(sm.img), l, W, () => "none", true)).toDataURL("image/jpeg", 0.84); skDone.set(key, u); return u; })();
+      const u = (await drawScene(await imgOf(sm.img), l, W, () => "none", true, sm.id)).toDataURL("image/jpeg", 0.84); skDone.set(key, u); return u; })();
     skCache.set(key, job); if (skCache.size > 16) { const k = skCache.keys().next().value; skCache.delete(k); skDone.delete(k); } job.catch(() => skCache.delete(key)); return job; };
   R.shot = (type, items, of = 0) => { const sm = skRoom(type), its = sm ? skItems(type, items) : []; if (!its.length) return "";
     const u = skDone.get(skKey(type, its, 900)), small = sm.img.replace("-1600", "-600"), mid = sm.img.replace("-1600", "-900");
@@ -1462,7 +1474,7 @@
             const r = canvas.getBoundingClientRect(), at = (ev) => [+clamp((ev.clientX - r.left) / r.width * 100, 0, 100).toFixed(2), +clamp((ev.clientY - r.top) / r.height * 100, 0, 100).toFixed(2)], hd = e.target.closest(".rm-rh"), [x, y] = at(e);
             mdrag = hd ? { end: hd.dataset.end, at } : { end: "2", at, was: { ...meas } }; if (!hd) Object.assign(meas, { x1: x, y1: y, x2: x, y2: y }); paintRuler(); return; }
           const el = e.target.closest(".rm-item");
-          if (e.target.closest(".rm-hold,.rm-emptyhint,.rm-zoom,.rm-undo,.rm-nightchip")) return;
+          if ((e.isPrimary || !pts.size) && e.target.closest(".rm-hold,.rm-emptyhint,.rm-zoom,.rm-undo,.rm-nightchip")) return; /* the second finger of a pinch counts even when it lands on a button */
           if (e.isPrimary) { pts.clear(); pinch = drag = pan = null; } // a first finger starts afresh, whatever an interrupted gesture left behind
           pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
           try { stage.setPointerCapture(e.pointerId); } catch (x) {}
@@ -1906,11 +1918,11 @@
     }
     if (b.matches("[data-room-setup]")) { const to = b.dataset.roomSetup; R.openSetup(to ? () => (location.hash = to) : null); return; }
     if (b.matches("[data-room-sample-now]")) { const to = b.dataset.roomSampleNow || "#butik", im = new Image(); b.setAttribute("aria-busy", "true");
-      im.onload = () => R.saveImage(im, { sample: true, map: "vardagsrum", type: "vardagsrum", name: "Vardagsrum", src: "assets/img/rum/vardagsrum-1600.webp" }).then((ok) => { b.removeAttribute("aria-busy"); if (!ok) return;
+      im.onload = () => R.saveImage(im, { sample: true, map: "vardagsrum", type: "vardagsrum", name: "Vardagsrum", src: "assets/img/rum/vardagsrum-tomt-1600.webp" }).then((ok) => { b.removeAttribute("aria-busy"); if (!ok) return;
         // already on that page (the empty Mitt rum): a new hash would change nothing, so the page is drawn again here
         if (RQ.currentRoute && RQ.currentRoute() === to.replace(/^#/, "")) { RQ.router(); scrollTo(0, 0); if (R.scene().length && R.way() !== "place") RQ.toast("Klart. Här är exempelrummet."); } else location.hash = to; });
       im.onerror = () => { b.removeAttribute("aria-busy"); RQ.toast("Exempelrummet gick inte att hämta. Kontrollera uppkopplingen och försök igen."); };
-      im.src = "assets/img/rum/vardagsrum-1600.webp"; return; }
+      im.src = "assets/img/rum/vardagsrum-tomt-1600.webp"; return; }
     const h = b.dataset.roomBtn;
     const inPick = !!b.closest(".sheet.rmpick");
     const go = () => { if (!R.inScene(h) && inPick && R.way() === "place" && R.scene().length >= PLACE_MAX) { RQ.toast(`Bilden tar ${PLACE_MAX} saker. Ta bort en först.`); b.setAttribute("aria-pressed", "false"); return; }
@@ -1922,4 +1934,7 @@
     if (!room && inPick && preMode) { const l = preList(), i = l.findIndex((it) => it.h === h); if (i >= 0) l.splice(i, 1); else if (l.length >= PLACE_MAX) { RQ.toast(`Du kan välja ${PLACE_MAX} saker. Ta bort en först.`); return; } else l.push({ h, v: pickV[h] || 0 }); setPre(l); b.setAttribute("aria-pressed", i < 0); pickCount(); return; }
     if (!room) R.openSetup(() => { R.add(h); }); else go();
   });
+  /* a sample room kept in this browser from before its new picture: the same things, each on its place in the new one */
+  if (room && room.sample && !room.pic) { room.pic = 2; if (NEWPIC.includes(room.map)) room.img = String(room.img).replace(/rum\/(vardagsrum|sovrum)-(\d)/, "rum/$1-tomt-$2"); ls.set(KEY, room);
+    if (NEWPIC.includes(room.map)) { const to = []; R.scene().forEach((it) => { const sp = spotFor(RQ.byHandle(it.h), to, false), n = { h: it.h, ...(it.v ? { v: it.v } : {}), x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), flip: false, light: 100 }, tw = trueW(n); if (tw) { n.w = tw; n.real = true; } to.push(n); }); if (to.length) ls.set(SCENE, to); } }
 })();

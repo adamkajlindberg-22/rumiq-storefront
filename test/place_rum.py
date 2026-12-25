@@ -171,9 +171,10 @@ with sync_playwright() as p:
             ok(abs(g["x"] - 80) < 6 and g["surface"] == "bord", f"{tag} a tap on the side table moves the chosen lamp there, on the table: {g}")
         else:  # a 200 px tall picture: a finger near the side table is drawn to a pin there, so the open wall shows the same
             pg.evaluate("document.querySelector('[data-pick=affisch-linje-ekram]').click()"); pg.wait_for_timeout(200); st = pg.evaluate(STAGE)
-            pg.touchscreen.tap(st[0] + st[2] * 0.15, st[1] + st[3] * 0.35); pg.wait_for_timeout(400)
+            wx = (max(st[0], 0) + 46 - st[0]) / st[2] * 100; pg.touchscreen.tap(max(st[0], 0) + 46, st[1] + st[3] * 0.2)  # the wall at the left of what the phone shows of the room
+            pg.wait_for_timeout(400)
             a0 = next(x for x in pg.evaluate(PINS) if x["h"] == "affisch-linje-ekram")
-            ok(abs(a0["x"] - 15) < 4 and a0["surface"] == "vagg", f"{tag} a tap on the wall moves the chosen print there: {a0}")
+            ok(abs(a0["x"] - wx) < 5 and a0["surface"] == "vagg", f"{tag} a tap on the wall moves the chosen print there: {a0}")
         # keyboard: arrows move, Delete removes
         pg.focus("[data-pin='affisch-linje-ekram']"); x1 = next(x for x in pg.evaluate(PINS) if x["h"] == "affisch-linje-ekram")["x"]
         pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(250)
@@ -283,7 +284,7 @@ with sync_playwright() as p:
         if (it.x + half > a - 0.25 && it.x - half < b + 0.25) bad.push([it.h, it.x, it.w, a, b]); } });
       const es = (M.edge || []).filter((e) => Math.abs(e[2] - it.y) < 4); if (es.length && !es.some(([a, b]) => it.x >= a && it.x <= b)) bad.push([it.h, 'off the table', it.x]); }); return bad; }"""
     rooms_busy = pg.evaluate("Object.keys(RQ.room._maps).filter((r) => (RQ.room._maps[r].busy || []).length)")
-    ok(len(rooms_busy) == 7, f"[D7] every sample room knows what stands on its tables: {rooms_busy}")
+    ok(set(rooms_busy) == {"kok", "hall", "badrum", "hemmakontor", "uteliv"}, f"[D7] every sample room knows what stands on its tables (the living room's and the bedroom's are bare): {rooms_busy}")
     bad_all = []
     for rm in rooms_busy:
         pg.evaluate(SAMPLE, rm); pg.wait_for_timeout(150)

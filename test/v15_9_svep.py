@@ -160,7 +160,7 @@ with sync_playwright() as p:
     pg.goto(BASE + "svep/")
     pg.wait_for_timeout(900)
     ok(not pg.evaluate("!!document.querySelector('[data-sv-room]')"), "no room: no 'I ditt rum' on the card")
-    pg.evaluate("""new Promise((res) => { const im = new Image(); im.onload = async () => { await RQ.room.saveImage(im, { src: 'assets/img/rum/vardagsrum-1600.webp', sample: true, type: 'vardagsrum', name: 'Vardagsrum' }); res(); }; im.src = 'assets/img/rum/vardagsrum-1600.webp'; })""")
+    pg.evaluate("""new Promise((res) => { const im = new Image(); im.onload = async () => { await RQ.room.saveImage(im, { src: 'assets/img/rum/vardagsrum-tomt-1600.webp', sample: true, type: 'vardagsrum', name: 'Vardagsrum' }); res(); }; im.src = 'assets/img/rum/vardagsrum-tomt-1600.webp'; })""")
     pg.evaluate("RQ.router()")
     pg.wait_for_timeout(800)
     pg.locator(".sv-card[aria-hidden=false] [data-sv-room]").click()

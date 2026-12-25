@@ -126,12 +126,12 @@ with sync_playwright() as p:
         ok(not pg.evaluate("!!document.querySelector('.toast.show [data-room-undo]')"), f"{tag} the Inred åt mig toast has no second Ångra (r4: the button on the room is the one Ångra)")
         ok(pg.is_visible("#rmUndo"), f"{tag} the Ångra button is on the room")
         h = pg.evaluate(VISIBLE_ITEM); s0 = pg.evaluate(SPOT, h)
-        x, y = mid(pg, f'.rm-item[data-h="{h}"]'); swipe(pg, cdp, x, y, x - 40, y - 20)
+        x, y = mid(pg, f'.rm-item[data-h="{h}"]'); swipe(pg, cdp, x, y, x + 24, y - 20)  # to the right: away from the "Håll för före" button, where a finger holds instead of pinching
         s1 = pg.evaluate(SPOT, h); ok(s1[:2] != s0[:2], f"{tag} a drag moves the thing")
         bx, by = mid(pg, '[data-act="bigger"]'); tap(pg, cdp, bx, by)
         s2 = pg.evaluate(SPOT, h); ok(s2[2] > s1[2], f"{tag} Större makes it bigger")
         x, y = mid(pg, f'.rm-item[data-h="{h}"]'); pinch(pg, cdp, x, y - 20, 30, 60)
-        s3 = pg.evaluate(SPOT, h); ok(s3[2] > s2[2], f"{tag} a pinch makes it bigger")
+        s3 = pg.evaluate(SPOT, h); ok(s3[2] > s2[2], f"{tag} a pinch makes it bigger: {h} {s2} {s3}")
         ux, uy = mid(pg, "#rmUndo")
         tap(pg, cdp, ux, uy); ok(pg.evaluate(SPOT, h) == s2, f"{tag} Ångra takes back the pinch")
         tap(pg, cdp, ux, uy); ok(pg.evaluate(SPOT, h) == s1, f"{tag} Ångra again takes back Större")
@@ -248,12 +248,12 @@ with sync_playwright() as p:
                 seen = len(way)
             ok(dots == items, f"[look {W} {l}] every thing in the look has its dot in the picture: {dots} of {items}")
             ok(seen == items, f"[look {W} {l}] the picture shows the look's things: {seen} of {items} dots in view")
-        pg.goto(BASE + "look-mjuk-kvall/"); pg.wait_for_timeout(400); pg.evaluate("RQ.LOOK_SPOTS = {}; RQ.router()"); pg.wait_for_timeout(900)  # a new look without its own picture: the things are placed in the room photo
-        ok(pg.evaluate("document.querySelectorAll('.lp-stage .rc-box .rm-item').length") == 3, f"[look {W}] Mjuk kväll: the lamp, the cushions and the candle stand in the room")
+        pg.goto(BASE + "look-mjuk-kvall/"); pg.wait_for_timeout(400); pg.evaluate("RQ.LOOK_SPOTS = {}; RQ.router()"); pg.wait_for_timeout(900)  # a new look without its own picture: all of its things are placed in the empty room
+        ok(pg.evaluate("document.querySelectorAll('.lp-stage .rc-box .rm-item').length") == 4, f"[look {W}] Mjuk kväll: the lamp, the cushion, the throw and the candle stand in the room")
         im, st = pg.evaluate(RECT, ".lp-stage .hs-img"), pg.evaluate(RECT, ".lp-stage")
         ok(im[0] <= st[0] + 1 and im[1] <= st[1] + 1 and im[2] >= st[2] - 1 and im[3] >= st[3] - 1, f"[look {W}] the closer picture still fills the frame")
         own = pg.evaluate("[...document.querySelectorAll('.lp-stage .hs')].filter((h) => !/Liknande/.test(h.getAttribute('aria-label'))).length")
-        ok(own == 3, f"[look {W}] the placed products are named as themselves, not 'Liknande i butiken'")
+        ok(own == 4, f"[look {W}] the placed products are named as themselves, not 'Liknande i butiken'")
         ok(not pg.errs, f"[look {W}] no script errors: {pg.errs[:2]}")
         c.close()
 

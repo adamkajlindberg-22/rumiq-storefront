@@ -344,15 +344,18 @@
         const geo = `inset:auto;left:${ox}px;top:${oy}px;width:${dw}px;height:${dh}px`; img.style.cssText = geo + ";max-width:none;max-height:none;object-fit:fill"; if (layer) layer.style.cssText = geo;
         if (layer) $(".rc-box", stage).style.cssText = ""; }
       else { const box = $(".rc-box", stage); if (box) box.style.cssText = `left:${ox}px;top:${oy}px;width:${dw}px;height:${dh}px`; } // placed products follow the photo's crop
+      /* the picture is drawn a little larger than its frame (.deep, --zoom): the dots follow it, so each one stays on its thing */
+      const z1 = stage.classList.contains("deep") ? parseFloat(getComputedStyle(stage).getPropertyValue("--zoom")) || 1 : 1;
+      if (z1 !== 1) { const cx = stage.dataset.focus ? ox + dw / 2 : W / 2, cy = stage.dataset.focus ? oy + dh / 2 : H / 2; ox = cx + (ox - cx) * z1; oy = cy + (oy - cy) * z1; dw *= z1; dh *= z1; }
       const pts = $$(".hs", stage).map((b) => { const x = ox + (+b.dataset.x / 100) * dw, y = oy + (+b.dataset.y / 100) * dh, t = b.dataset.top != null ? oy + (+b.dataset.top / 100) * dh : null;
         if (t == null) return { b, x, y }; const bt = oy + (+b.dataset.bot / 100) * dh;
         // a thing too small to carry a dot gets it on its top edge; a tall thing cut by the frame gets it on the part you see
         const hw = (+b.dataset.w / 200) * dw, fit = (v, lo, hi, a, z) => Math.min(Math.max(v, Math.min(z - 12, a), lo + 12), Math.max(lo + 12, hi)); // in frame, on the thing
-        return { b, x: fit(x, x - hw, W - 26, 26, x + hw), y: bt - t < 46 ? t - 6 : fit(y, t, H - 26, 26, bt) }; });
+        return { b, x: fit(x, x - hw, W - 26, 26, x + hw), y: bt - t < 46 ? t - 6 : fit(y, t, H - 26, 26, bt), tall: bt - t }; });
       // dots closer than a finger (44 px) are pushed apart, a little each, so every one can be tapped
       for (let k = 0; k < 8; k++) for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
         const a = pts[i], c = pts[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy); if (d >= 44) continue;
-        const ux = d > 0.5 ? dx / d : 0, uy = d > 0.5 ? dy / d : 1, m = (44 - d) / 2 + 0.5; a.x -= ux * m; a.y -= uy * m; c.x += ux * m; c.y += uy * m; }
+        const ux = d > 0.5 ? dx / d : 0, uy = d > 0.5 ? dy / d : 1, m = 44 - d + 1, q = a.tall && c.tall ? a.tall / (a.tall + c.tall) : 0.5, s = a.tall < 46 && c.tall >= 46 ? 0 : c.tall < 46 && a.tall >= 46 ? 1 : q; /* beside a small thing the larger one's dot gives way: it has room on its own thing */ a.x -= ux * m * s; a.y -= uy * m * s; c.x += ux * m * (1 - s); c.y += uy * m * (1 - s); }
       pts.forEach(({ b, x, y }) => {
         const vis = x > 18 && x < W - 18 && y > 18 && y < H - 18;
         b.style.left = x + "px"; b.style.top = y + "px"; b.hidden = !vis;
@@ -362,8 +365,8 @@
     mount(root) {
       const stages = $$(".hs-stage", root); if (!stages.length) return () => {};
       const ro = "ResizeObserver" in window ? new ResizeObserver((es) => es.forEach((e) => this.layout(e.target))) : null;
+      const offDepth = depth(stages); /* first: the dots are laid on the picture as it is drawn */
       stages.forEach((st) => { this.layout(st); ro && ro.observe(st); const im = $("img", st); if (im && !im.complete) im.addEventListener("load", () => this.layout(st), { once: true }); });
-      const offDepth = depth(stages);
       return () => { ro && ro.disconnect(); offDepth(); };
     },
   };
@@ -538,12 +541,12 @@
     : `<button class="iconbtn qadd" type="button" data-add="${S.vid(h)}" aria-label="Lägg ${esc(p.name)} i varukorgen">${RQ.plus}</button>`; };
   V.look = (id) => {
     const l = lookById(id); if (!l) return null; const room = RQ.roomById(l.room);
-    const own = (RQ.LOOK_SPOTS || {})[id], inPhoto = own ? l.items : RQ.hotspots.handles(l.room);
+    const own = (RQ.LOOK_SPOTS || {})[id], bare = own ? null : (RQ.SAMPLE_ROOMS.find((x) => x.id === l.room && /-tomt-/.test(x.img)) || null), /* a room that also exists empty: all of the look is placed in that one */ inPhoto = own ? l.items : bare ? [] : RQ.hotspots.handles(l.room);
     // what the photo does not already show is placed in it by the Mitt rum engine, so the picture shows the whole look
     const comp = !own && RQ.room && RQ.room.compose ? RQ.room.compose(l.room, l.items.filter((h) => !inPhoto.includes(h))) : null;
     const inPic = inPhoto.filter((h) => l.items.includes(h)).length + (comp ? comp.spots.length : 0);
     // the part of the photo where the look's things are: the picture comes closer to it
-    const near = own ? [] : (RQ.HOTSPOTS[l.room] || { spots: [] }).spots.filter(([h]) => l.items.includes(h)).map(([, x, y]) => [x - 7, y - 12, x + 7, y + 6]).concat(comp ? [comp.box] : []);
+    const near = own ? [] : (bare ? [] : (RQ.HOTSPOTS[l.room] || { spots: [] }).spots.filter(([h]) => l.items.includes(h)).map(([, x, y]) => [x - 7, y - 12, x + 7, y + 6])).concat(comp ? [comp.box] : []);
     const focus = near.length ? [Math.min(...near.map((b) => b[0])), Math.min(...near.map((b) => b[1])), Math.max(...near.map((b) => b[2])), Math.max(...near.map((b) => b[3]))] : null;
     const CAP_DOTS = "Bilden är en illustration. Prickarna visar saker ur looken.", CAP_NONE = "Bilden är en illustration av rummet. Sakerna i looken ser du i listan.";
     const total = lookTotal(l), net = lookNet(l), off = total - net;
@@ -570,7 +573,7 @@
         <div class="lp-grid"><div class="ld-things"><h2 class="h2">Sakerna i looken</h2>${list}</div><div class="lp-tx">${sum}</div></div></section>` : `<section class="wrap look-page">
         ${RQ.crumbs([["Hem", "hem"], ["Looks", "looks"], [l.name]])}
         <div class="lp-grid">
-          <div>${own ? RQ.hotspots.render(l.room, { eager: true, cls: "lp-stage pic", pic: RQ.lookPic(l), alt: l.name, spots: own.map(([h, x, y]) => [h, x, y, 1]) }) : RQ.hotspots.render(l.room, { eager: true, cls: "lp-stage", only: l.items, layer: comp && comp.layer, spots: comp && comp.spots, focus })}<p class="hs-cap" id="lpCap">${inPic ? CAP_DOTS : CAP_NONE}</p></div>
+          <div>${own ? RQ.hotspots.render(l.room, { eager: true, cls: "lp-stage pic", pic: RQ.lookPic(l), alt: l.name, spots: own.map(([h, x, y]) => [h, x, y, 1]) }) : RQ.hotspots.render(l.room, { eager: true, cls: "lp-stage", ...(bare ? { pic: bare.img, sizes: "(min-width:900px) 64vw, 180vw" } : {}), only: l.items, layer: comp && comp.layer, spots: comp && comp.spots, focus })}<p class="hs-cap" id="lpCap">${inPic ? CAP_DOTS : CAP_NONE}</p></div>
           <div class="lp-tx"><span class="eyebrow">Look · <span>${esc(room.name)}</span></span><h1 class="h1">${esc(l.name)}</h1><p class="lead">${esc(l.lead)}</p>
             ${list}
             ${sum}</div>

@@ -346,7 +346,7 @@ with sync_playwright() as p:
     pid = pg.evaluate("(() => { const r = RQ.hem.create ? RQ.hem.create({ type: 'vardagsrum', name: 'Vardagsrummet' }) : null; return r && (r.id || r); })()")
     its = pg.evaluate("RQ.hem.propose({ type: 'vardagsrum' }).items")
     pg.evaluate("([id, its]) => { RQ.hem.patch(id, { items: its }); return RQ.room.openWith({ room: 'vardagsrum', items: its, project: id }); }", [pid, its]); pg.wait_for_timeout(1500)
-    pg.evaluate("(() => { const im = new Image(); im.src = 'assets/img/rum/sovrum-1600.webp'; return new Promise((ok) => { im.onload = () => RQ.room.saveImage(im, { sample: true, map: 'sovrum', type: 'sovrum', name: 'Sovrum', src: 'assets/img/rum/sovrum-1600.webp' }).then(ok); }); })()"); pg.wait_for_timeout(800)
+    pg.evaluate("(() => { const im = new Image(); im.src = 'assets/img/rum/sovrum-tomt-1600.webp'; return new Promise((ok) => { im.onload = () => RQ.room.saveImage(im, { sample: true, map: 'sovrum', type: 'sovrum', name: 'Sovrum', src: 'assets/img/rum/sovrum-tomt-1600.webp' }).then(ok); }); })()"); pg.wait_for_timeout(800)
     pg.evaluate("(id) => RQ.hem.setActive(id)", pid)
     pg.goto(BASE + "produkt-lysa-keramiklampa/"); pg.wait_for_timeout(1000); quiet(pg)
     pg.evaluate("document.querySelector('.roomcta').click()"); pg.wait_for_timeout(3000)

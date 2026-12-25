@@ -2220,9 +2220,10 @@ body.on-checkout .tools{grid-column:3}
 
 /* living room pictures: depth from pointer (desktop) or scroll (touch) */
 .hs-stage.deep .hs-img{transform:translate3d(calc(var(--px,0) * -14px),calc(var(--py,0) * -10px),0) scale(1.05);transition:transform .5s cubic-bezier(.2,.7,.2,1);will-change:transform}
-.hs-stage.deep .hs{translate:calc(var(--px,0) * 7px) calc(var(--py,0) * 5px);transition:translate .5s cubic-bezier(.2,.7,.2,1)}
+.hs-stage.deep{--zoom:1.05}
+.hs-stage.deep .hs{translate:calc(var(--px,0) * -14px) calc(var(--py,0) * -10px);transition:translate .5s cubic-bezier(.2,.7,.2,1)}
 .hs-stage.deep::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(60% 70% at calc(50% + var(--px,0) * 30%) calc(40% + var(--py,0) * 25%),rgba(255,236,200,.16),transparent 70%);mix-blend-mode:soft-light;opacity:.9}
-@media (hover:none){.hs-stage.deep .hs-img{transform:translate3d(0,calc(var(--py,0) * -12px),0) scale(1.06);transition:none}.hs-stage.deep .hs{translate:none}}
+@media (hover:none){.hs-stage.deep{--zoom:1.06}.hs-stage.deep .hs-img{transform:translate3d(0,calc(var(--py,0) * -12px),0) scale(1.06);transition:none}.hs-stage.deep .hs{translate:none}}
 @media (prefers-reduced-motion:reduce){.hs-stage.deep .hs-img{transform:none}.hs-stage.deep .hs{translate:none}}
 /* the look pictures: the look's products stand in the photo (placed by the Mitt rum engine) and lean with it */
 .rc-layer{position:absolute;inset:0;z-index:0;pointer-events:none} /* the placed things stay under the dots */
@@ -2231,7 +2232,7 @@ body.on-checkout .tools{grid-column:3}
 .hs-stage.deep .rc-layer{transform:translate3d(calc(var(--px,0) * -14px),calc(var(--py,0) * -10px),0) scale(1.05);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 @media (hover:none){.hs-stage.deep .rc-layer{transform:translate3d(0,calc(var(--py,0) * -12px),0) scale(1.06);transition:none}}
 @media (prefers-reduced-motion:reduce){.hs-stage.deep .rc-layer{transform:none}}
-@media (max-width:900px),(pointer:coarse){.hs-stage.deep .rc-layer{transform:none}}
+@media (max-width:900px),(pointer:coarse){.hs-stage.deep{--zoom:1}.hs-stage.deep .rc-layer{transform:none}}
 .hs-stage .hs-img{transition:filter .8s var(--ease),transform .5s cubic-bezier(.2,.7,.2,1)}
 .lk .pending,li .pending{color:#5a5c59}
 :root[data-light=kvall] .lk .pending,:root[data-light=kvall] li .pending{color:#3d3f3c}
@@ -2797,7 +2798,7 @@ footer.site .news .field .btn{flex:none;padding-inline:1rem;white-space:nowrap}
 .rm-item.k-wall{filter:drop-shadow(-.28vw .42vw .45vw rgba(20,14,8,.28))}
 .rm-item.k-throw,.rm-item.k-cushion,.rm-item.k-bedding{filter:drop-shadow(-.12vw .22vw .22vw rgba(20,14,8,.24))}
 .rm-item.k-window{filter:drop-shadow(-.25vw 0 .35vw rgba(20,14,8,.14))}
-.rm-item.k-rug{filter:drop-shadow(0 1px 1px rgba(20,14,8,.28))}
+.rm-item.k-rug{filter:drop-shadow(0 .14vw .16vw rgba(24,16,8,.36))}
 .rm-item img{display:block;height:auto}
 /* 2. The first time something is put in the room it lands softly, one thing after another */
 @keyframes rmLand{0%{opacity:0;transform:translate(-50%,-100%) translateY(-9%) scale(.95)}50%{opacity:1}76%{transform:translate(-50%,-100%) translateY(.8%) scale(1.01)}100%{opacity:1;transform:translate(-50%,-100%)}}
