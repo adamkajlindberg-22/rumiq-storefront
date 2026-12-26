@@ -19,6 +19,24 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
+## 2ab. Finrundan: ingenting ska lagga (26 dec, på grenen, väntar på grundarens ja)
+
+Allt mättes med processorn fyra gånger långsammare än normalt (telefon). Filmfilerna är oförändrade.
+
+- **Scrollfilmerna** (start på dator och dukningen): framåt *spelas* filmen i den takt skrollen ber om (`RQ.filmRun` i `home.js`,
+  används också av `duk.js`), i stället för ett hopp per bild. Bakåt hoppas det som förut. Vägrar webbläsaren spela hoppas det åt båda håll.
+  Mätt utan grafikkort: 12 bilder per sekund före, 35-47 efter. Omkodning med tätare nyckelbilder provades: större filer utan vinst, används inte.
+- **Rummet**: en sak som dras ritas en gång per bildruta och ligger på ett eget lager (`.drag`). Meddelandets plats skrivs på `#toast`,
+  inte på `<html>` (det räknade om hela sidan vid varje skrollsteg).
+- **Kliv in i rummet**: lagren laddas upp ett i taget, måtten läses en gång per storlek, och en maskin som inte hinner med får en något
+  mindre bild att rita (`pace` i `djup.js`). En maskin som hinner med får full skärpa.
+- **Skrollning**: sidans läge läses en gång per skroll. Vid snabb skroll visas innehållet direkt, utan att tona in.
+- **Stilmallen**: `spread_is` i `tools/build.py` skriver ut `:is(h2,h3)` sist i en väljare, och `::view-transition-…` har `html` framför.
+  Annars provas de reglerna mot varje element på sidan.
+- **Profilen**: riktiga knappar för Studio Plus och Pro, och ett kort med bild när det inte finns några beställningar.
+- Längsta stopp vid laddning, före och efter: butiken 586 till 177 ms, Mjuk kväll 662 till 276 ms, start 333 till 177 ms.
+- Test: `test/foljsam.py`.
+
 ## 2aa. Helhetsrundan (26 dec, publicerad, commit 2e500b8)
 
 Hela kundresan på telefon och dator, med extra vikt på det som syns mer sällan: efter köpet, tomma sidor, kassans fel, eget foto.
