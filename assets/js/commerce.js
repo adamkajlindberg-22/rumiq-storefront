@@ -245,6 +245,9 @@
 
     /* ---------------- orders (test orders, kept in this browser) */
     orders: () => rows("rumiq-orders", (o) => isObj(o) && typeof o.number === "string" && isObj(o.contact) && Array.isArray(o.lines)),
+    lineKey: (l) => `${l.handle}::${l.variant || "Standard"}`,
+    /* what of an order can still be withdrawn: withdrawnLines names the lines that are (null = all of them; older orders kept handles only) */
+    orderLeft: (o) => (!o.withdrawnAt ? o.lines : !Array.isArray(o.withdrawnLines) ? [] : o.lines.filter((l) => !o.withdrawnLines.includes(S.lineKey(l)) && !o.withdrawnLines.includes(l.handle))),
     placeTestOrder({ contact, address, shippingId, gift }) {
       const lines = S.cartLines();
       if (!lines.length) return null;
@@ -264,8 +267,10 @@
       const n = String(number || "").trim().toUpperCase();
       return S.orders().find((o) => o.number === n && (!email || S.norm(o.contact.email) === S.norm(email.trim()))) || null;
     },
-    withdrawOrder(number, handles) {
-      const list = S.orders().map((o) => (o.number === number ? { ...o, withdrawn: true, withdrawnLines: handles || null, withdrawnAt: new Date().toISOString() } : o));
+    withdrawOrder(number, keys) {
+      const list = S.orders().map((o) => { if (o.number !== number) return o;
+        const n = { ...o, withdrawnLines: keys ? [...(Array.isArray(o.withdrawnLines) ? o.withdrawnLines : []), ...keys] : null, withdrawnAt: new Date().toISOString() };
+        return { ...n, withdrawn: !S.orderLeft(n).length }; });
       store.set("rumiq-orders", list); emit("orders");
       return list.find((o) => o.number === number) || null;
     },

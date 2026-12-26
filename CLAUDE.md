@@ -61,6 +61,7 @@ Playwright-tester i `test/*.py` (cirka 27 filer). De startar en egen lokal serve
   - Rumsbilden i förslagen, "Ett annat förslag" och tipsen i Skapa fritt: `verktyg.py`
   - Looks-sidan, rummen i butikens lista, Mitt rums start, sök bland frågorna, Om RumIQ och chattknappen: `design.py`
   - Frilagda saker, tomma och möblerade exempelrum, prickarna i bilderna och delningsbilderna: `bilder.py`
+  - Efter köpet (beställningar, köp igen, ångra en del), tomma lägen, moodboardens start och bordssaker i eget foto: `helhet.py`
   - Hela köpresan: `v15_dator-kopresa.py`, `v15_mobil-kopresa.py`
   - SEO: `v15_seo-fart.py`
 - Riktiga enheter testas med BrowserStack (MCP, produkten "devicecontrol"). Fungerande enheter:

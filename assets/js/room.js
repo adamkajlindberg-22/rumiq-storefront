@@ -1066,8 +1066,10 @@
           const lo = list.some((it) => it.sg) ? R.leftOut().filter((h) => RQ.byHandle(h) && !R.inScene(h)) : [], out = $("#plOut", root); out.hidden = !lo.length;
           const lt = list.some((it) => it.sg) ? (R._later || []).filter((h) => RQ.byHandle(h) && !R.inScene(h)) : [];
           out.hidden = !lo.length && !lt.length;
-          out.innerHTML = (lo.length ? `<span>Fick inte plats: ${esc(lo.map(name).join(", "))}. Det finns ingen ledig bordsyta för ${lo.length === 1 ? "den" : "dem"} i rummet.</span>` : "")
-            + (lt.length ? `<span>Väntar: ${esc(lt.map(name).join(", "))}.</span> <button type="button" class="tlink" id="plLater">Lägg till ${lt.length === 1 ? "den" : "dem"}</button>` : ""); /* your own photo starts calm; what waits is one tap away here too */
+          const own = !mapOf(), nm = (l) => l.map((h) => `<b>${esc(name(h))}</b>`).join(", "), row = (t, l, id) => `<div class="pl-out-r"><div>${nm(l)}<span>${t}</span></div>${id ? `<button type="button" class="tlink" id="${id}">Lägg till ${l.length === 1 ? "den" : "dem"}</button>` : ""}</div>`;
+          /* in your own photo the room knows no table: you add the thing and point at the table yourself; a sample room really has no table left */
+          out.innerHTML = (lo.length ? (own ? row(lo.length === 1 ? "Ska stå på ett bord. Du visar var." : "Ska stå på ett bord. Du visar var de ska stå.", lo, "plTable") : row("Får inte plats. Det finns ingen ledig bordsyta i rummet.", lo)) : "")
+            + (lt.length ? row("Väntar, så att bilden börjar lugnt.", lt, "plLater") : "");
           if (undoKey != null && !undoB.hidden && undoKey !== pinKey()) { undoKey = null; undoB.hidden = true; hint.textContent = ""; }
           if (sugKey && sugKey !== pins.map((x) => x.h).join()) { sugKey = ""; hint.textContent = ""; undoB.hidden = true; } $("#plAgain", root).hidden = !sugKey; /* the suggestion's sum no longer tells the truth once the things change (QA) */
           stepNow(pins.length ? 3 : 2); $("#plZoom", root).hidden = !pins.length; $("#plEdit", root).hidden = !pins.length; $("#plShow", root).hidden = !pins.length; $("#plScale", root).hidden = !pins.length || R.pins().every((x) => x.scale.sure);
@@ -1113,7 +1115,9 @@
           catch (x) { RQ.toast("Bilden gick inte att göra i den här webbläsaren."); } b.disabled = false; });
         $("#plBuyAll", root).addEventListener("click", (e) => { const pins = R.pins(); if (pins.length && RQ.addMany) RQ.addMany(pins.map((x) => x.h + "::" + (x.v || 0)), e.currentTarget, "Allt i rummet"); });
         undoB.addEventListener("click", () => { if (!R.undo()) return; say("Klart, den är tillbaka."); const f = $("[data-pin]", marks); if (f) f.focus({ preventScroll: true }); });
-        $("#plOut", root).addEventListener("click", (e) => { if (!e.target.closest("#plLater")) return; const lt = (R._later || []).filter((h) => RQ.byHandle(h) && !R.inScene(h)); R._later = [];
+        $("#plOut", root).addEventListener("click", (e) => { if (e.target.closest("#plTable")) { const ts = R.leftOut().filter((h) => RQ.byHandle(h) && !R.inScene(h)); R._leftOut = []; R.group(() => ts.forEach((h) => R.add(h, true))); const f0 = ts.find((h) => R.scene().slice(0, PLACE_MAX).some((x) => x.h === h));
+            if (f0) { select(f0); say("Tryck i bilden där bordet är."); const f1 = $(`[data-pin="${f0}"]`, marks); if (f1) f1.focus({ preventScroll: true }); if (stage.getBoundingClientRect().top < 60) stage.scrollIntoView({ block: "center", behavior: calmNow() ? "auto" : "smooth" }); } return; }
+          if (!e.target.closest("#plLater")) return; const lt = (R._later || []).filter((h) => RQ.byHandle(h) && !R.inScene(h)); R._later = [];
           R.group(() => lt.forEach((h) => R.add(h, true))); say(`${lt.map(name).join(", ")} är med nu.`); const f = $("[data-pin]", marks); if (f) f.focus({ preventScroll: true }); });
         /* "Få ett förslag" on the empty Mitt rum: the room is chosen, so the suggestion comes by itself */
         if (RQ.ss && RQ.ss.get("rumiq-room-suggest")) { RQ.ss.set("rumiq-room-suggest", ""); setTimeout(() => { if (!root.isConnected || R.scene().length) return; const s2 = $("#plSuggest", root); if (s2) s2.click(); }, 450); }

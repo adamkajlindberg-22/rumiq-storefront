@@ -19,6 +19,19 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
+## 2aa. Helhetsrundan (26 dec)
+
+Hela kundresan på telefon och dator, med extra vikt på det som syns mer sällan: efter köpet, tomma sidor, kassans fel, eget foto.
+
+- **Rättat fel:** den som ångrade en av flera varor fick hela köpet markerat som ångrat och kunde inte ångra resten. Nu går det att ångra en del i taget (`S.orderLeft`, `S.lineKey` i `commerce.js`). Äldre sparade beställningar läses rätt.
+- **Beställningar** visar varorna med bild och summa, och har "Se den i ditt rum", "Köp igen" (rätt färg och antal), Spåra och Ångra.
+- **Tacksidan** har två nästa steg och fyra saker som passar till det man köpt.
+- **Profilen:** förnamn och efternamn i egna fält. Tom Sparat-flik är ett kort i stället för fem tomma rutor. Översikten visar det sparade som små rutor på bilden.
+- **Moodboard** kan börja med det man sparat ("Börja med det jag sparat").
+- **Eget foto:** en lampa eller vas nekas inte längre. Den har en egen rad, läggs till med ett tryck och kunden pekar ut bordet i bilden.
+- Tom delad lista visar våra favoriter, gamla adressen jamfor går till Sparat, och engelska texter är kompletterade (`runda7.json`).
+- Test: `test/helhet.py`.
+
 ## 2ö. Bildrundan (25 dec, publicerad, commit c2f1a24)
 Grundaren: "Allt ska vara i absolut toppskick såsom bilder, bakgrunder, exempelbilder, funktioner, verktyg." Inga krediter användes.
 - **Frilagda saker** (`assets/img/cut/`): kuddar, plädar, gardin, matta, sängkläder, burkar, vas, pump, porslin, bestick, dukar och servetter är nya, tagna ur våra egna 4K-bilder. `-rum` finns bara för kudden, `-sang` är pläden och linnet som ligger på sovrummets egen säng.

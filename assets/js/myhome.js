@@ -216,7 +216,7 @@
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-share-wish]"); if (b) RQ.shareWishLink(b); });
   V.shared = (payload) => {
     const L = decList(payload), crumbs = RQ.crumbs([["Hem", "hem"], ["Delad lista"]]);
-    if (!L) return { title: "Delad lista · RumIQ", html: `<header class="page-head wrap">${crumbs}<h1 class="h1">Den här listan är tom.</h1><p class="lead">Länken saknar produkter, eller så har den klippts av. Be om en ny länk, eller titta runt i butiken.</p><div class="ctrl-row" style="margin-top:1.4rem"><a class="btn" href="#butik">Till butiken</a></div></header>` };
+    if (!L) return { title: "Delad lista · RumIQ", html: `<header class="page-head wrap">${crumbs}<h1 class="h1">Den här listan är tom.</h1><p class="lead">Länken saknar produkter, eller så har den klippts av. Be om en ny länk, eller titta runt i butiken.</p><div class="ctrl-row" style="margin-top:1.4rem"><a class="btn" href="#butik">Till butiken</a></div></header><section class="wrap nf-pop"><h2 class="h3">Våra favoriter just nu</h2>${RQ.grid(RQ.PRODUCTS.filter((p) => p.featured).slice(0, 4))}</section>` };
     const ps = L.hs.map(RQ.byHandle), total = ps.reduce((a, p) => a + p.price, 0);
     return {
       title: (L.name ? `${gen(L.name)} lista` : "Delad lista") + " · RumIQ",
