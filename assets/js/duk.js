@@ -59,11 +59,12 @@
     const paintRests = (u) => { if (!rests) return; rests.forEach((im, k) => { const o = Math.max(0, 1 - Math.abs(u - k) / FADE); im.style.opacity = o > 0.995 ? "1" : o.toFixed(3); }); };
     const scrub = (ts) => { raf = 0; if (gone) return; const dt = lastTs ? Math.min(0.1, (ts - lastTs) / 1000) : 1 / 60; lastTs = ts;
       const u = filmU(prog()), want = u * SEG, d = want - shownT;
-      if (Math.abs(d) > 0.002) shownT = Math.abs(d) < 0.004 ? want : shownT + d * (1 - Math.exp(-dt / TAU));
-      if (!v.seeking) { const t = Math.min(shownT, (v.duration || STEPS * SEG) - 0.02); if (Math.abs(v.currentTime - t) > 0.008) { try { v.currentTime = t; } catch (e) { /* not seekable yet */ } } }
+      if (RQ.filmRun(v, Math.min(want, (v.duration || STEPS * SEG) - 0.03), () => { shownT = v.currentTime; })) shownT = Math.min(v.currentTime, want);
+      else if (Math.abs(d) > 0.002) shownT = Math.abs(d) < 0.004 ? want : shownT + d * (1 - Math.exp(-dt / TAU));
+      if (!v._run && !v.seeking) { const t = Math.min(shownT, (v.duration || STEPS * SEG) - 0.02); if (Math.abs(v.currentTime - t) > 0.008) { try { v.currentTime = t; } catch (e) { /* not seekable yet */ } } }
       const su = shownT / SEG; paintRests(su); const near = Math.round(su);
       if (near !== cur) { cur = near; card(near); const a = $("#dkA", sec), b = $("#dkB", sec); [a, b].forEach((x) => x.classList.remove("on")); a.alt = ALTS[near]; }
-      if (Math.abs(want - shownT) > 0.002 || v.seeking) raf = requestAnimationFrame(scrub); else lastTs = 0; };
+      if (v._run || Math.abs(want - shownT) > 0.002 || v.seeking) raf = requestAnimationFrame(scrub); else lastTs = 0; };
     /* phone: forward one rest = that part of the film plays; anything else = the still fades in */
     const stopAt = () => { if (playTo < 0) return; if (v.currentTime >= playTo * SEG - 0.06 || v.ended) { v.pause(); const i = playTo; playTo = -1; cur = -1; show(i); stage.classList.remove("mov"); } };
     const step = () => { const i = Math.floor(filmU(prog()) + 0.4); if (i === (playTo >= 0 ? playTo : cur)) return;

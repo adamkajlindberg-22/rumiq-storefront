@@ -939,10 +939,10 @@ details.pw[open] summary::after{content:" −"}
 
 /* ---------------------------------------------------------------- view transitions */
 @view-transition{navigation:none}
-::view-transition-old(root){animation:vtOut .28s var(--ease) both}
-::view-transition-new(root){animation:vtIn .45s var(--ease) both}
-::view-transition-group(pimg){animation-duration:.5s;animation-timing-function:var(--ease)}
-::view-transition-old(pimg),::view-transition-new(pimg){animation-duration:.5s;height:100%;object-fit:cover;overflow:clip}
+html::view-transition-old(root){animation:vtOut .28s var(--ease) both}
+html::view-transition-new(root){animation:vtIn .45s var(--ease) both}
+html::view-transition-group(pimg){animation-duration:.5s;animation-timing-function:var(--ease)}
+html::view-transition-old(pimg),html::view-transition-new(pimg){animation-duration:.5s;height:100%;object-fit:cover;overflow:clip}
 @keyframes vtOut{to{opacity:0}}
 @keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
 .nav{view-transition-name:none}
@@ -1458,8 +1458,8 @@ section.rm{display:grid;grid-template-columns:minmax(0,1fr) 22rem;gap:clamp(1.5r
 
 /* route change: the new view rises softly */
 @keyframes rqRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-::view-transition-new(root){animation:rqRise .5s var(--ease) both}
-::view-transition-old(root){animation:fadeOut5 .25s ease both}
+html::view-transition-new(root){animation:rqRise .5s var(--ease) both}
+html::view-transition-old(root){animation:fadeOut5 .25s ease both}
 @keyframes fadeOut5{to{opacity:0}}
 
 /* fly to cart */
@@ -1788,7 +1788,7 @@ html.sheet-lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   .hs::before{animation:none;display:none}
   .jr-room .hs-drift{transform:none}
-  ::view-transition-new(root),::view-transition-old(root){animation:none}
+  html::view-transition-new(root),html::view-transition-old(root){animation:none}
   .sv-card,.svt-cards img,.lc,.lc-im img{transition:none}
 }
 @media (min-width:701px){body:has(#cart.open) .toast{right:min(27rem,100%)}}
@@ -2697,11 +2697,11 @@ html.loading-tools body::before{content:"";position:fixed;left:0;top:0;height:2p
 
 /* ============ v12: snappier. Shorter motion, cheaper paint, light by default ============ */
 /* 1. Changing page: a quick cross-fade on desktop (phones skip the view transition in app.js) */
-::view-transition-old(root){animation:fadeOut5 .09s linear both}
-::view-transition-new(root){animation:vtQuick .16s ease-out both}
+html::view-transition-old(root){animation:fadeOut5 .09s linear both}
+html::view-transition-new(root){animation:vtQuick .16s ease-out both}
 @keyframes vtQuick{from{opacity:0}to{opacity:1}}
-::view-transition-group(pimg){animation-duration:.26s}
-::view-transition-old(pimg),::view-transition-new(pimg){animation-duration:.26s}
+html::view-transition-group(pimg){animation-duration:.26s}
+html::view-transition-old(pimg),html::view-transition-new(pimg){animation-duration:.26s}
 /* 2. Pictures appear as soon as they are decoded instead of fading for 0.7 s */
 .fade{transition:opacity .18s linear}
 .card .ph img{transition:opacity .18s linear,transform .6s var(--ease)}
@@ -3852,7 +3852,7 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 :root[data-light=kvall] .f-opt input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l3 3 6-6.4' fill='none' stroke='%2322231F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")} /* evening: a light box, so a dark tick */
 /* ---- motion (founder 6 dec): things below the fold rise into place the first time they are scrolled to. The classes are set
    by app.js only on what is out of sight, and only when motion is welcome, so nothing here can hide a page without script */
-.mo{opacity:0;transform:translate3d(0,1.75rem,0);transition:opacity .75s cubic-bezier(.2,.7,.2,1) var(--mo-d,0ms),transform .95s cubic-bezier(.2,.7,.2,1) var(--mo-d,0ms)}
+.mo{opacity:0;transform:translate3d(0,1.75rem,0);transition:opacity .5s cubic-bezier(.2,.7,.2,1) var(--mo-d,0ms),transform .8s cubic-bezier(.2,.7,.2,1) var(--mo-d,0ms)}
 .mo.mo-in{opacity:1;transform:none}
 .mo .ph img:first-child{transform:scale(1.09);transition:transform 1.3s cubic-bezier(.2,.7,.2,1) var(--mo-d,0ms)}
 .mo.mo-in .ph img:first-child{transform:none}
@@ -4150,8 +4150,8 @@ footer.site .fold-btn:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var
 .ai-up-c.plus{border-color:var(--accent)}
 .ai-up-c .sp-tip{top:-.7rem;left:1rem}
 .ai-up-c b{font-size:1.05rem}
-.ai-up-c > span:not(.sp-tip):not(.link){color:var(--muted);font-size:.93rem;line-height:1.45}
-.ai-up-c .link{margin-top:.35rem;justify-self:start}
+.ai-up-c > span:not(.sp-tip):not(.btn){color:var(--muted);font-size:.93rem;line-height:1.45}
+.ai-up-c .btn{margin-top:.6rem;justify-self:start}
 .ai-up-c:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
 .ai-up-c:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent)}
 .ai-up-t{grid-column:1/-1;margin:0}
@@ -4920,3 +4920,5 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 .pl-out-r span{display:block;color:var(--muted)}
 .pl-out-r .tlink{flex:none}
 .pl-out{padding-block:.2rem}
+/* a thing being dragged lies on a layer of its own: only its place changes, the picture under it is not drawn again */
+.rm-item.drag{will-change:left,top,transform;transition:none}

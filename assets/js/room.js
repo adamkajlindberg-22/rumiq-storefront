@@ -1086,8 +1086,8 @@
           /* a mouse or a pen can take hold of the thing itself; a finger pans the picture there and drags the point */
           if (!b) { const t = e.pointerType !== "touch" && e.button === 0 && e.target.closest("[data-thing]"), it = t && R.scene().find((x) => x.h === t.dataset.thing); if (!it) return; b = $(`[data-pin="${it.h}"]`, marks); if (!b) return; const [px, py] = at(e); ox = px - it.x; oy = py - it.y; }
           e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} drag = { h: b.dataset.pin, b, x0: e.clientX, y0: e.clientY, moved: false, ox, oy }; });
-        stage.addEventListener("pointermove", (e) => { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return; drag.moved = true; const [px, py] = at(e), x = clamp(px - drag.ox, 1, 99), y = clamp(py - drag.oy, 1, 100); drag.b.style.left = x + "%"; drag.b.style.top = y + "%"; drag.x = x; drag.y = y;
-          const t = thingOf(drag.h); if (t) { t.style.left = x + "%"; t.style.top = y + "%"; } });
+        stage.addEventListener("pointermove", (e) => { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return; drag.moved = true; const [px, py] = at(e), x = clamp(px - drag.ox, 1, 99), y = clamp(py - drag.oy, 1, 100); drag.x = x; drag.y = y; if (!pRaf) pRaf = requestAnimationFrame(pinDraw); });
+        let pRaf = 0; const pinDraw = () => { pRaf = 0; if (!drag || !drag.moved) return; const t = thingOf(drag.h), l = drag.x + "%", tp = drag.y + "%"; drag.b.style.left = l; drag.b.style.top = tp; if (t) { t.classList.add("drag"); t.style.left = l; t.style.top = tp; } };
         let dragged = 0; // a drag is not also a click
         /* where it stands now, and that it takes the place of what stood there in the photo */
         const moved = (h) => { const i = R.scene().findIndex((x) => x.h === h); if (i >= 0) say(R.pinNote || `Punkt ${i + 1} är flyttad.`); };
@@ -1450,12 +1450,13 @@
         // Android's toolbar comes and goes: the row with Mindre ... Klar is kept above the bar when the visible height changes (device review X5)
         const onVV = () => { if (sel) actInView(); }; if (window.visualViewport) visualViewport.addEventListener("resize", onVV);
         /* the selected thing at true scale: its measurements beside it, and for a rug the floor it covers, dashed */
+        let drag = null;
         const paintFoot = (cur) => { const it = cur || (sel && R.scene().find((x) => x.h === sel)), poly = $("#rmArea polygon", root), lab = $("#rmAreaLab", root);
           if (!it || !it.real || !scaleAt(it)) { poly.setAttribute("points", ""); lab.hidden = true; return; }
           const p = RQ.byHandle(it.h), kind = kindOf(p), hgt = it.w * meta(p)[2] * (it.sy || 1) * room.w / room.h, f = (v) => v.toFixed(2);
           const b = kind === "rug" && rugBack(it); poly.setAttribute("points", b ? [[it.x - it.w / 2, it.y], [it.x + it.w / 2, it.y], [it.x + b.w / 2, b.y], [it.x - b.w / 2, b.y]].map(([x, y]) => `${f(x)},${f(y)}`).join(" ") : "");
           lab.hidden = false; lab.textContent = measures(p); lab.style.left = it.x + "%"; lab.style.top = (b ? (it.y + b.y) / 2 : kind === "wall" ? Math.min(98, it.y + 0.8) : it.y - hgt / 2) + "%"; lab.classList.toggle("under", kind === "wall" && !b); };
-        const live = (h, patch) => { const el = $(`.rm-item[data-h="${h}"]`, wrap); if (!el) return; if (patch.x != null) el.style.left = patch.x + "%"; if (patch.y != null) el.style.top = patch.y + "%"; if (patch.w != null) { el.style.width = patch.w + "%"; el.style.setProperty("--w", patch.w); } };
+        const live = (h, patch) => { const el = drag && drag.h === h && drag.el.isConnected ? drag.el : $(`.rm-item[data-h="${h}"]`, wrap); if (!el) return; if (patch.x != null) el.style.left = patch.x + "%"; if (patch.y != null) el.style.top = patch.y + "%"; if (patch.w != null) { el.style.width = patch.w + "%"; el.style.setProperty("--w", patch.w); } };
         /* a size you choose in your own photo teaches the room its scale: the next things follow it */
         const learn = (h, it) => { if (mapOf()) return; const p = RQ.byHandle(h), [, cm] = meta(p), kind = effKind(it), L = ls.get(LEARN, {}) || {}, base = it.row ? cm * (it.on === "bord" ? 30 : floorScale(it.y)) / 100 : spotFor(p, [], true, null, kind).w; // a thing in the row: measured against the row's own scale
           L[kind] = { x: +it.x.toFixed(1), y: +it.y.toFixed(1), s: +(it.w / cm * 100).toFixed(2), w: +it.w.toFixed(1), sy: it.sy };
@@ -1470,7 +1471,9 @@
 
         // gestures: one finger on a thing moves it, one finger on the room pans it sideways (up and down scrolls the page),
         // two fingers resize the selected thing or, with nothing selected, zoom the room
-        const pts = new Map(); let drag = null, pinch = null, pan = null;
+        const pts = new Map(); let pinch = null, pan = null, dRaf = 0;
+        /* a finger sends more points than the screen draws: the thing is moved once per drawn frame */
+        const dragDraw = () => { dRaf = 0; if (!drag || !drag.moved) return; live(drag.h, { x: drag.x, y: drag.y, w: drag.w }); if (drag.real) paintFoot({ ...drag.it, x: drag.x, y: drag.y, w: drag.w }); };
         const far = (a, e) => Math.hypot(e.clientX - a.sx, e.clientY - a.sy) > 6;
         stage.addEventListener("pointerdown", (e) => {
           if (!e.target.closest(".rm-hold,.rm-zoom,.rm-undo,.rm-nightchip")) stopGlide();
@@ -1487,7 +1490,7 @@
             else if (view.on) { const r = stage.getBoundingClientRect(); pinch = { d, z: view.z, cx: (a.x + b.x) / 2 - r.left, cy: (a.y + b.y) / 2 - r.top, tx: view.tx, ty: view.ty }; canvas.classList.remove("glide"); }
             drag = pan = null; return; }
           if (el) { select(el.dataset.h); const it = R.scene().find((x) => x.h === el.dataset.h); if (!it) return; const r = canvas.getBoundingClientRect(); const kind = kindOf(RQ.byHandle(it.h));
-            drag = { h: el.dataset.h, el, sx: e.clientX, sy: e.clientY, ox: it.x, oy: it.y, ow: it.w, w: it.w, kind, on: surfOf(it), row: !!it.row, real: !!it.real, r, x: it.x, y: it.y, hp: el.offsetHeight / Math.max(1, canvas.offsetHeight) * 100, moved: false }; }
+            drag = { h: el.dataset.h, el, it, sx: e.clientX, sy: e.clientY, ox: it.x, oy: it.y, ow: it.w, w: it.w, kind, on: surfOf(it), row: !!it.row, real: !!it.real, r, x: it.x, y: it.y, hp: el.offsetHeight / Math.max(1, canvas.offsetHeight) * 100, moved: false }; }
           else if (pts.size === 1) pan = { sx: e.clientX, sy: e.clientY, tx: view.tx, ty: view.ty, moved: false };
         });
         stage.addEventListener("pointermove", (e) => {
@@ -1499,14 +1502,14 @@
             return; }
           if (pan) { if (!pan.moved && !far(pan, e)) return; if (!pan.moved) canvas.classList.remove("glide"); pan.moved = true; if (!view.on) return; view.tx = pan.tx + e.clientX - pan.sx; if (view.z > 1.01) view.ty = pan.ty + e.clientY - pan.sy; paintView(); return; }
           if (!drag) return; e.preventDefault();
-          if (!drag.moved) { if (!far(drag, e)) return; drag.moved = true; drag.el.style.zIndex = 99; drag.el.classList.remove("land"); } // a tap with a trembling finger is not a move
+          if (!drag.moved) { if (!far(drag, e)) return; drag.moved = true; drag.el.style.zIndex = 99; drag.el.classList.remove("land"); drag.el.classList.add("drag"); } // a tap with a trembling finger is not a move
           drag.x = drag.ox + (e.clientX - drag.sx) / drag.r.width * 100;
           drag.y = drag.oy + (e.clientY - drag.sy) / drag.r.height * 100;
           // on the floor, closer to the camera is bigger: the size follows the depth
-          if (drag.real) { const tw = trueW({ ...R.scene().find((x) => x.h === drag.h), x: drag.x, y: drag.y }); if (tw) drag.w = tw; }
+          if (drag.real) { const tw = trueW({ ...drag.it, x: drag.x, y: drag.y }); if (tw) drag.w = tw; }
           else if (drag.on === "golv" && (!drag.row || drag.kind === "floor" || drag.kind === "rug")) { const hz = (mapOf() || GENERIC).h; if (drag.oy - hz > 6) drag.w = fit(drag.h, drag.ow * clamp((clamp(drag.y, 8, 104) - hz) / (drag.oy - hz), 0.35, 2.6)); }
           [drag.x, drag.y] = inside(drag.x, drag.y, drag.w, drag.hp * drag.w / drag.ow);
-          live(drag.h, { x: drag.x, y: drag.y, w: drag.w }); if (drag.real) paintFoot({ ...R.scene().find((x) => x.h === drag.h), x: drag.x, y: drag.y, w: drag.w });
+          if (!dRaf) dRaf = requestAnimationFrame(dragDraw);
         });
         /* a thing stays inside the picture: at most a third of it may hang over the sides or the top. Below, where it
            stands, only a sliver (under a tenth of its height, at most 4 % of the picture): a small thing is not lost under the edge */
@@ -1516,7 +1519,7 @@
           if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
           if (pinch) { if (pts.size < 2) { if (pinch.cur) resize(sel, pinch.cur); pinch = null; } return; }
           if (pan) { const p = pan; pan = null; if (!p.moved && e.type === "pointerup") select(null); return; }
-          if (drag) { const d = drag; drag = null; if (!d.moved) return;
+          if (drag) { const d = drag; drag = null; if (!d.moved) return; d.el.classList.remove("drag");
             const it = R.scene().find((x) => x.h === d.h); if (!it) return;
             const next = { x: +d.x.toFixed(1), y: +d.y.toFixed(1), w: +d.w.toFixed(1), sg: undefined, ...(it.row ? { row: undefined, on: undefined } : {}) };
             R.update(d.h, next); learn(d.h, { ...it, ...next }); refocus(d.h); } // the room is drawn again: the moved thing keeps the focus, so the keys go on working
@@ -1547,7 +1550,8 @@
         let lw = innerWidth; const onResize = () => { toastAt(); if (innerWidth === lw && view.on) return; lw = innerWidth; view.fit = 0; layout(); }; // a phone's address bar comes and goes: only a new width is a new layout
         addEventListener("resize", onResize);
         // messages come in over the top edge of the room picture (site.css), so they cover neither the title nor the controls
-        const rootS = document.documentElement.style; let tRaf = 0;
+        const rootS = ($("#toast") || document.documentElement).style; let tRaf = 0; /* kept on the message itself: a value on <html> makes the browser restyle the whole page for every step of the scroll */
+        const setS = (k, v) => { if (rootS.getPropertyValue(k) !== v) rootS.setProperty(k, v); };
         const toastAt = () => { tRaf = 0; const r = stage.getBoundingClientRect();
           const cs = getComputedStyle(document.documentElement), rem = parseFloat(cs.fontSize) || 16, minTop = (parseFloat(cs.getPropertyValue("--nav-h")) + 0.75) * rem; // where site.css lets it start
           let tp = Math.max(minTop, Math.min(innerHeight * 0.5, r.top + 12)); // where it really lands (the picture's top may be scrolled away), so the checks below see the truth (D8)
@@ -1556,8 +1560,8 @@
           // nor over Ångra and Visa hela on the picture's lower edge (a short phone scrolled half past the picture): above them, or at the bottom
           const pills = [$("#rmUndo", root), $("#rmZoom", root)].filter((b) => b && !b.hidden).map((b) => b.getBoundingClientRect()).filter((q) => q.height);
           if (pills.some((q) => tp < q.bottom + 4 && tp + tH > q.top - 4)) { const pt = Math.min(...pills.map((q) => q.top)); const bar = document.querySelector(".rm-bar"), bTop = bar && bar.getClientRects().length ? Math.min(innerHeight, bar.getBoundingClientRect().top) : innerHeight; tp = pt - tH - 4 >= minTop ? pt - tH - 4 : bTop - tH - 4; } // else down by the room's bar, not over the toolbar
-          rootS.setProperty("--rm-toast-top", Math.round(tp) + "px"); const hb = $("#rmHold", root).getBoundingClientRect(); rootS.setProperty("--rm-toast-l", Math.round(Math.max(0, (hb.width ? hb.right : r.left) + 8)) + "px"); /* beside Håll för före, not over it */ rootS.setProperty("--rm-toast-r", Math.round(Math.max(0, innerWidth - r.right + 8)) + "px"); };
-        const onScroll = () => { if (!tRaf) tRaf = requestAnimationFrame(toastAt); };
+          setS("--rm-toast-top", Math.round(tp) + "px"); const hb = $("#rmHold", root).getBoundingClientRect(); setS("--rm-toast-l", Math.round(Math.max(0, (hb.width ? hb.right : r.left) + 8)) + "px"); /* beside Håll för före, not over it */ setS("--rm-toast-r", Math.round(Math.max(0, innerWidth - r.right + 8)) + "px"); };
+        const onScroll = () => { if (!tRaf && $("#toast") && $("#toast").classList.contains("show")) tRaf = requestAnimationFrame(toastAt); }; /* only while a message is up; it is placed afresh each time one comes */
         const tObs = new MutationObserver(() => { if ($("#toast").classList.contains("show")) setTimeout(toastAt, 360); toastAt(); }); if ($("#toast")) tObs.observe($("#toast"), { attributes: true, attributeFilter: ["class"] }); // placed again once the camera has glided to the thing
         addEventListener("scroll", onScroll, { passive: true });
         // see the room as it is: hold the button on the photo, or switch it on in the menu

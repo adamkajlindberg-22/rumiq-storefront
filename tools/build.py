@@ -89,6 +89,32 @@ def minify(path):
     return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.strip()
 
 
+def spread_is(css):
+    """`.x :is(h2,h3)` -> `.x h2,.x h3`. The same rule, but the browser files each one under its own tag or class instead of
+    trying it on every element of the page. Only lists of plain tags or plain classes, which weigh the same either way."""
+    def one(sel):
+        m = re.fullmatch(r"(.*[\s>+~])?:is\(([^()]+)\)((?::[\w-]+)*)", sel)
+        if not m:
+            return [sel]
+        alts = m.group(2).split(",")
+        if not (all(re.fullmatch(r"[a-z][a-z0-9]*", a) for a in alts) or all(re.fullmatch(r"\.[\w-]+", a) for a in alts)):
+            return [sel]
+        return [f"{m.group(1) or ''}{a}{m.group(3)}" for a in alts]
+
+    def rule(m):
+        sels, depth, cur = [], 0, ""
+        for ch in m.group(1):
+            depth += (ch in "([") - (ch in ")]")
+            if ch == "," and not depth:
+                sels.append(cur)
+                cur = ""
+            else:
+                cur += ch
+        return ",".join(x for sel in sels + [cur] for x in one(sel)) + "{"
+
+    return re.sub(r"([^{}@;]*:is\([^{}@;]*)\{", rule, css)
+
+
 def sha(text):
     return hashlib.sha1(text if isinstance(text, bytes) else text.encode()).hexdigest()[:8]
 
@@ -120,7 +146,7 @@ def english():
 def bundle():
     site = "\n".join(minify(JS / f"{f}.js") for f in SITE_FILES) + "\n"
     tools = "\n".join(minify(JS / f"{f}.js") for f in TOOLS_FILES) + "\n"
-    css = minify(ROOT / "assets/css/site.css") + "\n"
+    css = spread_is(minify(ROOT / "assets/css/site.css")) + "\n"
     en, added, clashes = english()
     v = {"assets/css/site.min.css": sha(css), "assets/js/site.min.js": sha(site), "assets/js/site-tools.min.js": sha(tools),
          "assets/js/config.js": sha((JS / "config.js").read_bytes()), "assets/js/i18n-en.min.js": sha(en)}

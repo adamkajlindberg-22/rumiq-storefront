@@ -14,7 +14,7 @@
      DESK lists them from the lightest; a computer that cannot seek the heavy cut fast enough steps down one (see slow below) */
   const DESK = [VIDEO_SRC, VIDEO_SRC_HD, VIDEO_SRC_4K];
   const deskTier = () => { const px = Math.max(innerWidth, innerHeight * 16 / 9) * (devicePixelRatio || 1), c = navigator.connection || {};
-    return px > 2900 && !(c.downlink && c.downlink < 8) && !((navigator.deviceMemory || 8) < 8) ? 2 : px > 1950 ? 1 : 0; };
+    return px > 2900 && !(c.downlink && c.downlink < 8) && !((navigator.deviceMemory || 8) < 8) ? 2 : px > 1950 && !(c.downlink && c.downlink < 5) ? 1 : 0; };
   /* five steps; every frame of the clips is kept (6 dec): every step is 120 frames at 48 a second.
      The scroll spends a little at the top, then each step is 70 % motion and 30 % rest, and the last rest is longer */
   const SEG_D = 2.5, FPS_D = 48, SEG_M = 2.5, STEPS = 5, TOP = 0.05, END = 0.1, PART = (1 - TOP - END) / STEPS, MOVE = 0.7;
@@ -199,6 +199,18 @@
           <div class="ctrl-row"><button class="btn" type="button" data-rh-try="${ps.map((p) => p.handle).join(",")}" data-rh-room="${l.room}">${RQ.roomIco}<span>Prova rummet</span></button><a class="btn ghost" href="#look-${l.id}">Se looken</a></div>
           <p class="small wk-next">Ett nytt rum varje måndag.</p></div></div></section>`; };
 
+  /* used by both scroll films (here and duk.js): true while the film plays forward toward the time the scroll points at.
+     A long way ahead it first jumps closer; near the goal, or when the scroll goes back, it stops and the caller seeks */
+  RQ.filmRun = (v, goal, stopped) => {
+    const ahead = goal - v.currentTime, on = !!v._run;
+    if (ahead > (on ? 0.03 : 0.09) && !v._noRun) {
+      if (ahead > 3 && !v.seeking) { v.currentTime = goal - 1.6; return true; }
+      const want = Math.max(0.5, Math.min(6, ahead / 0.13)), now = v.playbackRate; if (Math.abs(want - now) > now * 0.12) v.playbackRate = want;
+      if (!on || v.paused) { v._run = true; const pl = v.play(); if (pl && pl.catch) pl.catch((e) => { if (e && e.name === "AbortError") return; v._run = false; v._noRun = true; v.playbackRate = 1; }); } /* a browser that will not play it: seeks, as before */
+      return true; }
+    if (on) { v._run = false; v.pause(); v.playbackRate = 1; if (stopped) stopped(); }
+    return false; };
+
   function mountHome(root) {
     const off = [];
     const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); off.push(() => t.removeEventListener(ev, fn, o)); };
@@ -233,8 +245,9 @@
       band.style.opacity = o; band.style.visibility = o ? "" : "hidden"; scrim.style.opacity = phone ? 0.35 + 0.65 * o : ""; };
     const goStatic = () => { isStatic = true; phone = false; html.classList.add("static"); html.classList.remove("filmm"); restHide(); first.style.opacity = 1; add.classList.remove("on"); band.style.opacity = band.style.visibility = scrim.style.opacity = ""; if (!mq(WIDE_FIRST)) showWide(true); };
     /* where the hero starts and how far it scrolls, measured once and after a resize (not every frame) */
-    const measure = () => { top = hero.getBoundingClientRect().top + scrollY; span = Math.max(1, hero.offsetHeight - innerHeight); };
-    const prog = () => Math.min(1, Math.max(0, (scrollY - top) / span));
+    const measure = () => { sy = scrollY; top = hero.getBoundingClientRect().top + sy; span = Math.max(1, hero.offsetHeight - innerHeight); };
+    let sy = scrollY; /* read when the page scrolls, not in every frame: asking for it makes the browser lay the page out at once */
+    const prog = () => Math.min(1, Math.max(0, (sy - top) / span));
     const tick = () => {
       if (!alive || isStatic) { running = false; return; }
       const p = prog(), u = filmU(p);
@@ -259,6 +272,9 @@
       const target = Math.min(duration - 0.04, u * SEG);
       /* the shown time glides toward the scroll at the same pace on a 60 and a 120 Hz screen, and each seek asks for the middle of a frame */
       const now = performance.now(), dt = Math.min(64, lastT ? now - lastT : 16); lastT = now;
+      /* forward the film plays, as fast as the scroll asks for: the browser draws every picture it can, where a seek for each one starts over from the last key picture */
+      const run = RQ.filmRun(video, target, () => { shown = video.currentTime; });
+      if (run) { restHide(); shown = Math.min(video.currentTime, target); requestAnimationFrame(tick); return; }
       shown += (target - shown) * (1 - Math.exp(-dt / 105)); if (Math.abs(target - shown) < 0.004) shown = target;
       if (shown !== target) restHide();
       const want = Math.min(duration - 0.01, (Math.round(shown * FPS_D) + 0.5) / FPS_D);
@@ -287,9 +303,9 @@
         if (alive && !isStatic) await attach(videoBlobUrl.url);
       } catch (e) { clearTimeout(t); videoFailed = true; } /* no film: the sharp stills of each rest take its place as you scroll, nothing jumps */
     };
-    /* slow: a heavy cut that this computer seeks too slowly (the mean of 24 seeks over 70 ms) is changed for the next lighter one, once per step */
+    /* slow: a heavy cut that this computer seeks too slowly (the mean of 16 seeks over 60 ms) is changed for the next lighter one, once per step */
     on(video, "seeked", () => { if (phone || !seekAt || stepping || tier === 0) return; seekSum += performance.now() - seekAt; seekAt = 0;
-      if (++seekN < 24) return; const mean = seekSum / seekN; seekN = seekSum = 0; if (mean < 70) return;
+      if (++seekN < 16) return; const mean = seekSum / seekN; seekN = seekSum = 0; if (mean < 60) return;
       stepping = true; tier--;
       fetch(DESK[tier]).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => { if (!alive || isStatic) return; const old = videoBlobUrl; videoBlobUrl = { url: URL.createObjectURL(b), phone: false, tier }; return attach(videoBlobUrl.url).then(() => { if (old) URL.revokeObjectURL(old.url); }); }).catch(() => {}).then(() => { stepping = false; }); });
     /* the film is 7-30 MB: it waits for the first sign of scrolling or for the browser to be idle after load */
@@ -331,7 +347,7 @@
       $("#formBox", root).classList.add("sent");
     });
 
-    const onScroll = () => { ask(); wake(); RQ.navCheck(); };
+    const onScroll = () => { sy = scrollY; ask(); wake(); RQ.navCheck(); };
     on(window, "scroll", onScroll, { passive: true });
     on(window, "wheel", ask, { passive: true }); on(window, "keydown", ask);
     /* a window dragged from a desktop to a phone width (or back) gets the still hero: the film was made for the other shape */
