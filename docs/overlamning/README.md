@@ -19,7 +19,7 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
-## 2ab. Finrundan: ingenting ska lagga (26 dec, på grenen, väntar på grundarens ja)
+## 2ab. Finrundan: ingenting ska lagga (26 dec, publicerad, commit 139b515)
 
 Allt mättes med processorn fyra gånger långsammare än normalt (telefon). Filmfilerna är oförändrade.
 
