@@ -36,7 +36,7 @@ Allt mättes med processorn fyra gånger långsammare än normalt (telefon). Fil
 - **Profilen**: riktiga knappar för Studio Plus och Pro, och ett kort med bild när det inte finns några beställningar.
 - Längsta stopp vid laddning, före och efter: butiken 586 till 177 ms, Mjuk kväll 662 till 276 ms, start 333 till 177 ms.
 - Test: `test/foljsam.py`.
-- Efter publiceringen (på grenen, väntar på ja): Abonnemang i profilen skrev "undefined bilder kvar" och "Gratis" när AI-servern inte svarade.
+- Rättat efter publiceringen (publicerat, commit de9d513): Abonnemang i profilen skrev "undefined bilder kvar" och "Gratis" när AI-servern inte svarade.
   Nu står det "Vi når inte ditt abonnemang just nu." med knappen Försök igen (`renderAccount` och `balanceLine` i `ai.js`).
 
 ## 2aa. Helhetsrundan (26 dec, publicerad, commit 2e500b8)
