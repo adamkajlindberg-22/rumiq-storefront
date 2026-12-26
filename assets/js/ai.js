@@ -333,7 +333,7 @@
   document.addEventListener("click", (e) => { if (isOpen && !busy && e.target.closest && e.target.closest("[data-open-cart]")) close(); }, true);
   document.addEventListener("keydown", (e) => { if (isOpen && e.key === "Escape") { e.stopPropagation(); close(); } }, true);
 
-  const balanceLine = (st) => st.demo ? AI.promise() : st.unlimited ? "Ingen månadsgräns för bilder" : `${st.balance} ${st.balance === 1 ? "bild" : "bilder"} kvar${paid(st) ? " i Studio Plus" : " den här månaden"}`;
+  const balanceLine = (st) => st.demo || st.error || (!st.unlimited && typeof st.balance !== "number") ? AI.promise() : /* no answer from the server: the offer, never a number we do not have */ st.unlimited ? "Ingen månadsgräns för bilder" : `${st.balance} ${st.balance === 1 ? "bild" : "bilder"} kvar${paid(st) ? " i Studio Plus" : " den här månaden"}`;
   // the picture shows a product's first colour; when the cart holds it in another, the row says both, so the cart is not doubted
   const colourNote = (p, v = 0) => { const shown = p.variants[v] || p.variants[0], inC = [...new Set(S.cartLines().filter((l) => l.product.handle === p.handle).map((l) => l.variant && l.variant.title).filter(Boolean))];
     return inC.length && !inC.includes(shown) ? `I varukorgen: ${inC[0]} · bilden visar ${shown}` : `Bilden visar färgen ${shown}`; };
@@ -740,6 +740,11 @@
   /* ------------------------------------------------------------------ account section */
   function renderAccount(node, st) {
     node.dataset.done = "1";
+    /* the server does not answer: we do not know the plan, so nobody is told they have the free one */
+    if (st.error) {
+      node.innerHTML = `<div class="panel ai-acct"><div class="ai-acct-h"><div><b>Vi når inte ditt abonnemang just nu.</b></div></div><p class="small" role="status">Det du har betalat för finns kvar. Försök igen om en stund.</p><div class="ctrl-row"><button class="btn ghost sm" type="button" id="aiRetry">Försök igen</button></div></div>`;
+      $("#aiRetry", node).addEventListener("click", async (e) => { e.currentTarget.disabled = true; const next = await AI.status(true); if (node.isConnected) { renderAccount(node, next); const b = $("#aiRetry", node); if (b) b.focus(); } });
+      return; }
     const d = (x) => (x ? new Date(x).toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { day: "numeric", month: "long", year: "numeric" }) : "");
     const finishing = st.sub_status === "withdrawing";
     const canWithdraw = finishing || (paid(st) && st.withdraw_until && new Date(st.withdraw_until) > new Date());

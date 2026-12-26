@@ -7,7 +7,7 @@
 5 the room with depth opens, its dots follow a new window size, and a slow machine gets a smaller picture to draw;
 6 what comes into view during a fast scroll is there at once;
 7 the built style sheet has no costly lists last in a selector;
-8 the profile: buttons for the plans and a card when there are no orders.
+8 the profile: buttons for the plans, a card when there are no orders, and an honest line when the server does not answer.
 Run after `python3 tools/build.py`:  python3 test/foljsam.py"""
 import http.server, re, socketserver, sys, threading
 from pathlib import Path
@@ -220,6 +220,15 @@ with sync_playwright() as pw:
     p.wait_for_timeout(500)
     box = p.locator(".ai-up .btn").first.bounding_box()
     ok(p.locator(".ai-up .btn").count() == 2 and box["height"] >= 44, f"profile: both plans have a button to press: {box}")
+    # the server for the pictures does not answer: no made-up number and nobody is told they have the free plan
+    p.evaluate("()=>{window.__real=RQ.ai.status;RQ.ai.status=async()=>({signed_in:true,error:'network'})}")
+    go_text = p.evaluate("async()=>{const n=document.querySelector('[data-ai-account]');n.removeAttribute('data-done');await RQ.ai.hydrate();return n.innerText}")
+    ok("når inte" in go_text and "undefined" not in go_text and "Gratis" not in go_text and p.locator(".ai-up").count() == 0, f"plan: no answer is said as it is: {go_text[:120]!r}")
+    ok("undefined" not in p.evaluate("document.body.textContent"), "plan: the word undefined is nowhere on the page")
+    p.evaluate("()=>{RQ.ai.status=window.__real}")
+    p.locator("#aiRetry").click()
+    p.wait_for_timeout(700)
+    ok(p.locator(".ai-up .btn").count() == 2, "plan: try again brings it back")
     c.close()
     b.close()
 
