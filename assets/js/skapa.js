@@ -113,6 +113,7 @@
     if (st && st.error && S.customer()) return K.errText(st.error);
     if (n == null) return `Med ett gratis konto får du ${FREE} bilder i månaden här.`;
     if (st.unlimited) return "Studio Pro: ingen månadsgräns för bilder.";
+    if (!n && st.balance > 0) return `Månadens gratisbilder i Skapa fritt är slut. I Mitt rum har du ${st.balance} kvar.`;
     return n ? `En bild per försök. ${n} ${n === 1 ? "bild" : "bilder"} kvar${K.paid(st) ? " i Studio Plus" : " den här månaden"}.` : "Inga bilder kvar den här månaden."; };
   const saldo = async (force) => { st = await AI.status(force).catch(() => null); if (ROOT) { composer(); side2(); } return st; };
 

@@ -19,6 +19,15 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
+## 2ac. Sista kontrollen (26 dec)
+Sparad på grenen, inte publicerad.
+- **Nekat kort**: Min profil säger "Betalningen gick inte igenom." med knappen Uppdatera kortet (`past_due`, `unpaid`, `incomplete` från Stripe). Förut såg allt ut som vanligt.
+- **En bild som inte blev av**: rutan har alltid Försök igen när ett nytt försök kan hjälpa. Efter `provider_failed` får försöket en ny nyckel; servern minns den gamla som misslyckad och hade annars svarat fel varje gång.
+- **Slut på bilder**: "Inga bilder kvar" i stället för "0 bilder kvar". Skapa fritt säger när gratisbilderna där är slut men det finns kvar i Mitt rum.
+- **Sökrutan** på små telefoner klipper inte orden.
+- Provat utan fynd: 168 adresser på svenska och engelska, trasig sparad data, borttagna varor i korgen, webbläsare utan lagring, årsskifte, skottdag, sommartid och jul.
+- Test: `test/kontolagen.py`. `test/v16_gransk.py` når inte längre den riktiga servern.
+
 ## 2ab. Finrundan: ingenting ska lagga (26 dec, publicerad, commit 139b515)
 
 Allt mättes med processorn fyra gånger långsammare än normalt (telefon). Filmfilerna är oförändrade.

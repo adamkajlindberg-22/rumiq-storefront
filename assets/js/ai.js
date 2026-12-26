@@ -333,7 +333,7 @@
   document.addEventListener("click", (e) => { if (isOpen && !busy && e.target.closest && e.target.closest("[data-open-cart]")) close(); }, true);
   document.addEventListener("keydown", (e) => { if (isOpen && e.key === "Escape") { e.stopPropagation(); close(); } }, true);
 
-  const balanceLine = (st) => st.demo || st.error || (!st.unlimited && typeof st.balance !== "number") ? AI.promise() : /* no answer from the server: the offer, never a number we do not have */ st.unlimited ? "Ingen månadsgräns för bilder" : `${st.balance} ${st.balance === 1 ? "bild" : "bilder"} kvar${paid(st) ? " i Studio Plus" : " den här månaden"}`;
+  const balanceLine = (st) => st.demo || st.error || (!st.unlimited && typeof st.balance !== "number") ? AI.promise() : /* no answer from the server: the offer, never a number we do not have */ st.unlimited ? "Ingen månadsgräns för bilder" : `${st.balance > 0 ? st.balance : "Inga"} ${st.balance === 1 ? "bild" : "bilder"} kvar${paid(st) ? " i Studio Plus" : " den här månaden"}`;
   // the picture shows a product's first colour; when the cart holds it in another, the row says both, so the cart is not doubted
   const colourNote = (p, v = 0) => { const shown = p.variants[v] || p.variants[0], inC = [...new Set(S.cartLines().filter((l) => l.product.handle === p.handle).map((l) => l.variant && l.variant.title).filter(Boolean))];
     return inC.length && !inC.includes(shown) ? `I varukorgen: ${inC[0]} · bilden visar ${shown}` : `Bilden visar färgen ${shown}`; };
@@ -437,10 +437,12 @@
       if (e.message === "cancelled") { await viewCompose(); RQ.toast(st.demo ? "Avbrutet." : "Avbrutet. Hann bilden bli klar får du samma bild nästa gång du trycker på Skapa bild, utan att det dras en till."); return; }
       if (e.message === "no_credits") return viewOut(await AI.status(true));
       if (e.message === "not_signed_in") return viewSignin();
-      const sameAgain = e.message === "network" || e.message === "in_progress";
+      /* the server remembers a failed try under its key and would answer "failed" to it for ever: the next try gets a key of its own */
+      if (e.message === "provider_failed") pending = null;
+      const sameAgain = !/^(daily_cap|global_cap|free_play_locked|not_configured|too_many_products|empty_scene|no_consent)$/.test(e.message); /* what a new try can mend. Otherwise the same key: a picture that did get made is not charged twice */
       show(`<div class="ai-pad"><h2 id="aiTitle" class="ai-h">Det gick inte den här gången.</h2><p class="ai-lead">${esc(errText(e.message))}</p><div class="ai-row">${sameAgain ? `<button class="btn" type="button" id="aiSame">Försök igen</button>` : ""}<button class="btn ${sameAgain ? "ghost" : ""}" type="button" id="aiBack">Tillbaka</button></div></div>`);
       $("#aiBack", body).addEventListener("click", viewCompose);
-      const same = $("#aiSame", body); if (same) same.addEventListener("click", () => run(st, idem));
+      const same = $("#aiSame", body); if (same) same.addEventListener("click", () => run(st, pending ? idem : null));
       return;
     }
     busy = false; pending = null; box.classList.remove("ai-retrying");
@@ -747,10 +749,13 @@
       return; }
     const d = (x) => (x ? new Date(x).toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { day: "numeric", month: "long", year: "numeric" }) : "");
     const finishing = st.sub_status === "withdrawing";
+    /* the card was refused (Stripe's own words for it): said here, with the way to put it right, not found out when the pictures stop */
+    const unpaid = /^(past_due|unpaid|incomplete)$/.test(st.sub_status || "");
     const canWithdraw = finishing || (paid(st) && st.withdraw_until && new Date(st.withdraw_until) > new Date());
-    node.innerHTML = `<div class="panel ai-acct"><div class="ai-acct-h"><div><span class="eyebrow">${paid(st) ? planName(st) : "Gratis"}</span><b>${esc(balanceLine(st))}</b></div>${st.period_end && !st.demo ? `<span class="small">${paid(st) ? (st.sub_status === "canceled" ? "Gäller till" : "Förnyas") : "Nya bilder"} ${esc(d(st.period_end))}</span>` : ""}</div>
-      <div class="ctrl-row">${paid(st) ? `<button class="btn ghost sm" type="button" id="aiPortal">Hantera abonnemang</button>${st.plan === "plus" ? `<a class="btn ghost sm" href="#studio-plus">Se Studio Pro</a>` : ""}${canWithdraw && !finishing ? `<button class="btn ghost sm" type="button" id="aiWithdraw">Ångra inom 14 dagar</button>` : ""}` : finishing ? `<button class="btn sm" type="button" id="aiWithdraw" data-q="1">Slutför ångern</button>` : ""}<button class="btn ghost sm" type="button" data-ai-create>Skapa AI-bild</button></div>
-      ${!paid(st) && !finishing ? `<div class="ai-up"><a class="ai-up-c plus" href="#studio-plus"><span class="sp-tip">Vårt tips</span><b>Studio Plus · ${PRICE} kr/mån</b><span>${PLUS_IMAGES} AI-bilder i månaden, ${perPic(PRICE, PLUS_IMAGES)} per bild. Prova väggfärg, golv, ljus och stil.</span><span class="btn sm">Välj Studio Plus</span></a><a class="ai-up-c" href="#studio-plus"><b>Studio Pro · ${PRO_PRICE} kr/mån</b><span>Ingen månadsgräns, upp till ${PRO_DAILY} bilder per dygn.</span><span class="btn ghost sm">Välj Studio Pro</span></a><p class="small ai-up-t">Ingen bindningstid. Säg upp med ett klick. 14 dagars ångerrätt.</p></div>` : ""}
+    node.innerHTML = `<div class="panel ai-acct"><div class="ai-acct-h"><div><span class="eyebrow">${paid(st) ? planName(st) : "Gratis"}</span><b>${esc(balanceLine(st))}</b></div>${st.period_end && !st.demo && !unpaid ? `<span class="small">${paid(st) ? (st.sub_status === "canceled" ? "Gäller till" : "Förnyas") : "Nya bilder"} ${esc(d(st.period_end))}</span>` : ""}</div>
+      ${unpaid ? `<div class="ai-due" role="status"><b>Betalningen gick inte igenom.</b><span>Uppdatera ditt kort, så fortsätter abonnemanget som vanligt.</span><button class="btn sm" type="button" id="aiPortal">Uppdatera kortet</button></div>` : ""}
+      <div class="ctrl-row">${paid(st) ? `${unpaid ? "" : `<button class="btn ghost sm" type="button" id="aiPortal">Hantera abonnemang</button>`}${st.plan === "plus" ? `<a class="btn ghost sm" href="#studio-plus">Se Studio Pro</a>` : ""}${canWithdraw && !finishing ? `<button class="btn ghost sm" type="button" id="aiWithdraw">Ångra inom 14 dagar</button>` : ""}` : finishing ? `<button class="btn sm" type="button" id="aiWithdraw" data-q="1">Slutför ångern</button>` : ""}<button class="btn ghost sm" type="button" data-ai-create>Skapa AI-bild</button></div>
+      ${!paid(st) && !finishing && !unpaid ? `<div class="ai-up"><a class="ai-up-c plus" href="#studio-plus"><span class="sp-tip">Vårt tips</span><b>Studio Plus · ${PRICE} kr/mån</b><span>${PLUS_IMAGES} AI-bilder i månaden, ${perPic(PRICE, PLUS_IMAGES)} per bild. Prova väggfärg, golv, ljus och stil.</span><span class="btn sm">Välj Studio Plus</span></a><a class="ai-up-c" href="#studio-plus"><b>Studio Pro · ${PRO_PRICE} kr/mån</b><span>Ingen månadsgräns, upp till ${PRO_DAILY} bilder per dygn.</span><span class="btn ghost sm">Välj Studio Pro</span></a><p class="small ai-up-t">Ingen bindningstid. Säg upp med ett klick. 14 dagars ångerrätt.</p></div>` : ""}
       <p class="small" id="aiAcctMsg" role="status">${st.demo ? "Förhandsversion: abonnemang och AI-bilder fungerar när butiken öppnar." : ""}</p></div>`;
     const msg = $("#aiAcctMsg", node);
     const p = $("#aiPortal", node); if (p) p.addEventListener("click", async () => { try { await AI.portal(); } catch (e) { msg.textContent = errText(e.message); } });

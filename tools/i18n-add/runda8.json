@@ -1,4 +1,10 @@
 {
  "Vi når inte ditt abonnemang just nu.": "We can’t reach your plan right now.",
- "Det du har betalat för finns kvar. Försök igen om en stund.": "What you have paid for is still there. Try again in a moment."
+ "Det du har betalat för finns kvar. Försök igen om en stund.": "What you have paid for is still there. Try again in a moment.",
+ "Inga bilder kvar den här månaden": "No pictures left this month",
+ "Inga bilder kvar i Studio Plus": "No pictures left in Studio Plus",
+ "Betalningen gick inte igenom.": "The payment did not go through.",
+ "Uppdatera ditt kort, så fortsätter abonnemanget som vanligt.": "Update your card and the plan carries on as usual.",
+ "Uppdatera kortet": "Update card",
+ "Månadens gratisbilder i Skapa fritt är slut. I Mitt rum har du {0} kvar.": "This month’s free pictures in Create freely are used up. You have {0} left in My room."
 }

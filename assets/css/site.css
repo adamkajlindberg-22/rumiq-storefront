@@ -745,6 +745,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 #searchRes [tabindex="-1"]:focus{outline:0}
 .search .sfield:focus-within{border-bottom:3px solid var(--accent);padding-bottom:calc(.4rem - 2px)}
 .search input:focus-visible{outline:0}
+@media (max-width:360px){.search input{font-size:1.45rem}}
 /* the hit that Enter opens */
 .search .card.s-pick h3 a{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.3em}
 .search a.chip.s-pick{border-color:var(--accent)}
@@ -4922,3 +4923,6 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 .pl-out{padding-block:.2rem}
 /* a thing being dragged lies on a layer of its own: only its place changes, the picture under it is not drawn again */
 .rm-item.drag{will-change:left,top,transform;transition:none}
+/* a refused card, said in the plan box */
+.ai-due{display:grid;gap:.35rem;justify-items:start;margin:1rem 0;padding:1rem 1.1rem;border-radius:var(--r);background:rgba(214,160,80,.18);color:var(--ink)}
+.ai-due .btn{margin-top:.5rem}

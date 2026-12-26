@@ -3,6 +3,7 @@
 aldrig på köpknappen, chattens svar leder till sidor som finns, inga interna listor för kunder, stegen i brödsmulorna.
 Run after `python3 tools/build.py`:
    python3 test/v16_gransk.py"""
+import re
 import http.server, socketserver, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -41,6 +42,7 @@ DAYKEY = "(k => { const d = new Date(); const n = Math.floor((d.getTime() - d.ge
 
 def new(b, mobile, en=False):
     c = b.new_context(viewport={"width": 390, "height": 844} if mobile else {"width": 1440, "height": 900}, **(dict(is_mobile=True, has_touch=True, user_agent=UA) if mobile else {}))
+    c.route(re.compile(r"^https?://(?!127\.0\.0\.1|localhost)"), lambda r: r.abort())  # the test never reaches the real servers
     c.add_init_script("localStorage.setItem('rumiq-consent', JSON.stringify({ need: true }));" + ("localStorage.setItem('rumiq-lang', '\"en\"');" if en else ""))
     pg = c.new_page(); pg.errs = []; pg.on("pageerror", lambda e: pg.errs.append(str(e)))
     return c, pg
