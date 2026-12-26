@@ -208,7 +208,15 @@ with sync_playwright() as p:
     for k in ("rum", "sparat", "order", "abo", "konto"):
         pg.evaluate("(k) => document.querySelector(`[data-mh-tab=${k}]`).click()", k); pg.wait_for_timeout(150)
         heads[k] = pg.evaluate("[...document.querySelectorAll('.mh .sec-head .h3')].filter(h => h.offsetHeight > 0).map(h => h.textContent)")
-    ok(heads == {"rum": ["Mina rum", "Alla bilder", "Skapa fritt"], "sparat": ["Produkter", "Min stil", "Stylistsamtal", "Sparade looks och moodboards", "Sparade artiklar"], "order": ["Beställningar"], "abo": ["Ditt abonnemang"], "konto": ["Uppgifter och adress", "Inställningar"]}, f"min profil: every part has a visible heading in its tab: {heads}")
+    ok(heads == {"rum": ["Mina rum", "Alla bilder", "Skapa fritt"], "sparat": [], "order": ["Beställningar"], "abo": ["Ditt abonnemang"], "konto": ["Uppgifter och adress", "Inställningar"]}, f"min profil: every part has a visible heading in its tab: {heads}")
+    # 26 dec: with nothing saved, Sparat is one card with its own heading; with something saved, each part has its heading
+    pg.evaluate("document.querySelector('[data-mh-tab=sparat]').click()"); pg.wait_for_timeout(150)
+    ok(pg.evaluate("[...document.querySelectorAll('[data-mh-panel=sparat] h2')].filter((h) => h.offsetHeight > 0).map((h) => h.textContent)") == ["Här samlas det du gillar"], "min profil: empty Sparat has one heading")
+    pg.evaluate("RQ.shop.toggleWish('lysa-keramiklampa')"); go(pg, "mitt-hem", 900)
+    pg.evaluate("document.querySelector('[data-mh-tab=sparat]').click()"); pg.wait_for_timeout(150)
+    heads = pg.evaluate("[...document.querySelectorAll('.mh .sec-head .h3')].filter(h => h.offsetHeight > 0).map(h => h.textContent)")
+    ok(heads == ["Produkter", "Min stil", "Stylistsamtal", "Sparade looks och moodboards", "Sparade artiklar"], f"min profil: with something saved every part of Sparat has its heading: {heads}")
+    pg.evaluate("RQ.shop.toggleWish('lysa-keramiklampa')"); go(pg, "mitt-hem", 900)
     # Back returns to the tab you left; coming here anew opens the overview; the arrow keys move between tabs
     pg.evaluate("document.querySelector('[data-mh-tab=sparat]').click()"); go(pg, "butik", 600); pg.go_back(); pg.wait_for_timeout(800)
     ok(pg.evaluate("document.querySelector('[data-mh-tab][aria-selected=true]').dataset.mhTab") == "sparat", "min profil: Back returns to the tab you left")
