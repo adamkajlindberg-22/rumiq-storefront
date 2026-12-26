@@ -19,7 +19,7 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
-## 2aa. Helhetsrundan (26 dec)
+## 2aa. Helhetsrundan (26 dec, publicerad, commit 2e500b8)
 
 Hela kundresan på telefon och dator, med extra vikt på det som syns mer sällan: efter köpet, tomma sidor, kassans fel, eget foto.
 
