@@ -19,7 +19,7 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
-## 2ae. Trygg inloggning och kortare profil (28 dec, inte publicerad än)
+## 2ae. Trygg inloggning och kortare profil (28 dec, publicerad, commit 4f99ee6)
 
 - **Två personer på samma dator** blandas inte ihop. Förut fick nästa person som loggade in den förras rum, beställningar, bilder och samtal, även in i sitt eget konto (bevisat i den gamla koden). Nu läggs det personliga undan per konto vid utloggning (`putAside`/`arrive` i `auth.js`, `rumiq-owner` och `rumiq-aside`) och kommer tillbaka när samma person loggar in. Det gäller också fotot man arbetar med. Bilder och projekt är märkta med vem som gjorde dem (`who`). Det en gäst har sparat följer med in i kontot som förut.
 - **Ta bort konto** tömmer även bilderna och projekten i webbläsaren, men rör inte det någon annan har där.
