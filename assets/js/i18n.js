@@ -95,6 +95,9 @@
       [/^Nästa: Kommer snart\? ([^.]+)\.$/, (m) => `Next: Coming soon? ${one(m[1]) || m[1]}.`],
       [/^(Står|Ligger|Hänger) (på|i) (golvet|bordet|väggen|sängen|soffan), alltid\.$/, (m) => `${{ "Står": "Stands", "Ligger": "Lies", "Hänger": "Hangs" }[m[1]]} on the ${{ golvet: "floor", bordet: "table", "väggen": "wall", "sängen": "bed", soffan: "sofa" }[m[3]]}, always.`],
     ];
+    /* Mitt rum reads the customer's photo: which parts it found */
+    const SEE = { golvet: "the floor", "väggen": "the wall", bordet: "the table", borden: "the tables", soffan: "the sofa", "sängen": "the bed", "fönstret": "the window" }, sees = (x) => x.split(" och ").map((p) => p.split(", ").map((w) => SEE[w] || w).join(", ")).join(" and ");
+    RULES.push([/^Vi ser (.+)\. Välj saker, så hamnar de rätt\.$/, (m) => `We see ${sees(m[1])}. Choose things, and they land in the right place.`], [/^Klart\. Vi ser (.+) i ditt rum\.$/, (m) => `Done. We see ${sees(m[1])} in your room.`]);
     const PLC = { golvet: "floor", bordet: "table", "väggen": "wall", "sängen": "bed", soffan: "sofa" };
     const list = (x) => x.split(", ").map((n) => one(n) || n).join(", ");
     function one(s) {

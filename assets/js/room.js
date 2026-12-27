@@ -307,10 +307,10 @@
   }
 
   /* the products' light follows the room's light */
-  const lightFilter = (extra = 100) => {
+  const lightFilter = (extra = 100, h) => { const hung = h && RQ.byHandle(h) && kindOf(RQ.byHandle(h)) === "wall" ? 0.9 : 1; /* a white print on the wall is no brighter than the light that falls on the wall */
     if (!room) return "";
     const b = (0.84 + (room.light || 0.6) * 0.3) * extra / 100, w = Math.max(0, Math.min(0.25, (room.warm || 0) * 0.9));
-    return `brightness(${b.toFixed(3)}) sepia(${w.toFixed(3)}) saturate(${(1 - w * 0.4).toFixed(3)})`;
+    return `brightness(${(b * hung).toFixed(3)}) sepia(${w.toFixed(3)}) saturate(${(1 - w * 0.4).toFixed(3)})`;
   };
 
   const toBlobUrl = (dataUrl) => {
@@ -1044,7 +1044,7 @@
         <section class="wrap pl" id="pl">
           <ol class="pl-steps" aria-label="Så går det till"><li data-step="1"><b>1</b> ${room.sample ? esc(room.name || "Exempelrummet") : "Ditt rum"} <button type="button" class="tlink" data-room-setup>Byt rum</button></li><li data-step="2"><b>2</b> Välj saker</li><li data-step="3"><b>3</b> Sätt ut</li><li data-step="4"><b>4</b> Skapa bilden</li></ol>
           <div class="pl-grid"><div class="pl-left">
-            <div class="pl-stage" id="plStage"><div class="pl-in" id="plIn" style="aspect-ratio:${room.w} / ${room.h};--ar:${(room.w / room.h).toFixed(4)}"><img class="pl-bg" src="${R.url()}" alt="${room.sample ? "Exempelrummet" : "Ditt rum"}" draggable="false" decoding="async"><div class="rm-items pl-things" id="plThings" aria-hidden="true"></div><div class="pl-marks" id="plMarks"></div></div><div class="pl-emptyover" id="plEmpty" hidden><p>Välj saker att se i rummet.</p><div><button type="button" class="btn sm" data-pl-suggest>${ICO.wand}<span>Föreslå saker</span></button><button type="button" class="btn ghost sm" data-pl-add>${ICO.plus}<span>Lägg till en sak</span></button></div></div></div>
+            <div class="pl-stage" id="plStage"><div class="pl-in" id="plIn" style="aspect-ratio:${room.w} / ${room.h};--ar:${(room.w / room.h).toFixed(4)}"><img class="pl-bg" src="${R.url()}" alt="${room.sample ? "Exempelrummet" : "Ditt rum"}" draggable="false" decoding="async"><div class="rm-items pl-things" id="plThings" aria-hidden="true"></div><div class="pl-marks" id="plMarks"></div></div><div class="pl-emptyover" id="plEmpty" hidden><p>${R.seen() ? `Vi ser ${R.seen()}. Välj saker, så hamnar de rätt.` : "Välj saker att se i rummet."}</p><div><button type="button" class="btn sm" data-pl-suggest>${ICO.wand}<span>Föreslå saker</span></button><button type="button" class="btn ghost sm" data-pl-add>${ICO.plus}<span>Lägg till en sak</span></button></div></div></div>
             <button type="button" class="tlink pl-zoom" id="plZoom" aria-pressed="false">Förstora bilden</button>
             <div class="pl-hintrow"><p class="pl-hint" id="plHint" role="status"></p><button type="button" class="tlink pl-undo" id="plUndo" hidden>Ångra</button></div>
           </div><div class="pl-right">
@@ -1087,7 +1087,7 @@
           marks.innerHTML = pins.map((it, i) => `<button type="button" class="pl-pinb${sel === it.h ? " on" : ""}" data-pin="${it.h}" style="left:clamp(1.45rem, ${it.x}%, calc(100% - 1.45rem));top:clamp(1.45rem, ${it.y}%, calc(100% - 1.45rem))" aria-label="${esc(pinLabel(it, i))}" aria-pressed="${sel === it.h}">${i + 1}</button>`).join("");
           /* the things themselves, where their points are (the same cut-outs, order, light and colour as Justera själv) */
           things.innerHTML = orderOf(pins).map((it, i) => { const p = RQ.byHandle(it.h), r = meta(p)[2], t = R.tint(it), fl = `transform:scaleX(${it.flip ? -1 : 1})`;
-            return `<div class="rm-item k-${kindOf(p)}${sel === it.h ? " sel" : ""}" data-thing="${it.h}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" draggable="false" decoding="async" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}${fl};filter:${lightFilter(it.light)}">${t ? `<i class="rm-tint" aria-hidden="true" style="background:${esc(t)};-webkit-mask-image:url(${cutIn(p)});mask-image:url(${cutIn(p)});${fl}"></i>` : ""}</div>`; }).join("");
+            return `<div class="rm-item k-${kindOf(p)}${sel === it.h ? " sel" : ""}" data-thing="${it.h}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" draggable="false" decoding="async" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}${fl};filter:${lightFilter(it.light, it.h)}">${t ? `<i class="rm-tint" aria-hidden="true" style="background:${esc(t)};-webkit-mask-image:url(${cutIn(p)});mask-image:url(${cutIn(p)});${fl}"></i>` : ""}</div>`; }).join("");
           spread(pins);
           if (focusH) { const f = $(`[data-pin="${focusH}"]`, marks); if (f) f.focus({ preventScroll: true }); }
           $("#plCount", root).textContent = list.length > PLACE_MAX ? `${PLACE_MAX} i bilden · ${list.length} i rummet` : `${list.length} av ${PLACE_MAX} valda`;
@@ -1423,7 +1423,7 @@
           const nw = order.filter((it) => !seen.has(it.h)); if (nw.length === 1 && !mapOf() && !Object.keys(ls.get(LEARN, {}) || {}).length) sel = nw[0].h;
           const lane = new Map(nw.slice().sort((a, b) => a.x - b.x).map((it, i) => [it.h, i])); // several land from left to right
           wrap.innerHTML = order.map((it, i) => { const p = RQ.byHandle(it.h), kind = kindOf(p), isNew = !seen.has(it.h), r = meta(p)[2]; if (isNew) news.push(it);
-            return `<div class="rm-item k-${kind}${sel === it.h ? " sel" : ""}${isNew && !calm() ? " land" : ""}" data-h="${it.h}" tabindex="0" role="button" aria-label="${esc(p.name)}. Dra för att flytta. Piltangenterna flyttar, plus och minus ändrar storlek, Delete tar bort." style="left:${it.x}%;top:${it.y}%;width:${it.w}%;--w:${it.w};z-index:${i + 1}${isNew && !calm() ? `;--i:${lane.get(it.h) ?? fresh++}` : ""}"><img src="${cutIn(p)}" alt="" draggable="false" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}transform:scaleX(${it.flip ? -1 : 1});filter:${lightFilter(it.light)}">${tintHtml(it, p)}</div>`; }).join("");
+            return `<div class="rm-item k-${kind}${sel === it.h ? " sel" : ""}${isNew && !calm() ? " land" : ""}" data-h="${it.h}" tabindex="0" role="button" aria-label="${esc(p.name)}. Dra för att flytta. Piltangenterna flyttar, plus och minus ändrar storlek, Delete tar bort." style="left:${it.x}%;top:${it.y}%;width:${it.w}%;--w:${it.w};z-index:${i + 1}${isNew && !calm() ? `;--i:${lane.get(it.h) ?? fresh++}` : ""}"><img src="${cutIn(p)}" alt="" draggable="false" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}transform:scaleX(${it.flip ? -1 : 1});filter:${lightFilter(it.light, it.h)}">${tintHtml(it, p)}</div>`; }).join("");
           const teach = news.length && !mapOf() && !Object.keys(ls.get(LEARN, {}) || {}).length; // own photo, nothing shown yet
           const whole = !!R._whole && Date.now() - R._whole < 6000 && !mapOf(); // a set in your own photo: first the whole room, calm (studio3 review N1)
           if (news.length && whole && view.on) { wholeRoom(); const f = $("#rmFirst", root); f.textContent = "Dra sakerna dit du vill ha dem."; f.hidden = false; }
@@ -1627,7 +1627,7 @@
         // controls
         $("#rmSize", root).addEventListener("input", (e) => { sizeText(e.target); if (sel) live(sel, { w: +e.target.value }); });
         $("#rmSize", root).addEventListener("change", (e) => { if (sel) resize(sel, +e.target.value, "size:" + sel); });
-        $("#rmLight", root).addEventListener("input", (e) => { if (!sel) return; const im = $(`.rm-item[data-h="${sel}"] img`, wrap); if (im) im.style.filter = lightFilter(+e.target.value); });
+        $("#rmLight", root).addEventListener("input", (e) => { if (!sel) return; const im = $(`.rm-item[data-h="${sel}"] img`, wrap); if (im) im.style.filter = lightFilter(+e.target.value, sel); });
         $("#rmLight", root).addEventListener("change", (e) => { if (sel) R.update(sel, { light: +e.target.value }, "light:" + sel); });
         const flip = () => { const it = R.scene().find((x) => x.h === sel); if (it) R.update(sel, { flip: !it.flip }); };
         $("#rmFlip", root).addEventListener("click", flip);
@@ -1747,7 +1747,7 @@
         });
         /* Jämför: the same room picture with each one in place, side by side (a swipe on a phone), one tap keeps one */
         const cmpEl = document.createElement("div"); cmpEl.className = "sheet rmcmp"; cmpEl.setAttribute("role", "dialog"); cmpEl.setAttribute("aria-modal", "true"); cmpEl.setAttribute("aria-labelledby", "cmpT"); document.body.appendChild(cmpEl);
-        const itemHtml = (it, i) => { const p = RQ.byHandle(it.h), r = meta(p)[2]; return `<div class="rm-item k-${kindOf(p)}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}transform:scaleX(${it.flip ? -1 : 1});filter:${lightFilter(it.light)}">${tintHtml(it, p)}</div>`; };
+        const itemHtml = (it, i) => { const p = RQ.byHandle(it.h), r = meta(p)[2]; return `<div class="rm-item k-${kindOf(p)}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}transform:scaleX(${it.flip ? -1 : 1});filter:${lightFilter(it.light, it.h)}">${tintHtml(it, p)}</div>`; };
         let cmpBack = null;
         const compare = (hs) => { const base = R.scene(), cur = base.find((x) => x.h === hs[0]); if (!cur) return; cmpBack = document.activeElement;
           const opts = hs.map((h) => { if (h === cur.h) return { h, list: base }; const q = RQ.byHandle(h), r = meta(RQ.byHandle(cur.h))[1] > 0 ? meta(q)[1] / meta(RQ.byHandle(cur.h))[1] : 1, n = { ...cur, h, w: +clamp(cur.w * r, 1, 96).toFixed(1) }; delete n.v; delete n.real; const tw = trueW(n); if (tw) n.w = tw; return { h, list: base.map((x) => (x.h === cur.h ? n : x)) }; });
@@ -1785,7 +1785,7 @@
             const w = W * it.w / 100, h = w * im.naturalHeight / im.naturalWidth * (it.sy || 1), x = W * it.x / 100 - w / 2, y = H * it.y / 100 - h;
             if (["bord", "golv"].includes(surfOf(it)) && kindOf(p) !== "rug") { const g = cx.createRadialGradient(x + w / 2, y + h, 0, x + w / 2, y + h, w * 0.45); g.addColorStop(0, "rgba(0,0,0,.28)"); g.addColorStop(1, "rgba(0,0,0,0)"); cx.save(); cx.translate(0, y + h); cx.scale(1, 0.18); cx.translate(0, -(y + h)); cx.fillStyle = g; cx.fillRect(x - w * 0.1, y + h - w * 0.5, w * 1.2, w); cx.restore(); }
             let src = im; const tone = R.tint(it); if (tone) { const t = document.createElement("canvas"); t.width = Math.max(1, Math.round(w)); t.height = Math.max(1, Math.round(h)); const tx = t.getContext("2d"); tx.drawImage(im, 0, 0, t.width, t.height); tx.globalCompositeOperation = "color"; tx.fillStyle = tone; tx.fillRect(0, 0, t.width, t.height); tx.globalCompositeOperation = "destination-in"; tx.drawImage(im, 0, 0, t.width, t.height); src = t; } // the colour you chose (approximate)
-            cx.save(); cx.filter = lightFilter(it.light); if (it.flip) { cx.translate(x + w, y); cx.scale(-1, 1); cx.drawImage(src, 0, 0, w, h); } else cx.drawImage(src, x, y, w, h); cx.restore();
+            cx.save(); cx.filter = lightFilter(it.light, it.h); if (it.flip) { cx.translate(x + w, y); cx.scale(-1, 1); cx.drawImage(src, 0, 0, w, h); } else cx.drawImage(src, x, y, w, h); cx.restore();
           }
           return cv; };
         /* "Visa någon": before and after side by side (or one above the other for an upright photo), to share or keep */

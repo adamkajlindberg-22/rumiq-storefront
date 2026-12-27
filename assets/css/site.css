@@ -5008,3 +5008,68 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 /* Studio: three tools with a photo */
 @media (min-width:1181px){.st-bigs{grid-template-columns:repeat(3,minmax(0,1fr))}.st-bigs .st-big-tx>b{font-size:1.5rem}.st-bigs .st-pic2 em{font-size:.88rem}}
 @media (min-width:761px) and (max-width:1180px){.st-big:nth-child(3):last-child{grid-column:1/-1;grid-template-rows:none;grid-template-columns:1fr 1fr;align-items:stretch}.st-big:nth-child(3):last-child .st-pic2{aspect-ratio:auto;min-height:100%}}
+
+/* ------------------------------------------------------------------ Måtthjälpen (matt.js) */
+.mt{padding-top:var(--head-pt);padding-bottom:clamp(1.4rem,3vw,2.4rem)}
+.mt-tabs{display:flex;gap:.3rem;border-bottom:1px solid var(--line);margin-bottom:1.4rem}
+.mt-tabs button{position:relative;min-height:3.1rem;padding:.4rem 1.1rem;border:0;background:none;color:var(--ink2);font:inherit;font-weight:500;cursor:pointer}
+.mt-tabs button[aria-selected=true]{color:var(--ink);font-weight:600}
+.mt-tabs button[aria-selected=true]::after{content:"";position:absolute;left:1.1rem;right:1.1rem;bottom:-1px;height:2px;background:var(--accent)}
+.mt-tabs button:focus-visible{outline:none;border-radius:var(--r-s);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.mt-lay{display:grid;gap:1.4rem}
+.mt-pic{display:grid;place-items:center;min-width:0;padding:1rem .6rem;border-radius:var(--r);background:var(--paper);border:1px solid var(--line2)}
+.mt-pic svg{display:block;width:100%;height:auto;max-height:min(38vh,35rem)}
+.mt-pic text{font-family:"Familjen Grotesk",system-ui,sans-serif;font-weight:500;fill:var(--ink2)}
+.mt-pic text.h{font-weight:600;fill:var(--ink)}
+.mt-pic path{fill:none;stroke:var(--ink2);stroke-width:1;vector-effect:non-scaling-stroke}
+.mt-pic .d{stroke:var(--ink);stroke-width:1.2}
+.mt-pic rect{vector-effect:non-scaling-stroke;stroke-width:1.2;stroke:#8E857A;fill:#F3EFE8}
+.mt-pic .m{fill:#D8C5A4;stroke:#B79F78}
+.mt-pic .mi{fill:none;stroke:#C4AE88}
+.mt-pic .fr{stroke:#B79F78}
+.mt-pic .f{fill:#E9E3D9}
+.mt-pic .f2{fill:#D9D0C3}
+.mt-pic .f3{fill:#F6F2EB}
+.mt-pic .t{fill:#C99F70;stroke:#A27B4E}
+.mt-pic .g{fill:#E6DCCB;stroke:#B9AB95}
+.mt-pic .gf{stroke:#B9AB95}
+.mt-pic .w{fill:#DCE7EA;stroke:#A27B4E;stroke-width:3}
+.mt-pic .wf{stroke:#A27B4E;stroke-width:2}
+.mt-pic .rod{stroke:#3A3631;stroke-width:4;stroke-linecap:round}
+.mt-pic .fl{stroke:#A27B4E;stroke-width:2}
+.mt-pic .p{fill:#C99F70;stroke:#A27B4E}
+.mt-pic .pi{fill:#FBF8F2;stroke:none}
+.mt-pic .pa{fill:#B5694B;stroke:none}
+.mt-pic .c{fill:#EFE7DA;stroke:#B9AB95}
+.mt-pic .ct{fill:none;stroke:#8E857A;stroke-dasharray:5 5}
+.mt-pic .cf{stroke:#CFC3B0}
+:root[data-light=kvall] .mt-pic text.in{fill:#22252A}
+.mt-r{min-width:0;display:grid;gap:1.2rem;align-content:start}
+.mt-lab{margin:0 0 .6rem;font-weight:600}
+.mt-sub:empty{display:none}
+.mt-sub .chip{min-height:2.75rem}
+.mt-sub .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mt-f{display:grid;gap:1.1rem}
+.mt-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem 1rem;align-items:center}
+.mt-row label{font-weight:600}
+.mt-row input[type=range]{grid-column:1/-1;width:100%;min-height:2.75rem;margin:0}
+.mt-num{display:inline-flex;align-items:center;gap:.4rem}
+.mt-num input{width:5rem;min-height:2.75rem;padding:.3rem .6rem;text-align:right;font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.mt-num input::-webkit-inner-spin-button,.mt-num input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.mt-num i{font-style:normal;color:var(--ink2)}
+.mt-ans{display:grid;gap:.45rem;padding:1.2rem 1.3rem;border-radius:var(--r);background:var(--accent);color:var(--accent-ink)}
+.mt-ans b{font-size:1.55rem;font-weight:600;line-height:1.15;letter-spacing:-.02em}
+.mt-ans span{line-height:1.5}
+.mt-fit{margin:.55rem 0 0;font-size:.92rem;line-height:1.4;color:var(--ink2)}
+.mt-fit.f2{color:var(--accent);font-weight:600}
+.mt-none{margin:0 0 1.4rem}
+@media (min-width:1000px){.mt-lay{grid-template-columns:minmax(0,1fr) 23rem;gap:2.4rem;align-items:start}.mt-pic{min-height:min(62vh,35rem);padding:1.4rem}.mt-pic svg{max-height:min(60vh,34rem)}}
+.mt-ans b{display:block}
+@media (max-width:999px){
+  /* the answer straight under the drawing, the reason after the measures: both in view while the measure is dragged */
+  .mt-lay{gap:0}.mt-r{margin-top:0}.mt-ans{display:contents}
+  .mt-pic{border-radius:var(--r) var(--r) 0 0;border-bottom:0}
+  .mt-ans b{order:-1;padding:.7rem 1rem .75rem;border-radius:0 0 var(--r) var(--r);background:var(--accent);color:var(--accent-ink);font-size:1.3rem;text-align:center}
+  .mt-ans span{color:var(--ink2)}
+}
+@media (max-width:760px){.mt .ma-head{padding-bottom:.6rem}.mt-r{gap:1rem}.mt-f{gap:.4rem}.mt .crumbs{display:none}.mt .h1{font-size:var(--t-h1-tool)}.mt-tabs{gap:0;margin-bottom:1rem}.mt-tabs button{flex:1 1 auto;padding:.4rem .3rem;font-size:.95rem}.mt-tabs button[aria-selected=true]::after{left:.3rem;right:.3rem}}

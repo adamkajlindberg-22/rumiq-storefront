@@ -39,7 +39,7 @@ LAUNCH = False
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "assets/js"
 SITE_FILES = ["data", "content", "commerce", "app", "room", "flow", "svep", "myhome", "auth", "account", "ai", "hem", "home", "duk", "djup", "seo", "ask"]
-TOOLS_FILES = ["kunskap", "inredning", "vagg", "syn", "mala", "studio", "skapa", "hemsida"]
+TOOLS_FILES = ["kunskap", "inredning", "vagg", "syn", "mala", "matt", "studio", "skapa", "hemsida"]
 ESBUILD = os.environ.get("ESBUILD", "npx --yes esbuild").split()
 
 # routes that show another page (tools that were merged, old names): they point their canonical
@@ -48,7 +48,7 @@ ALIAS = {"studio-analys": "mitt-rum", "studio-kombinera": "mitt-rum", "kollektio
          "studio-sok": "hitta-ratt", "studio-hemurval": "hitta-ratt", "hitta-ratt-ord": "hitta-ratt", "presentguiden": "hitta-ratt-present",
          "rosta": "onska", "ideer": "onska", "studio-stil": "svep", "jamfor": "mitt-hem",
          "varukorg": "butik"}
-ALIAS_PREFIX = {"mitt-rum-": "mitt-rum", "svep-rum-": "svep"}  # one near-identical page per product or room
+ALIAS_PREFIX = {"mitt-rum-": "mitt-rum", "svep-rum-": "svep", "matthjalpen-": "matthjalpen"}  # one near-identical page per product or room
 # pages that stay hidden from search engines for good: personal, part of a purchase, or empty for now
 NOINDEX = {"kassa", "konto", "logga-in", "skapa-konto", "mitt-hem", "onskelista", "delad", "spara-order", "angra", "for-dig",
            "nyheter", "erbjudanden", "favoriter"}

@@ -406,5 +406,33 @@
  "upptack": {
   "description": "Upptäck RumIQ: gå in i rummen, svep fram din stil eller välj en färdig look. Allt går att handla direkt och att se i ditt eget rum först.",
   "title": "Upptäck – rum, looks och din egen inredningsstil · RumIQ"
+ },
+ "skapa": {
+  "title": "Skapa fritt – se ditt hem förändrat i en bild · RumIQ",
+  "description": "Lägg in ett foto av rummet, huset eller trädgården, skriv vad du vill ändra och få en bild tillbaka. Jämför före och efter, spara och dela."
+ },
+ "mala-vaggen": {
+  "title": "Måla väggen – prova väggfärg i ett foto av ditt rum · RumIQ",
+  "description": "Se en ny väggfärg direkt i ditt eget rum. Lägg in ett foto, välj bland 24 färger eller din egen, och jämför före och efter. Gratis och utan konto."
+ },
+ "matthjalpen": {
+  "title": "Måtthjälpen – rätt storlek på matta, gardiner och tavla · RumIQ",
+  "description": "Rätt storlek på matta, gardiner, tavla och duk. Fyll i dina mått, se en ritning i skala och vilka av våra saker som passar."
+ },
+ "matthjalpen-matta": {
+  "title": "Rätt storlek på mattan · RumIQ",
+  "description": "Hur stor ska mattan vara? Fyll i måttet på soffan, matbordet eller sängen och se rätt storlek i en ritning i skala."
+ },
+ "matthjalpen-gardiner": {
+  "title": "Rätt mått på gardinerna · RumIQ",
+  "description": "Hur breda och långa ska gardinerna vara? Fyll i fönstrets mått och se stång, längd och antal i en ritning i skala."
+ },
+ "matthjalpen-tavla": {
+  "title": "Rätt storlek på tavlan · RumIQ",
+  "description": "Hur stor ska tavlan vara över soffan, skänken eller sängen? Fyll i möbelns bredd och se rätt storlek och höjd i en ritning."
+ },
+ "matthjalpen-duk": {
+  "title": "Rätt mått på duken · RumIQ",
+  "description": "Hur stor duk behöver bordet? Fyll i bordets mått och se rätt storlek på duk och löpare i en ritning i skala."
  }
 }
