@@ -19,6 +19,9 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
+## 2ag. Punkterna i rumsbilden öppnar produkten (27 dec, inte publicerad än)
+Grundaren såg att punkterna och prislapparna i bilden "Hela rummet" (startsidan och Mitt rums tomma sida) inte gick att trycka på. Nu är varje punkt en länk till sin produkt (`demoFig` i `home.js`, `.rh-tag` och `.bav-pin` i `site.css`), med samma prick som i Looks och en liten pil i lappen. På telefon syns prickarna igen, 44 px att trycka på. Regel: visa aldrig en prick eller prislapp i en bild som inte leder någonstans. Test: `v15r5_butik.py`.
+
 ## 2af. Verktygen förstår kundens rum (publicerad 27 dec, commit fdb3fa8)
 
 - **Mitt rum läser av kundens foto.** Golv, vägg, bord, soffa, säng och fönster hittas i bilden, och sakerna hamnar på rätt plats i ungefär rätt storlek. Förut gissade verktyget, och en tavla kunde hamna mitt på fönstret. Det händer i webbläsaren: `assets/js/syn.js` startar `assets/syn/syn.js` (egen tråd) med en liten modell i `assets/syn/`. Resultatet ligger i `room.karta`. Går det inte att läsa av fungerar rummet som förut. Inget foto skickas.

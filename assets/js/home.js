@@ -149,13 +149,14 @@
   function demoFig(o) { // o.bare: without the card's button (Mitt rum's empty page keeps you in Studio)
     /* founder 7 dec: the same show picture for everyone, signed in or not, whatever stands in your own room; your own room is in Mitt rum */
     /* sample: a real photo pair (same room before and after), with small product tags in the "after" half. Before is on the
-       left and after on the right, so the pair is shown mirrored: the things stand on the right (x below is in the mirrored photo) */
+       left and after on the right, so the pair is shown mirrored: the things stand on the right (x below is in the mirrored photo).
+       Each tag is a link to its product (founder 27 dec: a dot that cannot be pressed only confuses) */
     const SAMPLE = [{ h: "lysa-keramiklampa", x: 86, y: 47, l: 1 }, { h: "plad-ullblandning-havre", x: 44, y: 57 }, { h: "flatad-forvaringskorg", x: 75, y: 74, l: 1 }];
     const items = SAMPLE;
     const total = items.reduce((s, it) => s + RQ.byHandle(it.h).price, 0);
     const set = (k) => RQ.srcset(`assets/img/rum/sovrum-${k}-900.webp`);
     const sizes = "(max-width: 900px) 100vw, 60vw";
-    const stage = `<div class="rh-stage rh-photo" style="aspect-ratio:1344 / 752"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-fore-900.webp" srcset="${set("fore")}" sizes="${sizes}" alt="Ett ljust sovrum innan, med tomt nattduksbord och bar säng" loading="lazy" decoding="async" width="1344" height="752"><div class="ba-after"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-efter-900.webp" srcset="${set("efter")}" sizes="${sizes}" alt="Samma sovrum med Lysa keramiklampa, Pläd ullblandning havre och Flätad förvaringskorg" loading="lazy" decoding="async" width="1344" height="752">${items.map((it) => { const p = RQ.byHandle(it.h); return `<span class="rh-tag${it.l ? " l" : ""}" style="left:${it.x}%;top:${it.y}%"><i></i><span><b>${RQ.esc(p.name)}</b> ${S.kr(p.price)}</span></span>`; }).join("")}</div>${items.map((it, k) => `<i class="bav-pin" aria-hidden="true" style="left:${it.x}%;top:${it.y - 6}%;--k:${k}"></i>`).join("")}`;
+    const stage = `<div class="rh-stage rh-photo" style="aspect-ratio:1344 / 752"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-fore-900.webp" srcset="${set("fore")}" sizes="${sizes}" alt="Ett ljust sovrum innan, med tomt nattduksbord och bar säng" loading="lazy" decoding="async" width="1344" height="752"><div class="ba-after"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-efter-900.webp" srcset="${set("efter")}" sizes="${sizes}" alt="Samma sovrum med Lysa keramiklampa, Pläd ullblandning havre och Flätad förvaringskorg" loading="lazy" decoding="async" width="1344" height="752">${items.map((it) => { const p = RQ.byHandle(it.h); return `<a class="rh-tag${it.l ? " l" : ""}" href="#produkt-${it.h}" style="left:${it.x}%;top:${it.y}%"><i aria-hidden="true"></i><span><b>${RQ.esc(p.name)}</b> ${S.kr(p.price)}</span></a>`; }).join("")}</div>${items.map((it, k) => `<a class="bav-pin" href="#produkt-${it.h}" tabindex="-1" aria-hidden="true" style="left:${it.x}%;top:${it.y - 6}%;--k:${k}"></a>`).join("")}`;
     // the line starts left of the things, so every one of them shows "after" at first
     const start = 31;
     return `<figure class="rh-fig bav" style="--ba:${start}%">${stage}

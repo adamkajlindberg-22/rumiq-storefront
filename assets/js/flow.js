@@ -730,6 +730,9 @@
       set(s0);
       const onIn = () => { fig.classList.add("touched", "placed"); set(r.value); };
       r.addEventListener("input", onIn); offs.push(() => r.removeEventListener("input", onIn)); offs.push(RQ.baDrag(st, r));
+      /* a product reached with the keyboard while it lies behind the line: the line steps back so it is seen */
+      const onTag = (e) => { const t = e.target.closest(".rh-tag"); if (!t) return; const q = t.getBoundingClientRect(), s = st.getBoundingClientRect(); if (+r.value / 100 * s.width > q.left - s.left) { fig.classList.add("touched", "placed"); r.value = s0; set(s0); } };
+      fig.addEventListener("focusin", onTag); offs.push(() => fig.removeEventListener("focusin", onTag));
       /* the picture after lies wholly behind the line at first, and a browser does not fetch a lazy picture it cannot see: it is
          asked for in good time, and the line waits for it, so the room never slides to a picture that is not there yet */
       const im = $(".ba-after img", fig), ready = () => new Promise((ok) => { if (!im || (im.complete && im.naturalWidth)) return ok(); setTimeout(ok, 4000); im.loading = "eager"; (im.decode ? im.decode() : Promise.resolve()).then(ok, ok); });

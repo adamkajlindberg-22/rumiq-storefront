@@ -237,13 +237,23 @@ with sync_playwright() as p:
         ok(not pg.errs, f"{tag} no script errors: {pg.errs[:1]}")
         ctx.close()
 
-    # P12: % färgmatch only from 60 %; no idle dots in the phone demo; För dig in Upptäck as in the dock
+    # P12: % färgmatch only from 60 %; no idle dots in the sample room (27 dec: every dot opens its product, on a phone too); För dig in Upptäck as in the dock
     for W, Hh, mobile in ((390, 844, True), (1440, 900, False)):
         tag = f"[p12 {W}]"
         ctx = context(b, W, Hh, mobile); pg = page(ctx)
         pg.goto(BASE, wait_until="load"); pg.wait_for_timeout(500)
         dots = pg.evaluate("[...document.querySelectorAll('.bav .rh-tag')].filter((t) => t.getBoundingClientRect().width > 0).length")
-        ok((dots == 0) if W < 620 else (dots > 0), f"{tag} demo dots: none on a phone, named on a large screen ({dots})")
+        ok(dots == 3, f"{tag} the sample room has its three dots ({dots})")
+        pg.evaluate("document.querySelector('.bav .rh-stage').scrollIntoView({ block: 'center' })"); pg.wait_for_timeout(900)
+        pin = pg.evaluate("(() => { const q = document.querySelector('.bav .bav-pin').getBoundingClientRect(), e = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2), a = e && e.closest('a'); return a ? a.getAttribute('href') : (e && e.className); })()")
+        ok("produkt" in str(pin), f"{tag} a dot in the opening leads to its product: {pin}")
+        pg.wait_for_function("document.querySelector('.bav').classList.contains('placed') && +document.querySelector('.bav .ba-range').value < 40", timeout=12000)
+        hit = pg.evaluate("[...document.querySelectorAll('.bav .rh-tag')].map((t) => { const q = t.querySelector('i').getBoundingClientRect(), r = t.getBoundingClientRect(), a = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2).closest('a'); return [a === t && /produkt/.test(t.getAttribute('href')), Math.round(Math.min(r.width, r.height)), t.textContent.trim().length > 8]; })")
+        ok(all(h[0] and h[2] for h in hit), f"{tag} every dot is a link to its product and says its name: {hit}")
+        ok(W > 620 or all(h[1] >= 44 for h in hit), f"{tag} on a phone each dot is at least 44 px to press: {hit}")
+        pg.locator(".bav .rh-tag").first.click(); pg.wait_for_timeout(700)
+        ok("lysa-keramiklampa" in pg.url and "Lysa" in pg.inner_text("h1"), f"{tag} pressing the lamp's dot opens the lamp: {pg.url[-40:]}")
+        pg.goto(BASE, wait_until="load"); pg.wait_for_timeout(500)
         groups = pg.evaluate("(() => { const out = {}; let h = ''; [...document.querySelectorAll('#mnav > *')].forEach((e) => { if (e.tagName === 'H4') h = e.textContent; else e.querySelectorAll ? [...(e.matches('a') ? [e] : e.querySelectorAll('a'))].forEach((a) => (out[a.getAttribute('href')] = h)) : 0; }); return [out['for-dig/'], out['rum/']]; })()")
         ok(groups == ["Upptäck", "Butik"], f"{tag} the menu groups För dig and Handla efter rum as the dock does: {groups}")
         # (% färgmatch on the shop's cards is gone with the room mode, founder's decision: the cards show the product's colours)

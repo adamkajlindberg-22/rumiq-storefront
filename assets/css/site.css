@@ -2621,13 +2621,21 @@ html.loading-tools body::before{content:"";position:fixed;left:0;top:0;height:2p
 /* v10: real before/after photo pair in the sample room, with product tags in the "after" half */
 .rh-photo .rh-bg{position:absolute;inset:0}
 .rh-photo .ba-after .rh-bg{z-index:0}
-.rh-tag{position:absolute;z-index:1;display:flex;align-items:center;gap:.45rem;transform:translate(-.55rem,-50%);pointer-events:none;white-space:nowrap}
-.rh-tag i{flex:none;width:1.1rem;height:1.1rem;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.35),0 2px 8px rgba(0,0,0,.25)}
+.rh-tag{position:absolute;z-index:1;display:flex;align-items:center;gap:.45rem;transform:translate(-.55rem,-50%);white-space:nowrap;color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rh-tag::before{content:"";position:absolute;inset:-.55rem -.35rem} /* a larger place to press */
+.rh-tag:hover,.rh-tag:focus-visible{z-index:2}
+.rh-tag i{position:relative;flex:none;width:1.1rem;height:1.1rem;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.35),0 2px 8px rgba(0,0,0,.25);transition:transform .35s var(--spring)}
+.rh-tag i::after{content:"";position:absolute;inset:.33rem;border-radius:50%;background:#2C4A3E} /* the same dot as in Looks, where it opens a product too */
+.rh-tag:hover i,.rh-tag:focus-visible i{transform:scale(1.18)}
 .rh-tag > span{padding:.32rem .6rem;border-radius:99px;background:var(--paper);background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:.8rem;line-height:1.2;box-shadow:0 2px 10px rgba(0,0,0,.12);font-variant-numeric:tabular-nums}
 .rh-tag b{font-weight:600}
+.rh-tag > span::after{content:"";display:inline-block;width:.36rem;height:.36rem;margin:0 .1rem .08rem .5rem;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);transition:transform .25s ease}
+.rh-tag:hover > span::after,.rh-tag:focus-visible > span::after{transform:translateX(.18rem) rotate(45deg)}
+.rh-tag:focus-visible{outline:none}.rh-tag:focus-visible > span{box-shadow:0 0 0 2px #fff,0 0 0 4px #2C4A3E}
 .rh-tag > span{transition:opacity .2s}.rh-tag > span.off{opacity:0;transition:none} /* gone at once, back softly */
 .rh-tag.l{flex-direction:row-reverse;transform:translate(calc(-100% + .55rem),-50%)}
-@media (max-width:620px){.rh-tag{display:none}} /* no room for the names on a phone, and a bare dot looks like a button that does nothing: the picture and the card below say it */
+/* a phone has no room for the names: the dots alone, each a 44 px place to press that opens its product; the name is read out */
+@media (max-width:620px){.rh-tag,.rh-tag.l{gap:0;width:2.75rem;height:2.75rem;justify-content:center;transform:translate(-50%,-50%)}.rh-tag::before{inset:0}.rh-tag > span{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}.rh-tag:focus-visible i{box-shadow:0 0 0 3px #fff,0 0 0 6px #2C4A3E}}
 /* v11: a slimmer cookie bar on phones: one short text line and three buttons in a row */
 @media (max-width:700px){
   .cookie{padding:.6rem .7rem;gap:.45rem;border-radius:14px}
@@ -3683,6 +3691,8 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .bav-pin{position:absolute;z-index:3;width:1.1rem;height:1.1rem;border-radius:50%;background:#F7F7F4;box-shadow:0 0 0 3px #2F4A3A,0 4px 12px rgba(0,0,0,.4);transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
 .bav.pinning .bav-pin{opacity:1;transform:translate(-50%,-50%) scale(1);transition-delay:calc(var(--k) * .35s)}
 .bav.pinning .bav-pin::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #F7F7F4;opacity:0;animation:bavPing 1.2s calc(var(--k) * .35s + .3s) ease-out 1}
+.bav.pinning:not(.placed) .bav-pin{pointer-events:auto}
+.bav-pin::before{content:"";position:absolute;inset:-.85rem} /* the opening's dots lead to the product too */
 .bav.placed .bav-pin{opacity:0;transition:opacity .12s ease;transition-delay:0s}
 @keyframes bavPing{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.6)}}
 @media (prefers-reduced-motion:reduce){.bav-pin{display:none}}
