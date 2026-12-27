@@ -1061,7 +1061,7 @@ Felet står i `generations.error`, så det syns vilka försök som stoppades:
 
     select created_at, mode, error from generations where status = 'failed' order by created_at desc limit 20;
 
-## 23. AI-bilderna i kontot: `ai-library` (byggd 27 dec, inte driftsatt än)
+## 23. AI-bilderna i kontot: `ai-library` (driftsatt 27 dec, version 1)
 
 Koden: `supabase/functions/ai-library/` (`index.ts` och samma `shared.ts` som de andra). `verify_jwt` på. Databasen ändras inte: uppgifterna ligger i `generations.edit.lib`.
 
@@ -1069,6 +1069,6 @@ Koden: `supabase/functions/ai-library/` (`index.ts` och samma `shared.ts` som de
 - `list`: kundens sparade bilder, högst 200, med adresser som gäller en timme.
 - `delete` och `clear`: tar bort bilden, bilden före och fotot. Raden är kvar som kvitto på att en bild användes.
 - Varje fråga gäller bara den inloggades egna rader. Nattjobbet `ai-cleanup` tar bort filerna när kontot tas bort.
-- Provad lokalt med låtsad databas: 12 av 12.
+- Provad lokalt med låtsad databas: 12 av 12. På servern: 401 utan inloggning, och frågan mot databasen går igenom. Ingen riktig bild har sparats än, eftersom ingen har blivit klar (saldot hos fal).
 
-**Ordning**: 1. driftsätt `ai-library`. 2. kontrollera att den svarar 401 utan inloggning. 3. publicera sajten. Ångra: sätt `serverLibrary: false` och publicera, då gäller bara enheten igen.
+Ångra: sätt `serverLibrary: false` och publicera, då gäller bara enheten igen.
