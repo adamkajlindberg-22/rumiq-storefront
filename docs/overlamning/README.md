@@ -19,7 +19,7 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
-## 2ag. Punkterna i rumsbilden öppnar produkten (27 dec, inte publicerad än)
+## 2ag. Punkterna i rumsbilden öppnar produkten (publicerad 27 dec, commit 251f944)
 Grundaren såg att punkterna och prislapparna i bilden "Hela rummet" (startsidan och Mitt rums tomma sida) inte gick att trycka på. Nu är varje punkt en länk till sin produkt (`demoFig` i `home.js`, `.rh-tag` och `.bav-pin` i `site.css`), med samma prick som i Looks och en liten pil i lappen. På telefon syns prickarna igen, 44 px att trycka på. Regel: visa aldrig en prick eller prislapp i en bild som inte leder någonstans. Test: `v15r5_butik.py`.
 
 ## 2af. Verktygen förstår kundens rum (publicerad 27 dec, commit fdb3fa8)
