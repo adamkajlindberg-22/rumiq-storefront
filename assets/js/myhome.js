@@ -10,14 +10,13 @@
   const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
   const PREVIEW_NOTE = "Förhandsversion: adressen sparas inte än. När butiken öppnar fungerar det här på riktigt.";
 
-  /* Sizes stated in the product texts (cm). Only these are used for "ryms"; the rest only get "passar". */
-  const SIZES = {
-    "dagsljus-linnegardin-2-pack": { kind: "window", w: 140, h: 250, n: 2 },
-    "strand-jutematta": { kind: "floor", w: 160, d: 230 },
-    "affisch-linje-ekram": { kind: "wall", w: 50, h: 70 },
-    "affisch-horisont-ekram": { kind: "wall", w: 50, h: 70 },
-  };
-  RQ.SIZES = SIZES;
+  /* a thing's size as the profile's measures need it, from the size the catalogue states (never guessed). 27 dec: read from every
+     product instead of a list of four, so it holds for the real ones too */
+  const KIND = { matta: "floor", gardiner: "window", tavla: "wall" };
+  const sizeFor = (p) => { const k = KIND[RQ.sizeKind(p)], z = p.size; return k && z && z.w > 0 ? { kind: k, w: z.w, h: z.h, d: z.d || z.h || z.w, n: RQ.packOf(p) } : null; };
+  /* what Måtthjälpen (matt.js) said last about this very product, from the customer's own measure */
+  const said = (p, k) => { const o = ((ls.get("rumiq-matt", {}) || {}).out || {})[k], f = o && o.f && o.f[p.handle]; return f && o.t ? { t: o.t, ok: f[0], text: f[1] } : null; };
+  const ASK = { matta: "Fyll i måttet på soffan, bordet eller sängen, så ser du det direkt.", gardiner: "Fyll i fönstrets mått, så ser du det direkt.", tavla: "Fyll i måttet på soffan, byrån eller sängen, så ser du det direkt.", duk: "Fyll i bordets mått, så ser du det direkt." };
 
   /* ---------------------------------------------------------------- rooms */
   const num = (v) => { const n = Math.round(+String(v || "").trim().replace(/\s*cm$/i, "").replace(",", ".")); return n > 0 && n < 5000 ? n : null; };
@@ -112,13 +111,14 @@
     }
     return null;
   };
+  const RULER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5L15.5 4l4.5 4.5L8.5 20z"/><path d="M7.5 12l2 2M10.5 9l2 2M13.5 6l2 2"/></svg>';
   RQ.homeFit = {
     html(p) {
-      const rooms = RQ.homeRooms.list(), size = SIZES[p.handle];
+      const rooms = RQ.homeRooms.list(), size = sizeFor(p), kind = RQ.sizeKind(p);
       if (!rooms.length) {
-        if (!size) return "";
-        const what = size.kind === "floor" ? "golvet" : size.kind === "window" ? "fönstret" : "väggen";
-        return `<a class="hf hf-ask" href="#mitt-hem"><span class="hf-ic" aria-hidden="true">${RQ.roomIco}</span><span><b>Ryms den hos dig?</b><small>Mät ${what} och spara måttet i din profil, så räknar vi ut det åt dig.</small></span></a>`;
+        if (!kind) return "";
+        const a = said(p, kind);
+        return `<a class="hf hf-ask" href="#matthjalpen-${kind}"><span class="hf-ic" aria-hidden="true">${RULER}</span><span><b>${a ? a.t : "Är det rätt storlek?"}</b><small>${a ? a.text : ASK[kind]}</small></span></a>`;
       }
       const t = RQ.taste && RQ.taste.get(), top = t && RQ.taste.top(t)[0];
       const rel = rooms.filter((r) => p.rooms.includes(r.type) || (size && fit(size, r)));
@@ -129,7 +129,7 @@
         return `<li class="${f && !f.ok ? "warn" : "ok"}"><i aria-hidden="true">${f && !f.ok ? "!" : "✓"}</i><span><b>${esc(RQ.homeRooms.label(r))}</b> <span>${line}</span></span></li>`;
       }).join("");
       return `<div class="hf" role="group" aria-label="I ditt hem"><p class="hf-h">I ditt hem${top && p.styles.includes(top) ? ` · <span>Matchar din stil</span>` : ""}</p><ul>${rows}</ul>
-        ${size && !rel.some((r) => fit(size, r)) ? `<p class="small">Lägg in måtten i <a href="#mitt-hem">din profil</a>, så ser du om den ryms.</p>` : `<p class="small"><a href="#mitt-hem">Ändra dina rum och mått</a></p>`}</div>`;
+        ${size && !rel.some((r) => fit(size, r)) ? `<p class="small"><a href="#matthjalpen-${kind}">Räkna ut rätt storlek</a></p>` : `<p class="small"><a href="#mitt-hem">Ändra dina rum och mått</a></p>`}</div>`;
     },
   };
 

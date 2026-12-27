@@ -187,5 +187,20 @@
  "Hänger {0} cm på långsidan och {1} cm på kortsidan.": "Hangs {0} cm on the long side and {1} cm at the ends.",
  "{0} × {1} cm (bredd × längd).": "{0} × {1} cm (width × length).",
  "{0} × {1} cm, ungefär i rätt skala.": "{0} × {1} cm, about to scale.",
- "Välj ett exempelrum eller ta en bild av ditt rum, peka ut var sakerna ska stå och se rummet med dem på plats, i rätt storlek. Gratis.": "Choose a sample room or take a photo of your room, point out where the things go and see the room with them in place, at the right size. Free."
+ "Välj ett exempelrum eller ta en bild av ditt rum, peka ut var sakerna ska stå och se rummet med dem på plats, i rätt storlek. Gratis.": "Choose a sample room or take a photo of your room, point out where the things go and see the room with them in place, at the right size. Free.",
+ "Är det rätt storlek?": "Is it the right size?",
+ "Fyll i måttet på soffan, bordet eller sängen, så ser du det direkt.": "Enter the measurement of the sofa, table or bed, and you see it straight away.",
+ "Fyll i fönstrets mått, så ser du det direkt.": "Enter the measurements of the window, and you see it straight away.",
+ "Fyll i måttet på soffan, byrån eller sängen, så ser du det direkt.": "Enter the measurement of the sofa, chest or bed, and you see it straight away.",
+ "Fyll i bordets mått, så ser du det direkt.": "Enter the measurements of the table, and you see it straight away.",
+ "Räkna ut rätt storlek": "Work out the right size",
+ "Till soffan på {0} cm": "For your {0} cm sofa",
+ "Till sängen på {0} cm": "For your {0} cm bed",
+ "Till fönstret på {0} cm": "For your {0} cm window",
+ "Till bordet på {0} × {1} cm": "For your {0} × {1} cm table",
+ "Över soffan på {0} cm": "Above your {0} cm sofa",
+ "Över sängen på {0} cm": "Above your {0} cm bed",
+ "Över möbeln på {0} cm": "Above your {0} cm furniture",
+ "Du behöver {0} längder. Längden stämmer.": "You need {0} panels. The length is right.",
+ "Du behöver {0} längder. Lägg upp dem {1} cm.": "You need {0} panels. Hem them by {1} cm."
 }

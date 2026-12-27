@@ -4545,7 +4545,9 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 .goal-go{width:1.2rem;height:1.2rem;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .goal:focus-visible,.st-big:focus-visible,.mh-tabs button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 @media (hover:hover){.goal:hover,.st-big:hover{border-color:var(--ink);transform:translateY(-3px);box-shadow:var(--shadow)}}
+@media (min-width:1101px){.goals li:last-child:nth-child(3n+1){grid-column:1/-1}} /* never one tile alone on its row */
 @media (max-width:1100px){.goals{grid-template-columns:1fr 1fr}}
+@media (min-width:701px) and (max-width:1100px){.goals li:last-child:nth-child(odd){grid-column:1/-1}}
 @media (max-width:700px){.goals{grid-template-columns:1fr;gap:.5rem}.goal{padding:.8rem .9rem;column-gap:.85rem}.goal-i{width:2.6rem;height:2.6rem}}
 .how{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1.3rem;counter-reset:how}
 .how li{counter-increment:how;display:inline-flex;align-items:center;gap:.5rem;font-size:.95rem;line-height:1.25;color:var(--ink)}

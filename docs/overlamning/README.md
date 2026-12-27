@@ -19,6 +19,16 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
+## 2af. Verktygen förstår kundens rum (28 dec, inte publicerad än)
+
+- **Mitt rum läser av kundens foto.** Golv, vägg, bord, soffa, säng och fönster hittas i bilden, och sakerna hamnar på rätt plats i ungefär rätt storlek. Förut gissade verktyget, och en tavla kunde hamna mitt på fönstret. Det händer i webbläsaren: `assets/js/syn.js` startar `assets/syn/syn.js` (egen tråd) med en liten modell i `assets/syn/`. Resultatet ligger i `room.karta`. Går det inte att läsa av fungerar rummet som förut. Inget foto skickas.
+- **Måla väggen** (`mala-vaggen/`, `assets/js/mala.js`): ny färg på väggen direkt i ett foto eller exempelrum. 24 färger och egen färg, ljusare/mörkare, Håll för före, pensel för kanterna (eget foto), Ladda ner, Dela och "Ställ in saker i rummet", som tar med det målade rummet till Mitt rum. Gratis, utan konto och utan AI-bilder. Väggens kant räknas ut i en egen tråd (`vagg.js`) så att sidan inte hackar.
+- **Måtthjälpen** (`matthjalpen/`, `assets/js/matt.js`): rätt storlek på matta, gardiner, tavla och duk, ritad i skala efter kundens mått, med samma råd som stylisten ger. Varorna får ett ärligt besked: passar, eller varför inte. Produktsidan minns svaret ("Till soffan på 220 cm").
+- **Inför riktiga produkter**: "Ryms den hos dig?" på produktsidan gällde bara fyra inskrivna exempelvaror. Nu läses måttet från varje vara (`size` i `data.js`, senare Shopify). Matta, gardin, tavla och duk känns igen på namnet (`RQ.sizeKinds` i `app.js`). Varor utan mått får inget påhittat besked.
+- Studio har tre stora kort (Mitt rum, Skapa fritt, Måla väggen) och en rad rutor, där Måtthjälpen är ny. Stylistens råd om mått och väggfärg har knappar dit.
+- **Juridik**: modellen är Googles DeepLab (Apache 2.0, `assets/syn/LICENSE.txt`), tränad på bildsamlingen ADE20K. Ta med det i den juridiska genomgången. Så görs modellfilen: `tools/syn/README.md`.
+- Test: `test/mala.py`, `test/matt.py`, `test/eget_foto.py`.
+
 ## 2ae. Trygg inloggning och kortare profil (28 dec, publicerad, commit 4f99ee6)
 
 - **Två personer på samma dator** blandas inte ihop. Förut fick nästa person som loggade in den förras rum, beställningar, bilder och samtal, även in i sitt eget konto (bevisat i den gamla koden). Nu läggs det personliga undan per konto vid utloggning (`putAside`/`arrive` i `auth.js`, `rumiq-owner` och `rumiq-aside`) och kommer tillbaka när samma person loggar in. Det gäller också fotot man arbetar med. Bilder och projekt är märkta med vem som gjorde dem (`who`). Det en gäst har sparat följer med in i kontot som förut.

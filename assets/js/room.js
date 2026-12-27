@@ -343,7 +343,7 @@
     _mapped(k, move) { if (!room || room.sample || room.karta) return; room.karta = k; if (k && !room.type) R._guess(k); ls.set(KEY, room); if (!k) return; const list = R.scene();
       if (move && list.length && !hist.length) { const to = []; list.forEach((it) => to.push(R._spot(it, to))); ls.set(SCENE, to); } emit("karta"); },
     /* a photo kept from before we could read it: read once, quietly, and nothing that stands in it is moved */
-    _later() { if (!room || room.sample || room.karta !== undefined || R._asked === room.at) return; const at = R._asked = room.at, im = new Image(); im.onload = () => R.understand(im).then((k) => { if (room && room.at === at) R._mapped(k); }); im.src = R.url(); },
+    _readOld() { if (!room || room.sample || room.karta !== undefined || R._asked === room.at) return; const at = R._asked = room.at, im = new Image(); im.onload = () => R.understand(im).then((k) => { if (room && room.at === at) R._mapped(k); }); im.src = R.url(); },
     _guess(k) { const t = k.ser.includes("sang") ? "sovrum" : k.ser.includes("soffa") ? "vardagsrum" : null; if (t) room.type = t; },
     _spot(it, list) { const sp = spotFor(RQ.byHandle(it.h), list, false, null, null, true), n = { h: it.h, ...(it.v ? { v: it.v } : {}), x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), flip: false, light: 100, ...(it.sg ? { sg: true } : {}) }, tw = trueW(n); if (tw) { n.w = tw; n.real = true; } return n; },
     /* what we found, in words: "golvet, väggen och två bord" */
@@ -1194,7 +1194,7 @@
           res.scrollIntoView({ block: "start", behavior: calmNow() ? "auto" : "smooth" }); const h2 = $("figcaption b", res); if (h2) { h2.tabIndex = -1; h2.focus({ preventScroll: true }); } });
         let rw = 0; const ro = window.ResizeObserver ? new ResizeObserver(() => { const w = inner.offsetWidth; if (w && Math.abs(w - rw) > 1 && !drag) { rw = w; paint(); } }) : null; if (ro) ro.observe(inner); /* pins pushed apart in pixels: again when the picture changes size */
         const onRoom = (e) => { if (e.detail === "scene" && R._quiet) return; if (e.detail === "scene") paint(); else if (e.detail === "room") RQ.router(); };
-        document.addEventListener("rq-room", onRoom); R._later();
+        document.addEventListener("rq-room", onRoom); R._readOld();
         // a thing that just came (a product page, the picker) is chosen, so the next tap in the picture puts it there
         const nw = RQ.ss && RQ.ss.get("rumiq-room-new"); if (nw && R.inScene(nw)) { RQ.ss.set("rumiq-room-new", ""); sel = nw;
           const l = R.scene(), i = l.findIndex((x) => x.h === nw); if (i >= PLACE_MAX) { const [it] = l.splice(i, 1); l.splice(PLACE_MAX - 1, 0, it); R.saveScene(l, true); } } // the five are full: the one you came with takes the fifth place
@@ -1815,7 +1815,7 @@
         const onRoom = (e) => { if (e.detail === "scene" && R._quiet) return; if (e.detail === "scene") { touched = true; const sw = R._swapped; R._swapped = null; if (sw) { if (sel === sw.from) sel = sw.to; if (swap.h === sw.from) swap.h = sw.to; seen.add(sw.to); } if (sel && !R.inScene(sel)) sel = null; if (swap.h && !R.inScene(swap.h)) swap.h = null; draw(); paintSwap(); paintSugg(); }
           if (e.detail === "known" || e.detail === "palette") { draw(); if (e.detail === "palette") fits(); }
           if (e.detail === "picker" && view.on) { stage.classList.add("resize"); layout(); setTimeout(() => stage.classList.remove("resize"), 450); } }; // the room makes space for the drawer, and takes it back
-        document.addEventListener("rq-room", onRoom); R._later();
+        document.addEventListener("rq-room", onRoom); R._readOld();
         const onCookie = () => { if (view.on) layout(true); toastAt(); }; document.addEventListener("rq-cookie", onCookie); // the cookie strip moved the room
         // the room first; the cards under it (Passar rummet) a moment later, so opening a room is one short task (studio2 review minor 10)
         // (a set that went in just before this mount: the whole room first)

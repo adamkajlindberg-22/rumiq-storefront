@@ -159,6 +159,7 @@
     matta: (p) => /matta|\brug\b/.test(sizeText(p)) && !/dörrmatta|doormat/.test(sizeText(p)), gardiner: (p) => /gardin|curtain/.test(sizeText(p)),
     tavla: (p) => /affisch|tavla|poster|\bprint\b|canvas/.test(sizeText(p)) && !/hylla|shelf/.test(sizeText(p)), duk: (p) => /\bduk\b|bordsduk|tablecloth/.test(sizeText(p)), lopare: (p) => /löpare|runner/.test(sizeText(p)) && !/matta|\brug\b/.test(sizeText(p)),
   };
+  RQ.packOf = (p) => { const m = /(\d+)\s*[‑–-]?\s*pack\b/i.exec(p.name || ""); return m ? Math.max(1, +m[1]) : 1; }; // "2‑pack": two panels in one
   RQ.sizeKind = (p) => { const k = Object.keys(RQ.sizeKinds).find((x) => RQ.sizeKinds[x](p)); return k === "lopare" ? "duk" : k || null; };
   /* evaluation 27 nov, "Mått som man ser": the product drawn to scale beside something everyone knows. Small things beside an
      A4 sheet, tall things beside a person (170 cm), a rug from above beside a three-seat sofa (200 × 90 cm). */

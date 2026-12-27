@@ -68,6 +68,7 @@ Playwright-tester i `test/*.py` (cirka 27 filer). De startar en egen lokal serve
   - SEO: `v15_seo-fart.py`
   - Kontolägen (nekat kort, slut på bilder, uppsagt, servern svarar inte): `kontolagen.py`
   - Följsamhet: scrollfilmerna, dragning i rummet, Kliv in i rummet och snabb skroll: `foljsam.py`
+  - Eget foto i Mitt rum: `eget_foto.py`. Måla väggen: `mala.py`. Måtthjälpen och storleken på produktsidan: `matt.py`
 - Riktiga enheter testas med BrowserStack (MCP, produkten "devicecontrol"). Fungerande enheter:
   - "iPhone 18 Pro" (iOS 27)
   - "iPhone SE 2022" (iOS 15)
@@ -98,6 +99,8 @@ Committa aldrig hemligheter. Ta bort skräp som `gc.log` och skärmbildsmappar i
   - Grundaren 24 dec: profilen är en översikt med ett nästa steg och flikar (`data-mh-tab`): Rum och bilder, Sparat, Beställningar, Abonnemang, Konto. Länka till en del med `#mh-…` eller `data-hem-jump`; `RQ.hemShow(el)` öppnar rätt flik. Bygg inte tillbaka till en lång sida.
   - Verktygen presenteras efter vad kunden vill göra (`RQ.goals` i app.js) och med tre korta steg (`RQ.how`).
   - `RQ.vault` för lagring; synk bakom `RQ_CONFIG.studio.serverSync`.
+- `assets/js/syn.js` + `assets/syn/`: läser av kundens foto i webbläsaren (golv, vägg, bord …) i en egen tråd. `vagg.js` räknar ut väggens kant; `assets/syn/vagg.js` byggs av den, redigera den aldrig för hand. Modellen görs med `tools/syn/`.
+- `assets/js/mala.js`: Måla väggen (`mala-vaggen/`). `assets/js/matt.js`: Måtthjälpen (`matthjalpen/`). Inget foto lämnar webbläsaren.
 - `assets/js/djup.js`: "Kliv in i rummet", looken Mjuk kväll som ett rum med djup (WebGL). Lager i `assets/img/djup/`, gjorda med `tools/djup/`.
 - `assets/js/svep.js`: Svep (hitta min stil, även tillsammans 2–6 personer).
 - `assets/js/studio.js`: Studio-verktygen.

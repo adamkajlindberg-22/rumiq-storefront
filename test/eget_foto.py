@@ -103,6 +103,13 @@ with sync_playwright() as p:
     ok(pg.evaluate("RQ.room.scene().every((i) => i.x >= 0 && i.x <= 100 && i.y >= 0 && i.y <= 112 && i.w > 2 && i.w < 96)"), "Allt ligger inom bilden")
     ok(not pg.errs, f"Inga skriptfel på dator ({pg.errs[:2]})")
     c.close()
+    # placera och skapa på telefon: Föreslå saker i eget foto, bort och tillbaka (28 dec: sidan kraschade när en lista och en funktion hette lika)
+    c = ctx_for(b, 390, 844, True); pg = page(c); own(pg, IMG / "vardagsrum-1600.webp"); pg.wait_for_selector("#plCreate", state="attached", timeout=10000)
+    ok("Vi ser golvet" in pg.inner_text("#plEmpty"), f"Tomt rum: kunden ser vad vi hittade ({pg.inner_text('#plEmpty')[:80]!r})")
+    pg.evaluate("document.querySelector('[data-pl-suggest]').click()"); pg.wait_for_function("RQ.room.scene().length >= 2", timeout=10000); m = len(pg.evaluate("RQ.room.scene()"))
+    pg.evaluate("location.hash = '#studio'"); pg.wait_for_timeout(600); pg.evaluate("location.hash = '#mitt-rum'"); pg.wait_for_selector("#plCreate", state="attached", timeout=10000)
+    ok(m >= 2 and len(pg.evaluate("RQ.room.scene()")) == m and "Sidan kunde inte visas" not in pg.inner_text("main") and not pg.errs, f"Föreslå saker fungerar i eget foto, och rummet är kvar ({m} saker, {pg.errs[:2]})")
+    c.close()
     # när avläsningen inte går att hämta fungerar rummet som förut
     c = ctx_for(b, 390, 844, True); c.route("**/assets/syn/**", lambda r: r.abort()); pg = page(c)
     pg.goto(BASE + "mitt-rum/"); pg.wait_for_function("!!(window.RQ && RQ.room && RQ.room.openSetup)", timeout=15000); pg.evaluate("RQ.room.openSetup()"); pg.locator("[data-room-file]").last.set_input_files(str(IMG / "vardagsrum-1600.webp"))
