@@ -28,6 +28,7 @@ for-dig
 rosta
 studio-plus
 skapa
+mala-vaggen
 mitt-rum
 studio
 studio-stil

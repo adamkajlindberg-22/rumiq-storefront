@@ -39,7 +39,7 @@ LAUNCH = False
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "assets/js"
 SITE_FILES = ["data", "content", "commerce", "app", "room", "flow", "svep", "myhome", "auth", "account", "ai", "hem", "home", "duk", "djup", "seo", "ask"]
-TOOLS_FILES = ["kunskap", "inredning", "studio", "skapa", "hemsida"]
+TOOLS_FILES = ["kunskap", "inredning", "vagg", "syn", "mala", "studio", "skapa", "hemsida"]
 ESBUILD = os.environ.get("ESBUILD", "npx --yes esbuild").split()
 
 # routes that show another page (tools that were merged, old names): they point their canonical
@@ -146,6 +146,8 @@ def english():
 def bundle():
     site = "\n".join(minify(JS / f"{f}.js") for f in SITE_FILES) + "\n"
     tools = "\n".join(minify(JS / f"{f}.js") for f in TOOLS_FILES) + "\n"
+    (ROOT / "assets/syn/vagg.js").write_text(minify(JS / "vagg.js") + "\n")  # the same file as a thread of its own
+    tools = tools.replace("SYN_VERSION", sha(b"".join((ROOT / f"assets/syn/{f}").read_bytes() for f in ("syn.js", "syn.json", "syn.bin", "vagg.js"))))
     css = spread_is(minify(ROOT / "assets/css/site.css")) + "\n"
     en, added, clashes = english()
     v = {"assets/css/site.min.css": sha(css), "assets/js/site.min.js": sha(site), "assets/js/site-tools.min.js": sha(tools),

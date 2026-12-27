@@ -337,6 +337,7 @@
 
   V.skapa = () => ({
     title: "Skapa fritt · RumIQ",
+    description: "Lägg in ett foto av rummet, huset eller trädgården, skriv vad du vill ändra och få en bild tillbaka. Jämför före och efter, spara och dela.",
     html: `<section class="wrap sk">
       <header class="sk-head">${RQ.crumbs([["Hem", "hem"], ["Studio", "studio"], ["Skapa fritt"]])}<h1 class="h1">Skapa fritt</h1><p class="lead">Gör om rummet, huset eller trädgården i en bild.</p></header>
       <div class="sk-lay"><aside class="sk-side" aria-label="Projekt"><button class="btn ghost sm" type="button" data-sk-new>Nytt projekt</button>

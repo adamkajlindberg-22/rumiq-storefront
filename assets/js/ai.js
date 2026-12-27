@@ -361,7 +361,7 @@
 
   /* the parts Skapa fritt (skapa.js) shares with the AI picture in Mitt rum */
   const dataUrl = async (src, max) => { const im = await load(src), k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas"); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); return cv.toDataURL("image/jpeg", 0.86); };
-  AI.kit = { cloud, LIM, load, fitTo, dataUrl, blobUrl, isFull, baHtml, baWire, reveal, calm, saveFile, stamp, labelled, pairBlob, T, ICON_SHARE, errText, paid, perPic };
+  AI.kit = { cloud, LIM, load, fitTo, dataUrl, blobUrl, isFull, baHtml, baWire, reveal, calm, saveFile, stamp, labelled, pairBlob, pill, T, ICON_SHARE, errText, paid, perPic };
 
   /* ------------------------------------------------------------------ the AI sheet */
   const el = document.createElement("div");

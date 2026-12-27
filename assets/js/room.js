@@ -108,8 +108,14 @@
     rug: [[50, 98, 56, 0.45]], window: [[92, 92, 8, 1]] };
   const FALLBACK = { cushion: ["throw", "floor"], throw: ["cushion", "floor"], bedding: ["throw", "cushion", "floor"], surface: ["floor"], wall: [], floor: [] };
   const NEWPIC = ["vardagsrum", "sovrum"]; // these two sample rooms got new pictures on 25 December 2026: places kept from before are found again
-  const LEARN = "rumiq-roomlearn";
-  const mapOf = () => (room && MAPS[room.map || (room.sample ? room.type : "")]) || null;
+  const LEARN = "rumiq-roomlearn", FORE = "rumiq-room-fore"; /* FORE: the photo as it was before Måla väggen */
+  const sampleMap = () => (room && MAPS[room.map || (room.sample ? room.type : "")]) || null;
+  /* 27 dec: the customer's own photo has a map too, read from the picture on the device itself (syn.js): floor, wall, tables, sofa, bed, window */
+  const mapOf = () => sampleMap() || (room && room.karta) || null;
+  const noTable = () => { const M = mapOf(); return !M || !!(M.foto && !M.surface.length); };
+  const okKarta = (k) => { const pts = (l, n) => Array.isArray(l) && l.every((q) => Array.isArray(q) && q.length >= n && q.every((v) => v == null || isFinite(v)));
+    return !!(k && k.foto === 1 && isFinite(k.h) && k.k > 0 && ["surface", "cushion", "throw", "bedding", "wall"].every((x) => pts(k[x], 3)) && pts(k.floor, 2) && pts(k.rug, 3) && pts(k.window, 3) && pts(k.busy, 3) && pts(k.edge, 3)); };
+  if (room && room.karta !== undefined && !okKarta(room.karta)) room.karta = null;
   const floorScale = (y, M) => Math.max(6, (M || GENERIC).k * (y - (M || GENERIC).h));
   /* the spot a product gets when it is put in the room: by kind, and beside what already stands there.
      Only things of the same sort are in each other's way (a candle does not push a throw off the sofa), and a
@@ -134,7 +140,7 @@
   // studio3 review N1: nothing may float. Your own photo has no table the site knows of until you have put a thing on one
   // (LEARN.surface); before that a thing for a table stands in the floor row (Står på: golv), never at a guessed height
   const TABLE_Y = 62, onTable = () => false;
-  const tableKnown = () => !!(mapOf() || ((ls.get(LEARN, {}) || {}).surface));
+  const tableKnown = () => !noTable() || !!(!mapOf() && (ls.get(LEARN, {}) || {}).surface);
   /* a row is laid out again whenever something joins it: centred, evenly spread over a band a phone can show at once, the
      things made a little smaller if they would not fit (a second row behind when it is full) */
   const spreadRows = (list) => { if (!room || mapOf()) return list; const B = clamp(110 * room.h / room.w, 56, 92); let lo = 50 - B / 2, hi = 50 + B / 2;
@@ -170,19 +176,19 @@
     }
     // your own photo: the size you gave the first thing sets the scale for the rest. Before that, a photo taken on its
     // side shows less of the room across, so the same lamp is a larger share of its width
-    const k = M ? 1 : L.k > 0 ? L.k : room ? clamp((1.5 * room.h / room.w) ** 0.7, 1, 1.8) : 1;
+    const k = M ? (M.foto && !raw && +(ls.get(LEARN, {}) || {}).k) || 1 : L.k > 0 ? L.k : room ? clamp((1.5 * room.h / room.w) ** 0.7, 1, 1.8) : 1;
     if (row && !M && room && ROWK[kind]) { const band = clamp(110 * room.h / room.w, 56, 92), tbl = onTable(kind);
       for (const y of tbl ? [TABLE_Y] : ROWS) {
         const w = clamp(cm * (tbl ? 30 : floorScale(y)) / 100 * k, 4, 36), inRow = list.filter((it) => it.row && Math.abs(it.y - y) < 1), used = inRow.reduce((t, it) => t + it.w, 0);
         if (!inRow.length || used + w <= band * 0.92 || (w <= 12 && used + w <= band * 1.06) || y === (tbl ? TABLE_Y : ROWS[ROWS.length - 1])) /* a small thing (a vase, a candle) still joins the front row, which shrinks a little, rather than standing alone further back */ return { x: 50, y, w: +w.toFixed(1), row: true, table: tbl };
       } }
     const place = (kd) => {
-      const spots = G[kd] && G[kd].length ? G[kd] : null; if (!spots) return null;
+      const spots = G[kd] && G[kd].length ? G[kd] : M && M.foto && kd === "window" ? GENERIC.window : null; if (!spots) return null;
       if (kd === "rug" || kd === "window") { const sp = spots[0];
         // a curtain in your own photo is a tall panel by the side, from near the ceiling to the floor (80 % of the picture), whatever its shape
-        if (kd === "window" && !M && room) { const w = clamp(80 / (meta(p)[2] * room.w / room.h), 4, 40); return { x: +Math.min(sp[0], 99 - w / 2).toFixed(1), y: sp[1], w: +w.toFixed(1), sy: sp[3] }; }
+        if (kd === "window" && (!M || (M.foto && !M.window.length)) && room) { const w = clamp(80 / (meta(p)[2] * room.w / room.h), 4, 40); return { x: +Math.min(sp[0], 99 - w / 2).toFixed(1), y: sp[1], w: +w.toFixed(1), sy: sp[3] }; }
         return { x: sp[0], y: sp[1], w: sp[2], sy: sp[3] }; }
-      const width = (sp) => clamp(cm * (sp[2] || floorScale(sp[1], M)) / 100 * k, 2.5, 70);
+      const width = (sp) => clamp(cm * (sp[2] || floorScale(sp[1], M)) / 100 * k, 2.5, 70); /* the third number of a spot: how much of the picture's width a metre is there */
       /* where on the surface a thing may stand: the table's top when the map knows it, else a little either side of its spots */
       const span = (sp, w) => { const e = edgesAt(sp[1]).find(([a, b]) => sp[0] >= a && sp[0] <= b); if (e && SORT[kd] === "s") return [e[0], e[1]];
         const row = spots.filter((o) => Math.abs(o[1] - sp[1]) < 4).map((o) => o[0]); return [Math.max(M ? 3 : 2 + w / 2, Math.min(...row) - (M ? 1.5 - w * 0.22 : 30)), Math.min(M ? 97 : 98 - w / 2, Math.max(...row) + (M ? 1.5 - w * 0.22 : 30))]; };
@@ -239,11 +245,11 @@
   const mapScale = (it, M) => { const kd = kindAt(surfOf(it), kindOf(RQ.byHandle(it.h)));
     if (kd === "window") return Math.max(6, floorScale((M.window[0] || [0, it.y])[1], M)) / 100; // a curtain is as far away as the window wall's floor
     if (kd === "floor" || kd === "rug") return Math.max(6, floorScale(it.y, M)) / 100;
-    const sp = (M[kd] || []).filter((x) => x.length >= 3); if (!sp.length) return Math.max(6, floorScale(it.y, M)) / 100;
+    const sp = (M[kd] || []).filter((x) => x.length >= 3); if (!sp.length && M.foto && M.vs > 0) return M.vs / 100; if (!sp.length) return Math.max(6, floorScale(it.y, M)) / 100;
     return sp.slice().sort((a, b) => Math.abs(a[1] - it.y) - Math.abs(b[1] - it.y))[0][2] / 100; };
-  const scaleAt = (it) => { const M = mapOf(); return M ? mapScale(it, M) : k0() ? kAt(it) : 0; };
+  const scaleAt = (it) => { const M = mapOf(); return M && !(M.foto && k0()) ? mapScale(it, M) : k0() ? kAt(it) : 0; }; /* a length the customer has measured goes before what we read from the photo */
   /* the width (in % of the photo) a measured thing has at its place, or null */
-  const trueW = (it) => { const p = RQ.byHandle(it.h), z = FOLDED.test(it.h) ? null : sizeOf(p), k = z && room ? scaleAt(it) : 0; if (!k) return null; const kind = kindOf(p); if (kind === "window" && mapOf()) return null; /* in a sample room the curtain is measured for that very window */
+  const trueW = (it) => { const p = RQ.byHandle(it.h), z = FOLDED.test(it.h) ? null : sizeOf(p), k = z && room ? scaleAt(it) : 0; if (!k) return null; const kind = kindOf(p); if (kind === "window" && mapOf() && !(mapOf().foto && k0())) return null; /* in a sample room the curtain is measured for that very window */
     const w = kind === "rug" ? (Math.max(z.w, z.d || 0) * k > Math.max(62, mapOf() && mapOf().rug[0] ? mapOf().rug[0][2] + 1 : 0) && z.d ? Math.min(z.w, z.d) * k : Math.max(z.w, z.d || 0) * k) /* a rug lies with its long side across the room; close to the camera, where that would fill the whole floor, it lies the other way (review 3 dec) */
       : z.h && (kind === "wall" || kind === "window") ? z.h * k / (meta(p)[2] * (it.sy || 1)) // a print and a curtain by their height: a hung curtain is gathered
       : z.w * k;
@@ -326,15 +332,36 @@
       const max = 1600, k = Math.min(1, max / Math.max(sw, sh)); // long side about 1600 px, as JPEG
       const W = Math.round(sw * k), H = Math.round(sh * k);
       const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").drawImage(img, sx, sy0, sw, sh, 0, 0, W, H);
-      return R._keep(cv.toDataURL("image/jpeg", 0.82), W, H, analyse(cv), meta, cv);
+      const reading = meta.sample || meta.karta !== undefined ? null : R.understand(cv); let karta = meta.karta; if (reading) karta = await Promise.race([reading, new Promise((r) => setTimeout(() => r(undefined), 6000))]);
+      const ok = await R._keep(cv.toDataURL("image/jpeg", 0.82), W, H, analyse(cv), { ...meta, karta }, cv);
+      if (ok && reading && karta === undefined) { const at = room.at; reading.then((k) => { if (room && room.at === at) R._mapped(k, true); }); } /* a slow phone: the room opens anyway and the map comes after */
+      return ok;
     },
+    /* what is where in the photo (syn.js, on this device: nothing is sent). null: not a room, or this browser cannot */
+    understand(pic) { const w = pic.naturalWidth || pic.width, h = pic.naturalHeight || pic.height; return (RQ.loadTools ? RQ.loadTools() : Promise.reject()).then(() => (RQ.syn && RQ.syn.can() ? RQ.syn.read(pic) : null)).then((o) => { const k = o && RQ.syn.karta(o, w, h); return okKarta(k) ? k : null; }).catch(() => null); },
+    /* the map came after the room was opened: things nobody has touched stand where they belong now, the rest stays */
+    _mapped(k, move) { if (!room || room.sample || room.karta) return; room.karta = k; if (k && !room.type) R._guess(k); ls.set(KEY, room); if (!k) return; const list = R.scene();
+      if (move && list.length && !hist.length) { const to = []; list.forEach((it) => to.push(R._spot(it, to))); ls.set(SCENE, to); } emit("karta"); },
+    /* a photo kept from before we could read it: read once, quietly, and nothing that stands in it is moved */
+    _later() { if (!room || room.sample || room.karta !== undefined || R._asked === room.at) return; const at = R._asked = room.at, im = new Image(); im.onload = () => R.understand(im).then((k) => { if (room && room.at === at) R._mapped(k); }); im.src = R.url(); },
+    _guess(k) { const t = k.ser.includes("sang") ? "sovrum" : k.ser.includes("soffa") ? "vardagsrum" : null; if (t) room.type = t; },
+    _spot(it, list) { const sp = spotFor(RQ.byHandle(it.h), list, false, null, null, true), n = { h: it.h, ...(it.v ? { v: it.v } : {}), x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), flip: false, light: 100, ...(it.sg ? { sg: true } : {}) }, tw = trueW(n); if (tw) { n.w = tw; n.real = true; } return n; },
+    /* what we found, in words: "golvet, väggen och två bord" */
+    seen() { const k = room && !room.sample && room.karta; if (!k) return ""; const W = { golv: "golvet", vagg: "väggen", bord: k.edge.length > 1 ? "borden" : "bordet", soffa: "soffan", sang: "sängen", fonster: "fönstret" }, l = (k.ser || []).map((x) => W[x]).filter(Boolean); return l.length > 1 ? l.slice(0, -1).join(", ") + " och " + l[l.length - 1] : l[0] || ""; },
+    /* Måla väggen: the same room with another colour on its wall. What stands in it, its map and its project stay; the unpainted photo is
+       kept beside it, so the next colour is painted on the real wall and not on the last colour */
+    async repaint(cv, farg, fore) { if (!room) return false; let data = cv.toDataURL("image/jpeg", 0.82); const old = { ...room }, a = analyse(cv), next = { ...room, img: data, w: cv.width, h: cv.height, pal: a.pal, light: a.light, warm: a.warm, farg: farg || undefined };
+      const f = ls.get(FORE, null); if (!farg) ls.del(FORE); else if (fore && (!f || f.at !== room.at)) ls.set(FORE, { at: room.at, img: fore });
+      let ok = ls.set(KEY, next); if (!ok) { ls.del(FORE); ok = ls.set(KEY, next); } if (!ok) { ls.set(KEY, old); R.lastError = FULL; return false; }
+      room = next; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; emit("room"); return true; },
     async _keep(data, W, H, a, meta, cv) {
-      const next = { img: data, w: W, h: H, pal: a.pal, light: a.light, warm: a.warm, type: meta.type || null, name: meta.name || "", sample: !!meta.sample, map: meta.map || null, ...(meta.sample ? { pic: 2 } : {}), at: new Date().toISOString() };
+      const next = { img: data, w: W, h: H, pal: a.pal, light: a.light, warm: a.warm, type: meta.type || null, name: meta.name || "", sample: !!meta.sample, map: meta.map || null, ...(meta.sample ? { pic: 2 } : {}), ...(!meta.sample && meta.karta !== undefined ? { karta: okKarta(meta.karta) ? meta.karta : null } : {}), at: new Date().toISOString() };
       let ok = ls.set(KEY, next);
       if (!ok && cv) { data = cv.toDataURL("image/jpeg", 0.62); next.img = data; ok = ls.set(KEY, next); }
       if (!ok) { R.lastError = "Bilden fick inte plats i webbläsarens lagring. Ta bort gamla projekt i din profil och försök igen."; if (!sheet.classList.contains("open")) RQ.toast(R.lastError); return false; }
       room = next; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; // a new photo: the old steps belonged to the old room
-      ls.del(LEARN);
+      ls.del(LEARN); if (room.karta && !room.type) { R._guess(room.karta); ls.set(KEY, room); }
+      ls.del(FORE); if (meta.farg) { room.farg = meta.farg; ls.set(KEY, room); if (meta.fore) ls.set(FORE, { at: room.at, img: meta.fore }); }
       // what stood in the old room is put where it belongs in the new one
       const moved = []; R.scene().forEach((it) => { const sp = spotFor(RQ.byHandle(it.h), moved, false, null, null, true), n = { h: it.h, x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), flip: false, light: 100 };
         const tw = trueW(n); if (tw) { n.w = tw; n.real = true; } moved.push(n); }); spreadRows(moved);
@@ -355,7 +382,7 @@
     /* forget the room: the photo, what stands in it and everything the editor remembers */
     /* signed in or out: the room in the tool is another one now */
     reload() { room = ls.get(KEY, null); if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; emit("room"); emit("scene"); },
-    clear() { [KEY, SCENE, MODE, LEARN, "rumiq-room-night", "rumiq-room-landed", "rumiq-room-view", "rumiq-room-way"].forEach((k) => ls.del(k)); room = null; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; emit("room"); emit("scene"); },
+    clear() { [KEY, SCENE, MODE, LEARN, FORE, "rumiq-room-night", "rumiq-room-landed", "rumiq-room-view", "rumiq-room-way"].forEach((k) => ls.del(k)); room = null; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; emit("room"); emit("scene"); },
     /* scene */
     scene: () => { const l = ls.get(SCENE, []); return (Array.isArray(l) ? l : []).filter((it) => it && typeof it.h === "string" && RQ.byHandle(it.h) && isFinite(it.x) && isFinite(it.y) && it.w > 0); },
     /* false = the browser's storage is full and nothing was saved. Every change is a step that can be taken back;
@@ -575,7 +602,7 @@
   </div>`;
   document.body.appendChild(sheet);
   let after = null, chosenType = null, back = null, held = null; // held: the photo that waits for "Använd ändå"
-  const busy = (on) => ($(".sheet-busy", sheet).hidden = !on);
+  const busy = (on, t) => { const b = $(".sheet-busy", sheet); b.hidden = !on; if (on) b.lastChild.textContent = t || "Läser in bilden"; };
   const fail = (msg) => { const e = $(".sheet-err", sheet); e.textContent = msg || ""; e.hidden = !msg; if (msg) $(".sheet-card", sheet).scrollTop = 0; };
   /* what the sheet shows: "main" (take or choose) or "check" (the photo is dark or small) */
   const mode = (m, t) => { sheet.dataset.mode = m;
@@ -601,13 +628,13 @@
   const close = () => { sheet.classList.remove("open"); document.documentElement.style.overflow = ""; held = null; if (back && back.focus) back.focus({ preventScroll: true }); };
   R.closeSetup = close;
   const done = async (img, meta) => {
-    busy(true); fail("");
+    busy(true, meta.sample ? "" : "Letar upp golv, väggar och bord"); fail("");
     const ok = await R.saveImage(img, { ...meta, type: chosenType || meta.type || null });
     busy(false); if (!ok) { fail(R.lastError || "Bilden gick inte att spara. Försök igen."); return; }
     close();
     const cb = after; after = null;
     if (cb) cb();
-    else if (/^(mitt-rum|studio(-rum|-analys|-kombinera)?$)/.test((RQ.currentRoute && RQ.currentRoute()) || "")) { RQ.router(); scrollTo(0, 0); if ((room.sample ? R.scene().length : !R.scene().length) && R.way() !== "place") RQ.toast(room.sample ? "Klart. Här är exempelrummet." : "Klart. Här är ditt rum."); /* svep2: an empty sample room says it itself; Placera och skapa says it in its own first step (a toast there sat on Skapa bilden) */ } // the editor is drawn with the new photo
+    else if (/^(mitt-rum|studio(-rum|-analys|-kombinera)?$)/.test((RQ.currentRoute && RQ.currentRoute()) || "")) { RQ.router(); scrollTo(0, 0); if ((room.sample ? R.scene().length : !R.scene().length) && R.way() !== "place") RQ.toast(room.sample ? "Klart. Här är exempelrummet." : R.seen() ? `Klart. Vi ser ${R.seen()} i ditt rum.` : "Klart. Här är ditt rum."); /* svep2: an empty sample room says it itself; Placera och skapa says it in its own first step (a toast there sat on Skapa bilden) */ } // the editor is drawn with the new photo
     else RQ.toast('Klart. Ditt rum är inlagt. <a href="#mitt-rum">Öppna Mitt rum</a>');
   };
 
@@ -673,6 +700,8 @@
     const t = e.target.closest("[data-room-type] [data-v]"); if (t) { chosenType = chosenType === t.dataset.v ? null : t.dataset.v; $$("[data-room-type] [data-v]", sheet).forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === chosenType)); if (room) R.setType(chosenType); return; }
     const s = e.target.closest("[data-room-sample]"); if (s) { busy(true); const im = new Image(); im.onload = () => done(im, { sample: true, map: s.dataset.type, type: s.dataset.type, name: $("span", s).textContent, src: s.dataset.roomSample }); im.onerror = () => { busy(false); fail("Exempelrummet gick inte att hämta. Kontrollera uppkopplingen och försök igen."); }; im.src = s.dataset.roomSample; }
   });
+  /* the reading starts to load when you reach for the camera or the album, so it is ready when the photo comes */
+  $$("[data-room-file]", sheet).forEach((inp) => inp.addEventListener("click", () => { if (RQ.loadTools) RQ.loadTools().then(() => RQ.syn && RQ.syn.warm()).catch(() => {}); }));
   $$("[data-room-file]", sheet).forEach((inp) => inp.addEventListener("change", () => { const f = inp.files[0]; inp.value = ""; takeFile(f); }));
   // on a computer: drop a picture on the sheet, or paste one
   const card0 = $(".sheet-card", sheet);
@@ -849,6 +878,7 @@
   /* ---------------------------------------------------------------- the room editor (#mitt-rum) */
   const V = RQ.views;
   const ICO = {
+    roll: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="13" height="5" rx="1.5"/><path d="M17 6.5h3v5h-8v3"/><rect x="10.5" y="14.5" width="3" height="6" rx="1"/></svg>',
     more: '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>',
     spark: '<svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>',
     wand: '<svg viewBox="0 0 24 24"><path d="M4 20L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M9 4l.6 1.4L11 6l-1.4.6L9 8l-.6-1.4L7 6l1.4-.6zM19 14l.6 1.4L21 16l-1.4.6L19 18l-.6-1.4L17 16l1.4-.6z"/></svg>',
@@ -937,7 +967,7 @@
      w: the width it is drawn at, in % of the photo. */
   R.pins = () => R.scene().slice(0, PLACE_MAX).map((it) => { const p = RQ.byHandle(it.h), z = sizeOf(p), k = room ? scaleAt(it) : 0, wa = widthAt(it);
     const cmPerPct = k ? 1 / k : meta(p)[1] / Math.max(1, it.w);
-    return { h: it.h, v: it.v || 0, x: +(+it.x).toFixed(1), y: +(+it.y).toFixed(1), surface: it.at || surfKey(it), over: !!it.over, size: z ? { ...z } : null, scale: { cmPerPct: +cmPerPct.toFixed(2), sure: !!(z && k) }, w: +wa.w.toFixed(1), cut: new URL(cutIn(p), location.href).href, kind: kindOf(p), pose: null, face: null, fit: "auto", surfaceSure: !!(mapOf() || it.pc) }; }); /* founder 3 dec: no pose or direction is chosen; the AI fits each thing (standing, lying, folded, hung) by its real size and where the point is */ /* cut: the product's own room picture (one cushion in its colour, the throw without the shop photo's rail): the AI's reference image, so it draws exactly that */
+    return { h: it.h, v: it.v || 0, x: +(+it.x).toFixed(1), y: +(+it.y).toFixed(1), surface: it.at || surfKey(it), over: !!it.over, size: z ? { ...z } : null, scale: { cmPerPct: +cmPerPct.toFixed(2), sure: !!(z && k && !(mapOf() && mapOf().foto && !k0())) }, w: +wa.w.toFixed(1), cut: new URL(cutIn(p), location.href).href, kind: kindOf(p), pose: null, face: null, fit: "auto", surfaceSure: !!(mapOf() || it.pc) }; }); /* founder 3 dec: no pose or direction is chosen; the AI fits each thing (standing, lying, folded, hung) by its real size and where the point is */ /* cut: the product's own room picture (one cushion in its colour, the throw without the shop photo's rail): the AI's reference image, so it draws exactly that */
   /* the surface a tap suggests for this thing: a sample room knows where its tables, floor, wall, sofa and bed are (the nearest
      mapped place of a kind the thing can stand on); your own photo: what you said before, or the floor low down, the wall
      high up, a table in between (then asked once) */
@@ -1068,7 +1098,7 @@
           const lo = list.some((it) => it.sg) ? R.leftOut().filter((h) => RQ.byHandle(h) && !R.inScene(h)) : [], out = $("#plOut", root); out.hidden = !lo.length;
           const lt = list.some((it) => it.sg) ? (R._later || []).filter((h) => RQ.byHandle(h) && !R.inScene(h)) : [];
           out.hidden = !lo.length && !lt.length;
-          const own = !mapOf(), nm = (l) => l.map((h) => `<b>${esc(name(h))}</b>`).join(", "), row = (t, l, id) => `<div class="pl-out-r"><div>${nm(l)}<span>${t}</span></div>${id ? `<button type="button" class="tlink" id="${id}">Lägg till ${l.length === 1 ? "den" : "dem"}</button>` : ""}</div>`;
+          const own = noTable(), nm = (l) => l.map((h) => `<b>${esc(name(h))}</b>`).join(", "), row = (t, l, id) => `<div class="pl-out-r"><div>${nm(l)}<span>${t}</span></div>${id ? `<button type="button" class="tlink" id="${id}">Lägg till ${l.length === 1 ? "den" : "dem"}</button>` : ""}</div>`;
           /* in your own photo the room knows no table: you add the thing and point at the table yourself; a sample room really has no table left */
           out.innerHTML = (lo.length ? (own ? row(lo.length === 1 ? "Ska stå på ett bord. Du visar var." : "Ska stå på ett bord. Du visar var de ska stå.", lo, "plTable") : row("Får inte plats. Det finns ingen ledig bordsyta i rummet.", lo)) : "")
             + (lt.length ? row("Väntar, så att bilden börjar lugnt.", lt, "plLater") : "");
@@ -1164,7 +1194,7 @@
           res.scrollIntoView({ block: "start", behavior: calmNow() ? "auto" : "smooth" }); const h2 = $("figcaption b", res); if (h2) { h2.tabIndex = -1; h2.focus({ preventScroll: true }); } });
         let rw = 0; const ro = window.ResizeObserver ? new ResizeObserver(() => { const w = inner.offsetWidth; if (w && Math.abs(w - rw) > 1 && !drag) { rw = w; paint(); } }) : null; if (ro) ro.observe(inner); /* pins pushed apart in pixels: again when the picture changes size */
         const onRoom = (e) => { if (e.detail === "scene" && R._quiet) return; if (e.detail === "scene") paint(); else if (e.detail === "room") RQ.router(); };
-        document.addEventListener("rq-room", onRoom);
+        document.addEventListener("rq-room", onRoom); R._later();
         // a thing that just came (a product page, the picker) is chosen, so the next tap in the picture puts it there
         const nw = RQ.ss && RQ.ss.get("rumiq-room-new"); if (nw && R.inScene(nw)) { RQ.ss.set("rumiq-room-new", ""); sel = nw;
           const l = R.scene(), i = l.findIndex((x) => x.h === nw); if (i >= PLACE_MAX) { const [it] = l.splice(i, 1); l.splice(PLACE_MAX - 1, 0, it); R.saveScene(l, true); } } // the five are full: the one you came with takes the fifth place
@@ -1210,9 +1240,10 @@
               <div class="rm-morewrap"><button type="button" class="rm-tool" id="rmMore" aria-haspopup="true" aria-expanded="false" aria-controls="rmMenu">${ICO.more}<span>Mer</span></button>
                 <div class="rm-menu" id="rmMenu" role="menu" aria-label="Mer" hidden>
                   <button type="button" role="menuitem" class="rm-ai" data-ai-create>${ICO.spark}<span>Skapa AI-bild<small>Rummet med sakerna, i rätt ljus</small></span></button>
+                  <a role="menuitem" href="#mala-vaggen">${ICO.roll}<span>Måla väggen<small>Se en ny färg direkt</small></span></a>
                   <button type="button" role="menuitem" id="rmShow">${ICO.share}<span>Visa någon<small>Före och efter i en bild</small></span></button>
                   <button type="button" role="menuitemcheckbox" id="rmBefore" aria-checked="false">${ICO.eye}<span>Visa före<small>Rummet utan sakerna</small></span></button>
-                  ${mapOf() ? "" : `<button type="button" role="menuitem" data-measure>${ICO.ruler}<span>Känd längd i bilden<small>Rätt skala för produkter med mått</small></span></button>`}
+                  ${sampleMap() ? "" : `<button type="button" role="menuitem" data-measure>${ICO.ruler}<span>Känd längd i bilden<small>Rätt skala för produkter med mått</small></span></button>`}
                   <button type="button" role="menuitem" id="rmLib">${ICO.save}<span>Alla bilder<small>AI-bilder och sparade rum, i din profil</small></span></button>
                   <button type="button" role="menuitem" data-room-setup>${ICO.swap}<span>Byt rum<small>Ny bild eller ett exempelrum</small></span></button>
                 </div></div>
@@ -1320,7 +1351,7 @@
           RQ.toast(done.length ? `Klart. ${done.length === 1 ? "1 sak" : done.length + " saker"} med mått står i rätt skala.` : "Klart. Produkter med mått visas i rätt skala."); });
         $("#rmMCancel", root).addEventListener("click", () => measure(false));
         $("#rmMOff", root).addEventListener("click", () => { measure(false); R.setKnown(null); RQ.toast("Längden är borttagen. Storlekarna är ungefärliga igen."); });
-        root.addEventListener("click", (e) => { if (e.target.closest("[data-measure]")) { if (!mapOf()) measure(true); return; } if (e.target.closest("[data-real]") && sel) R.update(sel, { real: true }); });
+        root.addEventListener("click", (e) => { if (e.target.closest("[data-measure]")) { if (!sampleMap()) measure(true); return; } if (e.target.closest("[data-real]") && sel) R.update(sel, { real: true }); });
         document.addEventListener("keydown", escMeasure = (e) => { if (e.key === "Escape" && meas) { e.preventDefault(); measure(false); } });
 
         /* ---- the view of the room. On a phone the photo is shown as tall as the screen allows and you
@@ -1377,7 +1408,7 @@
            small that one of them is under 44 px to tap */
         const fitGroup = (list) => { if (!view.on || !list.length) return; const ar = room.w / room.h, lo = Math.min(...list.map((it) => it.x - it.w / 2)), hi = Math.max(...list.map((it) => it.x + it.w / 2));
           // (a tiny thing keeps a 44 px tap area of its own, site.css); your own photo is never shown closer than half its width, so you see your room around the things (studio2 review polish 7)
-          const gw = clamp((hi - lo + 10) / 100, mapOf() ? 0.2 : 0.5, 1);
+          const gw = clamp((hi - lo + 10) / 100, sampleMap() ? 0.2 : 0.5, 1);
           view.fit = view.sw / (gw * ar); view.whole = false; stage.classList.add("resize"); layout(true);
           const c = centre(list); view.tx = view.sw / 2 - c[0] / 100 * view.cw; view.ty = 0; paintView(true); setTimeout(() => stage.classList.remove("resize"), 450); };
         const centre = (list) => { if (!list.length) return [50, 50]; const xs = list.map((it) => it.x), ys = list.map((it) => it.y - (it.w * meta(RQ.byHandle(it.h))[2] * (it.sy || 1) * room.w / room.h) / 2); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; };
@@ -1413,7 +1444,7 @@
           if (hm) { $("#rmHm", root).style.width = hm.score + "%"; $("#rmHmv", root).textContent = hm.word; $("#rmHmt", root).textContent = hm.tip; }
           paintSel(); paintUndo(); paintFoot(); paintScale();
         };
-        const paintScale = () => { if (!room) return; const K = room.known; $("#rmScale", root).innerHTML = mapOf() ? "I exempelrummet visas produkter med mått i rätt skala. Andra storlekar är ungefärliga." : K ? `Produkter med mått visas i rätt skala, utifrån din längd på ${K.cm} cm. Andra storlekar är ungefärliga. <button type="button" class="tlink" data-measure>Ändra längden</button>` : `Storleken är ungefärlig. <button type="button" class="tlink" data-measure>Känd längd i bilden</button> ger rätt skala för produkter med mått.`; };
+        const paintScale = () => { if (!room) return; const K = room.known; $("#rmScale", root).innerHTML = sampleMap() ? "I exempelrummet visas produkter med mått i rätt skala. Andra storlekar är ungefärliga." : K ? `Produkter med mått visas i rätt skala, utifrån din längd på ${K.cm} cm. Andra storlekar är ungefärliga. <button type="button" class="tlink" data-measure>Ändra längden</button>` : mapOf() ? `Vi har läst av måtten i din bild, så storlekarna är ungefär rätt. <button type="button" class="tlink" data-measure>Känd längd i bilden</button> gör dem exakta.` : `Storleken är ungefärlig. <button type="button" class="tlink" data-measure>Känd längd i bilden</button> ger rätt skala för produkter med mått.`; };
         const paintSel = () => {
           const it = R.scene().find((x) => x.h === sel); const panel = $("#rmSel", root); panel.hidden = !it;
           $("#rmAct", root).hidden = !it; box.classList.toggle("picking", !!it);
@@ -1425,7 +1456,7 @@
           $("#rmActOrder", root).textContent = it.back ? "Framför" : "Bakom"; $("#rmActOrderB", root).setAttribute("aria-label", it.back ? "Lägg framför" : "Lägg bakom");
           $("#rmActName", root).textContent = p.name; paintOn(it);
           // honest about size: true scale, or the measurements and how to get there, or approximate
-          const z = measures(p); $("#rmReal", root).innerHTML = !z ? "Storleken är ungefärlig." : it.real ? `${z}, i rätt skala.` : room && (room.known || mapOf()) ? `${z}. <button type="button" class="tlink" data-real>Rätt storlek</button>` : `${z}. <button type="button" class="tlink" data-measure>Visa i rätt skala</button>`;
+          const z = measures(p); $("#rmReal", root).innerHTML = !z ? "Storleken är ungefärlig." : it.real ? (mapOf() && mapOf().foto && !k0() ? `${z}, ungefär i rätt skala. <button type="button" class="tlink" data-measure>Gör den exakt</button>` : `${z}, i rätt skala.`) : room && (room.known || mapOf()) ? `${z}. <button type="button" class="tlink" data-real>Rätt storlek</button>` : `${z}. <button type="button" class="tlink" data-measure>Visa i rätt skala</button>`;
         };
         /* "Står på: bord ▾": where the selected thing stands, and the other places it can be (one tap to correct a wrong guess) */
         const ON_WORD = (it, s) => (s === "vagg" ? "Hänger på" : (s === "golv" && kindOf(RQ.byHandle(it.h)) === "rug") || ((s === "soffa" || s === "sang") && kindOf(RQ.byHandle(it.h)) !== "surface") ? "Ligger på" : "Står på");
@@ -1460,13 +1491,13 @@
           lab.hidden = false; lab.textContent = measures(p); lab.style.left = it.x + "%"; lab.style.top = (b ? (it.y + b.y) / 2 : kind === "wall" ? Math.min(98, it.y + 0.8) : it.y - hgt / 2) + "%"; lab.classList.toggle("under", kind === "wall" && !b); };
         const live = (h, patch) => { const el = drag && drag.h === h && drag.el.isConnected ? drag.el : $(`.rm-item[data-h="${h}"]`, wrap); if (!el) return; if (patch.x != null) el.style.left = patch.x + "%"; if (patch.y != null) el.style.top = patch.y + "%"; if (patch.w != null) { el.style.width = patch.w + "%"; el.style.setProperty("--w", patch.w); } };
         /* a size you choose in your own photo teaches the room its scale: the next things follow it */
-        const learn = (h, it) => { if (mapOf()) return; const p = RQ.byHandle(h), [, cm] = meta(p), kind = effKind(it), L = ls.get(LEARN, {}) || {}, base = it.row ? cm * (it.on === "bord" ? 30 : floorScale(it.y)) / 100 : spotFor(p, [], true, null, kind).w; // a thing in the row: measured against the row's own scale
+        const learn = (h, it) => { if (sampleMap()) return; const Mf = mapOf(); if (Mf) { const b = meta(RQ.byHandle(h))[1] * mapScale(it, Mf); if (b > 0 && !["rug", "window"].includes(kindOf(RQ.byHandle(h)))) ls.set(LEARN, { k: +clamp(it.w / b, 0.5, 2).toFixed(2) }); return; } const p = RQ.byHandle(h), [, cm] = meta(p), kind = effKind(it), L = ls.get(LEARN, {}) || {}, base = it.row ? cm * (it.on === "bord" ? 30 : floorScale(it.y)) / 100 : spotFor(p, [], true, null, kind).w; // a thing in the row: measured against the row's own scale
           L[kind] = { x: +it.x.toFixed(1), y: +it.y.toFixed(1), s: +(it.w / cm * 100).toFixed(2), w: +it.w.toFixed(1), sy: it.sy };
           if (kind !== "rug" && kind !== "window" && base > 0) L.k = +clamp(it.w / base, 0.4, 3).toFixed(2);
           ls.set(LEARN, L); };
         /* how small and how big a thing may be made: around the size it was put in at (half to twice the size in
            a mapped sample room; wider in your own photo, where the first size is only a guess), so one click never makes a giant */
-        const span = (h) => { const p = RQ.byHandle(h); if (!p) return [2.5, 96]; const b = spotFor(p, [], true).w, own = !mapOf(); return [Math.max(2.5, b * (own ? 0.35 : 0.5)), Math.min(96, b * (own ? 4 : 2))]; };
+        const span = (h) => { const p = RQ.byHandle(h); if (!p) return [2.5, 96]; const b = spotFor(p, [], true).w, own = !sampleMap(); return [Math.max(2.5, b * (own ? 0.35 : 0.5)), Math.min(96, b * (own ? 4 : 2))]; };
         const fit = (h, w) => { const [a, b] = span(h); return clamp(w, a, b); };
         const resize = (h, w, tag) => { const it = R.scene().find((x) => x.h === h); if (!it) return; w = +fit(h, w).toFixed(1); if (w === it.w) return; R.update(h, { w, real: false }, tag); learn(h, { ...it, w }); }; // a size of your own: no longer the true scale
         const removeIt = (h) => { const p = RQ.byHandle(h); if (sel === h) sel = null; R.remove(h); RQ.toast(`${esc(p.name)} är borttagen.`); }; // Ångra is the button on the room, one is enough
@@ -1624,7 +1655,7 @@
         const sgKeep = () => { const all = ls.get(SGK, {}) || {}; all[sgKey()] = { style: sg.style, budget: sg.budget }; const ks = Object.keys(all); if (ks.length > 12) delete all[ks[0]]; ls.set(SGK, all); };
         const styleWord = () => RQ.STYLES[sg.style].name.split(" ")[0].toLowerCase();
         const suggest = (again) => {
-          if (!mapOf() && !room.type) { // your own photo: which room it is comes first, then the suggestions fit
+          if (!sampleMap() && !room.type) { // your own photo: which room it is comes first, then the suggestions fit
             wantSuggest = true; const a = !$("#rmHint", root).hidden && $(".rm-hintask", root) ? $("#rmHint", root) : $("#rmAsk", root);
             if (a) { a.classList.remove("ask-now"); void a.offsetWidth; a.classList.add("ask-now"); a.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" }); const c = $("[data-roomtype]", a); if (c) c.focus({ preventScroll: true }); }
             said("Välj först vilket rum det är."); return; }
@@ -1653,7 +1684,7 @@
           if (bx.hidden) return; const tot = its.reduce((t, it) => t + RQ.byHandle(it.h).price, 0), lo = step50(Math.max(100, sg.min || 100), true), hi = Math.max(lo + 50, step50(sg.full || tot, true)), b = sg.budget ? clamp(sg.budget, lo, hi) : hi;
           const all = Math.max(sg.count || 0, its.length), hs = its.map((it) => it.h + "::" + (it.v || 0)).sort().join(","), inCart = !!(its.length && RQ.allInCart && RQ.allInCart(its.map((it) => it.h)));
           const focus = document.activeElement && bx.contains(document.activeElement) ? document.activeElement.dataset.sgk || document.activeElement.id : null;
-          const handed = !!sg.from || (!sg.left.length && !sg.count && (sg.later.length || sg.noRoom.length)), own = !mapOf();
+          const handed = !!sg.from || (!sg.left.length && !sg.count && (sg.later.length || sg.noRoom.length)), own = noTable();
           const tableNote = own ? "Bordssaker ställs in när rummet vet var bordet är. Dra en sak till bordet i bilden, så följer nästa efter. Inte inlagda:" : "Får inte plats på ett bord i rummet:";
           bx.innerHTML = `<div class="rm-sugg-h"><div><b>${sg.from ? esc(sg.from) : `Förslag${sg.style ? ` i ${esc(styleWord())} stil` : ""}`}</b><span>${its.length} ${its.length === 1 ? "sak" : "saker"} · ${kr(tot)}${mine.length ? ` · plus ${mine.length} du valt själv (${kr(mineTot)})` : ""}</span></div>${inCart || sg.bought === hs ? `<button class="btn sm ghost" type="button" id="rmSgBuy" data-open-cart>I varukorgen ✓</button>` : `<button class="btn sm" type="button" id="rmSgBuy"${its.length ? "" : " disabled"}>Köp förslaget</button>`}</div>
             ${handed ? "" : `<div class="chips rm-sugg-sty" role="group" aria-label="Stil">${STY.map(([k, n]) => `<button type="button" class="chip" data-sgk="sty-${k}" data-sty="${k}" aria-pressed="${(sg.style || "") === k}">${esc(n)}</button>`).join("")}</div>
@@ -1736,7 +1767,7 @@
         root.addEventListener("click", (e) => { const b = e.target.closest("[data-proj]"); if (!b || !RQ.hem) return; const r = RQ.hem.room(b.dataset.proj); if (!r || b.getAttribute("aria-pressed") === "true") return;
           $$("[data-proj]", root).forEach((x) => x.setAttribute("aria-pressed", x === b)); R.openWith({ room: r.type, items: RQ.hem.items(r), style: r.style, budget: r.budget, project: r.id }); });
         $("#rmToPlace", root).addEventListener("click", () => { if (history.state && history.state.rqWay === "edit") { history.back(); return; } R.setWay("place"); RQ.router(); scrollTo(0, 0); });
-        if (RQ.ss && RQ.ss.get("rumiq-room-measure") === "1") { RQ.ss.set("rumiq-room-measure", ""); if (!mapOf()) setTimeout(() => measure(true), 300); } // from Placera och skapa: "Ange en känd längd"
+        if (RQ.ss && RQ.ss.get("rumiq-room-measure") === "1") { RQ.ss.set("rumiq-room-measure", ""); if (!sampleMap()) setTimeout(() => measure(true), 300); } // from Placera och skapa: "Ange en känd längd"
         $("#rmSuggest", root).addEventListener("click", () => suggest()); $("#rmSuggest0", root).addEventListener("click", () => suggest());
         $("#rmAdd", root).addEventListener("click", () => { select(null); if (view.on) scrollTo({ top: Math.max(0, stage.getBoundingClientRect().top + scrollY - ((document.querySelector("header") || {}).offsetHeight || 58) - 8) }); RQ.room.openPicker(); });
         $("#rmLook", root).addEventListener("click", () => { const hs = R.scene().map((it) => it.h); if (hs.length < 2) return;
@@ -1784,7 +1815,7 @@
         const onRoom = (e) => { if (e.detail === "scene" && R._quiet) return; if (e.detail === "scene") { touched = true; const sw = R._swapped; R._swapped = null; if (sw) { if (sel === sw.from) sel = sw.to; if (swap.h === sw.from) swap.h = sw.to; seen.add(sw.to); } if (sel && !R.inScene(sel)) sel = null; if (swap.h && !R.inScene(swap.h)) swap.h = null; draw(); paintSwap(); paintSugg(); }
           if (e.detail === "known" || e.detail === "palette") { draw(); if (e.detail === "palette") fits(); }
           if (e.detail === "picker" && view.on) { stage.classList.add("resize"); layout(); setTimeout(() => stage.classList.remove("resize"), 450); } }; // the room makes space for the drawer, and takes it back
-        document.addEventListener("rq-room", onRoom);
+        document.addEventListener("rq-room", onRoom); R._later();
         const onCookie = () => { if (view.on) layout(true); toastAt(); }; document.addEventListener("rq-cookie", onCookie); // the cookie strip moved the room
         // the room first; the cards under it (Passar rummet) a moment later, so opening a room is one short task (studio2 review minor 10)
         // (a set that went in just before this mount: the whole room first)

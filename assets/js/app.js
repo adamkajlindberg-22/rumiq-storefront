@@ -785,7 +785,7 @@
      studio.js (Snabbval, Hitta rätt, Mitt rum, Bygg din egen look, Färger ur ditt rum, the stylist) is its own
      file on the live site. Until it has loaded, its views are stubs that ask the router to fetch it first.
      In the unbundled shell the real views replace the stubs straight away. */
-  const TOOL_VIEWS = ["findRight", "giftFinder", "myHome", "studioGuide", "studioSearch", "studioStyle", "studioStylist", "skapa"];
+  const TOOL_VIEWS = ["findRight", "giftFinder", "myHome", "studioGuide", "studioSearch", "studioStyle", "studioStylist", "skapa", "paint"];
   TOOL_VIEWS.forEach((n) => { if (!V[n]) V[n] = Object.assign(() => ({ lazy: true }), { stub: true }); });
   let toolsP = null;
   RQ.loadTools = () => {
@@ -808,6 +808,7 @@
   const GOALS = {
     rum: ["mitt-rum", "Mitt rum", "Se saker hemma hos dig", "Lägg in ett foto av rummet och ställ in saker från butiken.", roomIco],
     skapa: ["skapa", "Skapa fritt", "Gör om rum, hus eller trädgård", "Lägg in ett foto, skriv vad du vill ändra och få en bild.", gi('<path d="M12 3.5l1.8 4.9 4.9 1.8-4.9 1.8L12 16.9l-1.8-4.9-4.9-1.8 4.9-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>')],
+    mala: ["mala-vaggen", "Måla väggen", "Se en ny färg på väggen", "Välj en färg och se den direkt, på ett foto eller i ett exempelrum.", gi('<rect x="4" y="4" width="13" height="5" rx="1.5"/><path d="M17 6.5h3v5h-8v3"/><rect x="10.5" y="14.5" width="3" height="6" rx="1"/>')],
     svep: ["svep", "Svep", "Hitta din stil", "Svep tio kort. Det tar en minut.", gi('<rect x="5" y="4" width="10" height="15" rx="2.5" transform="rotate(-8 10 11.5)"/><rect x="9.5" y="5" width="10" height="15" rx="2.5" transform="rotate(8 14.5 12.5)"/>')],
     ratt: ["hitta-ratt", "Hitta rätt", "Få förslag på rätt sak", "Välj rum, behov och budget.", I.search],
     fraga: ["studio-stylist", "Stylisten", "Fråga om inredning", "Skriv din fråga och få råd direkt.", I.chat],
@@ -830,6 +831,7 @@
         <section class="wrap st"><h2 class="sr">Med ett foto</h2><div class="st-bigs">
             ${big("rum", `<span class="st-pic2 split" aria-hidden="true">${im("sovrum-fore", 1344)}${im("sovrum-efter", 1344)}<i>Före</i><i>Efter</i></span>`, ["Lägg in ett foto", "Välj saker", "Se dem på plats"], "Öppna Mitt rum")}
             ${big("skapa", `<span class="st-pic2" aria-hidden="true">${im("uteliv", 1600)}<em>Bygg en altan med soffa och olivträd</em></span>`, ["Lägg in ett foto", "Skriv vad du vill ändra", "Se före och efter"], "Börja skapa")}
+            ${big("mala", `<span class="st-pic2" aria-hidden="true"><img src="assets/img/rum/mala-farger-900.webp" srcset="assets/img/rum/mala-farger-600.webp 600w, assets/img/rum/mala-farger-900.webp 900w" sizes="(max-width:760px) 92vw, 46vw" alt="" width="900" height="503" decoding="async"></span>`, ["Lägg in ett foto", "Välj en färg", "Se väggen direkt"], "Prova en färg")}
           </div>
           <h2 class="h3 st-h">Hitta rätt sak och rätt stil</h2>
           ${RQ.goals(["svep", "ratt", "fraga", "looks", "ihop", "plus"])}</section>`,
@@ -849,7 +851,7 @@
     [/^studio$/, () => V.studio()], [/^(?:studio|mitt)-rum(?:-(.+))?$/, (m) => V.myRoom(m[1])], [/^studio-stil$/, () => V.studioStyle()], [/^studio-analys$/, () => V.myRoom()],
     [/^studio-stylist$/, gated("studio-stylist", "stylist", () => V.studioStylist())], [/^studio-sok$/, () => V.findRight("ord")], [/^studio-hemurval$/, () => V.findRight("")], [/^hitta-ratt(?:-(present|ord))?$/, (m) => V.findRight(m[1] || "")], [/^studio-kombinera(?:-(.+))?$/, (m) => V.myRoom(m[1])],
     [/^upptack$/, () => V.upptack()], [/^svep(?:-rum-(.+))?$/, (m) => V.svep(m[1])], [/^svep-ihop(?:-(.+))?$/, (m) => (m[1] ? V.svepIhop(m[1]) : gated("svep-ihop", "group", () => V.svepIhop())())], [/^delad(?:-(.+))?$/, (m) => V.shared(m[1])], [/^presentkort$/, () => V.giftCard()], [/^for-dig$/, () => V.forDig()], [/^looks$/, () => V.looks()], [/^look-(.+)$/, (m) => V.look(m[1])], [/^(?:rosta|onska)$/, () => V.onska()],
-    [/^skapa$/, () => V.skapa()], [/^studio-plus$/, () => V.studioPlus(false)], [/^studio-plus-tack$/, () => V.studioPlus(true)],
+    [/^skapa$/, () => V.skapa()], [/^mala-vaggen$/, () => V.paint()], [/^studio-plus$/, () => V.studioPlus(false)], [/^studio-plus-tack$/, () => V.studioPlus(true)],
     [/^presentguiden$/, () => V.findRight("present")], [/^mitt-hem$/, gated("mitt-hem", "mitt-hem", () => V.myHome())], [/^logga-in$/, () => V.login()],
     [/^varukorg$/, () => V.cartLink()], [/^konto$/, () => V.account()], [/^skapa-konto$/, () => V.signup()], [/^kassa$/, () => V.checkout()], [/^order-(.+)$/, (m) => V.orderDone(m[1])], [/^spara-order$/, () => V.track()], [/^angra$/, () => V.withdraw()],
   ];
@@ -1305,6 +1307,7 @@
   /* våra egna sidor och verktyg i sökrutan (genomgången 24 dec): adress, namn, vad man gör där, orden som leder dit */
   const TOOLS = [
     ["mitt-rum", "Mitt rum", "Se sakerna på ett foto av ditt eget rum", /(mitt rum|prova hemma|se hemma|placera|exempelrum|rumsbild|ladda upp|foto)/],
+    ["mala-vaggen", "Måla väggen", "Se en ny färg på väggen direkt", /(\bmala|\bvagg|\bfarg|\bkulor|\bpaint|\bwall|\bcolou?r)/],
     ["skapa", "Skapa fritt", "Gör om rum, hus eller trädgård i en bild", /(skapa|mala om|mala vagg|mala fasad|mala |fasad|\bhus|tradgard|altan|balkong|renover|bygga|golv|ai-bild|tapet|garden|paint)/],
     ["svep", "Svep", "Hitta din stil på en minut", /(svep|min stil|hitta stil|swipe|stiltest)/],
     ["svep-ihop", "Svep tillsammans", "Se vad ni båda gillar", /(tillsammans|sambo|partner|together)/],
@@ -1405,7 +1408,7 @@
   });
   /* the menu shows where you are, and every icon in the bar says what it is when the mouse rests on it */
   /* the top menu is Butik, Looks and Studio (founder 10 dec: Upptäck left it, its page is still there); the tools and what they lead to mark Studio */
-  const NAV_AT = [[/^(butik|kategori-|produkt-|rum$|rum-|nyheter|favoriter|erbjudanden|kollektion-|presentkort|for-dig)/, 0], [/^(looks$|look-|kollektioner)/, 1], [/^(studio$|studio-(?:stylist|sok|hemurval|stil)$|studio-plus|skapa$|mitt-rum|svep|hitta-ratt|presentguiden)/, 2]];
+  const NAV_AT = [[/^(butik|kategori-|produkt-|rum$|rum-|nyheter|favoriter|erbjudanden|kollektion-|presentkort|for-dig)/, 0], [/^(looks$|look-|kollektioner)/, 1], [/^(studio$|studio-(?:stylist|sok|hemurval|stil)$|studio-plus|skapa$|mala-vaggen$|mitt-rum|svep|hitta-ratt|presentguiden)/, 2]];
   const navMark = () => {
     const r = location.hash.slice(1) || location.pathname.replace(/\/$/, "").split("/").pop() || "", hit = NAV_AT.find(([re]) => re.test(r));
     $$(".menu > li > a, .menu > li > button").forEach((el, i) => { const on = !!hit && hit[1] === i; el.classList.toggle("active", on); if (el.tagName === "A") { if (on) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); } });
@@ -1466,7 +1469,7 @@
   (() => {
     const dock = $("#dock"); if (!dock) return;
     const OWN = /^(produkt-|kassa$|mitt-rum|studio-|skapa$|svep|logga-in$)/;
-    const PLACE = { hem: /^(hem)?$/, butik: /^(butik|kategori-|nyheter|erbjudanden|kollektion|presentkort|favoriter)/, looks: /^looks?(-|$)/, svep: /^svep/, studio: /^(studio|mitt-rum|skapa$)/ };
+    const PLACE = { hem: /^(hem)?$/, butik: /^(butik|kategori-|nyheter|erbjudanden|kollektion|presentkort|favoriter)/, looks: /^looks?(-|$)/, svep: /^svep/, studio: /^(studio|mitt-rum|skapa$|mala-vaggen$)/ };
     let here = "", lastY = scrollY, acc = 0, busy = false;
     const cookieOpen = () => { const c = $("#cookie"); return !!(c && c.classList.contains("show")); };
     const tick = () => {
