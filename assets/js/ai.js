@@ -185,9 +185,10 @@
       });
     };
     const all = (st) => { const r = st.getAll(); return () => r.result || []; };
+    const mine = (p) => !p.who || p.who === ((S.customer() || {}).email || ""); /* a picture belongs to the customer who made it: someone else on the same computer never sees it (28 dec) */
     return {
-      async save(pic, room) { return tx("readwrite", (P, R) => { if (room) { const g = R.get(room.key); g.onsuccess = () => { try { if (!g.result) R.put(room); } catch (e) {} }; } P.put(pic); }); },
-      async list() { let pr, rr; await tx("readonly", (P, R) => { pr = all(P); rr = all(R); }); return { pics: pr().sort((a, b) => (a.at < b.at ? 1 : -1)), rooms: Object.fromEntries(rr().map((r) => [r.key, r])) }; },
+      async save(pic, room) { if (!pic.who && S.customer()) pic.who = S.customer().email; return tx("readwrite", (P, R) => { if (room) { const g = R.get(room.key); g.onsuccess = () => { try { if (!g.result) R.put(room); } catch (e) {} }; } P.put(pic); }); },
+      async list() { let pr, rr; await tx("readonly", (P, R) => { pr = all(P); rr = all(R); }); return { pics: pr().filter(mine).sort((a, b) => (a.at < b.at ? 1 : -1)), rooms: Object.fromEntries(rr().map((r) => [r.key, r])) }; },
       async remove(id) {
         let pic = null, room = null;
         const { pics, rooms } = await this.list(); pic = pics.find((p) => p.id === id) || null; if (!pic) return null;
@@ -200,6 +201,7 @@
       async clear() { await tx("readwrite", (P, R) => { P.clear(); R.clear(); }); },
     };
   })();
+  document.addEventListener("rq-owner", () => { cloud.got = null; cloud.kept.clear(); Object.keys(session).forEach((k) => delete session[k]); setTimeout(recount, 0); }); /* someone signed out: nothing of theirs is left in the page */
   const autosave = () => S.store.get("rumiq-ai-autosave", true) !== false;
   // how many pictures the library holds, kept beside it so Sparat can put Mina rumsbilder first without waiting for IndexedDB
   const libCount = () => { const n = S.store.get("rumiq-ai-n", 0); return n > 0 ? Math.floor(n) : 0; };
@@ -654,7 +656,8 @@
     return [...by.entries()].map(([key, list]) => { list.sort((a, b) => (a.n || 0) - (b.n || 0)); return { key, list, room: rooms[key] || null, at: list.reduce((m, v) => (v.at > m ? v.at : m), ""), cur: list.length - 1, cmp: -1 }; })
       .sort((a, b) => (a.at < b.at ? 1 : -1));
   };
-  const libState = { groups: [], undo: null, host: null, filter: "" };
+  const LIB_FIRST = 6; /* rooms with pictures shown at once: someone with many got a profile 27 screens long (28 dec) */
+  const libState = { groups: [], undo: null, host: null, filter: "", max: LIB_FIRST };
   const libNote = () => remoteLib() ? "AI-bilderna du har skapat i Mitt rum, med bilden före. De sparas privat i ditt konto och finns på alla dina enheter. Ingen annan kan se dem." : "Bilderna du har skapat i Mitt rum, med bilden före. Förhandsvisningar är märkta som det. De sparas på den här enheten, och ingen annan kan se dem.";
   /* one room, one truth (device4 D5): a picture of a room whose things have changed since says so, and its Köp allt and total
      are the room's own now (its list i Mitt rum), with "Skapa ny bild" for a fresh picture */
@@ -678,7 +681,9 @@
     const all = libState.groups, n = all.reduce((s, g) => s + g.list.length, 0), gs = shown();
     if (!libState.half) setCount(n);
     if (libState.half) host.setAttribute("aria-busy", "true"); else host.removeAttribute("aria-busy");
-    host.innerHTML = gs.length ? gs.map((g) => libCard(g, all.indexOf(g))).join("") : libState.half ? `<p class="small" role="status">Hämtar dina bilder…</p>` : libState.filter && all.length ? `<p class="small">Inga bilder i det här rummet än.</p>` : `<div class="mh-none"><p><b>Inga rumsbilder än.</b> <span>Varje AI-bild du skapar i Mitt rum hamnar här, med bilden före.</span></p><a class="link" href="#mitt-rum">Till Mitt rum</a></div>`;
+    const some = gs.slice(0, libState.max), rest = gs.length - some.length;
+    host.innerHTML = gs.length ? some.map((g) => libCard(g, all.indexOf(g))).join("") + (rest ? `<div class="ai-lib-more"><p class="small">Visar ${some.length} av ${gs.length} rum med bilder</p><button class="btn ghost" type="button" data-lib-more>Visa fler</button></div>` : "") : libState.half ? `<p class="small" role="status">Hämtar dina bilder…</p>` : libState.filter && all.length ? `<p class="small">Inga bilder i det här rummet än.</p>` : `<div class="mh-none"><p><b>Inga rumsbilder än.</b> <span>Varje AI-bild du skapar i Mitt rum hamnar här, med bilden före.</span></p><a class="link" href="#mitt-rum">Till Mitt rum</a></div>`;
+    { const more = $("[data-lib-more]", host); if (more) more.addEventListener("click", () => { const at = some.length; libState.max = at + LIB_FIRST; libPaint(); const h = $$(".ai-lcard", host)[at], b = h && $("button", h); if (b) b.focus({ preventScroll: true }); }); }
     $$("[data-ai-count]").forEach((c) => (c.textContent = `Alla bilder (${n})`));
     $$("[data-ai-proj]").forEach((c) => { const g = gs.find((x) => x.key === c.dataset.aiProj); c.innerHTML = g ? `<a class="link" href="#mh-bilder" data-ai-goto="${esc(g.key)}">${g.list.length === 1 ? "1 AI-bild" : `${g.list.length} AI-bilder`} av rummet</a>` : ""; c.hidden = !g; });
     $$(".ai-lcard", host).forEach((card) => {
@@ -752,7 +757,7 @@
     }
     const lk = e.target.closest("[data-ai-lib]"); if (lk) { RQ.ss.set("rumiq-ai-jump", "1"); if (RQ.currentRoute && RQ.currentRoute() === "mitt-hem") setTimeout(jump, 80); return; }
     const gt = e.target.closest("[data-ai-goto]");
-    if (gt) { e.preventDefault(); const i = libState.groups.findIndex((g) => g.key === gt.dataset.aiGoto), card = $(`.ai-lcard[data-lib="${i}"]`); if (card) { if (RQ.hemShow) RQ.hemShow(card); card.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" }); const f = $("[data-lib-share]", card); if (f) f.focus({ preventScroll: true }); } }
+    if (gt) { e.preventDefault(); const i = libState.groups.findIndex((g) => g.key === gt.dataset.aiGoto), nth = shown().indexOf(libState.groups[i]); if (nth >= libState.max) { libState.max = nth + 1; libPaint(); } const card = $(`.ai-lcard[data-lib="${i}"]`); if (card) { if (RQ.hemShow) RQ.hemShow(card); card.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" }); const f = $("[data-lib-share]", card); if (f) f.focus({ preventScroll: true }); } }
   });
   const jump = () => { const s = document.getElementById("mh-bilder"); if (s) { if (RQ.hemShow) RQ.hemShow(s); s.scrollIntoView({ block: "start" }); const h = $("h2", s); if (h) h.focus({ preventScroll: true }); } };
 
@@ -769,7 +774,7 @@
       return pics.filter((p) => !roomId || p.roomId === roomId).map((p) => ({ id: p.id, at: p.at, url: p.url || blobUrl(p.after), roomId: p.roomId || null, n: p.n, demo: p.demo, items: (p.items || []).map((it) => ({ h: it.h, v: it.v || 0 })) })); } catch (e) { return []; } },
     filter(id) { libState.filter = id || ""; libPaint(); },
     mount(root) {
-      libState.host = $("#aiLib", root); libState.prev = null; if (!libState.host) return;
+      libState.host = $("#aiLib", root); libState.max = LIB_FIRST; libState.prev = null; if (!libState.host) return;
       const sw = $("#aiAuto", root);
       sw.addEventListener("change", () => { S.store.set("rumiq-ai-autosave", sw.checked); $("#aiLibNote", root).textContent = libNote() + (sw.checked ? "" : " Nya AI-bilder sparas inte förrän du slår på det igen."); });
       libLoad().then(() => { if (RQ.ss.get("rumiq-ai-jump")) { RQ.ss.set("rumiq-ai-jump", ""); jump(); } });

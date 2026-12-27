@@ -40,6 +40,7 @@
     return /(altan|balkong|uteplats|terrass|pergola|trall|utekök)/.test(t) ? "uteplats" : /(trädgård|tomt|gräsmatt|rabatt|häck|odling|uppfart|växthus|garden|lawn|driveway)/.test(t) ? "tomt" : /(fasad|huset|villa|ytterdörr|veranda|takpann|entrén|facade|roof|house)/.test(t) ? "hus" : /(vägg|golv|rummet|soff|säng|kök|badrum|sovrum|vardagsrum|hall|tapet|gardin|matta|room|wall|floor)/.test(t) ? "rum" : ""; };
 
   /* ------------------------------------------------------------------ lagring: ett projekt = samtalet och bilderna */
+  const me = () => (S.customer() || {}).email || ""; /* a project belongs to the customer who made it (28 dec) */
   const DB = (() => {
     let dbp = null;
     const open = () => dbp || (dbp = new Promise((ok, bad) => {
@@ -52,12 +53,13 @@
       t.oncomplete = () => ok(read ? read() : undefined); t.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); no(t.error || (e.target && e.target.error)); }; t.onabort = () => no(t.error); }); };
     const all = (st) => { const r = st.getAll(); return () => r.result || []; };
     return {
-      async read() { let a, b; await tx("readonly", (P, B) => { a = all(P); b = all(B); }); return { projects: a().sort((x, y) => (x.at < y.at ? 1 : -1)), pics: b() }; },
-      put: (proj, pics) => tx("readwrite", (P, B) => { P.put(proj); pics.forEach((x) => B.put(x)); }),
+      async read() { let a, b; await tx("readonly", (P, B) => { a = all(P); b = all(B); }); return { projects: a().filter((x) => !x.who || x.who === me()).sort((x, y) => (x.at < y.at ? 1 : -1)), pics: b() }; },
+      put: (proj, pics) => tx("readwrite", (P, B) => { P.put({ ...proj, who: me() || undefined }); pics.forEach((x) => B.put(x)); }),
       async drop(id) { const { pics } = await this.read(); await tx("readwrite", (P, B) => { P.delete(id); pics.filter((x) => x.project === id).forEach((x) => B.delete(x.id)); }); },
       clear: () => tx("readwrite", (P, B) => { P.clear(); B.clear(); }),
     };
   })();
+  document.addEventListener("rq-owner", () => { P = fresh(); att = []; point = null; cards = []; loaded = false; turn++; if (ROOT && ROOT.isConnected) { paint(); sidebar(); } });
   const keepOn = () => S.store.get("rumiq-ai-autosave", true) !== false;
   const fresh = (place) => ({ id: uid("p"), title: "", place: place || "", at: new Date().toISOString(), cur: "", msgs: [], pics: {}, _in: new Set() });
   let P = fresh(), ROOT = null, busy = false, st = null, att = [], point = null, told = false, loaded = false, live = null, turn = 0, cards = [];
@@ -386,7 +388,8 @@
     count,
     html: () => `<div id="mh-skapa"><div class="sec-row"><div class="sec-head"><h2 class="h3">Skapa fritt</h2></div><a class="btn ghost sm" href="#skapa" data-sk-fresh>Nytt projekt</a></div><p class="small">${C.on() ? "Dina projekt i Skapa fritt. Bilderna finns på alla dina enheter. Samtalet finns bara på enheten där du skrev det." : "Dina projekt i Skapa fritt. De finns bara på den här enheten."}</p><div class="sk-mine2" id="skMine"></div></div>`,
     async mount(root) { const h = $("#skMine", root); if (!h) return; await readCards(); if (!h.isConnected) return;
-      h.innerHTML = cards.slice(0, 8).map((c) => `<a href="#skapa" data-sk-go="${c.id}">${pic(c)}<b translate="${c.own ? "no" : "yes"}">${esc(c.title)}</b><span>${c.n} ${c.n === 1 ? "bild" : "bilder"}</span></a>`).join("");
+      const draw = (max) => { h.innerHTML = cards.slice(0, max).map((c) => `<a href="#skapa" data-sk-go="${c.id}">${pic(c)}<b translate="${c.own ? "no" : "yes"}">${esc(c.title)}</b><span>${c.n} ${c.n === 1 ? "bild" : "bilder"}</span></a>`).join("") + (cards.length > max ? `<button class="btn ghost sm" type="button" data-sk-all>Visa alla ${cards.length} projekt</button>` : ""); };
+      draw(8); h.addEventListener("click", (e) => { if (e.target.closest("[data-sk-all]")) { draw(cards.length); const a = h.querySelectorAll("a")[8]; if (a) a.focus({ preventScroll: true }); } });
       h.addEventListener("click", (e) => { const a = e.target.closest("[data-sk-go]"); if (a) { const id = a.dataset.skGo; S.store.set(ACTIVE, id); if (ROOT && ROOT.isConnected) { openProj(id); return; } /* the link has already opened the page: the project goes in there */ loaded = false; P = fresh(); } });
       const f = $("[data-sk-fresh]", root); if (f) f.addEventListener("click", () => { S.store.del(ACTIVE); if (ROOT && ROOT.isConnected) { newProj(); return; } P = fresh(); loaded = true; }); },
     clear() { P = fresh(); att = []; point = null; cards = []; [OK, ACTIVE, COUNT].forEach((k) => S.store.del(k)); return DB.clear().catch(() => {}); },

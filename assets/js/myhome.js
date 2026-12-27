@@ -33,11 +33,12 @@
       return out.join(" · ");
     },
     html() {
-      const rooms = this.list();
+      const rooms = this.list(), row = (r) => `<div class="hr-card"><span class="hr-ic" aria-hidden="true">${RQ.roomIco}</span><div><b>${esc(this.label(r))}</b><small>${this.dims(r) || "Inga mått än"}</small></div>
+          <button class="tlink" type="button" data-hr-edit="${r.id}">Ändra</button><button class="tlink" type="button" data-hr-del="${r.id}">Ta bort rummet</button></div>`;
+      const few = rooms.length > 6 ? 5 : rooms.length; /* many rooms: the rest behind one row, so the page stays short (28 dec) */
       return `<div id="mh-matt"><h3 class="h3 hr-h">Mått för dina rum</h3>
         <p class="small" style="max-width:40rem">Lägg in några mått en gång. Sedan säger varje produktsida om den passar och ryms hos dig.</p>
-        <div class="hr-list" id="hrList">${rooms.map((r) => `<div class="hr-card"><span class="hr-ic" aria-hidden="true">${RQ.roomIco}</span><div><b>${esc(this.label(r))}</b><small>${this.dims(r) || "Inga mått än"}</small></div>
-          <button class="tlink" type="button" data-hr-edit="${r.id}">Ändra</button><button class="tlink" type="button" data-hr-del="${r.id}">Ta bort rummet</button></div>`).join("")}</div>
+        <div class="hr-list" id="hrList">${rooms.slice(0, few).map(row).join("")}${rooms.length > few ? `<details class="hr-more"><summary>Visa ${rooms.length - few} rum till</summary><div class="hr-list">${rooms.slice(few).map(row).join("")}</div></details>` : ""}</div>
         <button class="btn ghost" type="button" id="hrOpen" aria-expanded="false" aria-controls="hrForm">${rooms.length ? "Lägg till ett rum" : "Lägg till ditt första rum"}</button>
         <form class="hr-form panel" id="hrForm" novalidate hidden><input type="hidden" name="id">
           <h3 class="h3" id="hrTitle">${rooms.length ? "Lägg till ett rum" : "Lägg till ditt första rum"}</h3>

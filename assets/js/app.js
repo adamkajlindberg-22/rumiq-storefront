@@ -622,7 +622,7 @@
     const total = items.reduce((s, p) => s + p.price, 0);
     const inn = !!S.customer();
     return { title: (inn ? "Mina listor" : "Sparat") + " · RumIQ",
-      html: `${head(crumbs(inn ? [["Hem", "hem"], ["Min profil", "mitt-hem"], ["Mina listor"]] : [["Hem", "hem"], ["Sparat"]]), inn ? "Mina listor" : "Sparat", "Det du har sparat och dina egna listor, till exempel en per rum. Allt finns kvar i den här webbläsaren.")}
+      html: `${head(crumbs(inn ? [["Hem", "hem"], ["Min profil", "mitt-hem"], ["Mina listor"]] : [["Hem", "hem"], ["Sparat"]]), inn ? "Mina listor" : "Sparat", inn && RQ.auth && RQ.auth.follows && RQ.auth.follows() ? "Det du har sparat och dina egna listor, till exempel en per rum. Allt följer med ditt konto." : "Det du har sparat och dina egna listor, till exempel en per rum. Allt finns kvar i den här webbläsaren.")}
       <section class="wrap" style="padding-bottom:6rem">${!inn && S._wish.length ? RQ.keepNudge("onskelista") : ""}
         <div class="listtabs" role="group" aria-label="Dina listor"><button class="chip" type="button" data-tab="fav" aria-pressed="${active === "fav"}">Allt sparat (${S._wish.length})</button>${lists.map((l) => `<button class="chip" type="button" data-tab="${l.id}" aria-pressed="${active === l.id}">${esc(l.name)} (${l.handles.length})</button>`).join("")}
           <form id="mkList" style="display:flex;gap:.4rem"><label class="sr" for="mkl">Ny lista</label><input id="mkl" placeholder="Ny lista" maxlength="40" style="min-height:var(--field-h-s);padding-block:0;width:11rem"><button class="chip" type="submit">Skapa</button></form></div>

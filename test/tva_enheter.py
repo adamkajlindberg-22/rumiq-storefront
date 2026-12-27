@@ -75,6 +75,8 @@ def serve(route):
         k = u[len("https://fbdb.test/"):]
         if rq.method == "PUT":
             fbdb[k] = json.loads(rq.post_data)
+        if rq.method == "DELETE":
+            fbdb.pop(k, None)
         return J(fbdb.get(k))
     if u.startswith(SB):
         path = u[len(SB):].split("?")[0]

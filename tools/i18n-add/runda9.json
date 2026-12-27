@@ -18,5 +18,15 @@
  "Dina projekt i Skapa fritt. Bilderna finns på alla dina enheter. Samtalet finns bara på enheten där du skrev det.": "Your projects in Create freely. The pictures are on all your devices. The conversation is only on the device where you wrote it.",
  "{0} AI-bilder gratis i månaden med konto. Bilderna sparas privat i ditt konto och finns på alla dina enheter.": "{0} free AI pictures a month with an account. The pictures are kept privately in your account and are on all your devices.",
  "Vill du ha bilden med före och efter?": "Would you like the picture with before and after?",
- "Köp den": "Buy it"
+ "Köp den": "Buy it",
+ "Vi når inte ditt konto just nu. Det du ändrar sparas i den här webbläsaren och skickas till kontot när det går att nå igen.": "We cannot reach your account right now. What you change is kept in this browser and sent to the account when it can be reached again.",
+ "Hämtar det senaste från ditt konto…": "Getting the latest from your account…",
+ "Inloggning: e-post med lösenord.": "Sign-in: email with password.",
+ "Logga in så får du din egen sida med dina rum, bilder och favoriter, och en butik som lär sig din stil. Allt följer med mellan mobilen och datorn.": "Sign in and you get your own page with your rooms, pictures and favourites, and a shop that learns your style. Everything follows you between your phone and computer.",
+ "Det du har sparat och dina egna listor, till exempel en per rum. Allt följer med ditt konto.": "What you have saved and your own lists, for example one per room. Everything follows your account.",
+ "Visa fler": "Show more",
+ "Visar {0} av {1} rum med bilder": "Showing {0} of {1} rooms with pictures",
+ "Visa alla {0} projekt": "Show all {0} projects",
+ "Visa alla {0} rum": "Show all {0} rooms",
+ "Visa {0} rum till": "Show {0} more rooms"
 }

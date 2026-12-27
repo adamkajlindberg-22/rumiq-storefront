@@ -68,7 +68,7 @@
               <h1 class="lg-h" id="lgH">Fråga stylisten. <em>Få förslag för ditt hem.</em></h1>
               <p class="lead">Beskriv rummet eller det du letar efter, så föreslår stylisten saker som passar. Logga in först, så sparas samtalet i din profil och du kan fortsätta där du slutade.</p>` : `<span class="eyebrow">Mitt rum</span>
               <h1 class="lg-h" id="lgH">Ditt hem, sparat. <em>Alltid med dig.</em></h1>
-              <p class="lead">Logga in så får du din egen sida med dina rum, bilder och favoriter, och en butik som lär sig din stil. Favoriter, listor och din stil följer med mellan mobilen och datorn.</p>`}
+              <p class="lead">Logga in så får du din egen sida med dina rum, bilder och favoriter, och en butik som lär sig din stil. Allt följer med mellan mobilen och datorn.</p>`}
               ${whyText && why !== "stylist" ? `<p class="lg-why" role="status">${whyText}</p>` : ""}
               ${down ? `<div class="auth-down" role="status"><h2 class="h3">Inloggningen går inte att nå just nu</h2><p>Det beror inte på dig. Försök igen om en stund. Du kan handla som gäst under tiden, och det du har sparat i den här webbläsaren ligger kvar.</p><div class="ctrl-row"><button class="btn" type="button" id="authRetry">Försök igen</button><a class="btn ghost" href="#butik">Till butiken</a></div></div>` : ""}
               ${down ? ask : "" /* the chat works even when the sign-in does not answer */}
@@ -237,7 +237,7 @@
                 <button class="btn" type="submit">Spara</button><p class="status full" id="profStatus"></p></form></section>`],
       ["inst", true, `<a href="#mh-inst">Inställningar</a>`, `<section id="mh-inst" class="mh-acc-part"><div class="sec-head"><h2 class="h3">Inställningar</h2></div><div class="panel" style="display:grid;gap:1rem">
               <label class="switch"><input type="checkbox" id="mkt" ${c.marketing ? "checked" : ""}><span></span>Nyheter och inspiration via e-post</label>
-              <p class="small">Inloggning: ${prov ? `${prov}` : "e-post med kod"}. ${RQ.auth.mode === "demo" ? "Kontot finns bara i den här webbläsaren i förhandsversionen." : ""}</p>
+              <p class="small">Inloggning: ${prov ? `${prov}` : RQ.auth.usesPassword() ? "e-post med lösenord" : "e-post med kod"}. ${RQ.auth.mode === "demo" ? "Kontot finns bara i den här webbläsaren i förhandsversionen." : ""}</p>
               <div class="ctrl-row"><button class="btn ghost sm" type="button" id="out">Logga ut</button><button class="btn ghost sm" type="button" id="wipe">Ta bort konto och sparad data</button></div><p class="status" id="wipeStatus"></p></div></section>`],
     ];
   };
@@ -248,7 +248,7 @@
     $("#wipe", root).addEventListener("click", async (e) => {
       if (!armed) { armed = true; e.currentTarget.textContent = "Tryck igen för att ta bort allt"; $("#wipeStatus", root).textContent = "Det går inte att ångra."; return; }
       try { await RQ.auth.deleteAccount(); } catch (er) { $("#wipeStatus", root).textContent = "Kontot kunde inte tas bort just nu. Försök igen eller kontakta oss."; return; }
-      S.clearAll(); RQ.toast("Kontot och all sparad data är borttagna."); location.hash = "#hem";
+      S.clearAll(); if (RQ.aiLib) RQ.aiLib.clear(); if (RQ.skapa) RQ.skapa.clear(); RQ.toast("Kontot och all sparad data är borttagna."); location.hash = "#hem";
     });
     /* the yes or no is kept on the account, and with the newsletter server also in Shopify (founder 19 dec) */
     $("#mkt", root).addEventListener("change", async (e) => { const box = e.target, on = box.checked, c = S.customer() || {}; S.setProfile({ marketing: on });

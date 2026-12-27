@@ -50,10 +50,40 @@
     const pick = (id, l, r) => { const pl = print(l), pr = print(r); if (pl === pr || base[id] === pr) return l; if (base[id] === pl) return r; return stampOf(r) > stampOf(l) ? r : l; };
     return [...L.filter((x) => inR.has(idOf(x)) || !was(idOf(x))).map((x) => (inR.has(idOf(x)) ? pick(idOf(x), x, inR.get(idOf(x))) : x)), ...R.filter((x) => !inL.has(idOf(x)) && !was(idOf(x)))];
   };
+  /* Two people, one computer (28 dec). What is personal belongs to the account that is signed in (rumiq-owner). At sign-out it is
+     put aside under that account (rumiq-aside) and comes back when the same person signs in again. Someone else who signs in
+     meanwhile starts with an empty page, plus what they saved as a guest. Before this, the next person got the first one's
+     orders, rooms and pictures, in their own account. Pictures and projects are marked with who made them (ai.js, skapa.js). */
+  const OWNER = "rumiq-owner", ASIDE = "rumiq-aside";
+  const PERSONAL = [...Object.values(SAVED_KEYS), BASE, "rumiq-chat-saved", "rumiq-style-log", "rumiq-boards", "rumiq-projects", "rumiq-groups", "rumiq-ver-names", "rumiq-room-active", "rumiq-ai-n", "rumiq-ai-consent", "rumiq-ai-proj", "rumiq-ai-gone",
+    "rumiq-skapa-ok", "rumiq-skapa-n", "rumiq-skapa-active", "rumiq-seen", "rumiq-watch", "rumiq-svep-rounds", "rumiq-svep-days", "rumiq-svep-daily", "rumiq-svep-badges", "rumiq-svep-looks", "rumiq-svep-name"];
+  const SESSION = ["rumiq-chat", "rumiq-svep-result", "rumiq-svep-two", "rumiq-svep-carry", "rumiq-guide", "rumiq-gift", "rumiq-ord", "rumiq-list"];
+  const asides = () => { const m = readLocal(ASIDE); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; };
+  const drop = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
+  const putAside = (uid) => {
+    const m = asides(), mine = {}; PERSONAL.forEach((k) => { const v = localStorage.getItem(k); if (v != null) mine[k] = v; });
+    PERSONAL.forEach(drop); SESSION.forEach((k) => { try { sessionStorage.removeItem(k); } catch (e) {} }); /* taken away first, so that there is room for the copy */
+    if (Object.keys(mine).length) { m[uid] = mine; if (!writeLocal(ASIDE, m)) { delete m[uid]; writeLocal(ASIDE, m); } }
+    drop(OWNER); if (RQ.room && RQ.room.clear) { try { RQ.room.clear(); } catch (e) {} } /* the room photo in the tool */
+    S.syncTabs(null); document.dispatchEvent(new CustomEvent("rq-owner"));
+  };
+  /* before someone is let in: what another account left behind goes aside, and what this one left comes back */
+  const arrive = (uid) => {
+    if (!uid) return; const was = readLocal(OWNER); if (was && was !== uid) putAside(was);
+    const m = asides(), mine = m[uid];
+    if (mine) {
+      Object.entries(mine).forEach(([k, raw]) => { const now = readLocal(k), key = Object.keys(SAVED_KEYS).find((x) => SAVED_KEYS[x] === k); let old = null; try { old = JSON.parse(raw); } catch (e) { return; }
+        if (now == null) { writeLocal(k, old); return; }
+        if (key && key !== "style" && key !== "taste") { const all = joined(rowsOf(key, now), rowsOf(key, old), {}); writeLocal(k, key === "home" ? { ...old, rooms: all } : all); } }); /* what was saved as a guest in between is kept too */
+      delete m[uid]; if (Object.keys(m).length) writeLocal(ASIDE, m); else drop(ASIDE);
+      S.syncTabs(null);
+    }
+    writeLocal(OWNER, uid);
+  };
   let syncing = false, pushTimer = null, userId = null;
 
   async function pullProfile(user) {
-    userId = user.id;
+    arrive(user.id); userId = user.id;
     const { data, error } = await sb.from("profiles").select("full_name, phone, address, marketing, saved").eq("id", user.id).maybeSingle();
     if (error) return console.warn(error);
     mergeIn(data);
@@ -61,7 +91,7 @@
   }
   /* what the account holds, merged into this browser: lists are joined, the newer room set and the richer taste win */
   function mergeIn(data) {
-    syncing = true;
+    const before = JSON.stringify(savedNow()); syncing = true;
     try {
       const c = S.customer() || {};
       const addr = (data && data.address) || {};
@@ -69,6 +99,7 @@
       S.setProfile({ name: c.name || (data && data.full_name) || "", phone: c.phone || (data && data.phone) || "", marketing: !!(data && data.marketing), address: localAddr.street ? localAddr : { ...addr } });
       mergeSaved((data && data.saved) || {});
     } finally { syncing = false; }
+    if (JSON.stringify(savedNow()) !== before) fresher(); /* the profile may have been drawn before the account answered: then it said "Skapa ditt första rum" to someone with rooms */
   }
   /* false = this browser had no room for it: then nothing is sent up either, so the account never loses what did not fit here */
   function mergeSaved(saved) {
@@ -82,7 +113,7 @@
       const out = joined(rowsOf(k, local), rowsOf(k, remote), (local && base[k]) || {});
       put(k === "home" ? { ...(remote || {}), ...(local || {}), rooms: out, at: stampOf(remote) > stampOf(local) ? remote.at : (local && local.at) || remote.at } : out);
     });
-    S._wish = readLocal("rumiq-wish") || [];
+    S.syncTabs(null); /* hearts and lists on the page show what is true now */
     return fits;
   }
   const savedNow = () => { const saved = {}; Object.entries(SAVED_KEYS).forEach(([k, lk]) => { const v = readLocal(lk); if (v != null) saved[k] = k === "orders" ? v.slice(0, 50) : v; }); return saved; };
@@ -95,15 +126,31 @@
     pushProfile(true);
   }
   /* what another device has put there since is read and joined first; if it cannot be read, nothing is written over it */
+  const recordNow = (c) => ({ full_name: c.name || null, phone: c.phone || null, address: c.address || {}, marketing: !!c.marketing, locale: (readLocal("rumiq-lang") || "sv"), saved: savedNow() });
   async function fbPush() {
-    const c = S.customer(), r = userId && fbRef(userId); if (!c || !r) return;
+    const c = S.customer(), uid = userId, r = uid && fbRef(uid); if (!c || !r) return;
     try {
-      const s = await fb.dbm.get(r), v = s.exists() ? s.val() : null, there = v && v.json ? JSON.parse(v.json) : null;
+      const s = await fb.dbm.get(r), v = s.exists() ? s.val() : null, there = v && v.json ? JSON.parse(v.json) : null; A.lastSync = Date.now();
+      if (uid !== userId) return; /* signed out while the account answered */
+      const before = JSON.stringify(savedNow());
       if (there && !mergeSaved(there.saved || {})) return;
-      const saved = savedNow(), d = { full_name: c.name || null, phone: c.phone || null, address: c.address || {}, marketing: !!c.marketing, locale: (readLocal("rumiq-lang") || "sv"), saved };
-      await fb.dbm.set(r, { json: JSON.stringify(d), ts: Date.now() }); keepBase(saved);
+      const d = recordNow(c), json = JSON.stringify(d); if (JSON.stringify(d.saved) !== before) fresher();
+      if (!there || json !== v.json) await fb.dbm.set(r, { json, ts: Date.now() });
+      if (uid === userId) keepBase(d.saved);
     } catch (e) { console.warn(e && e.message); }
   }
+  /* something came from another device: the page that shows it is drawn again, unless you are in the middle of something */
+  const fresher = () => {
+    document.dispatchEvent(new CustomEvent("rq-hem")); const at = document.activeElement, busy = document.documentElement.classList.contains("sheet-lock") || (at && /^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName));
+    if (!busy && RQ.router && /^(mitt-hem|konto|onskelista)$/.test((RQ.currentRoute && RQ.currentRoute()) || "")) { const y = scrollY; RQ.router(); scrollTo(0, y); }
+  };
+  /* a page or an app that has been open a while: when you come back to it, or the network does, it asks the account what is new */
+  const back = () => {
+    if (document.visibilityState !== "visible" || !A.configured) return;
+    if (A.blocked && navigator.onLine !== false && S.customer()) { A.retry(); return; }
+    if (userId && S.customer() && Date.now() - (A.lastSync || 0) > 20000) { A.lastSync = Date.now(); if (RQ.ai && RQ.ai.cloud) RQ.ai.cloud.at = 0; pushProfile(true); }
+  };
+  document.addEventListener("visibilitychange", back); addEventListener("online", back); addEventListener("pageshow", (e) => { if (e.persisted) back(); });
   function pushProfile(now) {
     if (!((A.mode === "supabase" && sb) || (A.mode === "firebase" && fb)) || !userId || syncing) return Promise.resolve();
     clearTimeout(pushTimer);
@@ -136,7 +183,7 @@
   const provOf = (u) => { const p = (u && u.providerData && u.providerData[0] && u.providerData[0].providerId) || "password"; return p === "google.com" ? "google" : p === "apple.com" ? "apple" : "email"; };
   /* a Firebase user signed in (or out): the shop's customer follows, and Mitt rum comes from the account */
   async function fbUser(u) {
-    if (u) { if (userId === u.uid && S.customer()) return; userId = u.uid; S.signIn(u.email || "", u.displayName || "", provOf(u)); await fbPull(u.uid); }
+    if (u) { if (userId === u.uid && S.customer()) return; userId = u.uid; arrive(u.uid); S.signIn(u.email || "", u.displayName || "", provOf(u)); await fbPull(u.uid); }
     else { userId = null; if (S.customer() && S.customer().provider !== "demo-local") S.signOut(); aiOut(); }
   }
   const aiOut = () => { if (sbAi) sbAi.auth.signOut({ scope: "local" }).catch(() => {}); try { localStorage.removeItem("rumiq-ai-session"); } catch (e) {} };
@@ -250,7 +297,8 @@
     async deleteAccount() {
       if (A.mode === "supabase" && sb) { const { error } = await sb.rpc("delete_my_account"); if (error) throw error; await sb.auth.signOut(); }
       if (A.mode === "firebase" && fb && fb.au.currentUser && ((window.RQ_CONFIG || {}).studio || {}).aiLive) { const c = await aiServer(); if (c) { const { error } = await c.rpc("delete_my_account"); if (error) throw error; aiOut(); } } /* the AI pictures and credits on the AI server go first, as with a Supabase account */
-      if (A.mode === "firebase" && fb && fb.au.currentUser) { try { const r = fbRef(fb.au.currentUser.uid); if (r) await fb.dbm.remove(r); await fb.auth.deleteUser(fb.au.currentUser); } catch (e) { throw fbErr(e); } userId = null; }
+      const gone = userId, m0 = asides(); if (gone && m0[gone]) { delete m0[gone]; writeLocal(ASIDE, m0); }
+      if (A.mode === "firebase" && fb && fb.au.currentUser) { try { const r = fbRef(fb.au.currentUser.uid); clearTimeout(pushTimer); if (r) await fb.dbm.remove(r); await fb.auth.deleteUser(fb.au.currentUser); } catch (e) { throw fbErr(e); } userId = null; }
     },
 
     /* Social sign-in. Supabase opens the provider's own sign-in page and returns here. */
@@ -289,7 +337,9 @@
       S.signIn(email, pendingCode.name, "email"); if (pendingCode.marketing) S.setProfile({ marketing: true }); pendingCode = null; return { ok: true };
     },
 
-    async signOut() { if (A.mode === "supabase" && sb) { await pushProfile(true); await sb.auth.signOut(); } if (A.mode === "firebase" && fb) { await pushProfile(true); aiOut(); await fb.auth.signOut(fb.au); } userId = null; S.signOut(); },
+    async signOut() { try { await withTimeout(pushProfile(true), 6000); } catch (e) { /* no answer: what is new lies aside here and goes up at the next sign-in */ } if (A.mode === "supabase" && sb) await sb.auth.signOut(); if (A.mode === "firebase" && fb) aiOut();
+      const uid = userId, real = !!uid && (A.mode === "firebase" || A.mode === "supabase"); userId = null; S.signOut(); if (real) putAside(uid);
+      if (A.mode === "firebase" && fb) await fb.auth.signOut(fb.au); },
   });
 
   /* Official-style sign-in buttons (brand marks per each provider's button guidelines). */
