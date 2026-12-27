@@ -122,8 +122,9 @@ Deno.serve(async (req) => {
     const { data: s } = await db.storage.from("results").createSignedUrl(resultPath, 7 * 86400);
     return json({ id: gen, url: s?.signedUrl });
   } catch (e) {
-    const m = String((e as Error)?.message || e);
+    /* the picture service itself says no (its balance is out, its key is refused): trying again cannot help, so the site says it is paused */
+    const m = String((e as Error)?.message || e), paused = /^provider (401|402|403):/.test(m);
     await db.rpc("ai_fail", { p_gen: gen, p_error: m });
-    return json({ error: m === "not_allowed" ? "not_allowed" : "provider_failed" }, m === "not_allowed" ? 400 : 502);
+    return json({ error: m === "not_allowed" ? "not_allowed" : paused ? "paused" : "provider_failed" }, m === "not_allowed" ? 400 : paused ? 503 : 502);
   }
 });
