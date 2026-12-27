@@ -27,7 +27,10 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - **Inför riktiga produkter**: "Ryms den hos dig?" på produktsidan gällde bara fyra inskrivna exempelvaror. Nu läses måttet från varje vara (`size` i `data.js`, senare Shopify). Matta, gardin, tavla och duk känns igen på namnet (`RQ.sizeKinds` i `app.js`). Varor utan mått får inget påhittat besked.
 - Studio har tre stora kort (Mitt rum, Skapa fritt, Måla väggen) och en rad rutor, där Måtthjälpen är ny. Stylistens råd om mått och väggfärg har knappar dit.
 - **Juridik**: modellen är Googles DeepLab (Apache 2.0, `assets/syn/LICENSE.txt`), tränad på bildsamlingen ADE20K. Ta med det i den juridiska genomgången. Så görs modellfilen: `tools/syn/README.md`.
-- Test: `test/mala.py`, `test/matt.py`, `test/eget_foto.py`.
+- **"Föreslå saker" i eget foto** föreslår bara sådant som har en plats i bilden (`lacks` i `room.js`): ingen kudde vid ett skrivbord, ingen gardin framför ett bord, aldrig två tavlor på samma ställe. En sak kunden själv valt men som saknar plats väntar bredvid, och raden säger varför. Hittar avläsningen inget bord lär sig rummet av kunden: flyttar man en lampa till bordet ställs nästa sak bredvid den.
+- **Kundens rumsval vinner** över vår gissning från fotot (`room.gt`, `R.openType`). Ser vi en säng heter rummet "Sovrum" i profilen i stället för "Mitt rum"; kunden kan byta namn.
+- **Placera och skapa på telefon**: Skapa bilden och Köp allt ligger i en list längs nederkanten, så att inget sticker fram bakom.
+- Test: `test/mala.py`, `test/matt.py`, `test/eget_foto.py`. Äldre rumstest (`studio_rum`, `v15_mitt-rum`, `v15r3`-`v15r5_rum`, en del av `helhet`) blockerar `assets/syn/` och provar vägen när ett foto inte går att läsa.
 
 ## 2ae. Trygg inloggning och kortare profil (28 dec, publicerad, commit 4f99ee6)
 
