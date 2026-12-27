@@ -3687,16 +3687,6 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .wk + .looks-sec{padding-top:0}
 .wk-it img{border-radius:var(--r-img)}
 
-/* founder 27 nov: the demo in "Prova produkterna i ditt rum": pins where the things go, before the picture slides */
-.bav-pin{position:absolute;z-index:3;width:1.1rem;height:1.1rem;border-radius:50%;background:#F7F7F4;box-shadow:0 0 0 3px #2F4A3A,0 4px 12px rgba(0,0,0,.4);transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
-.bav.pinning .bav-pin{opacity:1;transform:translate(-50%,-50%) scale(1);transition-delay:calc(var(--k) * .35s)}
-.bav.pinning .bav-pin::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #F7F7F4;opacity:0;animation:bavPing 1.2s calc(var(--k) * .35s + .3s) ease-out 1}
-.bav.pinning:not(.placed) .bav-pin{pointer-events:auto}
-.bav-pin::before{content:"";position:absolute;inset:-.85rem} /* the opening's dots lead to the product too */
-.bav.placed .bav-pin{opacity:0;transition:opacity .12s ease;transition-delay:0s}
-@keyframes bavPing{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.6)}}
-@media (prefers-reduced-motion:reduce){.bav-pin{display:none}}
-
 /* the logo (28 nov): the script R and "umIQ", about 2.3 times as wide as high */
 .nav-logo img{height:2rem}
 .brand img{height:2.1rem}

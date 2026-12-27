@@ -728,30 +728,24 @@
         // a product's name steps aside too while the line runs through it, so no name is ever shown cut in half
         const s0r = st.getBoundingClientRect(); $$(".rh-tag > span", fig).forEach((t) => { const tr = t.getBoundingClientRect(); if (tr.width) t.classList.toggle("off", x > tr.left - s0r.left - 6 && x < tr.right - s0r.left + 6); }); };
       set(s0);
-      const onIn = () => { fig.classList.add("touched", "placed"); set(r.value); };
+      const onIn = () => { fig.classList.add("touched"); set(r.value); };
       r.addEventListener("input", onIn); offs.push(() => r.removeEventListener("input", onIn)); offs.push(RQ.baDrag(st, r));
       /* a product reached with the keyboard while it lies behind the line: the line steps back so it is seen */
-      const onTag = (e) => { const t = e.target.closest(".rh-tag"); if (!t) return; const q = t.getBoundingClientRect(), s = st.getBoundingClientRect(); if (+r.value / 100 * s.width > q.left - s.left) { fig.classList.add("touched", "placed"); r.value = s0; set(s0); } };
+      const onTag = (e) => { const t = e.target.closest(".rh-tag"); if (!t) return; const q = t.getBoundingClientRect(), s = st.getBoundingClientRect(); if (+r.value / 100 * s.width > q.left - s.left) { fig.classList.add("touched"); r.value = s0; set(s0); } };
       fig.addEventListener("focusin", onTag); offs.push(() => fig.removeEventListener("focusin", onTag));
       /* the picture after lies wholly behind the line at first, and a browser does not fetch a lazy picture it cannot see: it is
          asked for in good time, and the line waits for it, so the room never slides to a picture that is not there yet */
       const im = $(".ba-after img", fig), ready = () => new Promise((ok) => { if (!im || (im.complete && im.naturalWidth)) return ok(); setTimeout(ok, 4000); im.loading = "eager"; (im.decode ? im.decode() : Promise.resolve()).then(ok, ok); });
       if (im && "IntersectionObserver" in window) { const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); im.loading = "eager"; }, { rootMargin: "900px 0px" }); near.observe(fig); offs.push(() => near.disconnect()); } else if (im) im.loading = "eager";
-      const pins = $$(".bav-pin", fig);
-      if (pins.length && !reduced() && "IntersectionObserver" in window) {
-        /* the sample room on the home page (founder, 27 nov): the room as it is, three places pointed out, then the picture
-           slides to the room with the things in it; a touch takes over at once */
+      if (!reduced() && "IntersectionObserver" in window) {
+        /* the sample room on the home page (founder, 27 nov): the room as it is, then the picture slides to the room with the things
+           in it; a touch takes over at once. No dots in the picture before (founder, 27 dec): the products' own come with the slide */
         r.value = 100; set(100);
         const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); if (fig.classList.contains("touched")) return;
-          fig.classList.add("pinning"); const got = ready();
+          const got = ready();
           setTimeout(async () => { await got; if (!fig.isConnected) return; if (fig.classList.contains("touched")) return; let t0 = 0; const ease = (k) => 1 - Math.pow(1 - k, 3);
-            const run = (t) => { if (fig.classList.contains("touched")) return; if (!t0) t0 = t; const k = Math.min(1, (t - t0) / 1500), v = Math.round(100 + (s0 - 100) * ease(k)); r.value = v; set(v); if (k > 0.55) fig.classList.add("placed"); if (k < 1) requestAnimationFrame(run); };
-            requestAnimationFrame(run); }, 1700); }, { threshold: 0.55 });
-        io.observe(fig); offs.push(() => io.disconnect());
-      } else if (!reduced() && "IntersectionObserver" in window) {
-        const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); if (fig.classList.contains("touched")) return;
-          let t0 = 0; const run = (t) => { if (fig.classList.contains("touched")) return; if (!t0) t0 = t; const k = Math.min(1, (t - t0) / 1600); const v = Math.round(s0 + Math.min(48, 94 - s0) * Math.sin(k * Math.PI)); r.value = v; set(v); if (k < 1) requestAnimationFrame(run); };
-          setTimeout(() => ready().then(() => requestAnimationFrame(run)), 400); }, { threshold: 0.6 });
+            const run = (t) => { if (fig.classList.contains("touched")) return; if (!t0) t0 = t; const k = Math.min(1, (t - t0) / 1500), v = Math.round(100 + (s0 - 100) * ease(k)); r.value = v; set(v); if (k < 1) requestAnimationFrame(run); };
+            requestAnimationFrame(run); }, 900); }, { threshold: 0.55 });
         io.observe(fig); offs.push(() => io.disconnect());
       }
     });
