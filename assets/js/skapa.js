@@ -68,9 +68,12 @@
     if (!p.msgs.length || !keepOn()) return;
     p.at = new Date().toISOString();
     const add = Object.values(p.pics).filter((x) => !p._in.has(x.id)).map((x) => ({ ...pub(x), project: p.id }));
-    try { await DB.put({ id: p.id, title: p.title, place: p.place, at: p.at, cur: p.cur, msgs: p.msgs }, add); add.forEach((x) => p._in.add(x.id)); if (p === P) S.store.set(ACTIVE, p.id); await sidebar(); }
+    try { await DB.put({ id: p.id, title: p.title, place: p.place, at: p.at, cur: p.cur, msgs: p.msgs }, add); add.forEach((x) => p._in.add(x.id)); if (p === P) S.store.set(ACTIVE, p.id); await sidebar(); lift(p); }
     catch (e) { if (!told) { told = true; RQ.toast(e.message === "full" ? "Enheten är full, så projektet sparades inte. Ladda ner bilderna du vill behålla." : "Projektet kunde inte sparas i den här webbläsaren. Ladda ner bilderna du vill behålla."); } }
   };
+  /* bilderna i kontot (27 dec): varje AI-bild i ett projekt sparas också där, aldrig orden kunden har skrivit */
+  const C = K.cloud, metaOf = (p, x) => { const ai = Object.values(p.pics).filter((q) => q.kind === "ai").sort((a, b) => (a.at < b.at ? -1 : 1)), f = p.pics[x.from]; return { project: p.id, n: ai.indexOf(x) + 1, w: x.w, h: x.h, items: itemsOf(x.items), place: p.place || "", from: x.from || "", before: !!f && f.kind === "photo" }; };
+  const lift = async (p) => { if (!C.on() || p._lift) return; p._lift = true; try { for (const x of Object.values(p.pics)) { if (x.kind !== "ai" || !x.gid || x.cloud) continue; let r; try { r = await C.keep(x.gid, metaOf(p, x)); } catch (e) { if (!/^(not_found|bad_request)$/.test(e.message)) break; r = "no"; } if (r) { x.cloud = r; if (r === true) x.who = C.me(); await DB.put({ id: p.id, title: p.title, place: p.place, at: p.at, cur: p.cur, msgs: p.msgs }, [{ ...pub(x), project: p.id }]); } } } catch (e) {} finally { p._lift = false; } };
   const dress = (rec, pics) => { const p = { ...rec, pics: {}, _in: new Set() }; pics.filter((x) => x.project === rec.id).forEach((x) => { p.pics[x.id] = x; p._in.add(x.id); }); if (!p.pics[p.cur]) p.cur = ""; p.msgs = (p.msgs || []).filter((m) => !m.pic || p.pics[m.pic]); return p; };
   const urlOf = (x) => K.blobUrl(x.blob);
   const nameOf = (p) => p.title || (PL[p.place] ? PL[p.place].name : "Nytt projekt");
@@ -224,7 +227,7 @@
     if (left() === 0) { out(); return; }
     run(m, again); };
   const sugg = (m) => { const l = suits(m.text || "", P.place, []); return l.length ? `<div class="sk-prods"><h3>Passar till din idé</h3><ul>${l.map((p) => `${thing({ h: p.handle, v: 0 })}<button class="btn ghost sm" type="button" data-sheet="${p.handle}">Titta</button></li>`).join("")}</ul></div>` : ""; };
-  const consent = (m, again) => { const el = card(`<p><b>Så används din bild.</b></p><ul class="ai-list"><li><b>Det här skickas:</b> <span>ditt foto, det du skriver och sakerna du väljer från butiken.</span></li><li><b>Hit:</b> <span>RumIQs server i EU och bildtjänsten som skapar bilden.</span></li><li><b>Så länge:</b> <span>fotot raderas efter 30 dagar. Bilderna finns kvar i ditt konto och i din profil på den här enheten tills du tar bort dem.</span></li><li><b>Tänk på:</b> <span>använd egna foton, och undvik bilder där andra personer syns.</span></li></ul>
+  const consent = (m, again) => { const el = card(`<p><b>Så används din bild.</b></p><ul class="ai-list"><li><b>Det här skickas:</b> <span>ditt foto, det du skriver och sakerna du väljer från butiken.</span></li><li><b>Hit:</b> <span>RumIQs server i EU och bildtjänsten som skapar bilden.</span></li><li><b>Så länge:</b> <span>fotot raderas efter 30 dagar. ${C.on() ? "Bilderna du sparar, med bilden före, finns privat i ditt konto tills du tar bort dem." : "Bilderna finns kvar i ditt konto och i din profil på den här enheten tills du tar bort dem."}</span></li><li><b>Tänk på:</b> <span>använd egna foton, och undvik bilder där andra personer syns.</span></li></ul>
       <label class="check ai-check"><input type="checkbox"> <span>Jag godkänner att bilden och texten skickas för att skapa AI-bilder.</span></label><div class="sk-acts"><button class="btn sm" type="button" data-go disabled>Skapa bilden</button><a class="tlink" href="#juridik-integritet">Läs integritetspolicyn</a></div>`, "wide");
     const b = $("[data-go]", el); $("input", el).addEventListener("change", (e) => (b.disabled = !e.target.checked));
     b.addEventListener("click", async () => { b.disabled = true; try { if (!st.consent) await AI.consent(); S.store.set(OK, new Date().toISOString()); make(m, again); } catch (e) { RQ.toast(esc(K.errText(e.message))); b.disabled = false; } }); };
@@ -297,13 +300,35 @@
 
   /* ------------------------------------------------------------------ projekten vid sidan */
   const projCard = (p, pics) => { const x = pics.find((q) => q.id === p.cur) || pics.filter((q) => q.project === p.id).pop(); return { id: p.id, title: p.title || (PL[p.place] ? PL[p.place].name : "Nytt projekt"), own: !!p.title, at: p.at, n: pics.filter((q) => q.project === p.id && q.kind === "ai").length, url: x ? K.blobUrl(x.blob) : "" }; };
-  const readCards = async () => { try { const { projects, pics } = await DB.read(); cards = projects.map((p) => projCard(p, pics)); } catch (e) { cards = []; } setCount(cards.length); return cards; };
+  const readCards = async () => {
+    let projects = [], pics = [], there = [];
+    try { ({ projects, pics } = await DB.read()); } catch (e) {}
+    if (C.on()) { try { there = (await C.list()).filter((x) => x.kind === "create");
+      /* borttaget på en annan enhet: bort även här, när alla projektets bilder är borta ur kontot */
+      const off = projects.filter((p) => { const ai = pics.filter((x) => x.project === p.id && x.kind === "ai"); return p.id !== P.id && ai.length && ai.every(C.left); });
+      for (const p of off) await DB.drop(p.id); projects = projects.filter((p) => !off.includes(p)); } catch (e) {} }
+    cards = projects.map((p) => { const c = projCard(p, pics); c.n += there.filter((x) => x.project === p.id && !pics.some((q) => q.id === x.id)).length; return c; });
+    const more = new Map(); there.forEach((x) => { if (projects.some((p) => p.id === x.project) || x.project === P.id) return; if (!more.has(x.project)) more.set(x.project, []); more.get(x.project).push(x); });
+    more.forEach((l, id) => { const x = l.reduce((a, b) => (a.at > b.at ? a : b)); cards.push({ id, title: PL[x.where] ? PL[x.where].name : "Skapa fritt", own: false, at: x.at, n: l.length, url: x.url }); });
+    cards.sort((a, b) => (a.at < b.at ? 1 : -1)); setCount(cards.length); return cards; };
+  /* ett projekt från en annan enhet: bilderna hämtas hit, så att det går att fortsätta från dem */
+  const fetchIn = async (id, p) => {
+    if (!C.on()) return p;
+    const l = (await C.list()).filter((x) => x.kind === "create" && x.project === id && !(p && p.pics[x.id])).sort((a, b) => (a.at < b.at ? -1 : 1)); if (!l.length) return p;
+    p = p || { ...fresh(l[0].where), id, at: l[l.length - 1].at };
+    const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error("network"); return r.blob(); };
+    for (const x of l) {
+      if (x.from && !p.pics[x.from] && x.before) { p.pics[x.from] = { id: x.from, kind: "photo", blob: await get(x.before), w: x.w, h: x.h, from: "", text: "", at: x.at }; if (!p.msgs.length) p.msgs.push({ id: uid("m"), who: "me", kind: "photo", pic: x.from }); }
+      p.pics[x.id] = { id: x.id, gid: x.gid, kind: "ai", blob: await get(x.url), w: x.w, h: x.h, from: p.pics[x.from] ? x.from : "", text: "", items: x.items.map((it) => ({ h: it.h, v: it.v || 0 })), at: x.at, cloud: true, who: C.me() };
+      p.msgs.push({ id: uid("m"), who: "ai", kind: "pic", pic: x.id }); p.cur = x.id;
+    }
+    return p; };
   const day = (iso) => { try { return new Date(iso).toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { day: "numeric", month: "long" }); } catch (e) { return ""; } };
   const pic = (c) => (c.url ? `<img src="${esc(c.url)}" alt="">` : `<span class="sk-noimg">${I.fritt}</span>`);
   const sidebar = async () => { await readCards(); const l = ROOT && $("#skProj", ROOT); if (!l) return; $("#skProjN", ROOT).textContent = String(cards.length); $(".sk-projs", ROOT).hidden = !cards.length;
     l.innerHTML = cards.map((c) => `<li><button type="button" class="sk-open" data-sk-open="${c.id}"${c.id === P.id ? ' aria-current="true"' : ""}>${pic(c)}<span><b translate="${c.own ? "no" : "yes"}">${esc(c.title)}</b><small>${esc(day(c.at))}</small></span></button><button type="button" class="iconbtn" data-sk-del="${c.id}" aria-label="Ta bort projektet">${I.bort}</button></li>`).join(""); };
   const side2 = () => { const n = $("#skUp", ROOT); if (!n) return; const free = !st || !K.paid(st); n.innerHTML = free ? `<b>Vill du skapa mer?</b><p>Studio Plus ger ${LIM.plusImages} bilder i månaden, för rummet, huset och trädgården.</p><a class="link arrow" href="#studio-plus">${LIM.plusPrice} kr i månaden</a>` : ""; n.hidden = !free; };
-  const openProj = async (id) => { if (busy) { RQ.toast("Vänta tills bilden är klar."); return; } try { const { projects, pics } = await DB.read(), r = projects.find((p) => p.id === id); if (!r) return; P = dress(r, pics); S.store.set(ACTIVE, id); } catch (e) { return; } att = []; point = null; turn++; if (ROOT) { paint(); sidebar(); const last = log().lastElementChild; setTimeout(() => toView(last), 60); } };
+  const openProj = async (id) => { if (busy) { RQ.toast("Vänta tills bilden är klar."); return; } let got = false; try { const { projects, pics } = await DB.read(), r = projects.find((p) => p.id === id), here = r ? dress(r, pics) : null, n = here ? here.msgs.length : 0; let full = here; try { full = await fetchIn(id, here); } catch (e) { if (!here) throw e; } if (!full) return; got = full.msgs.length > n; P = full; S.store.set(ACTIVE, id); } catch (e) { RQ.toast("Projektet gick inte att hämta. Kontrollera uppkopplingen och försök igen."); return; } att = []; point = null; turn++; if (got) save(P); if (ROOT) { paint(); sidebar(); const last = log().lastElementChild; setTimeout(() => toView(last), 60); } };
   const newProj = (pl) => { if (busy) { RQ.toast("Vänta tills bilden är klar."); return; } P = fresh(pl); S.store.del(ACTIVE); att = []; point = null; turn++; $("#skText", ROOT).value = ""; paint(); sidebar(); window.scrollTo({ top: 0 }); };
 
   V.skapa = () => ({
@@ -343,7 +368,7 @@
         if ((b = t("[data-sk-cur]"))) { P.cur = b.dataset.skCur; point = null; composer(); save(); return; }
         if ((b = t("[data-sk-make]"))) { send(b.dataset.skMake, true); return; }
         if (t("[data-sk-new]")) { newProj(); return; } if ((b = t("[data-sk-open]"))) { if (!wide.matches) $(".sk-projs", root).open = false; openProj(b.dataset.skOpen); return; }
-        if ((b = t("[data-sk-del]"))) { if (!b.dataset.sure) { b.dataset.sure = "1"; b.classList.add("sure"); b.textContent = "Ta bort?"; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ""; b.classList.remove("sure"); b.innerHTML = I.bort; } }, 4000); return; } if (busy) { RQ.toast("Vänta tills bilden är klar."); return; } const id = b.dataset.skDel; await DB.drop(id).catch(() => {}); if (id === P.id) newProj(); else sidebar(); RQ.toast("Projektet är borttaget."); return; }
+        if ((b = t("[data-sk-del]"))) { if (!b.dataset.sure) { b.dataset.sure = "1"; b.classList.add("sure"); b.textContent = "Ta bort?"; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ""; b.classList.remove("sure"); b.innerHTML = I.bort; } }, 4000); return; } if (busy) { RQ.toast("Vänta tills bilden är klar."); return; } const id = b.dataset.skDel; try { const { pics } = await DB.read(); C.drop([...new Set([...pics.filter((x) => x.project === id && x.cloud === true).map((x) => x.gid), ...C.known().filter((x) => x.kind === "create" && x.project === id).map((x) => x.gid)])]); } catch (x) {} await DB.drop(id).catch(() => {}); if (id === P.id) newProj(); else sidebar(); RQ.toast("Projektet är borttaget."); return; }
         if (t("[data-sk-rename]")) { const bar = $("#skBar", root); bar.innerHTML = `<form class="sk-ren"><label class="sr" for="skName">Projektets namn</label><input id="skName" maxlength="60" value="${esc(P.title)}"><button class="btn sm" type="submit">Spara</button></form>`; const n = $("#skName", bar); n.focus(); n.select(); $("form", bar).addEventListener("submit", (ev) => { ev.preventDefault(); P.title = n.value.trim() || P.title; head(); save(); }); return; }
         const host = t(".sk-msg.pic[data-pic]"); if (!host) return; const x = P.pics[host.dataset.pic];
         if ((b = t("[data-sk-share]"))) share(x, b); else if (t("[data-sk-down]")) down(x);
@@ -359,11 +384,11 @@
   /* ------------------------------------------------------------------ profilen */
   RQ.skapa = {
     count,
-    html: () => `<div id="mh-skapa"><div class="sec-row"><div class="sec-head"><h2 class="h3">Skapa fritt</h2></div><a class="btn ghost sm" href="#skapa" data-sk-fresh>Nytt projekt</a></div><p class="small">Dina projekt i Skapa fritt. De finns bara på den här enheten.</p><div class="sk-mine2" id="skMine"></div></div>`,
+    html: () => `<div id="mh-skapa"><div class="sec-row"><div class="sec-head"><h2 class="h3">Skapa fritt</h2></div><a class="btn ghost sm" href="#skapa" data-sk-fresh>Nytt projekt</a></div><p class="small">${C.on() ? "Dina projekt i Skapa fritt. Bilderna finns på alla dina enheter. Samtalet finns bara på enheten där du skrev det." : "Dina projekt i Skapa fritt. De finns bara på den här enheten."}</p><div class="sk-mine2" id="skMine"></div></div>`,
     async mount(root) { const h = $("#skMine", root); if (!h) return; await readCards(); if (!h.isConnected) return;
       h.innerHTML = cards.slice(0, 8).map((c) => `<a href="#skapa" data-sk-go="${c.id}">${pic(c)}<b translate="${c.own ? "no" : "yes"}">${esc(c.title)}</b><span>${c.n} ${c.n === 1 ? "bild" : "bilder"}</span></a>`).join("");
-      h.addEventListener("click", (e) => { const a = e.target.closest("[data-sk-go]"); if (a) { S.store.set(ACTIVE, a.dataset.skGo); loaded = false; P = fresh(); } });
-      const f = $("[data-sk-fresh]", root); if (f) f.addEventListener("click", () => { S.store.del(ACTIVE); P = fresh(); loaded = true; }); },
+      h.addEventListener("click", (e) => { const a = e.target.closest("[data-sk-go]"); if (a) { const id = a.dataset.skGo; S.store.set(ACTIVE, id); if (ROOT && ROOT.isConnected) { openProj(id); return; } /* the link has already opened the page: the project goes in there */ loaded = false; P = fresh(); } });
+      const f = $("[data-sk-fresh]", root); if (f) f.addEventListener("click", () => { S.store.del(ACTIVE); if (ROOT && ROOT.isConnected) { newProj(); return; } P = fresh(); loaded = true; }); },
     clear() { P = fresh(); att = []; point = null; cards = []; [OK, ACTIVE, COUNT].forEach((k) => S.store.del(k)); return DB.clear().catch(() => {}); },
     isAsk, guess,
   };

@@ -34,8 +34,22 @@
   /* Which customer data follows the account between devices. */
   const SAVED_KEYS = { wish: "rumiq-wish", lists: "rumiq-lists", style: "rumiq-style", articles: "rumiq-articles", looks: "rumiq-looks", orders: "rumiq-orders", taste: "rumiq-taste", home: "rumiq-home" };
   const readLocal = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  const writeLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const mergeArr = (a, b, key) => { const out = [...(a || [])]; (b || []).forEach((x) => { const id = key ? x && x[key] : x; if (!out.some((y) => (key ? y && y[key] : y) === id)) out.push(x); }); return out; };
+  const writeLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  /* Two devices, one account (founder 27 dec). What was last the same in both is remembered here (rumiq-sync-base: id -> fingerprint).
+     So a thing that is missing on one side is told apart: new on the other side (kept) or removed here or there (gone in both),
+     and of two versions of the same room or list the one that was changed wins. Before this, a room could disappear. */
+  const BASE = "rumiq-sync-base";
+  const print = (x) => { const t = JSON.stringify(x) || ""; let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return t.length + "." + (h >>> 0).toString(36); };
+  const idOf = (x) => (x && typeof x === "object" ? (x.id != null ? String(x.id) : print(x)) : String(x));
+  const rowsOf = (k, v) => (k === "home" ? (v && Array.isArray(v.rooms) ? v.rooms : []) : Array.isArray(v) ? v : []);
+  const stampOf = (x) => String((x && (x.updated || x.at)) || "");
+  const baseOf = () => { const b = readLocal(BASE); return b && b.uid === userId && b.ids ? b.ids : {}; };
+  const keepBase = (saved) => { const ids = {}; ["wish", "lists", "articles", "looks", "orders", "home"].forEach((k) => { ids[k] = Object.fromEntries(rowsOf(k, saved[k]).map((x) => [idOf(x), print(x)])); }); ids.style = saved.style ? print(saved.style) : ""; writeLocal(BASE, { uid: userId, ids }); };
+  const joined = (L, R, base) => {
+    const inL = new Map(L.map((x) => [idOf(x), x])), inR = new Map(R.map((x) => [idOf(x), x])), was = (id) => Object.prototype.hasOwnProperty.call(base, id);
+    const pick = (id, l, r) => { const pl = print(l), pr = print(r); if (pl === pr || base[id] === pr) return l; if (base[id] === pl) return r; return stampOf(r) > stampOf(l) ? r : l; };
+    return [...L.filter((x) => inR.has(idOf(x)) || !was(idOf(x))).map((x) => (inR.has(idOf(x)) ? pick(idOf(x), x, inR.get(idOf(x))) : x)), ...R.filter((x) => !inL.has(idOf(x)) && !was(idOf(x)))];
+  };
   let syncing = false, pushTimer = null, userId = null;
 
   async function pullProfile(user) {
@@ -53,17 +67,23 @@
       const addr = (data && data.address) || {};
       const localAddr = c.address || {};
       S.setProfile({ name: c.name || (data && data.full_name) || "", phone: c.phone || (data && data.phone) || "", marketing: !!(data && data.marketing), address: localAddr.street ? localAddr : { ...addr } });
-      const saved = (data && data.saved) || {};
-      Object.entries(SAVED_KEYS).forEach(([k, lk]) => {
-        const remote = saved[k], local = readLocal(lk);
-        if (remote == null) return;
-        if (k === "style") { if (!local) writeLocal(lk, remote); return; }
-        if (k === "home") { if (!local || String(remote.at || "") > String(local.at || "")) writeLocal(lk, remote); return; }
-        if (k === "taste") { if (!local || (remote.n || 0) > (local.n || 0)) writeLocal(lk, remote); return; }
-        writeLocal(lk, mergeArr(local, remote, k === "wish" || k === "articles" ? null : "id"));
-      });
-      S._wish = readLocal("rumiq-wish") || [];
+      mergeSaved((data && data.saved) || {});
     } finally { syncing = false; }
+  }
+  /* false = this browser had no room for it: then nothing is sent up either, so the account never loses what did not fit here */
+  function mergeSaved(saved) {
+    const base = baseOf(); let fits = true;
+    Object.entries(SAVED_KEYS).forEach(([k, lk]) => {
+      const remote = saved[k], local = readLocal(lk);
+      if (remote == null) return;
+      const put = (v) => { if (print(v) !== print(local) && !writeLocal(lk, v)) fits = false; };
+      if (k === "style") { if (!local || (base.style && base.style === print(local))) put(remote); return; }
+      if (k === "taste") { if (!local || (remote.n || 0) > (local.n || 0)) put(remote); return; }
+      const out = joined(rowsOf(k, local), rowsOf(k, remote), (local && base[k]) || {});
+      put(k === "home" ? { ...(remote || {}), ...(local || {}), rooms: out, at: stampOf(remote) > stampOf(local) ? remote.at : (local && local.at) || remote.at } : out);
+    });
+    S._wish = readLocal("rumiq-wish") || [];
+    return fits;
   }
   const savedNow = () => { const saved = {}; Object.entries(SAVED_KEYS).forEach(([k, lk]) => { const v = readLocal(lk); if (v != null) saved[k] = k === "orders" ? v.slice(0, 50) : v; }); return saved; };
   /* Firebase: one record per customer, rumiq/{uid}, holding the same as Supabase's profile row (as JSON, like Skål & Co) */
@@ -74,10 +94,15 @@
     catch (e) { console.warn("RumIQ: Din profil kunde inte hämtas från kontot.", e && e.message); }
     pushProfile(true);
   }
+  /* what another device has put there since is read and joined first; if it cannot be read, nothing is written over it */
   async function fbPush() {
     const c = S.customer(), r = userId && fbRef(userId); if (!c || !r) return;
-    const d = { full_name: c.name || null, phone: c.phone || null, address: c.address || {}, marketing: !!c.marketing, locale: (readLocal("rumiq-lang") || "sv"), saved: savedNow() };
-    try { await fb.dbm.set(r, { json: JSON.stringify(d), ts: Date.now() }); } catch (e) { console.warn(e && e.message); }
+    try {
+      const s = await fb.dbm.get(r), v = s.exists() ? s.val() : null, there = v && v.json ? JSON.parse(v.json) : null;
+      if (there && !mergeSaved(there.saved || {})) return;
+      const saved = savedNow(), d = { full_name: c.name || null, phone: c.phone || null, address: c.address || {}, marketing: !!c.marketing, locale: (readLocal("rumiq-lang") || "sv"), saved };
+      await fb.dbm.set(r, { json: JSON.stringify(d), ts: Date.now() }); keepBase(saved);
+    } catch (e) { console.warn(e && e.message); }
   }
   function pushProfile(now) {
     if (!((A.mode === "supabase" && sb) || (A.mode === "firebase" && fb)) || !userId || syncing) return Promise.resolve();
@@ -86,16 +111,18 @@
     pushTimer = setTimeout(doPush, 1200);
     return Promise.resolve();
   }
-  async function doPush() {
+  let line = Promise.resolve(); /* one at a time, in order */
+  const doPush = () => (line = line.then(pushNow).catch((e) => console.warn(e && e.message)));
+  async function pushNow() {
+    if (!userId) return;
     if (A.mode === "firebase") return fbPush();
-    {
-      const c = S.customer(); if (!c) return;
-      const address = c.address || {};
-      const saved = savedNow();
-      const { error } = await sb.from("profiles").upsert({ id: userId, full_name: c.name || null, phone: c.phone || null, address, marketing: !!c.marketing, locale: (readLocal("rumiq-lang") || "sv"), saved });
-      if (error) console.warn(error);
-    }
+    const c = S.customer(); if (!c) return;
+    const { data, error: e0 } = await sb.from("profiles").select("saved").eq("id", userId).maybeSingle(); if (e0) return console.warn(e0);
+    if (data && data.saved && !mergeSaved(data.saved)) return;
+    const saved = savedNow(), { error } = await sb.from("profiles").upsert({ id: userId, full_name: c.name || null, phone: c.phone || null, address: c.address || {}, marketing: !!c.marketing, locale: (readLocal("rumiq-lang") || "sv"), saved });
+    if (error) console.warn(error); else keepBase(saved);
   }
+  document.addEventListener("rq-home-saved", () => { if (S.customer() && !S.remote) pushProfile(); }); /* a room made or changed goes to the account at once, not at the next heart */
 
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, bad) => setTimeout(() => bad(new Error("timeout")), ms))]);
   const USE_FB = FB_ON && CFG.provider !== "supabase", SB_ON = !!CFG.supabaseUrl && !!CFG.supabaseAnonKey && (CFG.provider === "supabase" || CFG.provider === "firebase");
@@ -138,6 +165,7 @@
 
   const A = (RQ.auth = {
     configured: CONFIGURED,
+    follows: () => !!S.customer() && (A.mode === "firebase" || A.mode === "supabase"), /* rooms, hearts, lists and style are in the account */
     mode: CONFIGURED ? "pending" : "demo", // "supabase" or "firebase" once it answers, "down" when it does not
     usesPassword: () => A.mode === "firebase", /* e-mail with a password (Firebase) or a six-digit code (Supabase, the demo) */
     downText: DOWN,

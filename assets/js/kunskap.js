@@ -55,7 +55,7 @@
       go: ["mitt-hem", "Min profil"] },
     { id: "foto-integritet", re: [/ (ser|kan) (andra|någon|ni) (se )?(mina|mitt) /, / (my|the) (photo|photos|pictures) .*(safe|stored|private|saved)/, / (sparar|sparas|raderas|raderar|delar|säljer) .*(foto|bild)/, / (foto|foton|fotona|bild|bilder|bilderna) .*(sparas|raderas|privat|säkra|säkert)/, / händer med (mitt|mina|min) (foto|foton|bild|bilder)/], k: ["mitt foto", "fotot", "fotot av", "händer med", "bilden av mitt rum", "integritet", "sparas bilden", "vem ser", "privat", "privacy"],
       need: [["foto", "bild", "integritet", "privat", "privacy", "data"], ["sparas", "ser", "skickas", "händer", "integritet", "privat", "privacy", "säkert", "raderas"]],
-      a: () => ["Fotot stannar i din webbläsare medan du ställer in produkterna. Först när du själv godkänner en AI-bild skickas fotot till vår server, och där raderas det efter 30 dagar. Ingen annan ser dina rum."],
+      a: () => ["Fotot stannar i din webbläsare medan du ställer in produkterna. Först när du själv godkänner en AI-bild skickas fotot till vår server, och där raderas det efter 30 dagar. Sparar du AI-bilden finns bilden före kvar bredvid den, privat i ditt konto, tills du tar bort den. Ingen annan ser dina rum."],
       go: ["juridik-integritet", "Integritetspolicy"] },
     { id: "app", k: ["appen", "app store", "google play", "ladda ner", "hemskärm", "installera appen", "download"],
       a: () => ["RumIQ fungerar som en app utan att du laddar ner något. Öppna sajten i telefonens webbläsare och välj Lägg till på hemskärmen, så får du en egen ikon."],

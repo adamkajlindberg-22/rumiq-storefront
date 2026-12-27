@@ -162,8 +162,8 @@
      Every AI picture is kept with its before picture (the room photo it was made from), in IndexedDB on this device:
      localStorage is far too small for pictures. Store "rooms" holds one record per room project (the photo, once),
      "pics" one per picture (version). Removing a project's last picture removes its photo too.
-     With RQ_CONFIG.studio.serverLibrary on and a real account, the list comes from the private results bucket instead
-     (edge function "ai-library", see studio-server.md); nothing of it is used until then. */
+     With RQ_CONFIG.studio.serverLibrary on and a signed-in customer, every saved picture is also kept in the account (edge
+     function "ai-library", see studio-server.md 23) and the two are shown as one list, on every device. */
   const isFull = (e) => !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22 || /quota/i.test(String(e.message || "")));
   const Lib = (() => {
     let dbp = null;
@@ -204,12 +204,48 @@
   // how many pictures the library holds, kept beside it so Sparat can put Mina rumsbilder first without waiting for IndexedDB
   const libCount = () => { const n = S.store.get("rumiq-ai-n", 0); return n > 0 ? Math.floor(n) : 0; };
   const setCount = (n) => (n > 0 ? S.store.set("rumiq-ai-n", n) : S.store.del("rumiq-ai-n")); // nothing kept when the library is empty ("Rensa allt" leaves no trace)
-  const recount = () => Lib.list().then((r) => { setCount(r.pics.length); return r.pics.length; }).catch(() => 0);
+  const recount = () => Lib.list().then((r) => { const n = r.pics.length + cloud.known().filter((p) => p.kind === "room" && !r.pics.some((x) => x.id === p.id)).length; setCount(n); return n; }).catch(() => 0);
   const remoteLib = () => !!((window.RQ_CONFIG && window.RQ_CONFIG.studio) || {}).serverLibrary && live() && !!S.customer();
+  /* the account's pictures (founder 27 dec): the customer sees the same pictures on the phone and the computer.
+     keep: a saved picture is remembered in the account. list: what the account has. drop: removed there too, after the seconds
+     with Ångra; what is waiting to be removed is written down, so it goes even if the page is closed first. */
+  const GONE = "rumiq-ai-gone";
+  const cloud = (AI.cloud = {
+    on: remoteLib, got: null, ids: null, kept: new Set(), at: 0, who: "", wait: null, timer: null,
+    fresh() { const who = (S.customer() || {}).email || ""; return !!cloud.got && cloud.who === who && Date.now() - cloud.at < 25 * 60000; }, /* the addresses are good for an hour */
+    known: () => (remoteLib() && cloud.fresh() ? cloud.got.filter((p) => !cloud.gone().includes(p.gid)) : []),
+    gone: () => { const l = S.store.get(GONE, []); return Array.isArray(l) ? l : []; },
+    async list(force) {
+      if (!remoteLib()) return [];
+      if (!force && cloud.fresh()) return cloud.known();
+      if (!cloud.wait) cloud.wait = (async () => {
+        const who = S.customer().email || "", r = await fn("ai-library", { action: "list" });
+        if (!Array.isArray(r.items)) throw new Error("server_error");
+        cloud.got = r.items.map((p) => ({ id: "g" + p.id, gid: p.id, kind: p.kind === "create" ? "create" : "room", project: p.project || "srv-" + p.id, at: p.at, n: p.n || 1, items: (p.scene || []).map((it) => ({ ...it, v: it.v || 0 })), w: p.w || 4, h: p.h || 3,
+          url: p.url, before: p.before_url || "", roomId: p.room_id || null, place: p.pins || undefined, from: p.from || "", where: p.place || "", meta: { type: p.type || null, name: "", sample: !!p.sample, map: p.map || null }, remote: true, cloud: true }));
+        cloud.ids = Array.isArray(r.ids) ? new Set(r.ids) : null; cloud.who = who; cloud.at = Date.now();
+        r.items.forEach((p) => { if (p.name && !vNames()["g" + p.id]) setVName({ id: "g" + p.id }, p.name, true); });
+        if (cloud.gone().length) cloud.flush();
+      })().finally(() => { cloud.wait = null; });
+      await cloud.wait; return cloud.known();
+    },
+    async keep(gid, meta) { if (!remoteLib() || !gid) return false; const r = await Promise.race([fn("ai-library", { action: "keep", id: gid, meta }), new Promise((_, no) => setTimeout(() => no(new Error("network")), 12000))]); if (r && r.ok) { cloud.kept.add(gid); cloud.at = 0; } return !!(r && r.ok); },
+    /* removed on another device: only when the account has answered in full, and never one that was sent up just now */
+    me: () => (S.customer() || {}).email || "", /* two people in one browser: only the account that kept a picture can say that it is gone */
+    left: (p) => p.cloud === true && p.who === cloud.who && !!cloud.ids && !cloud.ids.has(p.gid) && !cloud.kept.has(p.gid),
+    drop(gids) { gids = gids.filter(Boolean); if (!gids.length || !remoteLib()) return; S.store.set(GONE, [...new Set([...cloud.gone(), ...gids])]); clearTimeout(cloud.timer); cloud.timer = setTimeout(cloud.flush, 7000); },
+    undrop(gids) { S.store.set(GONE, cloud.gone().filter((x) => !gids.includes(x))); },
+    async flush() { const ids = cloud.gone(); if (!ids.length || !remoteLib()) return; try { await fn("ai-library", { action: "delete", ids }); if (cloud.got) cloud.got = cloud.got.filter((p) => !ids.includes(p.gid)); const left = cloud.gone().filter((x) => !ids.includes(x)); if (left.length) S.store.set(GONE, left); else S.store.del(GONE); } catch (e) {} },
+  });
+  const metaOf = (pic, room) => { const m = (room && room.meta) || {}; return { project: pic.project, n: pic.n || 1, w: pic.w, h: pic.h, items: pic.items || [], room_id: pic.roomId || null, type: m.type || null, map: m.map || null, sample: !!m.sample, pins: !!pic.place, name: vNames()[pic.id] || "" }; };
+  /* pictures made before the account kept them, or while the connection was gone: sent up quietly, one at a time */
+  let lifting = false;
+  const lift = async (pics, rooms) => { if (lifting || !remoteLib()) return; lifting = true;
+    try { for (const p of pics.filter((x) => x.gid && !x.demo && !x.cloud).slice(0, 40)) { try { if (await cloud.keep(p.gid, metaOf(p, rooms[p.project]))) await Lib.update([p.id], { cloud: true, who: cloud.me() }); } catch (e) { if (/^(not_found|bad_request)$/.test(e.message)) await Lib.update([p.id], { cloud: "no" }); else break; } } } catch (e) {} finally { lifting = false; } };
   /* the one promise before sign-in, the same words everywhere (the sign-in sheet, Mitt rum's card, Skapa ditt första rum):
      how many free pictures, honest about the preview, and where the pictures are kept */
   AI.promise = (long) => { const s = `${FREE_IMAGES} AI-bilder gratis i månaden med konto${live() ? "" : ", när AI-bilderna är igång"}`;
-    return long ? `${s}. Bilderna sparas privat ${((window.RQ_CONFIG && window.RQ_CONFIG.studio) || {}).serverLibrary && live() ? "i ditt konto" : "på den här enheten"}.` : s; };
+    return long ? `${s}. Bilderna sparas privat ${((window.RQ_CONFIG && window.RQ_CONFIG.studio) || {}).serverLibrary && live() ? "i ditt konto och finns på alla dina enheter" : "på den här enheten"}.` : s; };
 
   /* the room project: one per room photo. Versions (every picture made in the same room) belong to it, and so does a
      Rumsprojekt saved from Mitt rum. "Fortsätt i Mitt rum" puts the photo back under its old key (rumiq-ai-proj). */
@@ -235,7 +271,8 @@
   const VN = "rumiq-ver-names";
   const vNames = () => { try { return JSON.parse(localStorage.getItem(VN) || "{}") || {}; } catch (e) { return {}; } };
   const vName = (v) => (v && vNames()[v.id]) || `Version ${v.n}`;
-  const setVName = (v, t) => { const m = vNames(); t = String(t || "").trim().slice(0, 30); if (t) m[v.id] = t; else Reflect.deleteProperty(m, v.id); try { localStorage.setItem(VN, JSON.stringify(m)); } catch (e) {} };
+  const setVName = (v, t, quiet) => { const m = vNames(); t = String(t || "").trim().slice(0, 30); if (t) m[v.id] = t; else Reflect.deleteProperty(m, v.id); try { localStorage.setItem(VN, JSON.stringify(m)); } catch (e) {}
+    if (!quiet && v.gid && v.cloud === true) cloud.keep(v.gid, metaOf(v, { meta: v.meta || (view && view.meta) || {} })).catch(() => {}); };
   const baHtml = (v, other, x, many) => {
     const left = other ? esc(vName(other)) : "Före";
     const right = other ? `${esc(vName(v))} · ${v.demo ? "Förhandsvisning" : "AI-bild"}` : (v.demo ? "Förhandsvisning" : "RumIQ · AI-bild");
@@ -294,7 +331,7 @@
     return toBlob(cv, 0.9);
   };
   const download = async (v) => { try { saveFile(await labelled(v), `rumiq-ai-bild-${stamp()}${v.n > 1 ? "-v" + v.n : ""}.jpg`); } catch (e) { RQ.toast("Bilden gick inte att ladda ner. Försök igen."); } };
-  // "Vad tycker du?" (was "Visa någon"): the before and after in one picture, through the phone's own share sheet when there is one
+  // "Dela" (founder 27 dec; was "Vad tycker du?"): the before and after in one picture, through the phone's own share sheet when there is one
   // "Ändra punkterna": back to the photo, the focus on the first pin (review: not on Skapa bilden)
   document.addEventListener("click", (e) => { if (!e.target.closest("#aiPins")) return; setTimeout(() => { const st = document.getElementById("plStage"), p = st && st.querySelector("[data-pin]"); if (!p) return; st.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" }); p.focus({ preventScroll: true }); }, 80); });
   let offer = null;
@@ -303,13 +340,15 @@
     // "Vad tycker du?": the room's link on the page too (the partner can answer on it), beside the picture (device3 X2)
     const H = RQ.hem, rid = (v && v.roomId) || (H && H.activeId && H.activeId()), hr = rid && H && H.room(rid), rm = (RQ.room && RQ.room.get()) || {};
     const its = liveItems(v && v.items).map((it) => ({ h: it.h, v: it.v || 0 })); // the link holds exactly what the picture shows
-    if (H && H.linkNote && its.length) H.linkNote(H.askUrl({ ...(hr || {}), id: hr ? hr.id : "rum", type: (hr && hr.type) || rm.type || rm.map || "vardagsrum", style: hr ? hr.style : null, items: its }), btn);
+    const box = H && H.linkNote && its.length ? H.linkNote(H.askUrl({ ...(hr || {}), id: hr ? hr.id : "rum", type: (hr && hr.type) || rm.type || rm.map || "vardagsrum", style: hr ? hr.style : null, items: its }), btn) : null;
     if (btn) btn.disabled = true;
     try {
       const blob = await pairBlob(v), file = new File([blob], "rumiq-fore-efter.jpg", { type: "image/jpeg" });
       if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file], title: T("Före och efter"), text: T("Mitt rum före och efter, gjort i RumIQ.") }); } catch (e) { if (e && e.name !== "AbortError") throw e; }
-      } else { offer = blob; RQ.toast(`Skicka länken${its.length && H && H.linkNote ? " ovan" : ""}. Vill du ha bilden med före och efter också? <button type="button" class="tlink" data-ai-offer>Ladda ner bilden</button>`, 8000); } // offered, never downloaded by itself
+      } else { offer = blob; /* offered, never downloaded by itself: in the link's own box, so nothing lies over the link */
+        if (box && box.isConnected) { const x = document.createElement("button"); x.type = "button"; x.className = "tlink"; x.dataset.aiOffer = ""; x.textContent = "Ladda ner bilden med före och efter"; box.appendChild(x); }
+        else RQ.toast(`Vill du ha bilden med före och efter? <button type="button" class="tlink" data-ai-offer>Ladda ner bilden</button>`, 8000); }
     } catch (e) { RQ.toast("Bilden gick inte att dela just nu. Ladda ner den i stället."); }
     finally { if (btn && btn.isConnected) btn.disabled = false; }
   };
@@ -317,7 +356,7 @@
 
   /* the parts Skapa fritt (skapa.js) shares with the AI picture in Mitt rum */
   const dataUrl = async (src, max) => { const im = await load(src), k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas"); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); return cv.toDataURL("image/jpeg", 0.86); };
-  AI.kit = { LIM, load, fitTo, dataUrl, blobUrl, isFull, baHtml, baWire, reveal, calm, saveFile, stamp, labelled, pairBlob, T, ICON_SHARE, errText, paid, perPic };
+  AI.kit = { cloud, LIM, load, fitTo, dataUrl, blobUrl, isFull, baHtml, baWire, reveal, calm, saveFile, stamp, labelled, pairBlob, T, ICON_SHARE, errText, paid, perPic };
 
   /* ------------------------------------------------------------------ the AI sheet */
   const el = document.createElement("div");
@@ -464,6 +503,7 @@
   async function versionsOf(key) {
     let saved = [];
     try { const { pics, rooms } = await Lib.list(); saved = pics.filter((p) => p.project === key).map((p) => verOf(p, rooms[p.project])); } catch (e) {}
+    try { (await cloud.list()).forEach((p) => { if (p.kind === "room" && p.project === key && !saved.some((v) => v.id === p.id)) saved.push({ ...p }); }); } catch (e) {}
     const out = [...saved]; (session[key] || []).forEach((v) => { const i = out.findIndex((x) => x.id === v.id); if (i < 0) out.push(v); else out[i] = { ...out[i], saved: v.saved }; });
     return out.sort((a, b) => (a.n || 0) - (b.n || 0));
   }
@@ -471,14 +511,17 @@
   async function keep(ver, rm, key, photo) {
     const { url, before, saved, ...pic } = ver; if (!pic.roomId && RQ.hem && RQ.hem.activeId()) pic.roomId = RQ.hem.activeId(); // the room in Mitt rum it was made for
     if (!pic.roomId && RQ.hem && RQ.hem.create) { const H = RQ.hem, t = rm.type || rm.map || "vardagsrum", its = liveItems(ver.items).map((it) => ({ h: it.h, v: it.v || 0 }));
-      const r = H.rooms().find((x) => x.pkey && x.pkey === key) || H.sameSet(t, its) || H.create({ label: (RQ.roomById(t) || {}).name || "Rum", type: t, items: its }); // review M8: never a picture without a room
+      const r = H.rooms().find((x) => x.pkey && x.pkey === key) || H.sameSet(t, its) || H.create({ label: rm.sample || rm.type ? (RQ.roomById(t) || {}).name || "Rum" : "Mitt rum", type: t, items: its }); /* a photo of your own: we do not know which room it is, so we do not call a bedroom a living room */ // review M8: never a picture without a room
       H.patch(r.id, { pkey: key, ...(rm.sample ? { sceneMap: rm.map } : {}) }); H.setActive(r.id); pic.roomId = r.id; ver.roomId = r.id; }
-    try { await Lib.save(pic, { key, photo, w: rm.w, h: rm.h, at: new Date().toISOString(), meta: { type: rm.type || null, name: rm.name || "", sample: !!rm.sample, map: rm.map || null } }); recount(); return "ok"; }
-    catch (e) { return e && e.message === "full" ? "full" : "fail"; }
+    const room = { key, photo, w: rm.w, h: rm.h, at: new Date().toISOString(), meta: { type: rm.type || null, name: rm.name || "", sample: !!rm.sample, map: rm.map || null } };
+    ver.meta = room.meta;
+    if (pic.gid && !pic.demo && remoteLib()) { try { if (await cloud.keep(pic.gid, metaOf(pic, room))) { pic.cloud = ver.cloud = true; pic.who = cloud.me(); } } catch (e) { /* sent up the next time the pictures are shown */ } }
+    try { await Lib.save(pic, room); recount(); return "ok"; }
+    catch (e) { return pic.cloud ? "ok" : e && e.message === "full" ? "full" : "fail"; }
   }
 
   const hemRoom = (v) => { const r = v && v.roomId && RQ.hem && RQ.hem.room(v.roomId); return r ? RQ.hem.name(r) : ""; };
-  const savedLine = (v) => v.saved === "ok" ? `<p class="small ai-saved" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Bilden finns nu i <a href="#mitt-hem" data-ai-lib data-ai-close>din profil</a>${hemRoom(v) ? `, under ${esc(hemRoom(v))}` : ""}, på den här enheten.</span></p>`
+  const savedLine = (v) => v.saved === "ok" ? `<p class="small ai-saved" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Bilden finns nu i <a href="#mitt-hem" data-ai-lib data-ai-close>din profil</a>${hemRoom(v) ? `, under ${esc(hemRoom(v))}` : ""}, ${v.cloud === true ? "på alla dina enheter" : "på den här enheten"}.</span></p>`
     : v.saved === "full" ? `<p class="ai-warn small" role="alert">Det finns inte plats på enheten, så bilden sparades inte. Ladda ner den, eller ta bort några gamla bilder i <a href="#mitt-hem" data-ai-lib data-ai-close>din profil</a>.</p>`
     : v.saved === "fail" ? `<p class="small ai-saved" role="status"><span>Bilden kunde inte sparas här.</span> <button class="tlink" type="button" id="aiSave">Försök igen</button></p>`
     : `<p class="small ai-saved" role="status"><button class="tlink" type="button" id="aiSave">Spara bilden</button></p>`;
@@ -493,7 +536,7 @@
       <div class="ai-stage"><div class="ai-stick">${baHtml(v, other, fresh ? 100 : 30, many).replace("<figure ", '<figure id="aiBa" ')}${versHtml(list, view.cur, view.cmp)}</div></div>
       <div class="ai-pad"><span class="eyebrow">${head ? head[0] : v.demo ? "Förhandsvisning" : many ? `Version ${v.n} av ${list.length}` : "Klar"}</span><h2 id="aiTitle" class="ai-h">${head ? head[1] : v.demo ? "Så här fungerar det." : "Ditt rum, med sakerna på plats."}</h2>
         ${head ? head[2] : v.demo ? `<p class="ai-lead">När AI-bilderna är igång blir din uppställning en verklighetstrogen bild med ljus och skuggor. Här visar vi uppställningen som den är.</p><p class="small">När AI:n är igång kan du skapa nya versioner av samma rum och jämföra dem.</p>` : `<p class="small">Ett förslag skapat med AI. Färg och storlek kan skilja sig något från verkligheten.${v.retried ? " Vi gjorde ett nytt försök, utan att det kostade en extra bild." : ""}</p>`}
-        <div class="ai-row ai-buybar${pl ? " pl" : ""}"><span class="ai-buysum"><small>${items.length} ${items.length === 1 ? "produkt" : "produkter"}</small><b>${kr(itemsTotal(items))}</b></span><button class="btn" type="button" id="aiBuy">${buyT}</button><button class="btn ghost" type="button" id="aiShare">${ICON_SHARE}<span class="ai-share-t">Vad tycker du?</span></button></div>
+        <div class="ai-row ai-buybar${pl ? " pl" : ""}"><span class="ai-buysum"><small>${items.length} ${items.length === 1 ? "produkt" : "produkter"}</small><b>${kr(itemsTotal(items))}</b></span><button class="btn" type="button" id="aiBuy">${buyT}</button><button class="btn ghost" type="button" id="aiShare">${ICON_SHARE}<span class="ai-share-t">Dela</span></button></div>
         <div class="ai-row small-row">${v.demo ? "" : `<button class="tlink" type="button" id="aiAgain">Skapa igen · 1 bild</button>`}<button class="tlink" type="button" id="aiDown">Ladda ner</button>${!v.demo && v.gid && st.quality_left > 0 && !v.refunded ? `<button class="tlink" type="button" id="aiBad">Produkten blev fel</button>` : ""}${pl ? `<button class="tlink" type="button" id="aiPins" data-ai-close>Ändra punkterna</button>` : v.demo ? `<a class="tlink" href="#studio-plus" data-ai-close>Om Studio Plus</a>` : ""}</div>
         ${many ? `<div class="ai-row small-row ai-verrow"><button class="tlink" type="button" id="aiName" aria-expanded="false">Döp om ${esc(vName(v)).replace(/^Version/, "version")}</button>${liveItems(v.items).length ? `<button class="tlink" type="button" id="aiRestore">Gå tillbaka till de här valen</button>` : ""}</div>
         <form class="ai-nameform" id="aiNameF" hidden><label class="sr" for="aiNameI">Namn på versionen</label><input id="aiNameI" maxlength="30" autocomplete="off" placeholder="Till exempel Med mattan" value="${esc(vNames()[v.id] || "")}"><button class="btn sm" type="submit">Spara</button></form>` : ""}
@@ -589,15 +632,19 @@
 
   /* ------------------------------------------------------------------ Mina rumsbilder in Sparat */
   // the list as groups (one per room project), newest first; each group's versions oldest first
-  async function libGroups() {
-    if (remoteLib()) {
+  async function libGroups(localOnly) {
+    let { pics, rooms } = await Lib.list();
+    if (remoteLib() && !localOnly) {
       try {
-        const r = await fn("ai-library", { action: "list" });
-        const pics = (r.items || []).map((p) => ({ id: "g" + p.id, gid: p.id, project: p.project || "srv-" + p.id, at: p.at, n: p.n || 1, items: (p.scene || []).map((it) => ({ ...it, v: it.v || 0 })), w: p.w || 4, h: p.h || 3, url: p.url, before: p.before_url || "", remote: true, retried: !!p.retried }));
-        return group(pics, {});
-      } catch (e) { /* the server list is not there: show this device's pictures */ }
+        const there = (await cloud.list()).filter((p) => p.kind === "room"), off = pics.filter(cloud.left);
+        for (const p of off) await Lib.remove(p.id);
+        if (off.length) ({ pics, rooms } = await Lib.list());
+        const have = new Set(pics.map((p) => p.gid)), more = there.filter((p) => !have.has(p.gid));
+        more.forEach((p) => { if (!rooms[p.project] || (!rooms[p.project].photo && p.before)) rooms[p.project] = { key: p.project, photo: p.before, w: p.w, h: p.h, at: p.at, meta: p.meta }; });
+        lift(pics, rooms);
+        return group([...pics.map((p) => verOf(p, rooms[p.project])), ...more.map((p) => ({ ...p }))], rooms);
+      } catch (e) { /* no answer from the account: this device's pictures are shown */ }
     }
-    const { pics, rooms } = await Lib.list();
     return group(pics.map((p) => verOf(p, rooms[p.project])), rooms);
   }
   const hemOf = (g) => g.list.map((v) => v.roomId).find(Boolean) || ""; // the Mitt rum room these pictures belong to
@@ -608,7 +655,7 @@
       .sort((a, b) => (a.at < b.at ? 1 : -1));
   };
   const libState = { groups: [], undo: null, host: null, filter: "" };
-  const libNote = () => remoteLib() ? "AI-bilderna du har skapat i Mitt rum, med bilden före. De sparas privat i ditt konto, och ingen annan kan se dem." : "Bilderna du har skapat i Mitt rum, med bilden före. Förhandsvisningar är märkta som det. De sparas på den här enheten, och ingen annan kan se dem.";
+  const libNote = () => remoteLib() ? "AI-bilderna du har skapat i Mitt rum, med bilden före. De sparas privat i ditt konto och finns på alla dina enheter. Ingen annan kan se dem." : "Bilderna du har skapat i Mitt rum, med bilden före. Förhandsvisningar är märkta som det. De sparas på den här enheten, och ingen annan kan se dem.";
   /* one room, one truth (device4 D5): a picture of a room whose things have changed since says so, and its Köp allt and total
      are the room's own now (its list i Mitt rum), with "Skapa ny bild" for a fresh picture */
   const setKey = (l) => (l || []).map((it) => it.h + "::" + (it.v || 0)).sort().join();
@@ -621,17 +668,17 @@
       <div class="ai-lcard-tx"><div class="ai-lcard-h"><h3 class="h3" id="aiLibH${i}">${esc(hemName(g) || roomName(g.room))}${many ? `, version ${v.n}` : ""}</h3>${v.demo ? `<span class="ai-prev-tag">Förhandsvisning, inte en AI-bild</span>` : ""}<span class="small">${esc(dateText(v.at))} · ${items.length} ${items.length === 1 ? "produkt" : "produkter"}</span></div>
         ${items.length ? `<ul class="ai-lib-items">${items.map((it) => { const p = RQ.byHandle(it.h); return `<li><button type="button" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt=""></button></li>`; }).join("")}</ul>` : ""}
         ${old ? `<p class="small ai-stale" role="note"><b>Bild från tidigare.</b> Produkterna i rummet har ändrats sedan dess. Listan och priset gäller rummet nu. <button class="tlink" type="button" data-lib-new>Skapa ny bild</button></p>` : ""}
-        <div class="ai-row">${items.length ? `<button class="btn sm" type="button" data-lib-buy>Köp allt</button>` : ""}<button class="btn ghost sm" type="button" data-lib-share>${ICON_SHARE}<span>Vad tycker du?</span></button></div>
+        <div class="ai-row">${items.length ? `<button class="btn sm" type="button" data-lib-buy>Köp allt</button>` : ""}<button class="btn ghost sm" type="button" data-lib-share>${ICON_SHARE}<span>Dela</span></button></div>
         <div class="ai-row small-row">${g.room || v.before ? `<button class="tlink" type="button" data-lib-cont>Prova igen i Studio</button>` : ""}<button class="tlink" type="button" data-lib-down>Ladda ner</button><button class="tlink" type="button" data-lib-del>Ta bort</button></div>
-        ${RQ.hem && RQ.hem.rooms().length && !v.remote ? `<label class="ai-move"><span>Flytta till rum</span><select data-lib-move>${[["", "Inget rum"], ...RQ.hem.rooms().map((r) => [r.id, RQ.hem.name(r)])].map(([id, nm]) => `<option value="${esc(id)}"${id === hemOf(g) ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select></label>` : ""}</div></article>`;
+        ${RQ.hem && RQ.hem.rooms().length ? `<label class="ai-move"><span>Flytta till rum</span><select data-lib-move>${[["", "Inget rum"], ...RQ.hem.rooms().map((r) => [r.id, RQ.hem.name(r)])].map(([id, nm]) => `<option value="${esc(id)}"${id === hemOf(g) ? " selected" : ""}>${esc(nm)}</option>`).join("")}</select></label>` : ""}</div></article>`;
   };
   const hemName = (g) => { const id = hemOf(g), r = id && RQ.hem && RQ.hem.room(id); return r ? RQ.hem.name(r) : ""; };
   const libPaint = (focusSel) => {
     const host = libState.host; if (!host || !host.isConnected) return;
     const all = libState.groups, n = all.reduce((s, g) => s + g.list.length, 0), gs = shown();
-    if (!remoteLib()) setCount(n);
-    host.removeAttribute("aria-busy");
-    host.innerHTML = gs.length ? gs.map((g) => libCard(g, all.indexOf(g))).join("") : libState.filter && all.length ? `<p class="small">Inga bilder i det här rummet än.</p>` : `<div class="mh-none"><p><b>Inga rumsbilder än.</b> <span>Varje AI-bild du skapar i Mitt rum hamnar här, med bilden före.</span></p><a class="link" href="#mitt-rum">Till Mitt rum</a></div>`;
+    if (!libState.half) setCount(n);
+    if (libState.half) host.setAttribute("aria-busy", "true"); else host.removeAttribute("aria-busy");
+    host.innerHTML = gs.length ? gs.map((g) => libCard(g, all.indexOf(g))).join("") : libState.half ? `<p class="small" role="status">Hämtar dina bilder…</p>` : libState.filter && all.length ? `<p class="small">Inga bilder i det här rummet än.</p>` : `<div class="mh-none"><p><b>Inga rumsbilder än.</b> <span>Varje AI-bild du skapar i Mitt rum hamnar här, med bilden före.</span></p><a class="link" href="#mitt-rum">Till Mitt rum</a></div>`;
     $$("[data-ai-count]").forEach((c) => (c.textContent = `Alla bilder (${n})`));
     $$("[data-ai-proj]").forEach((c) => { const g = gs.find((x) => x.key === c.dataset.aiProj); c.innerHTML = g ? `<a class="link" href="#mh-bilder" data-ai-goto="${esc(g.key)}">${g.list.length === 1 ? "1 AI-bild" : `${g.list.length} AI-bilder`} av rummet</a>` : ""; c.hidden = !g; });
     $$(".ai-lcard", host).forEach((card) => {
@@ -648,12 +695,17 @@
       $("[data-lib-down]", card).addEventListener("click", () => download(v));
       const cont = $("[data-lib-cont]", card); if (cont) cont.addEventListener("click", () => continueIn(g, v, cont));
       $("[data-lib-del]", card).addEventListener("click", () => removePic(g, v));
-      const mv = $("[data-lib-move]", card); if (mv) mv.addEventListener("change", async () => { await Lib.update(g.list.map((x) => x.id), { roomId: mv.value || null }); g.list.forEach((x) => (x.roomId = mv.value || null)); const r = mv.value && RQ.hem.room(mv.value); RQ.toast(r ? `Bilden hör nu till ${esc(RQ.hem.name(r))}.` : "Bilden hör inte till något rum nu."); document.dispatchEvent(new CustomEvent("rq-hem")); libPaint(); });
+      const mv = $("[data-lib-move]", card); if (mv) mv.addEventListener("change", async () => { await Lib.update(g.list.map((x) => x.id), { roomId: mv.value || null }); g.list.forEach((x) => { x.roomId = mv.value || null; if (x.cloud === true) { const c = (cloud.got || []).find((p) => p.gid === x.gid); if (c) c.roomId = x.roomId; cloud.keep(x.gid, metaOf(x, g.room)).catch(() => {}); } }); const r = mv.value && RQ.hem.room(mv.value); RQ.toast(r ? `Bilden hör nu till ${esc(RQ.hem.name(r))}.` : "Bilden hör inte till något rum nu."); document.dispatchEvent(new CustomEvent("rq-hem")); libPaint(); });
     });
     if (focusSel) { const f = $(focusSel, host) || $("#mh-bilder h2"); if (f) f.focus({ preventScroll: true }); }
   };
   libPaint.one = (i, sel) => { libPaint(); const card = $(`.ai-lcard[data-lib="${i}"]`, libState.host); const f = card && $(sel, card); if (f) f.focus({ preventScroll: true }); };
-  const libLoad = async (focusSel) => { try { libState.groups = await libGroups(); } catch (e) { libState.groups = []; } libPaint(focusSel); };
+  /* this device's pictures at once, the account's as soon as they are here */
+  const libLoad = async (focusSel) => {
+    const host = libState.host;
+    if (remoteLib() && !cloud.fresh()) { try { libState.groups = await libGroups(true); } catch (e) { libState.groups = []; } if (libState.host !== host) return; libState.half = true; libPaint(); }
+    try { libState.groups = await libGroups(); } catch (e) { libState.groups = []; } finally { libState.half = false; }
+    if (libState.host === host) libPaint(focusSel); };
 
   // take the room back into Mitt rum as it was in this picture: the photo (under its old project key) and the products where they stood
   async function continueIn(g, v, btn) {
@@ -685,17 +737,16 @@
     const last = g.list.length === 1;
     let u = null;
     try {
-      if (v.remote) { u = { remote: v }; libState.groups.forEach((x) => (x.list = x.list.filter((y) => y.id !== v.id))); libState.groups = libState.groups.filter((x) => x.list.length); clearTimeout(libState.commit); const gone = v; libState.commit = setTimeout(() => fn("ai-library", { action: "delete", id: gone.gid }).catch(() => {}), 7000); }
-      else { u = await Lib.remove(v.id); if (!u) return; libState.groups = await libGroups(); }
+      u = v.remote ? {} : await Lib.remove(v.id); if (!u) return; u.gid = v.cloud === true ? v.gid : null; if (u.gid) cloud.drop([u.gid]); libState.groups = await libGroups();
     } catch (e) { RQ.toast("Bilden gick inte att ta bort. Försök igen."); return; }
-    libState.undo = u; if (!v.remote) recount();
+    libState.undo = u;
     libPaint(".ai-lcard [data-lib-del]");
     RQ.toast(`${last ? "Bilden och bilden före är borttagna." : `Version ${v.n} är borttagen.`} <button type="button" class="tlink" data-ai-undo>Ångra</button>`, 7000);
   }
   document.addEventListener("click", async (e) => {
     if (e.target.closest("[data-ai-undo]")) {
       const u = libState.undo; libState.undo = null; $("#toast").classList.remove("show"); if (!u) return;
-      try { if (u.remote) clearTimeout(libState.commit); else { await Lib.restore(u); recount(); } } catch (x) { RQ.toast("Det gick inte att ångra."); return; }
+      try { if (u.gid) cloud.undrop([u.gid]); if (u.pic) await Lib.restore(u); } catch (x) { RQ.toast("Det gick inte att ångra."); return; }
       await libLoad(); RQ.toast("Bilden är tillbaka.");
       return;
     }
@@ -714,7 +765,8 @@
     // a room's own pictures (the room sheet in Mitt rum); restore() gives the list back to the page
     mountInto(host, roomId) { libState.prev = libState.prev || { host: libState.host, filter: libState.filter }; libState.host = host; libState.filter = roomId; libLoad(); },
     restore() { if (!libState.prev) return; libState.host = libState.prev.host; libState.filter = libState.prev.filter; libState.prev = null; libLoad(); },
-    pics: async (roomId) => { try { const { pics } = await Lib.list(); return pics.filter((p) => !roomId || p.roomId === roomId).map((p) => ({ id: p.id, at: p.at, url: blobUrl(p.after), roomId: p.roomId || null, n: p.n, demo: p.demo, items: (p.items || []).map((it) => ({ h: it.h, v: it.v || 0 })) })); } catch (e) { return []; } },
+    pics: async (roomId) => { try { let { pics } = await Lib.list(); try { const more = (await cloud.list()).filter((p) => p.kind === "room" && !pics.some((x) => x.id === p.id)); if (more.length) pics = [...pics, ...more].sort((a, b) => (a.at < b.at ? 1 : -1)); } catch (e) {}
+      return pics.filter((p) => !roomId || p.roomId === roomId).map((p) => ({ id: p.id, at: p.at, url: p.url || blobUrl(p.after), roomId: p.roomId || null, n: p.n, demo: p.demo, items: (p.items || []).map((it) => ({ h: it.h, v: it.v || 0 })) })); } catch (e) { return []; } },
     filter(id) { libState.filter = id || ""; libPaint(); },
     mount(root) {
       libState.host = $("#aiLib", root); libState.prev = null; if (!libState.host) return;
@@ -722,7 +774,7 @@
       sw.addEventListener("change", () => { S.store.set("rumiq-ai-autosave", sw.checked); $("#aiLibNote", root).textContent = libNote() + (sw.checked ? "" : " Nya AI-bilder sparas inte förrän du slår på det igen."); });
       libLoad().then(() => { if (RQ.ss.get("rumiq-ai-jump")) { RQ.ss.set("rumiq-ai-jump", ""); jump(); } });
     },
-    clear: () => { setCount(0); return Lib.clear().then(recount).catch(() => {}); },
+    clear: () => { cloud.got = null; setCount(0); return Lib.clear().catch(() => {}); },
     groups: libGroups,
     setKey,
     count: libCount,
@@ -838,6 +890,7 @@
   addLegal("integritet", `<h2>Mitt rum: AI-bilder</h2>
     <p><b>Utkast, ska granskas före lansering.</b></p>
     <p>När du väljer att skapa en AI-bild, och först efter att du har godkänt det, skickar vi fotot av ditt rum och din uppställning till vår server i EU (Supabase) och till bildtjänsten som skapar bilden. Rumsfotot raderas automatiskt efter 30 dagar. AI-bilderna sparas i ditt konto tills du tar bort dem eller tar bort kontot. Vi använder inte bilderna för att träna AI och visar dem inte för någon annan. Rättslig grund: ditt samtycke och avtalet om tjänsten. Betalningar för Studio Plus och Studio Pro hanteras av Stripe.</p>
-    <p>I Skapa fritt skickas fotot du lägger in, texten du skriver och de produkter du väljer på samma sätt, och fotot raderas efter 30 dagar. Texten sparas inte på vår server. Samtalet och projekten finns bara på din enhet tills du tar bort dem. Undvik foton där andra personer går att känna igen.</p>`);
+    ${((window.RQ_CONFIG || {}).studio || {}).serverLibrary ? "<p>När du sparar en AI-bild sparar vi också en kopia av bilden före, vilka produkter som är med och vilket rum den hör till, så att du ser bilderna på alla dina enheter. Tar du bort bilden tas kopian bort samtidigt.</p>" : ""}
+    <p>I Skapa fritt skickas fotot du lägger in, texten du skriver och de produkter du väljer på samma sätt, och fotot raderas efter 30 dagar. Texten sparas inte på vår server. Samtalet finns bara på din enhet tills du tar bort det. Undvik foton där andra personer går att känna igen.</p>`);
 
 })();

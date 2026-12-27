@@ -23,10 +23,12 @@
         <div class="ai-row"><button class="btn" type="submit" name="go" value="sample">Börja med ett exempelrum</button><button class="btn ghost" type="submit" name="go" value="own">Lägg in ditt rum</button></div>
         <p class="small">${RQ.ai && RQ.ai.promise ? (S.customer() && RQ.ai.live && RQ.ai.live() ? "" : `<span>${RQ.ai.promise(true)}</span>`) : ""}</p></form>
       <figure class="hem-first-fig" aria-hidden="true"><img src="assets/img/rum/vardagsrum-900.webp" alt="" width="900" height="675" loading="lazy"></figure></div>`;
+  /* signed out before the browser is emptied: the account keeps what it has, and is not told that everything was removed */
+  const outFirst = async () => { if (RQ.auth && RQ.auth.follows && RQ.auth.follows()) { try { await Promise.race([RQ.auth.signOut(), new Promise((r) => setTimeout(r, 5000))]); } catch (e) {} } };
   const benefits = () => S.customer() ? "" : `<ul class="hem-bens" aria-label="Det här får du här">
       <li><b>Före och efter sparas</b><span>Varje AI-bild hamnar i rummet, med bilden före.</span></li>
       <li><b>Lista och budget per rum</b><span>Se vad som är kvar att köpa och vad det kostar.</span></li>
-      <li><b>Med dig mellan enheter</b><span>När kontot är aktivt. I dag sparas allt i den här webbläsaren.</span></li></ul>`;
+      <li><b>Med dig mellan enheter</b><span>Logga in på telefonen eller datorn, så finns dina rum där.</span></li></ul>`;
   const roomCard = (r, big) => { const its = H.items(r), m = H.money(r);
     return `<article class="hem-card${big ? " big" : ""}" data-room-card="${esc(r.id)}"><button type="button" class="hem-card-im" data-hem-open="${esc(r.id)}" aria-label="Öppna ${esc(H.name(r))}"><img src="${esc(H.picture(r) || sampleImg(r.type))}" alt="" data-room-pic="${esc(r.id)}" loading="lazy">${H.picture(r) ? "" : collage(r)}</button>
       <div class="hem-card-tx"><h3 class="h3"><button type="button" class="hem-card-name" data-hem-open="${esc(r.id)}">${esc(H.name(r))}</button></h3>${r.group ? `<p class="small hem-card-grp">${withWho(r.group)}</p>` : ""}
@@ -63,7 +65,7 @@
       <ol class="hem-ot-list">${log.slice(0, 6).map((e, i) => { const m = Object.fromEntries(e.mix), d = new Date(e.at), words = e.mix.slice(0, 2).map(([k, v]) => `${RQ.STYLES[k].name} ${v} %`).join(", ");
         return `<li><span class="small"><b>Runda ${log.length - i}</b> <span>${d.toLocaleDateString("sv-SE", { day: "numeric", month: "short" })} ${d.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}</span></span><span class="hem-ot-bar" role="img" aria-label="${esc(e.mix.map(([k, v]) => `${RQ.STYLES[k].name} ${v} %`).join(", "))}">${keys.filter((k) => m[k]).map((k) => `<i data-st="${k}" style="width:${m[k]}%"></i>`).join("")}</span><span class="small hem-ot-w">${esc(words)}</span></li>`; }).join("")}</ol>
       <p class="hem-ot-key small" aria-hidden="true">${keys.map((k) => `<span><i data-st="${k}"></i>${esc(RQ.STYLES[k].name)}</span>`).join("")}</p>
-      <p class="small">${RQ.vault.where() === "account" ? "Följer med ditt konto." : "Sparas i den här webbläsaren. När kontot är aktivt följer det med dig."}</p></div>`; };
+      <p class="small">${RQ.vault.where() === "account" ? "Följer med ditt konto." : RQ.auth && RQ.auth.follows && RQ.auth.follows() ? "Din stil följer med ditt konto. Rundorna sparas i den här webbläsaren." : "Sparas i den här webbläsaren. När kontot är aktivt följer det med dig."}</p></div>`; };
 
   /* Favoriter: what you love (Svep's Älskar) first, and a way to see only what came from Svep (v15.9) */
   const favSorted = (wish, f) => { const src = RQ.wishSrc ? RQ.wishSrc.all() : {}; return wish.filter((p) => !f || (f === "love" ? src[p.handle] === "love" : !!src[p.handle])).sort((a, b) => (src[b.handle] === "love") - (src[a.handle] === "love")); };
@@ -113,7 +115,7 @@
     const pick = (ids) => { const l = parts.filter((x) => ids.includes(x[0])), on = l.filter((x) => x[0] === "rum" || x[1]), off = l.filter((x) => x[0] !== "rum" && !x[1]);
       return `${on.length > 1 ? `<nav class="mh-sub" aria-label="På fliken">${on.map((x) => x[2]).join("")}</nav>` : ""}${on.map((x) => x[3]).join("\n")}${off.length ? `<div class="mh-empty">${on.length ? `<h2 class="h3">Här hamnar också</h2>` : ""}<div class="mh-quiet-in">${off.map((x) => x[3]).join("")}</div></div>` : ""}`; };
     const nPic = aiN + skN, nSaved = wish.length + looks.length + bs.length + arts.length, nOrd = acc.length ? S.orders().length : 0;
-    const keep = RQ.vault.where() === "account" ? "Det du sparar följer med ditt konto. Du kan ta bort allt när du vill." : RQ.auth && RQ.auth.mode === "firebase" && S.customer() ? "Dina favoriter, listor och din stil följer med ditt konto. Rum och bilder finns bara i den här webbläsaren. Du kan ta bort allt när du vill." : "I förhandsversionen finns allt du sparat bara i den här webbläsaren. Inget skickas till oss. Du kan ta bort allt när du vill.";
+    const keep = RQ.vault.where() === "account" ? "Det du sparar följer med ditt konto. Du kan ta bort allt när du vill." : RQ.auth && RQ.auth.follows && RQ.auth.follows() ? (((window.RQ_CONFIG || {}).studio || {}).serverLibrary ? "Dina rum, AI-bilder, favoriter, listor och din stil följer med ditt konto. Rumsfotot du arbetar med finns bara i den här webbläsaren. Du kan ta bort allt när du vill." : "Dina rum, favoriter, listor och din stil följer med ditt konto. Bilderna finns bara i den här webbläsaren. Du kan ta bort allt när du vill.") : "I förhandsversionen finns allt du sparat bara i den här webbläsaren. Inget skickas till oss. Du kan ta bort allt när du vill.";
     const tabs = [
       ["oversikt", "Översikt", 0, `${nextUp(rooms, wish, style)}
           <div class="mh-do"><h2 class="h3">Vad vill du göra?</h2>${RQ.goals(["rum", "skapa", "svep", "ratt", "fraga", "looks"])}</div>
@@ -160,8 +162,9 @@
           const dl = e.target.closest("[data-dellook]"); if (dl) { S.deleteLook(dl.dataset.dellook); RQ.router(); return; }
         });
         let armed = false;
-        $("#clearAll", root).addEventListener("click", (e) => {
-          if (!armed) { armed = true; e.currentTarget.textContent = "Tryck igen för att ta bort allt"; $("#clearNote", root).textContent = "Det du har sparat, dina listor, rum och mått, din stil, ditt rumsfoto och dina rumsbilder, projekten i Skapa fritt, samtalet med stylisten, varukorgen och testbeställningarna tas bort från den här webbläsaren, och du loggas ut. Det går inte att ångra."; return; }
+        $("#clearAll", root).addEventListener("click", async (e) => {
+          if (!armed) { armed = true; e.currentTarget.textContent = "Tryck igen för att ta bort allt"; $("#clearNote", root).textContent = "Det du har sparat, dina listor, rum och mått, din stil, ditt rumsfoto och dina rumsbilder, projekten i Skapa fritt, samtalet med stylisten, varukorgen och testbeställningarna tas bort från den här webbläsaren, och du loggas ut. Det går inte att ångra." + (RQ.auth && RQ.auth.follows && RQ.auth.follows() ? " Det som finns i ditt konto är kvar. Vill du ta bort det också tar du bort kontot." : ""); return; }
+          e.currentTarget.disabled = true; await outFirst();
           S.clearAll();
           if (RQ.room && RQ.room.clear) RQ.room.clear();
           if (RQ.aiLib) RQ.aiLib.clear();
@@ -222,7 +225,7 @@
   const listRows = (r) => { const b = H.boughtSet(r), m = H.money(r);
     return H.items(r).length ? `<ul class="hem-list">${H.items(r).map((it) => { const p = RQ.byHandle(it.h), col = p.variants ? p.variants[it.v || 0] : ""; return `<li${b.has(it.h) ? ' class="done"' : ""}><img src="${RQ.cut(p)}" alt=""><div><b>${esc(p.name)}</b><span>${kr(H.price(it))}${col ? ` · ${esc(col)}` : ""}</span></div><label class="check"><input type="checkbox" data-bought="${p.handle}" ${b.has(it.h) ? "checked" : ""}> Köpt</label></li>`; }).join("")}</ul>
       <div class="hem-money"><span>Totalt <b>${kr(m.total)}</b></span>${m.spent ? `<span>Köpt <b>${kr(m.spent)}</b></span>` : ""}${r.budget ? `<span class="${m.left < 0 ? "over" : ""}">${m.left < 0 ? "Över budget" : "Kvar av budgeten"} <b>${kr(Math.abs(m.left))}</b></span>` : ""}</div>
-      ${m.toBuy.length ? `<button class="btn" type="button" id="hemBuyRest">Köp det som är kvar · ${kr(m.toBuy.reduce((s, it) => s + H.price(it), 0))}</button>` : `<p class="small">Allt i listan är köpt.</p>`}` : `<p class="small">Inga produkter i rummet än. Se förslaget nedan, eller ställ in saker i Mitt rum.</p>`; };
+      ${m.toBuy.length ? `<button class="btn" type="button" id="hemBuyRest">${m.toBuy.length < H.items(r).length ? "Köp det som är kvar" : "Köp allt"} · ${kr(m.toBuy.reduce((s, it) => s + H.price(it), 0))}</button>` : `<p class="small">Allt i listan är köpt.</p>`}` : `<p class="small">Inga produkter i rummet än. Se förslaget nedan, eller ställ in saker i Mitt rum.</p>`; };
   // "Saknas i ditt rum": a kind of thing that belongs in this kind of room and that the room has nothing of (RQ.why.gaps)
   const gapsHtml = (r) => { const gs = RQ.why && H.items(r).length ? RQ.why.gaps(r).slice(0, 3) : []; if (!gs.length) return "";
     return `<section class="hem-sec hem-gaps"><h3 class="h3">Saknas i rummet</h3><ul class="hem-list">${gs.map((p) => `<li><img src="${RQ.cut(p)}" alt=""><div><b>${esc(p.name)}</b><span>${esc(RQ.why.of(p, { room: r }))} · ${kr(p.price)}</span></div><button class="btn ghost sm" type="button" data-gap-add="${p.handle}" aria-label="Lägg till ${esc(p.name)} i rummet">Lägg till</button></li>`).join("")}</ul></section>`; };

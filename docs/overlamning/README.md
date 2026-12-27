@@ -19,6 +19,16 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
+## 2ad. Kontot följer med kunden (27 dec, klart på grenen, väntar på grundarens ja)
+
+- **AI-bilderna följer med kontot**: en sparad bild från Mitt rum eller Skapa fritt syns på alla kundens enheter, med bilden före. Förut fanns den bara i webbläsaren där den gjordes. Orden kunden skriver i Skapa fritt sparas aldrig på servern. Kräver serverfunktionen `ai-library` (`studio-server.md` 23), som ska in **innan** sajten publiceras. `RQ_CONFIG.studio.serverLibrary` är `true`.
+- **Rum försvinner inte**: förut vann den ena enhetens hela uppsättning, så ett rum kunde försvinna vid inloggning (bevisat i den gamla koden). Nu slås rum, listor, hjärtan och looks ihop sak för sak (`joined` i `auth.js`, minnet `rumiq-sync-base`). Det som tas bort på en enhet blir borta på båda. Ett nytt eller ändrat rum skickas direkt.
+- **"Ta bort allt"** tömmer webbläsaren och loggar ut. Kontot är kvar, och rutan säger det.
+- **Dela heter Dela** på AI-bilden och i profilen. "Vad tycker du?" är kvar i rummet och i Svep. Bilden med före och efter erbjuds i länkens egen ruta, så att inget täcker länken.
+- **Eget foto** sparas som "Mitt rum", inte som "Vardagsrum". **Nästa steg** efter en bild är att köpa sakerna, inte att välja stil eller budget.
+- **Skapa fritt från profilen** öppnar det projekt man trycker på. Förut kunde sidan öppnas utan det.
+- Test: `test/tva_enheter.py`, ett konto på två enheter genom hela kedjan.
+
 ## 2ac. Sista kontrollen (26-27 dec, publicerad 27 dec, commit 0c0e3f1)
 - **Bildtjänsten pausad**: är saldot hos fal slut (eller nyckeln nekad) svarar servern `paused` och sajten säger "Bildskaparen är pausad en stund", utan Försök igen. Ingen bild dras. Se `studio-server.md` 22. Grundaren fyller på hos fal; ingen riktig bild har blivit klar än.
 - **Nekat kort**: Min profil säger "Betalningen gick inte igenom." med knappen Uppdatera kortet (`past_due`, `unpaid`, `incomplete` från Stripe). Förut såg allt ut som vanligt.

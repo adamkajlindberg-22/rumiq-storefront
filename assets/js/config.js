@@ -71,9 +71,9 @@ window.RQ_CONFIG = {
   shipping: { pickup: 49, home: 89 }, // kr to pickup point/parcel locker and to the door (examples until the carrier is chosen)
   payments: [], // e.g. ["Kort", "Klarna", "Swish", "Apple Pay", "Google Pay"] once they are switched on in Shopify
   // AI room pictures (Mitt rum). The founder's limits; the server enforces the same numbers in the plans table.
-  // serverLibrary: true once the edge function "ai-library" is deployed (see studio-server.md): "Mina rumsbilder" then
-  // comes from the private results bucket. Until then the pictures are kept on this device only, and the page says so.
-  studio: { freeImages: 10, plusImages: 50, plusPrice: 99, proPrice: 499, dailyFree: 10, dailyPlus: 30, dailyPro: 100, purchaseBonus: 10, serverLibrary: false, aiLive: true, chatLive: false, createFree: 3, createLive: true }, /* aiLive: the real AI pictures are on (founder 7 dec, with the fal key on the server). false = nothing is sent and the page shows a marked preview instead */
+  // serverLibrary: the customer's saved AI pictures are also kept in the account and shown on every device (edge function
+  // "ai-library", studio-server.md 23). false = on this device only, and the page says so.
+  studio: { freeImages: 10, plusImages: 50, plusPrice: 99, proPrice: 499, dailyFree: 10, dailyPlus: 30, dailyPro: 100, purchaseBonus: 10, serverLibrary: true, aiLive: true, chatLive: false, createFree: 3, createLive: true }, /* aiLive: the real AI pictures are on (founder 7 dec, with the fal key on the server). false = nothing is sent and the page shows a marked preview instead */
 };
 /* the founder's own try-out of the real AI before it is switched on for everyone (founder 7 dec): open the site once with
    ?ai-test=1 and this browser makes real AI pictures (signed in, counted and paid as usual); ?ai-test=0 turns it off again */

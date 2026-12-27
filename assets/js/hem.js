@@ -84,7 +84,8 @@
   H.progress = (r, pics = 0) => {
     const its = H.items(r), m = H.money(r), st = H.styleOf(r);
     const parts = [[st ? `Stil: ${RQ.STYLES[st].name.toLowerCase()}` : "Stil", !!st], [pics ? `${pics} ${pics === 1 ? "bild" : "bilder"}` : "Bilder", pics > 0], [its.length ? `${its.length} ${its.length === 1 ? "produkt vald" : "produkter valda"}` : "Produkter", its.length > 0], [r.budget ? `Budget ${kr(r.budget)}` : "Budget", !!r.budget]];
-    const next = !st ? { label: "Välj stil", act: "style" } : !its.length ? { label: "Se ett förslag", act: "propose" } : !pics ? { label: "Se det i ditt rum", act: "see" } : !r.budget ? { label: "Välj budget", act: "budget" } : m.toBuy.length ? { label: "Köp det som är kvar", act: "buy" } : { label: "Allt är köpt", act: "open" };
+    /* the one next step: what takes the room further. Style and budget are a help, never in the way of the things (founder 27 dec) */
+    const next = !its.length ? (!st ? { label: "Välj stil", act: "style" } : { label: "Se ett förslag", act: "propose" }) : !pics && m.toBuy.length ? { label: "Se det i ditt rum", act: "see" } : m.toBuy.length ? { label: m.toBuy.length < its.length ? "Köp det som är kvar" : its.length > 1 ? "Köp allt" : "Köp den", act: "buy" } : { label: "Allt är köpt", act: "open" };
     return { parts, next };
   };
 
@@ -97,7 +98,7 @@
     const key = RQ.ai ? RQ.ai.projectKey() : null, act = H.activeId() && H.room(H.activeId());
     const scene = RQ.room.scene(), items = (p.handles || scene.map((it) => it.h)).filter((h) => RQ.byHandle(h)).map((h) => ({ h, v: 0 }));
     const g = RQ.room.get(), sameSample = act && g.sample && (act.sceneMap || act.type) === g.map; // the same sample room, opened again: still that room
-    const r = act && (!act.pkey || act.pkey === key || sameSample) ? act : H.rooms().find((x) => x.pkey && x.pkey === key) || H.create({ label: typeName(RQ.room.get().type || "vardagsrum"), type: RQ.room.get().type || "vardagsrum" });
+    const r = act && (!act.pkey || act.pkey === key || sameSample) ? act : H.rooms().find((x) => x.pkey && x.pkey === key) || H.create({ label: g.sample || g.type ? typeName(g.type || "vardagsrum") : "Mitt rum", type: RQ.room.get().type || "vardagsrum" });
     H.patch(r.id, { items, scene, pkey: key, saved: { project: p.id, at: now() } }); H.setActive(r.id); return ok;
   };
   const migrate = () => { const had = new Set(H.rooms().map((r) => r.saved && r.saved.project).filter(Boolean)), old = S.projects().filter((p) => !p.hem && !had.has(p.id)); if (!old.length) { if (S.projects().some((p) => !p.hem)) S.store.set("rumiq-projects", S.projects().map((p) => ({ ...p, hem: true }))); return; }

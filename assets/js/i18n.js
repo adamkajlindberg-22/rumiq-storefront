@@ -62,6 +62,7 @@
       [/^(.+) (står|ligger|hänger) (på|i|vid) (golvet|bordet|väggen|sängen|soffan)\.$/, (m) => `${list(m[1])} ${{ "står": "stands", "ligger": "lies", "hänger": "hangs" }[m[2]]} ${m[3] === "vid" ? "by" : m[3] === "i" ? "in" : "on"} the ${PLC[m[4]]}.`],
       [/^Bilden finns nu i (.+) under$/, (m) => `The image is now in ${one(m[1]) || m[1]} under`],
       [/^, under (.+), på den här enheten\.$/, (m) => `, under ${one(m[1]) || m[1]}, on this device.`],
+      [/^, under (.+), på alla dina enheter\.$/, (m) => `, under ${one(m[1]) || m[1]}, on all your devices.`],
       [/^Fick inte plats: (.+)\. Det finns ingen ledig bordsyta för (den|dem) i rummet\.$/, (m) => `No room for: ${list(m[1])}. There is no free table top for ${m[2] === "den" ? "it" : "them"} in the room.`],
       [/^Borden är fulla, så (den|de) här står utanför: (.+)\.$/, (m) => `The tables are full, so ${m[1] === "den" ? "this one is" : "these are"} left out: ${list(m[2])}.`],
       [/^Väntar: (.+)\.$/, (m) => `Waiting: ${list(m[1])}.`],

@@ -295,62 +295,9 @@ Notes:
   in the code apply. Tune `min_present` / `max_outside` on the first real pictures.
 - The `parent` update uses columns that exist (`parent_id`), no migration.
 
-## 4. New function `ai-library` (for "Mina rumsbilder" in the account)
+## 4. New function `ai-library`
 
-The client calls it only when `RQ_CONFIG.studio.serverLibrary = true`. `verify_jwt` on.
-
-### `supabase/functions/ai-library/index.ts` (proposed)
-
-```ts
-// Mina rumsbilder: the signed-in customer's AI pictures with their before pictures, newest first.
-// POST {action:"list"} -> {items:[{id, at, url, before_url, scene, w, h, project, n}]}
-// POST {action:"delete", id} -> {ok:true}  (removes the result and the before picture; the row stays for the credit ledger)
-import { admin, CORS, getUser, json } from "./shared.ts";
-
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (req.method !== "POST") return json({ error: "method" }, 405);
-  const user = await getUser(req);
-  if (!user) return json({ error: "not_signed_in" }, 401);
-  let b: any; try { b = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
-  const db = admin();
-
-  if (b.action === "list") {
-    const { data: rows, error } = await db.from("generations").select("id, created_at, scene, result_path, parent_id")
-      .eq("user_id", user.id).eq("status", "done").not("result_path", "is", null).order("created_at", { ascending: false }).limit(60);
-    if (error) return json({ error: "server_error" }, 500);
-    const paths = (rows || []).flatMap((r: any) => [r.result_path, `${user.id}/${r.id}-before.jpg`]);
-    const { data: signed } = paths.length ? await db.storage.from("results").createSignedUrls(paths, 3600) : { data: [] };
-    const url = new Map((signed || []).filter((s: any) => s.signedUrl).map((s: any) => [s.path, s.signedUrl]));
-    // versions: a room project is its first generation (parent_id), numbered oldest first
-    const byProject = new Map<string, any[]>();
-    for (const r of [...(rows || [])].reverse()) { const k = r.parent_id || r.id; if (!byProject.has(k)) byProject.set(k, []); byProject.get(k)!.push(r); }
-    const n = new Map<string, number>(); byProject.forEach((list) => list.forEach((r, i) => n.set(r.id, i + 1)));
-    const items = (rows || []).map((r: any) => {
-      const m = /\.(\d+)x(\d+)\.jpg$/.exec(r.result_path || "");
-      return { id: r.id, at: r.created_at, url: url.get(r.result_path) || null, before_url: url.get(`${user.id}/${r.id}-before.jpg`) || null,
-        scene: r.scene || [], w: m ? +m[1] : null, h: m ? +m[2] : null, project: r.parent_id || r.id, n: n.get(r.id) || 1 };
-    }).filter((x: any) => x.url);
-    return json({ items });
-  }
-
-  if (b.action === "delete") {
-    const id = String(b.id || "");
-    if (!/^[0-9a-f-]{36}$/.test(id)) return json({ error: "bad_request" }, 400);
-    const { data: g } = await db.from("generations").select("id, result_path").eq("id", id).eq("user_id", user.id).maybeSingle();
-    if (!g) return json({ error: "not_found" }, 404);
-    await db.storage.from("results").remove([g.result_path, `${user.id}/${id}-before.jpg`].filter(Boolean));
-    await db.from("generations").update({ result_path: null, error: "removed by the customer" }).eq("id", id).eq("user_id", user.id);
-    return json({ ok: true });
-  }
-  return json({ error: "bad_request" }, 400);
-});
-```
-
-The client defers the delete call for 7 seconds so "Ångra" works without a server undo.
-
-Also: `ai-cleanup` keeps working unchanged (it deletes `rooms` after 30 days and orphans of deleted users in both
-buckets). `delete_my_account` removes the auth user, after which `ai_cleanup_paths` finds both result and before.
+Built 27 Dec. See section 23.
 
 ## 5. +10 AI pictures per purchase (founder's limit; not granted anywhere today)
 
@@ -1114,3 +1061,14 @@ Felet står i `generations.error`, så det syns vilka försök som stoppades:
 
     select created_at, mode, error from generations where status = 'failed' order by created_at desc limit 20;
 
+## 23. AI-bilderna i kontot: `ai-library` (byggd 27 dec, inte driftsatt än)
+
+Koden: `supabase/functions/ai-library/` (`index.ts` och samma `shared.ts` som de andra). `verify_jwt` på. Databasen ändras inte: uppgifterna ligger i `generations.edit.lib`.
+
+- `keep`: kunden sparade bilden. Vi minns projekt, rum, nummer och saker, och kopierar rumsfotot till `results/{kund}/{bild}-before.*`, så att bilden före finns kvar när fotot raderas efter 30 dagar. Kundens text tas aldrig emot.
+- `list`: kundens sparade bilder, högst 200, med adresser som gäller en timme.
+- `delete` och `clear`: tar bort bilden, bilden före och fotot. Raden är kvar som kvitto på att en bild användes.
+- Varje fråga gäller bara den inloggades egna rader. Nattjobbet `ai-cleanup` tar bort filerna när kontot tas bort.
+- Provad lokalt med låtsad databas: 12 av 12.
+
+**Ordning**: 1. driftsätt `ai-library`. 2. kontrollera att den svarar 401 utan inloggning. 3. publicera sajten. Ångra: sätt `serverLibrary: false` och publicera, då gäller bara enheten igen.

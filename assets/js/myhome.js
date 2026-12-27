@@ -23,7 +23,7 @@
   const num = (v) => { const n = Math.round(+String(v || "").trim().replace(/\s*cm$/i, "").replace(",", ".")); return n > 0 && n < 5000 ? n : null; };
   RQ.homeRooms = {
     list() { return (ls.get("rumiq-home", { rooms: [] }).rooms || []).filter((r) => RQ.roomById(r.type)); },
-    save(rooms) { ls.set("rumiq-home", { rooms, at: new Date().toISOString() }); },
+    save(rooms) { ls.set("rumiq-home", { rooms, at: new Date().toISOString() }); document.dispatchEvent(new CustomEvent("rq-home-saved")); },
     label(r) { return r.label || RQ.roomById(r.type).name; },
     dims(r) {
       const out = [];

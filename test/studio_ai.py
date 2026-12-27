@@ -164,7 +164,7 @@ with sync_playwright() as p:
         small = pg.evaluate("[...document.querySelectorAll('.ai-result .small-row .tlink, .ai-result .ai-saved a, .ai-cmp .chip')].map((e) => [e.textContent.trim(), Math.round(e.getBoundingClientRect().height)]).filter((x) => x[1] < 44)")
         ok(not small, f"{tag} the sheet's links are 44 px targets: {small}")
         if mob:
-            ok(pg.evaluate("document.querySelector('#aiShare .ai-share-t').getBoundingClientRect().width > 40") and pg.evaluate("getComputedStyle(document.querySelector('.ai-result .ai-sum')).display") == "none", f"{tag} Visa någon has its words on a phone, and the total shows once (in the bar)")
+            ok(pg.evaluate("document.querySelector('#aiShare .ai-share-t').textContent === 'Dela' && document.querySelector('#aiShare .ai-share-t').getBoundingClientRect().width > 24") and pg.evaluate("getComputedStyle(document.querySelector('.ai-result .ai-sum')).display") == "none", f"{tag} Dela has its word on a phone, and the total shows once (in the bar)")
         shot(pg, f"demo-{W}-result")
         # keyboard on the slider
         pg.evaluate("document.querySelector('.ai-result [data-ba] input').focus()"); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(100)
@@ -186,9 +186,9 @@ with sync_playwright() as p:
         # Visa någon without a share sheet: the before and after picture is downloaded, the toast says so
         pg.evaluate("Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })")
         pg.evaluate("document.getElementById('aiShare').click()"); pg.wait_for_timeout(900)
-        ok("Ladda ner bilden" in pg.evaluate(TOAST), f"{tag} without a share sheet the picture is offered, not downloaded by itself (place review)")
+        ok(pg.evaluate("!!document.querySelector('.hem-link [data-ai-offer]')") and "Ladda ner" not in pg.evaluate(TOAST), f"{tag} without a share sheet the picture is offered in the link's box, not downloaded by itself, and nothing lies over the link (27 dec)")
         with pg.expect_download() as d:
-            pg.evaluate("document.querySelector('#toast [data-ai-offer]').click()")
+            pg.evaluate("document.querySelector('.hem-link [data-ai-offer]').click()")
         pg.wait_for_timeout(300)
         ok(d.value.suggested_filename.startswith("rumiq-fore-efter-") and "före och efter" in pg.evaluate(TOAST), f"{tag} Visa någon: before and after in one picture: {d.value.suggested_filename} / {pg.evaluate(TOAST)}")
         # Visa någon with a share sheet: one picture file goes to it
@@ -268,7 +268,7 @@ with sync_playwright() as p:
         ok(pg.evaluate("document.getElementById('aiTitle').innerText") == "Vi gör ett nytt försök…" and "ingen extra bild" in pg.evaluate("document.querySelector('.ai-wait .ai-lead').innerText"), f"{tag} the retry is said while it happens: {pg.evaluate('document.getElementById(\"aiTitle\").innerText')}")
         shot(pg, f"live-{W}-retry")
         pg.wait_for_timeout(3600)
-        call = pg.evaluate("__calls[0]")
+        call = pg.evaluate("__calls.find((c) => c.url.endsWith('/generate'))")
         ok("x-ndjson" in call["accept"] and call["body"]["size"]["w"] == pg.evaluate("RQ.room.get().w") and all(s["v"] == 0 for s in call["body"]["scene"]), f"{tag} the request asks for steps, the photo's size and each colour shown")
         rat = pg.evaluate(RATIO)
         ok(rat and abs(rat[0] - rat[2]) / rat[0] < 0.01 and abs(rat[0] - rat[1]) / rat[0] < 0.01, f"{tag} a square answer is cropped to the room photo's shape, not stretched: {rat}")
@@ -351,7 +351,7 @@ with sync_playwright() as p:
         ctx, pg, errs = new(b, mob, W, Hh, en=True)
         room(pg, FOUR[:2]); create(pg, 3400)
         txt = pg.evaluate("document.querySelector('.ai-result').innerText")
-        ok("What do you think?" in txt and "The image is now in your profile" in txt and "Skapa" not in txt and "Sparad" not in txt and "Bilden" not in txt, f"[en {W}] the result sheet is in English: {txt[:200]}")
+        ok("Share" in txt and "The image is now in your profile" in txt and "Skapa" not in txt and "Sparad" not in txt and "Bilden" not in txt, f"[en {W}] the result sheet is in English: {txt[:200]}")
         go(pg, "mitt-hem", 1500)
         lib = pg.evaluate("document.getElementById('mh-bilder').innerText")
         ok("All images" in lib and "Save my AI images automatically" in lib and "Mina" not in lib and "Spara" not in lib, f"[en {W}] Mina rumsbilder is in English: {lib[:240]}")
