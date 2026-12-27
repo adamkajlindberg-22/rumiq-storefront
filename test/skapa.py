@@ -116,7 +116,7 @@ def flow(b, w, h, mobile):
     pg.locator(".sk-msg.pic").nth(1).locator("[data-sk-share]").click(); pg.wait_for_function("window.__shared === 1", timeout=5000); ok(True, "shared")
     pg.locator(".sk-msg.pic").nth(0).locator("[data-sk-base]").click(); write(pg, "Lägg till en matta"); made(pg, 3)
     ok(pg.evaluate(calls + "[2].b.history.length") == 1, f"{t} going back to an earlier picture starts a branch from it")
-    ok("Inga bilder kvar" in pg.inner_text("#skCost"), f"{t} the free ones are used")
+    cost = pg.inner_text("#skCost"); ok("Månadens gratisbilder i Skapa fritt är slut" in cost and "I Mitt rum har du 6 kvar" in cost, f"{t} the free ones are used: {cost}")
     write(pg, "Lägg till gardiner"); pg.wait_for_selector(".sk-up")
     ok(pg.evaluate(calls + ".length") == 3 and "Studio Plus" in pg.inner_text(".sk-up") and "6 bilder kvar" in pg.inner_text(".sk-up"), f"{t} then Studio Plus is offered, and what is left in Mitt rum: {pg.inner_text('.sk-up')[:200]}")
     pg.evaluate("Object.assign(__st, { plan: 'pro', unlimited: true, create_left: null, balance: 100 })")
