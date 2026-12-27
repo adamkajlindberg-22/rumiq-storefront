@@ -42,6 +42,7 @@ LIVE = r"""(o) => { const A = RQ.auth, C = RQ_CONFIG.studio; C.aiLive = true; C.
   if (o.user !== false) RQ.shop.signIn('kund@example.se', 'Kund', 'email'); if (o.ok) RQ.shop.store.set('rumiq-skapa-ok', 'x');
   window.__calls = []; const real = window.__real || (window.__real = window.fetch);
   window.fetch = async (u, i) => { u = String(u); if (!u.includes('/functions/v1/')) return real(u, i); const b = JSON.parse(i.body); __calls.push({ u, b });
+    if (u.endsWith('/ai-library')) return new Response(JSON.stringify(b.action === 'list' ? { items: [], ids: null } : { ok: true }), { status: 200, headers: { 'content-type': 'application/json' } }); /* what is kept in the account is tested in tva_enheter.py */
     await new Promise((ok, no) => { const t = setTimeout(ok, window.__wait || 150); i.signal.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('x', 'AbortError')); }); });
     if (window.__err) return new Response(JSON.stringify({ error: window.__err }), { status: 400 });
     __st.create_left = __st.create_left == null ? null : __st.create_left - 1; __st.balance--; return new Response(JSON.stringify({ id: 'x' + __calls.length + Date.now(), url: document.baseURI.replace(/[#?].*$/, '').replace(/[^/]*$/, '') + 'assets/img/rum/sovrum-efter-900.webp' }), { status: 200 }); }; }"""
