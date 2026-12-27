@@ -19,7 +19,7 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
-## 2af. Verktygen förstår kundens rum (28 dec, inte publicerad än)
+## 2af. Verktygen förstår kundens rum (publicerad 27 dec, commit fdb3fa8)
 
 - **Mitt rum läser av kundens foto.** Golv, vägg, bord, soffa, säng och fönster hittas i bilden, och sakerna hamnar på rätt plats i ungefär rätt storlek. Förut gissade verktyget, och en tavla kunde hamna mitt på fönstret. Det händer i webbläsaren: `assets/js/syn.js` startar `assets/syn/syn.js` (egen tråd) med en liten modell i `assets/syn/`. Resultatet ligger i `room.karta`. Går det inte att läsa av fungerar rummet som förut. Inget foto skickas.
 - **Måla väggen** (`mala-vaggen/`, `assets/js/mala.js`): ny färg på väggen direkt i ett foto eller exempelrum. 24 färger och egen färg, ljusare/mörkare, Håll för före, pensel för kanterna (eget foto), Ladda ner, Dela och "Ställ in saker i rummet", som tar med det målade rummet till Mitt rum. Gratis, utan konto och utan AI-bilder. Väggens kant räknas ut i en egen tråd (`vagg.js`) så att sidan inte hackar.
