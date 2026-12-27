@@ -19,8 +19,8 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
-## 2ac. Sista kontrollen (26 dec)
-Sparad på grenen, inte publicerad.
+## 2ac. Sista kontrollen (26-27 dec, publicerad 27 dec, commit 0c0e3f1)
+- **Bildtjänsten pausad**: är saldot hos fal slut (eller nyckeln nekad) svarar servern `paused` och sajten säger "Bildskaparen är pausad en stund", utan Försök igen. Ingen bild dras. Se `studio-server.md` 22. Grundaren fyller på hos fal; ingen riktig bild har blivit klar än.
 - **Nekat kort**: Min profil säger "Betalningen gick inte igenom." med knappen Uppdatera kortet (`past_due`, `unpaid`, `incomplete` från Stripe). Förut såg allt ut som vanligt.
 - **En bild som inte blev av**: rutan har alltid Försök igen när ett nytt försök kan hjälpa. Efter `provider_failed` får försöket en ny nyckel; servern minns den gamla som misslyckad och hade annars svarat fel varje gång.
 - **Slut på bilder**: "Inga bilder kvar" i stället för "0 bilder kvar". Skapa fritt säger när gratisbilderna där är slut men det finns kvar i Mitt rum.

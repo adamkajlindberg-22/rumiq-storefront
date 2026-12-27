@@ -1097,10 +1097,10 @@ sparade då). Så här är det löst:
 
 Provat 24 dec: anrop utan nyckel ger 403, databasens eget anrop ger 200 (`{"removed":0}`, det fanns inget att radera). Jobbet går 02.17 UTC.
 
-## 22. Förslag 27 dec: säg som det är när bildtjänsten ligger nere (inte driftsatt)
+## 22. Säg som det är när bildtjänsten ligger nere (driftsatt 27 dec: `generate` version 7, `skapa` version 2)
 27 dec kl. 10.48 UTC svarade fal `403 User is locked. Reason: Exhausted balance` på den första riktiga bilden. Kunden fick "Bilden kunde
 inte skapas just nu" och rådet att försöka igen, vilket inte kan hjälpa. Sajten känner redan till svaret `paused` (texten i `ERR` i
-`ai.js`, ingen Försök igen-knapp). Servern behöver skicka det. Databasen ändras inte.
+`ai.js`, ingen Försök igen-knapp). Servern skickar det nu. Databasen ändrades inte.
 
 `generate/index.ts`, i `catch (e)` längst ned:
 
