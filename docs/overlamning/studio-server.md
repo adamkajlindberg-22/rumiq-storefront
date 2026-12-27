@@ -1096,3 +1096,21 @@ sparade då). Så här är det löst:
 3. Kontrollera: anrop utan nyckel ger 403, och `select * from net._http_response` visar 200 efter första natten.
 
 Provat 24 dec: anrop utan nyckel ger 403, databasens eget anrop ger 200 (`{"removed":0}`, det fanns inget att radera). Jobbet går 02.17 UTC.
+
+## 22. Förslag 27 dec: säg som det är när bildtjänsten ligger nere (inte driftsatt)
+27 dec kl. 10.48 UTC svarade fal `403 User is locked. Reason: Exhausted balance` på den första riktiga bilden. Kunden fick "Bilden kunde
+inte skapas just nu" och rådet att försöka igen, vilket inte kan hjälpa. Sajten känner redan till svaret `paused` (texten i `ERR` i
+`ai.js`, ingen Försök igen-knapp). Servern behöver skicka det. Databasen ändras inte.
+
+`generate/index.ts`, i `catch (e)` längst ned:
+
+    const m = String((e as Error)?.message || e), paused = /^provider (401|402|403):/.test(m);
+    await db.rpc("ai_fail", { p_gen: gen, p_error: m });
+    return json({ error: paused ? "paused" : "provider_failed" }, paused ? 503 : 502);
+
+`skapa/index.ts`, i `catch (e)` längst ned: samma `paused`, efter `not_allowed`.
+
+Felet står i `generations.error`, så det syns vilka försök som stoppades:
+
+    select created_at, mode, error from generations where status = 'failed' order by created_at desc limit 20;
+

@@ -118,6 +118,14 @@ def again(b):
         ok((k[0] == k[1]) is same, f"[{err}] the next try {'keeps' if same else 'changes'} its key: {k}"); ok(not pg.errs, f"[{err}] no script errors {pg.errs[:2]}"); c.close()
 
 
+def paused(b):
+    """the picture service is down (its balance is out): said as it is, and no Försök igen that cannot help"""
+    c, pg = page(b, PLUS); pg.evaluate("location.hash = '#mitt-rum'"); pg.wait_for_selector("[data-room-sample-now]", timeout=15000); pg.click("[data-room-sample-now]"); pg.wait_for_timeout(900)
+    pg.evaluate("(() => { window.__err = 'paused'; ['strand-jutematta', 'lysa-keramiklampa'].forEach((x) => RQ.room.add(x, true)); RQ.shop.store.set('rumiq-ai-ok', 'x'); })()"); pg.wait_for_timeout(500)
+    pg.evaluate("document.dispatchEvent(new CustomEvent('rq-place-create', { cancelable: true }))"); pg.wait_for_selector("#aiBack", timeout=20000); t = pg.inner_text(".ai-pad:visible")
+    ok("pausad en stund" in t and "Ingen bild har dragits" in t and pg.locator("#aiSame").count() == 0, f"[paus] {t[:200]!r}"); ok(not pg.errs, f"[paus] no script errors {pg.errs[:2]}"); c.close()
+
+
 def small(b):
     """the search field's words fit a small phone"""
     c, pg = page(b, PLUS, w=320, h=640); pg.evaluate("RQ.openSearch()"); pg.wait_for_timeout(400)
@@ -135,6 +143,6 @@ def run(f):
 
 
 with ThreadPoolExecutor(3) as ex:
-    list(ex.map(run, [states(0), states(1), states(2), card, again, small]))
+    list(ex.map(run, [states(0), states(1), states(2), card, again, paused, small]))
 print(f"{n[0] - len(fails)}/{n[0]} ok")
 sys.exit(1 if fails else 0)

@@ -36,6 +36,7 @@
     too_many_products: `Högst ${MAXP} produkter per bild. Ta bort någon och försök igen.`,
     empty_scene: "Ställ in minst en produkt i rummet först.",
     provider_failed: "Bilden kunde inte skapas just nu. Den har inte dragits från ditt saldo.",
+    paused: "Bildskaparen är pausad en stund. Ingen bild har dragits, och det du har ställt in finns kvar.",
     not_configured: "Bildskaparen är inte påslagen än.",
     in_progress: "Bilden skapas redan. Vänta en stund.",
     network: "Ingen kontakt med servern. Kontrollera uppkopplingen och försök igen.",
@@ -438,8 +439,8 @@
       if (e.message === "no_credits") return viewOut(await AI.status(true));
       if (e.message === "not_signed_in") return viewSignin();
       /* the server remembers a failed try under its key and would answer "failed" to it for ever: the next try gets a key of its own */
-      if (e.message === "provider_failed") pending = null;
-      const sameAgain = !/^(daily_cap|global_cap|free_play_locked|not_configured|too_many_products|empty_scene|no_consent)$/.test(e.message); /* what a new try can mend. Otherwise the same key: a picture that did get made is not charged twice */
+      if (/^(provider_failed|paused)$/.test(e.message)) pending = null;
+      const sameAgain = !/^(paused|daily_cap|global_cap|free_play_locked|not_configured|too_many_products|empty_scene|no_consent)$/.test(e.message); /* what a new try can mend. Otherwise the same key: a picture that did get made is not charged twice */
       show(`<div class="ai-pad"><h2 id="aiTitle" class="ai-h">Det gick inte den här gången.</h2><p class="ai-lead">${esc(errText(e.message))}</p><div class="ai-row">${sameAgain ? `<button class="btn" type="button" id="aiSame">Försök igen</button>` : ""}<button class="btn ${sameAgain ? "ghost" : ""}" type="button" id="aiBack">Tillbaka</button></div></div>`);
       $("#aiBack", body).addEventListener("click", viewCompose);
       const same = $("#aiSame", body); if (same) same.addEventListener("click", () => run(st, pending ? idem : null));
