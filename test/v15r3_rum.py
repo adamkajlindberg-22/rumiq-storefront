@@ -48,6 +48,7 @@ def ctx_for(b, w, h, mobile, night=False):
         kw.update(device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA)
     c = b.new_context(**kw)
     c.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort())
+    c.route("**/assets/syn/**", lambda r: r.abort())  # your own photo that cannot be read: the room must work as before (a photo that is read: eget_foto.py)
     # the AI is on for everyone on the site (founder 7 dec). These checks cover the switched-off state too, so they start from off and switch it on where they need it
     def _ai_off(r):
         resp = r.fetch()

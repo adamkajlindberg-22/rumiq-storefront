@@ -48,6 +48,7 @@ def ctx_for(b, w, h, mobile, night=False):
         kw.update(device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA)
     c = b.new_context(**kw)
     c.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort())
+    c.route("**/assets/syn/**", lambda r: r.abort())  # your own photo that cannot be read: the room must work as before (a photo that is read: eget_foto.py)
     c.add_init_script("localStorage.getItem('rumiq-consent') || localStorage.setItem('rumiq-consent', JSON.stringify({ stats: false, ads: false, at: '2026-01-01' }))")
     if night:
         c.add_init_script("localStorage.setItem('rumiq-ljus', 'kvall')")

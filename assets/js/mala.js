@@ -75,7 +75,7 @@
           clearTimeout(goesT); goesT = setTimeout(goes, 260); };
         const goes = () => { if (!live) return; const c = C.find((x) => x[0] === st.c); q("#maGoesH").innerHTML = c ? `Passar till <span>${c[0]}</span>` : "Passar till din färg"; const key = now() + (st.type || ""); if (goes.k === key) return; goes.k = key; q("#maGoes").innerHTML = RQ.grid(goesWith(now(), st.type)); if (RQ.markImages) RQ.markImages(root); };
         /* ---- a picture comes in */
-        const show = (im, w, h) => { fore.src = im.src || im.toDataURL("image/jpeg", 0.9); stage.style.setProperty("--ar", (w / h).toFixed(4)); stage.style.aspectRatio = `${w} / ${h}`; A.style.opacity = B.style.opacity = 0; top = null; st.fin = null; };
+        const show = (im, w, h) => { fore.src = (im.getAttribute && im.getAttribute("src")) || im.src || im.toDataURL("image/jpeg", 0.9); /* the address as written: the page is built on another address than it is shown on */ stage.style.setProperty("--ar", (w / h).toFixed(4)); stage.style.aspectRatio = `${w} / ${h}`; A.style.opacity = B.style.opacity = 0; top = null; st.fin = null; };
         const ready = (roll) => { st.fin = RQ.syn.fin(st.pic.im, st.mask, size(), Math.round(size() * st.pic.h / st.pic.w)); draw(roll); };
         const tools = () => RQ.loadTools().then(() => { if (!RQ.syn) throw new Error("syn"); });
         const sample = async (id) => { const t = ++turn, r = ROOMS.find((x) => x[0] === id) || ROOMS[0]; endFix(); err(""); st.at = st.room = st.type = r[0]; st.marks = []; st.eye = null; st.karta = null; words(); keep();

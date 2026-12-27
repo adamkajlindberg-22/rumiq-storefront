@@ -178,8 +178,9 @@ with sync_playwright() as pw:
     ok(p.locator("#wd2").count() == 0 and "redan" in p.locator("#wdStatus").inner_text(), "older order: all of it withdrawn stays so")
     c.close()
 
-    # your own photo: a thing for a table is added with one tap, and you point at the table
+    # your own photo that cannot be read (the reader does not load): a thing for a table is added with one tap, and you point at the table
     c, p = page(b, 390, 844, True)
+    c.route("**/assets/syn/**", lambda r: r.abort())
     go(p, "mitt-rum/")
     p.evaluate("new Promise((ok) => { const i = new Image(); i.onload = () => RQ.room.saveImage(i, { name: 'Mitt rum', type: 'vardagsrum' }).then(ok); i.src = 'assets/img/film/r1-1920.webp' })")
     p.evaluate("RQ.room.openWith({ own: true, items: ['lysa-keramiklampa', 'strand-jutematta', 'affisch-linje-ekram', 'plad-ullblandning-havre', 'flatad-forvaringskorg'] })")

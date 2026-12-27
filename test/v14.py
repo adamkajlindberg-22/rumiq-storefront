@@ -178,12 +178,12 @@ with sync_playwright() as p:
     ok(len(tops) == 2 and abs(tops[0] - tops[1]) < 6, f"[820] room form: Rum and Eget namn fields on one line: {tops}")
     ctx.close()
 
-    # an own photo: no map, so the room learns where the customer puts things
+    # an own photo: a table the reading does not see, so the room learns where the customer puts things
     ctx = b.new_context(viewport={"width": 1280, "height": 900})
     ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort())
     pg = ctx.new_page(); pg.goto(BASE); pg.wait_for_timeout(300)
     pg.evaluate("""async () => { const im = new Image(); await new Promise((ok) => { im.onload = ok; im.src = 'assets/img/rum/badrum-1600.webp'; }); await RQ.room.saveImage(im, { name: 'Mitt rum' }); RQ.room.add('lysa-keramiklampa', true); }""")
-    ok(pg.evaluate("RQ.room.mapOf() === null"), "[own photo] no hand-made map is used")
+    ok(pg.evaluate("(() => { const m = RQ.room.mapOf(); return m === null || !!m.foto; })()"), "[own photo] no hand-made map is used")
     pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(600)
     pg.evaluate("document.getElementById('ckNeed') && document.getElementById('ckNeed').click()")
     el = pg.query_selector(".rm-item[data-h=lysa-keramiklampa]"); bb = el.bounding_box()

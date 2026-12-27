@@ -202,5 +202,8 @@
  "Över sängen på {0} cm": "Above your {0} cm bed",
  "Över möbeln på {0} cm": "Above your {0} cm furniture",
  "Du behöver {0} längder. Längden stämmer.": "You need {0} panels. The length is right.",
- "Du behöver {0} längder. Lägg upp dem {1} cm.": "You need {0} panels. Hem them by {1} cm."
+ "Du behöver {0} längder. Lägg upp dem {1} cm.": "You need {0} panels. Hem them by {1} cm.",
+ "Vi ser ingen plats för den i bilden.": "We see no place for it in the photo.",
+ "Vi ser ingen plats för dem i bilden.": "We see no place for them in the photo.",
+ "AI:n gör en bild av rummet. Det tar en liten stund.": "The AI makes an image of the room. It takes a moment."
 }

@@ -140,6 +140,10 @@
   // studio3 review N1: nothing may float. Your own photo has no table the site knows of until you have put a thing on one
   // (LEARN.surface); before that a thing for a table stands in the floor row (Står på: golv), never at a guessed height
   const TABLE_Y = 62, onTable = () => false;
+  /* the customer's photo has been read, and shows nothing this kind of thing belongs on (a cushion without a sofa or bed): never suggested,
+     and in a set it waits beside the room instead of lying on the edge of a desk (28 dec) */
+  const lacks = (p) => { const M = mapOf(), k = kindOf(p); if (!M || !M.foto || k === "surface") return false; const l = M[k] || []; if (!l.length) return ["cushion", "throw", "bedding", "window", "rug", "wall", "floor"].includes(k);
+    return k === "window" && (!(M.ser || []).includes("golv") || (M.edge || []).some(([a, b, y]) => y > 35 && l[0][0] + l[0][2] / 2 > a && l[0][0] - l[0][2] / 2 < b)); }; /* a curtain needs the floor under it, not a desk in front */
   const tableKnown = () => !noTable() || !!(!mapOf() && (ls.get(LEARN, {}) || {}).surface);
   /* a row is laid out again whenever something joins it: centred, evenly spread over a band a phone can show at once, the
      things made a little smaller if they would not fit (a second row behind when it is full) */
@@ -167,7 +171,7 @@
     /* the tops of the tables at that height ([left, right, y]): the foot stands on one of them, never over its edge or in the air between two */
     const edgesAt = (y) => ((M && M.edge) || []).filter(([, , yy]) => Math.abs(yy - y) < 4);
     const overEdge = (x, y, w, k) => { if ((k || kind) !== "surface") return false; const es = edgesAt(y); return es.length > 0 && !es.some(([a, b]) => x - w * foot >= a && x + w * foot <= b); };
-    const taken = (x, y, w, k) => busy(x, y, w, k) || overEdge(x, y, w, k) || list.some((it) => { const q = RQ.byHandle(it.h); return q && (SORT[it.on || kindOf(q)] === SORT[k || kind] || (!M && SORT[k || kind] === "f" && kindOf(q) === "window")) && Math.abs(it.y - y) < 7 && Math.abs(it.x - x) < Math.max(3, (it.w + w) * 0.42); });
+    const taken = (x, y, w, k) => busy(x, y, w, k) || overEdge(x, y, w, k) || list.some((it) => { const q = RQ.byHandle(it.h); return q && (SORT[it.on || kindOf(q)] === SORT[k || kind] || ((!M || M.foto) && SORT[k || kind] === "f" && kindOf(q) === "window")) && Math.abs(it.y - y) < 7 && Math.abs(it.x - x) < Math.max(3, (it.w + w) * 0.42); });
     const L = (!M && !raw && ls.get(LEARN, {})) || {}, learned = L[kind];
     if (learned && isFinite(learned.x) && isFinite(learned.y)) {
       const w = clamp(kind === "rug" || kind === "window" ? learned.w : cm * learned.s / 100, 2.5, 96); let x = learned.x, n = 0;
@@ -210,11 +214,16 @@
       return null;
     };
     let sp = place(kind), moved = false;
+    /* the customer's photo: a table the reading missed, but where the customer has put a thing by hand; the next one stands beside it (28 dec) */
+    if (!sp && M && M.foto && kind === "surface") for (const it of list) { const q = RQ.byHandle(it.h); if (!q || kindOf(q) !== "surface" || (it.on && it.on !== "bord") || (it.at && it.at !== "bord") || (G.surface || []).some((o) => Math.abs(o[1] - it.y) < 4)) continue;
+      const w = clamp(cm * it.w / meta(q)[1], 2.5, 70), step = (it.w + w) * 0.5 + 1.5; for (let n = 1; n < 7 && !sp; n++) { const x = it.x + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * step; if (x > 3 + w / 2 && x < 97 - w / 2 && !taken(x, it.y, w)) sp = { x: +x.toFixed(1), y: it.y, w: +w.toFixed(1) }; } if (sp) break; }
     if (!sp) for (const fk of FALLBACK[kind] || []) { if ((sp = place(fk))) { moved = fk; break; } }
     if (!sp && M && kind !== "rug" && kind !== "window" && kind !== "wall" && G.floor && G.floor.length) { const f = G.floor[G.floor.length - 1]; sp = { x: f[0], y: f[1], w: +clamp(cm * floorScale(f[1], M) / 100, 2.5, 70).toFixed(1) }; moved = "floor"; } // nowhere left: on the floor, to be moved by hand
     if (!sp) { const roomy = (o) => Math.min(99, ...list.filter((it) => SORT[it.on || kindOf(RQ.byHandle(it.h))] === SORT[kind] || kindOf(RQ.byHandle(it.h)) === "window").map((it) => Math.abs(it.x - o[0])));
       const s0 = (G[kind] && G[kind].length && kind !== "rug" && kind !== "window" ? G[kind].slice().sort((a, b) => roomy(b) - roomy(a))[0] : G[kind] && G[kind][0]) || GENERIC[kind][0] || GENERIC.surface[0]; // full everywhere: where there is most room
-      sp = kind === "rug" || kind === "window" ? { x: s0[0], y: s0[1], w: s0[2], sy: s0[3] } : { x: s0[0], y: s0[1], w: +clamp(cm * (s0[2] || floorScale(s0[1], M)) / 100 * k, 2.5, 70).toFixed(1) }; }
+      sp = kind === "rug" || kind === "window" ? { x: s0[0], y: s0[1], w: s0[2], sy: s0[3] } : { x: s0[0], y: s0[1], w: +clamp(cm * (s0[2] || floorScale(s0[1], M)) / 100 * k, 2.5, 70).toFixed(1), full: true };
+      /* the customer's photo: a second print beside the first one, never exactly on top of it (28 dec) */
+      if (M && M.foto && kind === "wall") { const n = list.filter((it) => Math.abs(it.x - sp.x) < 3 && Math.abs(it.y - sp.y) < 4).length; if (n) { const step = (sp.w + 1.5) * Math.ceil(n / 2), x = sp.x + (n % 2 ? step : -step); sp.x = +clamp(x > 97 - sp.w / 2 ? sp.x - step : x, 3 + sp.w / 2, 97 - sp.w / 2).toFixed(1); } } }
     return moved ? { ...sp, moved } : sp;
   };
   /* what stands behind what: rugs lowest, then curtains, wall, floor, textiles, things on tables */
@@ -344,7 +353,8 @@
       if (move && list.length && !hist.length) { const to = []; list.forEach((it) => to.push(R._spot(it, to))); ls.set(SCENE, to); } emit("karta"); },
     /* a photo kept from before we could read it: read once, quietly, and nothing that stands in it is moved */
     _readOld() { if (!room || room.sample || room.karta !== undefined || R._asked === room.at) return; const at = R._asked = room.at, im = new Image(); im.onload = () => R.understand(im).then((k) => { if (room && room.at === at) R._mapped(k); }); im.src = R.url(); },
-    _guess(k) { const t = k.ser.includes("sang") ? "sovrum" : k.ser.includes("soffa") ? "vardagsrum" : null; if (t) room.type = t; },
+    _guess(k) { const t = k.ser.includes("sang") ? "sovrum" : k.ser.includes("soffa") ? "vardagsrum" : null; if (t) { room.type = t; room.gt = 1; } }, /* gt: our guess from the photo; what the customer has chosen always wins over it (28 dec) */
+    openType: () => !!(room && !room.sample && (!room.type || room.gt)),
     _spot(it, list) { const sp = spotFor(RQ.byHandle(it.h), list, false, null, null, true), n = { h: it.h, ...(it.v ? { v: it.v } : {}), x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), flip: false, light: 100, ...(it.sg ? { sg: true } : {}) }, tw = trueW(n); if (tw) { n.w = tw; n.real = true; } return n; },
     /* what we found, in words: "golvet, väggen och två bord" */
     seen() { const k = room && !room.sample && room.karta; if (!k) return ""; const W = { golv: "golvet", vagg: "väggen", bord: k.edge.length > 1 ? "borden" : "bordet", soffa: "soffan", sang: "sängen", fonster: "fönstret" }, l = (k.ser || []).map((x) => W[x]).filter(Boolean); return l.length > 1 ? l.slice(0, -1).join(", ") + " och " + l[l.length - 1] : l[0] || ""; },
@@ -375,7 +385,7 @@
         (window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 200))(() => requestAnimationFrame(() => setTimeout(run, 0))); }
       return true;
     },
-    setType(t) { if (!room) return; room.type = t; ls.set(KEY, room); emit("type");
+    setType(t) { if (!room) return; room.type = t; delete room.gt; ls.set(KEY, room); emit("type");
       // (no longer: things for a table went up to a guessed table here; studio3 review N1, nothing may float)
       if (false) { const list = R.scene(); let n = 0; list.forEach((it) => { const p = RQ.byHandle(it.h); if (it.row && it.on === "golv" && p && kindOf(p) === "surface") { it.y = TABLE_Y; it.on = "bord"; it.w = +clamp(meta(p)[1] * 0.3 * (ls.get(LEARN, {}).k || 1), 4, 36).toFixed(1); n++; } });
         if (n) { spreadRows(list); R.saveScene(list, true); } } },
@@ -465,7 +475,7 @@
        against at every budget; a budget then takes what fits, in the set's order, skipping what is too dear. */
     suggestSet({ style = null, budget = null, avoid = [] } = {}) {
       const t = (room && room.type) || "vardagsrum", base = R.scene().filter((it) => !it.sg), have = new Set(base.map((it) => it.h));
-      const ok = (q) => q && !have.has(q.handle) && (!style || q.styles.includes(style));
+      const ok = (q) => q && !have.has(q.handle) && (!style || q.styles.includes(style)) && !lacks(q);
       let cand = [];
       const pr = RQ.hem && RQ.hem.propose ? RQ.hem.propose({ type: t, style, avoid: [...avoid, ...have] }) : null;
       if (pr) cand = pr.items.map((it) => RQ.byHandle(it.h)).filter(ok);
@@ -478,6 +488,7 @@
       const sim = base.map((it) => ({ ...it })), fit = [], noRoom = [], crowd = [];
       cand.forEach((q) => { const sp = spotFor(q, sim, false, null, null, true), k = kindOf(q);
         if ((sp.moved === "floor" && k !== "floor" && k !== "rug") || (k === "surface" && !tableKnown())) { noRoom.push(q.handle); return; }
+        if (mapOf() && mapOf().foto && (sp.full || (/^(rug|window)$/.test(k) && [...base, ...fit.map((f) => ({ h: f.handle }))].some((o) => kindOf(RQ.byHandle(o.h)) === k)))) return; /* the customer's photo: only what has a place of its own in it */
         if (/lampa/.test(q.handle) && fit.some((f) => /lampa/.test(f.handle))) return; // one lamp in a set, not two on one small table (studio3 review minor 8)
         if (!mapOf() && k !== "floor" && fit.some((f) => kindOf(f) === k)) return; // your own photo: one print, one rug, one curtain (not two posters leaning side by side)
         if (mapOf() && sim.filter((o) => Math.abs(o.x - sp.x) < 9 && Math.abs(o.y - sp.y) < 8).length >= 2) { crowd.push(q); return; } /* a sample room: not a third thing in the same corner, the set spreads over the room (evaluation 27 nov) */
@@ -492,7 +503,7 @@
     /* a set handed to your own photo starts calm (studio3 review N1): at most three, the ones that stand well on their own
        first (floor, rug, curtain, then a print); a thing for a table only when the room knows a table (table: left out, said);
        the rest waits (later), one tap away. A sample room takes the whole set. */
-    calmSet(items) { const its = items.filter((it) => RQ.byHandle(it.h)); if (mapOf()) return { put: lampFirst(its), table: [], later: [] }; /* a lamp gets the table before a candlestick or a vase (QA) */
+    calmSet(items) { const its = items.filter((it) => RQ.byHandle(it.h)); if (mapOf()) { const no = (it) => lacks(RQ.byHandle(it.h)); return { put: lampFirst(its.filter((it) => !no(it))), table: [], later: its.filter(no).map((it) => it.h) }; } /* a lamp gets the table before a candlestick or a vase (QA) */
       const rank = { floor: 0, rug: 1, window: 2, wall: 3, throw: 4, cushion: 4, bedding: 5, surface: 6 }, k = (it) => kindOf(RQ.byHandle(it.h));
       const table = tableKnown() ? [] : its.filter((it) => k(it) === "surface").map((it) => it.h), ok = its.filter((it) => !table.includes(it.h)).sort((a, b) => (rank[k(a)] ?? 9) - (rank[k(b)] ?? 9));
       if (!ok.length && table.length) ok.push(its.find((it) => it.h === table.shift())); // only table things: one stands in front, to be dragged to the table
@@ -765,7 +776,7 @@
     R._want = { style: RQ.STYLES[style] ? style : null, budget: budget > 0 ? +budget : null }; // Inred åt mig starts from the same style and budget
     document.dispatchEvent(new CustomEvent("rq-hem-go"));
     // your own photo: the kind of room you said (Mitt rum's "Hall") is used, so the editor does not ask again (studio2 review M5)
-    const kind = RQ.roomById && RQ.roomById(type || (pr && pr.type)) ? type || pr.type : null, typed = () => { if (kind && room && !room.sample && !room.type) R.setType(kind); };
+    const kind = RQ.roomById && RQ.roomById(type || (pr && pr.type)) ? type || pr.type : null, typed = () => { if (kind && R.openType()) R.setType(kind); };
     if (own) {
       if (room && !room.sample) { typed(); putIn(its, pr, add); goRoom(swap); return true; }
       R.openSetup(() => { typed(); putIn(its, pr, add); if (pr && RQ.hem.patch) RQ.hem.patch(pr.id, { pkey: keyNow() }); goRoom(swap); }); return false; // the sheet first
@@ -808,7 +819,7 @@
         sim.push({ h: it.h, x: sp.x, y: sp.y, w: sp.w, ...(sp.moved ? { on: sp.moved } : {}) }); fit.push(it); }); }
     return { fit, out, later, count: fit.length, total: sum(fit), outTotal: sum(out) }; };
   /* back from signing in with an openWith plan: the photo gets its room type, the things go in as from openWith */
-  R._resume = (p) => { const pr = projOf(p.project); if (p.type && room && !room.sample && !room.type && RQ.roomById(p.type)) R.setType(p.type);
+  R._resume = (p) => { const pr = projOf(p.project); if (p.type && R.openType() && RQ.roomById(p.type)) R.setType(p.type);
     R._want = { style: p.style || null, budget: p.budget || null }; R._from = p.title || null; if (pr && RQ.hem.setActive) RQ.hem.setActive(pr.id);
     putIn((p.items || []).filter((it) => RQ.byHandle(it.h)), pr); if (pr && RQ.hem.patch) RQ.hem.patch(pr.id, { pkey: keyNow() }); goRoom(p.swap || null); };
   R.openSwap = (h, opt = {}) => { if (!room || !R.inScene(h)) return false; R.setWay("edit"); const c = !!(opt && opt.colour);
@@ -1094,14 +1105,14 @@
           { const sm = $("#plSum", root), tot = pins.reduce((t, it) => t + (RQ.byHandle(it.h).price || 0), 0); sm.hidden = !pins.length; sm.innerHTML = pins.length ? `<span>${pins.length === 1 ? "1 sak" : pins.length + " saker"} i bilden</span><b>${kr(tot)}</b>` : ""; } /* the sum of what the picture will show (founder 29 nov) */ /* the room bar and the badge count the whole room (review P8) */
           $("#plList", root).innerHTML = list.map((it, i) => { const p = RQ.byHandle(it.h), z = measures(p);
             return `<li class="${i >= PLACE_MAX ? "out" : ""}${sel === it.h ? " on" : ""}"><button type="button" class="pl-li" data-pick="${it.h}" aria-pressed="${sel === it.h}"><span class="pl-n">${i < PLACE_MAX ? i + 1 : "–"}</span><img src="${RQ.cut(p)}" alt=""><span class="pl-li-t"><b>${esc(p.name)}</b><span class="small">${i < PLACE_MAX ? "" : "Väntar, tryck för att ta med · "}${z ? esc(z) : "Mått kommer"}</span></span></button><button type="button" class="iconbtn pl-x" data-del="${it.h}" aria-label="Ta bort ${esc(p.name)}" title="Ta bort"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }).join("") || `<li class="pl-empty"><span class="small">Inga saker än. Lägg till en, eller låt oss föreslå några som passar rummet.</span><button type="button" class="btn ghost sm" id="plSuggest">${ICO.wand}<span>Föreslå saker</span></button></li>`;
-          const over = list.length - PLACE_MAX; $("#plGoNote", root).textContent = !pins.length ? "Lägg till minst en sak först." : over > 0 ? `Bilden tar fem saker åt gången, de fem första. ${over === 1 ? "En till" : over + " till"} väntar.` : live ? "AI:n gör en verklighetstrogen bild av rummet. Det tar en liten stund." : "AI-bilden slås på snart. Nu ser du en förhandsvisning.";
+          const over = list.length - PLACE_MAX; $("#plGoNote", root).textContent = !pins.length ? "Lägg till minst en sak först." : over > 0 ? `Bilden tar fem saker åt gången, de fem första. ${over === 1 ? "En till" : over + " till"} väntar.` : live ? "AI:n gör en bild av rummet. Det tar en liten stund." : "AI-bilden slås på snart. Nu ser du en förhandsvisning.";
           const lo = list.some((it) => it.sg) ? R.leftOut().filter((h) => RQ.byHandle(h) && !R.inScene(h)) : [], out = $("#plOut", root); out.hidden = !lo.length;
           const lt = list.some((it) => it.sg) ? (R._later || []).filter((h) => RQ.byHandle(h) && !R.inScene(h)) : [];
           out.hidden = !lo.length && !lt.length;
           const own = noTable(), nm = (l) => l.map((h) => `<b>${esc(name(h))}</b>`).join(", "), row = (t, l, id) => `<div class="pl-out-r"><div>${nm(l)}<span>${t}</span></div>${id ? `<button type="button" class="tlink" id="${id}">Lägg till ${l.length === 1 ? "den" : "dem"}</button>` : ""}</div>`;
           /* in your own photo the room knows no table: you add the thing and point at the table yourself; a sample room really has no table left */
           out.innerHTML = (lo.length ? (own ? row(lo.length === 1 ? "Ska stå på ett bord. Du visar var." : "Ska stå på ett bord. Du visar var de ska stå.", lo, "plTable") : row("Får inte plats. Det finns ingen ledig bordsyta i rummet.", lo)) : "")
-            + (lt.length ? row("Väntar, så att bilden börjar lugnt.", lt, "plLater") : "");
+            + (lt.length ? row(mapOf() ? `Vi ser ingen plats för ${lt.length === 1 ? "den" : "dem"} i bilden.` : "Väntar, så att bilden börjar lugnt.", lt, "plLater") : "");
           if (undoKey != null && !undoB.hidden && undoKey !== pinKey()) { undoKey = null; undoB.hidden = true; hint.textContent = ""; }
           if (sugKey && sugKey !== pins.map((x) => x.h).join()) { sugKey = ""; hint.textContent = ""; undoB.hidden = true; } $("#plAgain", root).hidden = !sugKey; /* the suggestion's sum no longer tells the truth once the things change (QA) */
           stepNow(pins.length ? 3 : 2); $("#plZoom", root).hidden = !pins.length; $("#plEdit", root).hidden = !pins.length; $("#plShow", root).hidden = !pins.length; $("#plScale", root).hidden = !pins.length || R.pins().every((x) => x.scale.sure);
@@ -1554,7 +1565,7 @@
           if (pan) { const p = pan; pan = null; if (!p.moved && e.type === "pointerup") select(null); return; }
           if (drag) { const d = drag; drag = null; if (!d.moved) return; d.el.classList.remove("drag");
             const it = R.scene().find((x) => x.h === d.h); if (!it) return;
-            const next = { x: +d.x.toFixed(1), y: +d.y.toFixed(1), w: +d.w.toFixed(1), sg: undefined, ...(it.row ? { row: undefined, on: undefined } : {}) };
+            const next = { x: +d.x.toFixed(1), y: +d.y.toFixed(1), w: +d.w.toFixed(1), sg: undefined, ...(it.row || (R.homeless(it) && surfaceAt(d.h, d.x, d.y) !== "golv") ? { row: undefined, on: undefined } : {}) }; /* a thing that found no table, lifted off the floor by hand: it stands where you put it */
             R.update(d.h, next); learn(d.h, { ...it, ...next }); refocus(d.h); } // the room is drawn again: the moved thing keeps the focus, so the keys go on working
         };
         stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);

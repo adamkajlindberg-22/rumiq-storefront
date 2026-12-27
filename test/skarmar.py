@@ -87,7 +87,7 @@ with sync_playwright() as pw:
     c = ctx_for(b, 820, 1180, True)
     p = new_page(c, "studio/")
     y = [r[1] for r in boxes(p, ".st-big-tx .btn")]
-    ok(len(y) == 2 and abs(y[0] - y[1]) <= 1, f"820 Studio: the two buttons stand on the same line {y}")
+    ok(len(y) == 3 and abs(y[0] - y[1]) <= 1 and y[2] > y[0] + 100, f"820 Studio: the first two buttons stand on the same line, the third card has a row of its own {y}")
     c.close()
 
     # ---------------------------------------------------------------- 2 a phone lying down

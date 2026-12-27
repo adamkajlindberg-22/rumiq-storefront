@@ -34,7 +34,7 @@ with sync_playwright() as p:
     d.evaluate("document.dispatchEvent(new CustomEvent('rq-place-create', { cancelable: true }))"); d.wait_for_selector("#aiShare", timeout=20000); d.evaluate("document.querySelector('[data-ai-close]').click()")
     d.evaluate("RQ.shop.store.set('rumiq-skapa-ok', 'x'); location.hash = '#skapa'"); d.wait_for_selector(".sk-pl", timeout=10000); d.locator("[data-sk-file]").first.set_input_files(str(ROOT / "assets/img/rum/sovrum-fore-900.webp")); d.wait_for_timeout(1000)
     d.fill("#skText", "Annas hemliga idé"); d.click("#skSend"); d.wait_for_selector(".sk-msg.pic img.before", timeout=15000); d.wait_for_timeout(2200)
-    a = d.evaluate(LOCAL); ok(a["rooms"] == ["Mitt rum"] and a["wish"] == ["lysa-keramiklampa"] and a["orders"] == ["RQ-1001"] and a["pics"] == 1 and a["projects"] == 1, f"Anna has her things: {a}")
+    a = d.evaluate(LOCAL); ok(a["rooms"] == ["Sovrum"] and a["wish"] == ["lysa-keramiklampa"] and a["orders"] == ["RQ-1001"] and a["pics"] == 1 and a["projects"] == 1, f"Anna has her things: {a}")
     out(d); g = d.evaluate(LOCAL)
     ok(g == EMPTY, f"signed out: nothing of Anna's is shown in the browser: {g}")
     d.evaluate("location.hash = '#skapa'"); d.wait_for_timeout(900)
@@ -45,7 +45,7 @@ with sync_playwright() as p:
     bo = saved(BO); ok(bo.get("wish") == ["jute-tablett"] and not (bo.get("home") or {}).get("rooms") and not bo.get("orders"), f"Bo's account gets the guest's heart and nothing of Anna's: {json.dumps(bo)[:200]}")
     l = d.evaluate(LOCAL); ok(l["pics"] == 0 and l["projects"] == 0 and l["chat"] is None, f"Bo sees no pictures, projects or conversation: {l}")
     d.evaluate("RQ.hem.create({ label: 'Bos rum', type: 'kok', items: [] })"); d.wait_for_timeout(1600); out(d)
-    ok([r["label"] for r in saved(ANNA)["home"]["rooms"]] == ["Mitt rum"], "Anna's account is untouched")
+    ok([r["label"] for r in saved(ANNA)["home"]["rooms"]] == ["Sovrum"], "Anna's account is untouched")
     # ---- Anna tillbaka
     gens[:] = gens_anna; login(d); d.wait_for_timeout(900); a2 = d.evaluate(LOCAL)
     ok({k: a2[k] for k in a} == a, f"Anna signs in again and everything is back: {a2}")

@@ -340,7 +340,8 @@ with sync_playwright() as p:
     ok(pg.evaluate("!!document.getElementById('plStage')"), "[own] your own photo goes straight to Placera och skapa")
     pg.evaluate("document.querySelector('[data-pin]').click()"); pg.wait_for_timeout(300)
     ok(not pg.evaluate("!!document.querySelector('#plPin, [data-surf], .pl-ask')"), "[own] nothing is asked: a point is enough")
-    ok(all(x["fit"] == "auto" and x["surfaceSure"] is False for x in pg.evaluate("RQ.room.pins()")), "[own] the AI is told the surface is only a guess in your own photo, and fits the things itself")
+    pg.wait_for_function("RQ.room.get().karta !== undefined", timeout=15000) # the photo is read in the browser (27 Dec), so the surface is known
+    ok(all(x["fit"] == "auto" and x["surfaceSure"] is True for x in pg.evaluate("RQ.room.pins()")), "[own] the photo is read, so the AI is told the surface for sure, and fits the things itself")
     ok(not pg.errs, f"[own] no script errors: {pg.errs[:2]}")
     c.close()
 

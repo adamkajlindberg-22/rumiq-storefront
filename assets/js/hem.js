@@ -231,7 +231,7 @@
     const t = room || (project && H.room(project) ? H.room(project).type : null);
     RQ.ss.set(OWN, own && t ? JSON.stringify({ type: t, style, budget, at: Date.now(), make: H._make || null }) : ""); H._make = null;
     const out = await R.openWith({ room, own, items: items.map((it) => (typeof it === "string" ? { h: it, v: 0 } : it)), style, budget, project, swap, ...(title ? { title } : {}), ...(add ? { add: true } : {}) });
-    if (out && own) { RQ.ss.set(OWN, ""); const g = R.get(); if (t && g && !g.sample && !g.type) R.setType(t); } // the photo you already had
+    if (out && own) { RQ.ss.set(OWN, ""); const g = R.get(); if (t && g && (R.openType ? R.openType() : !g.sample && !g.type)) R.setType(t); } // the photo you already had
     if (out && project && RQ.ai) H.patch(project, { pkey: RQ.ai.projectKey() }); // only once the room is really open (not while it waits for sign-in)
     return out;
   };
