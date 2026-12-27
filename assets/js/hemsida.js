@@ -24,7 +24,7 @@
         <p class="small">${RQ.ai && RQ.ai.promise ? (S.customer() && RQ.ai.live && RQ.ai.live() ? "" : `<span>${RQ.ai.promise(true)}</span>`) : ""}</p></form>
       <figure class="hem-first-fig" aria-hidden="true"><img src="assets/img/rum/vardagsrum-900.webp" alt="" width="900" height="675" loading="lazy"></figure></div>`;
   /* signed out before the browser is emptied: the account keeps what it has, and is not told that everything was removed */
-  const outFirst = async () => { if (RQ.auth && RQ.auth.follows && RQ.auth.follows()) { try { await Promise.race([RQ.auth.signOut(), new Promise((r) => setTimeout(r, 5000))]); } catch (e) {} } };
+  const outFirst = async () => { if (RQ.auth && RQ.auth.follows && RQ.auth.follows()) { try { await Promise.race([RQ.auth.signOut({ forget: true }), new Promise((r) => setTimeout(r, 5000))]); } catch (e) {} } };
   const benefits = () => S.customer() ? "" : `<ul class="hem-bens" aria-label="Det här får du här">
       <li><b>Före och efter sparas</b><span>Varje AI-bild hamnar i rummet, med bilden före.</span></li>
       <li><b>Lista och budget per rum</b><span>Se vad som är kvar att köpa och vad det kostar.</span></li>
@@ -104,7 +104,7 @@
       ["skapa", skN > 0, `<a href="#mh-skapa">Skapa fritt (${skN})</a>`, RQ.skapa ? RQ.skapa.html() : ""],
       ["fav", wish.length > 0, `<a href="#mh-fav">Produkter (${wish.length})</a>`, `<div id="mh-fav"><div class="sec-row"><div class="sec-head"><h2 class="h3">Produkter</h2></div>${wish.length ? `<span class="mh-favacts"><button class="btn ghost sm" type="button" data-share-wish><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6h14v-6"/></svg><span>Dela listan</span></button><a class="link" href="#onskelista">Listor per rum</a></span>` : ""}</div>${wish.length ? favPart(wish) + (RQ.moreBtn ? RQ.moreBtn(wish.map((p) => p.handle), "Mer som det du sparat") : "") : ""}${wish.length && RQ.priceWatch ? RQ.priceWatch.html(wish.map((p) => p.handle), "mhw") : ""}${wish.length ? "" : `${none("Inget sparat än.", "Tryck på hjärtat på en produkt, så hamnar den här.", "#butik", "Till butiken")}${RQ.svepNudge ? RQ.svepNudge() : ""}`}</div>`],
       ["stil", !!style, `<a href="#mh-stil">Min stil</a>`, `<div id="mh-stil"><div class="sec-head"><h2 class="h3">Min stil</h2></div>${style ? `<div class="result"><h2>${RQ.STYLES[style.style].name}</h2><p style="margin-top:.5rem">${RQ.STYLES[style.style].text}</p><p class="small">Uppdaterad ${new Date(style.at).toLocaleDateString("sv-SE")}.</p><div class="ctrl-row"><a class="btn sm" href="#svep">Svep mer</a><a class="btn ghost sm" href="#studio-stil">Fyra snabba val</a></div></div>${overTime()}${H.slot({ type: (rooms[0] || {}).type || "vardagsrum", style: style.style, from: "stil" })}` : none("Ingen stil än.", "Svep tio kort, så får du din stilprofil och ett färdigt rumsförslag.", "#svep", "Svep fram din stil")}</div>`],
-      ["chat", !!chat, `<a href="#mh-chat">Stylistsamtal</a>`, `<div id="mh-chat"><div class="sec-head"><h2 class="h3">Stylistsamtal</h2></div>${chat || none("Inget sparat samtal.", "Logga in och fråga stylisten, så sparas samtalet här.", "#studio-stylist", "Fråga stylisten")}</div>`],
+      ["chat", !!chat, `<a href="#mh-chat">Stylistsamtal</a>`, `<div id="mh-chat"><div class="sec-head"><h2 class="h3">Stylistsamtal</h2></div>${chat || none("Inget sparat samtal.", S.customer() ? "Fråga stylisten, så sparas samtalet här." : "Logga in och fråga stylisten, så sparas samtalet här.", "#studio-stylist", "Fråga stylisten")}</div>`],
       ["looks", looks.length + bs.length > 0, `<a href="#mh-looks">Looks och moodboards (${looks.length + bs.length})</a>`, `<div id="mh-looks"><div class="sec-row"><div class="sec-head"><h2 class="h3">Sparade looks och moodboards</h2></div><button class="btn ghost sm" type="button" data-board-new>Ny moodboard</button></div>
         ${bs.length ? `<div class="hem-boards">${bs.map((b) => `<button type="button" class="hem-board" data-board-open="${esc(b.id)}"><span class="hem-board-ims">${b.items.slice(0, 4).map((it) => RQ.byHandle(it.h) ? `<img src="${RQ.cut(RQ.byHandle(it.h))}" alt="">` : "").join("")}</span><b>${esc(b.name || "Moodboard")}</b><span class="small">${b.items.length} saker${b.room && H.room(b.room) ? ` · ${esc(H.name(H.room(b.room)))}` : ""}</span></button>`).join("")}</div>` : ""}
         ${looks.length ? `<div class="mylooks">${RQ.savedLooksHtml()}</div>` : bs.length ? "" : none("Inga looks än.", "Spara en färdig look, eller gör en moodboard av det du gillar.", "#looks", "Se alla looks")}</div>`],
@@ -165,11 +165,11 @@
         let armed = false;
         $("#clearAll", root).addEventListener("click", async (e) => {
           if (!armed) { armed = true; e.currentTarget.textContent = "Tryck igen för att ta bort allt"; $("#clearNote", root).textContent = "Det du har sparat, dina listor, rum och mått, din stil, ditt rumsfoto och dina rumsbilder, projekten i Skapa fritt, samtalet med stylisten, varukorgen och testbeställningarna tas bort från den här webbläsaren, och du loggas ut. Det går inte att ångra." + (RQ.auth && RQ.auth.follows && RQ.auth.follows() ? " Det som finns i ditt konto är kvar. Vill du ta bort det också tar du bort kontot." : ""); return; }
-          e.currentTarget.disabled = true; await outFirst();
-          S.clearAll();
+          e.currentTarget.disabled = true; const who = (S.customer() || {}).email || null; await outFirst();
+          S.clearAll(!!who);
           if (RQ.room && RQ.room.clear) RQ.room.clear();
-          if (RQ.aiLib) RQ.aiLib.clear();
-          if (RQ.skapa) RQ.skapa.clear();
+          if (RQ.aiLib) RQ.aiLib.clear(who);
+          if (RQ.skapa) RQ.skapa.clear(who);
           ["rumiq-chat-saved", "rumiq-ai-consent", "rumiq-ai-autosave", "rumiq-ai-proj", "rumiq-boards", "rumiq-room-active", "rumiq-sync-at"].forEach((k) => { try { localStorage.removeItem(k); } catch (er) {} });
           ["rumiq-chat", "rumiq-svep-result", "rumiq-svep-two", "rumiq-svep-carry", "rumiq-guide", "rumiq-gift", "rumiq-ord", "rumiq-list", "rumiq-after-login", "rumiq-login-why", "rumiq-login-todo"].forEach((k) => { try { sessionStorage.removeItem(k); } catch (er) {} });
           RQ.toast("Allt sparat är borttaget."); RQ.go("hem"); scrollTo(0, 0);

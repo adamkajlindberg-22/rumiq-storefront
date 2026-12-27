@@ -58,6 +58,7 @@ Playwright-tester i `test/*.py` (cirka 27 filer). De startar en egen lokal serve
   - Startsidan, återkommande kund, stor text och engelska råd: `aterkomst.py`
   - Två flikar, ifyllda uppgifter och sidfoten: `tva_flikar.py`. Utan nät: `utan_nat.py`
   - Ett konto på två enheter (AI-bilder, rum, hjärtan, Skapa fritt): `tva_enheter.py`
+  - Två personer på samma dator, öppen sida som hämtar nytt, många rum och bilder: `tva_personer.py`
   - Surfplatta, liggande telefon och engelska ord: `skarmar.py`
   - Rumsbilden i förslagen, "Ett annat förslag" och tipsen i Skapa fritt: `verktyg.py`
   - Looks-sidan, rummen i butikens lista, Mitt rums start, sök bland frågorna, Om RumIQ och chattknappen: `design.py`

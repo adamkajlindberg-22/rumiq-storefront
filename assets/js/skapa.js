@@ -56,7 +56,9 @@
       async read() { let a, b; await tx("readonly", (P, B) => { a = all(P); b = all(B); }); return { projects: a().filter((x) => !x.who || x.who === me()).sort((x, y) => (x.at < y.at ? 1 : -1)), pics: b() }; },
       put: (proj, pics) => tx("readwrite", (P, B) => { P.put({ ...proj, who: me() || undefined }); pics.forEach((x) => B.put(x)); }),
       async drop(id) { const { pics } = await this.read(); await tx("readwrite", (P, B) => { P.delete(id); pics.filter((x) => x.project === id).forEach((x) => B.delete(x.id)); }); },
-      clear: () => tx("readwrite", (P, B) => { P.clear(); B.clear(); }),
+      async clear(who) { if (who == null) return tx("readwrite", (P, B) => { P.clear(); B.clear(); });
+        let a, b; await tx("readonly", (P, B) => { a = all(P); b = all(B); }); const stay = new Set(a().filter((x) => x.who && x.who !== who).map((x) => x.id));
+        return tx("readwrite", (P, B) => { a().forEach((x) => { if (!stay.has(x.id)) P.delete(x.id); }); b().forEach((x) => { if (!stay.has(x.project)) B.delete(x.id); }); }); },
     };
   })();
   document.addEventListener("rq-owner", () => { P = fresh(); att = []; point = null; cards = []; loaded = false; turn++; if (ROOT && ROOT.isConnected) { paint(); sidebar(); } });
@@ -392,7 +394,7 @@
       draw(8); h.addEventListener("click", (e) => { if (e.target.closest("[data-sk-all]")) { draw(cards.length); const a = h.querySelectorAll("a")[8]; if (a) a.focus({ preventScroll: true }); } });
       h.addEventListener("click", (e) => { const a = e.target.closest("[data-sk-go]"); if (a) { const id = a.dataset.skGo; S.store.set(ACTIVE, id); if (ROOT && ROOT.isConnected) { openProj(id); return; } /* the link has already opened the page: the project goes in there */ loaded = false; P = fresh(); } });
       const f = $("[data-sk-fresh]", root); if (f) f.addEventListener("click", () => { S.store.del(ACTIVE); if (ROOT && ROOT.isConnected) { newProj(); return; } P = fresh(); loaded = true; }); },
-    clear() { P = fresh(); att = []; point = null; cards = []; [OK, ACTIVE, COUNT].forEach((k) => S.store.del(k)); return DB.clear().catch(() => {}); },
+    clear(who) { P = fresh(); att = []; point = null; cards = []; [OK, ACTIVE, COUNT].forEach((k) => S.store.del(k)); return DB.clear(who).catch(() => {}); },
     isAsk, guess,
   };
 })();

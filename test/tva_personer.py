@@ -49,6 +49,7 @@ with sync_playwright() as p:
     # ---- Anna tillbaka
     gens[:] = gens_anna; login(d); d.wait_for_timeout(900); a2 = d.evaluate(LOCAL)
     ok({k: a2[k] for k in a} == a, f"Anna signs in again and everything is back: {a2}")
+    ok(d.evaluate("!!RQ.room.get() && RQ.room.scene().map((i) => i.h).join()") == "strand-jutematta", "...the photo she worked on too, with the rug in it")
     d.evaluate("location.hash = '#skapa'"); d.wait_for_timeout(1500); ok("Annas hemliga idé" in d.evaluate("document.body.innerText"), "her conversation too, on the device where she wrote it")
     # ---- öppen app: något ändras på telefonen, datorn hämtar det när man kommer tillbaka
     d.evaluate("location.hash = '#mitt-hem'"); d.wait_for_selector("#mh-rum", state="attached"); d.wait_for_timeout(800)
@@ -58,11 +59,19 @@ with sync_playwright() as p:
     n0 = fbdb[ANNA]["ts"]; d.evaluate("RQ.auth.lastSync = 0; document.dispatchEvent(new Event('visibilitychange'))"); d.wait_for_timeout(1000)
     ok(fbdb[ANNA]["ts"] == n0, "nothing new: nothing is written")
     ok("e-post med kod" not in d.evaluate("document.body.textContent") and "Inloggning: Google" in d.evaluate("document.body.textContent"), "the settings say how you sign in")
+    # ---- samma flik öppen när sidan hämtar nytt
+    d.evaluate("document.querySelector('[data-mh-tab=sparat]').click()"); rec = json.loads(fbdb[ANNA]["json"]); rec["saved"]["wish"].append("sand-keramikvas"); fbdb[ANNA] = {"json": json.dumps(rec), "ts": 1}
+    d.evaluate("RQ.auth.lastSync = 0; document.dispatchEvent(new Event('visibilitychange'))"); d.wait_for_timeout(1300)
+    ok(d.evaluate("document.querySelector('[data-mh-tab][aria-selected=true]').dataset.mhTab") == "sparat" and d.evaluate("RQ.shop.isWished('sand-keramikvas')"), "the page is drawn again with the same tab open")
+    # ---- någon annan har något på samma dator: det rörs inte
+    d.evaluate("""async () => { const put = (db, st, v) => new Promise((r) => { const q = indexedDB.open(db); q.onsuccess = () => { const t = q.result.transaction(st, 'readwrite'); t.objectStore(st).put(v); t.oncomplete = () => r(); }; });
+      await put('rumiq-studio', 'pics', { id: 'cas', project: 'pc', at: '2026-12-01', who: 'cas@example.com', items: [] }); await put('rumiq-skapa', 'projects', { id: 'pc', title: 'Cas', at: '2026-12-01', msgs: [], who: 'cas@example.com' }); }""")
     # ---- ta bort kontot: även bilderna i webbläsaren
     d.evaluate("RQ_CONFIG.studio.aiLive = false; const w = document.getElementById('wipe'); w.click(); w.click()"); d.wait_for_function("!RQ.shop.customer()", timeout=10000); d.wait_for_timeout(900)
     left = d.evaluate("""async () => { const n = async (db, st) => new Promise((r) => { const q = indexedDB.open(db); q.onsuccess = () => { try { const c = q.result.transaction(st).objectStore(st).count(); c.onsuccess = () => r(c.result); } catch (e) { r(0); } }; q.onerror = () => r(0); });
       return [await n('rumiq-studio', 'pics'), await n('rumiq-skapa', 'projects'), Object.keys(localStorage).filter((k) => /rumiq-(home|wish|orders|aside|owner|chat-saved|sync-base)/.test(k))]; }""")
-    ok(left == [0, 0, []] and ANNA not in fbdb, f"Ta bort konto leaves nothing in the browser: {left}")
+    aside = d.evaluate("Object.keys(JSON.parse(localStorage.getItem('rumiq-aside') || '{}'))"); left[2] = [k for k in left[2] if k != "rumiq-aside"]
+    ok(left == [1, 1, []] and ANNA not in fbdb and aside == ["u_boexamplecom"], f"Ta bort konto leaves nothing of hers in the browser, and does not touch what others have there: {left} {aside}")
     # ---- ny enhet, många rum och bilder: allt syns direkt efter inloggningen, i lagom portioner
     many = [{"id": f"r{i}", "label": f"Rum {i}", "type": "sovrum", "items": [], "updated": f"2026-12-{10 + i % 18}T10:00:00Z"} for i in range(14)]
     fbdb[ANNA] = {"json": json.dumps({"saved": {"home": {"rooms": many, "at": "2026-12-27T10:00:00Z"}}}), "ts": 1}

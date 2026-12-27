@@ -19,6 +19,17 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
+## 2ae. Trygg inloggning och kortare profil (28 dec, inte publicerad än)
+
+- **Två personer på samma dator** blandas inte ihop. Förut fick nästa person som loggade in den förras rum, beställningar, bilder och samtal, även in i sitt eget konto (bevisat i den gamla koden). Nu läggs det personliga undan per konto vid utloggning (`putAside`/`arrive` i `auth.js`, `rumiq-owner` och `rumiq-aside`) och kommer tillbaka när samma person loggar in. Det gäller också fotot man arbetar med. Bilder och projekt är märkta med vem som gjorde dem (`who`). Det en gäst har sparat följer med in i kontot som förut.
+- **Ta bort konto** tömmer även bilderna och projekten i webbläsaren, men rör inte det någon annan har där.
+- **Öppen sida eller app** hämtar det nya från kontot när man kommer tillbaka till den eller får nät igen (`back` i `auth.js`, som tätast var 20:e sekund). Profilen ritas om med samma flik öppen.
+- **Ny enhet**: profilen visar rummen direkt efter inloggning. Förut kunde den säga "Skapa ditt första rum" till någon som har rum.
+- **Många rum och bilder**: nio rum, sex rum med bilder, åtta projekt och fem mått visas först, resten bakom "Visa alla" och "Visa fler". Med 30 rum blev profilen förut 27 skärmar lång på telefon.
+- **Studio Plus och Pro**: ny rad "Bilderna finns på alla dina enheter". På surfplatta fyller Pro sin egen rad.
+- Texter: inloggningssidan, Mina listor, lösenordsinloggning och "Vi når inte ditt konto" stämmer med hur det fungerar.
+- Test: `test/tva_personer.py`.
+
 ## 2ad. Kontot följer med kunden (27 dec, publicerad 27 dec, commit 863e602)
 
 - **AI-bilderna följer med kontot**: en sparad bild från Mitt rum eller Skapa fritt syns på alla kundens enheter, med bilden före. Förut fanns den bara i webbläsaren där den gjordes. Orden kunden skriver i Skapa fritt sparas aldrig på servern. Kräver serverfunktionen `ai-library` (`studio-server.md` 23), som är driftsatt sedan 27 dec. `RQ_CONFIG.studio.serverLibrary` är `true`.

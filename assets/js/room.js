@@ -353,6 +353,8 @@
       if (false) { const list = R.scene(); let n = 0; list.forEach((it) => { const p = RQ.byHandle(it.h); if (it.row && it.on === "golv" && p && kindOf(p) === "surface") { it.y = TABLE_Y; it.on = "bord"; it.w = +clamp(meta(p)[1] * 0.3 * (ls.get(LEARN, {}).k || 1), 4, 36).toFixed(1); n++; } });
         if (n) { spreadRows(list); R.saveScene(list, true); } } },
     /* forget the room: the photo, what stands in it and everything the editor remembers */
+    /* signed in or out: the room in the tool is another one now */
+    reload() { room = ls.get(KEY, null); if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; emit("room"); emit("scene"); },
     clear() { [KEY, SCENE, MODE, LEARN, "rumiq-room-night", "rumiq-room-landed", "rumiq-room-view", "rumiq-room-way"].forEach((k) => ls.del(k)); room = null; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; emit("room"); emit("scene"); },
     /* scene */
     scene: () => { const l = ls.get(SCENE, []); return (Array.isArray(l) ? l : []).filter((it) => it && typeof it.h === "string" && RQ.byHandle(it.h) && isFinite(it.x) && isFinite(it.y) && it.w > 0); },

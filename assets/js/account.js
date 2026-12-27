@@ -243,12 +243,12 @@
   };
   RQ.accountMount = (root) => {
     if (!$("#out", root)) return;
-    $("#out", root).addEventListener("click", async () => { await RQ.auth.signOut(); RQ.toast("Du är utloggad."); RQ.go("hem"); });
+    $("#out", root).addEventListener("click", async (e) => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true; b.textContent = "Loggar ut…"; await RQ.auth.signOut(); RQ.toast("Du är utloggad."); RQ.go("hem"); });
     let armed = false;
     $("#wipe", root).addEventListener("click", async (e) => {
       if (!armed) { armed = true; e.currentTarget.textContent = "Tryck igen för att ta bort allt"; $("#wipeStatus", root).textContent = "Det går inte att ångra."; return; }
-      try { await RQ.auth.deleteAccount(); } catch (er) { $("#wipeStatus", root).textContent = "Kontot kunde inte tas bort just nu. Försök igen eller kontakta oss."; return; }
-      S.clearAll(); if (RQ.aiLib) RQ.aiLib.clear(); if (RQ.skapa) RQ.skapa.clear(); RQ.toast("Kontot och all sparad data är borttagna."); location.hash = "#hem";
+      const who = (S.customer() || {}).email || null; try { await RQ.auth.deleteAccount(); } catch (er) { $("#wipeStatus", root).textContent = "Kontot kunde inte tas bort just nu. Försök igen eller kontakta oss."; return; }
+      S.clearAll(!!who); if (RQ.aiLib) RQ.aiLib.clear(who); if (RQ.skapa) RQ.skapa.clear(who); RQ.toast("Kontot och all sparad data är borttagna."); location.hash = "#hem";
     });
     /* the yes or no is kept on the account, and with the newsletter server also in Shopify (founder 19 dec) */
     $("#mkt", root).addEventListener("change", async (e) => { const box = e.target, on = box.checked, c = S.customer() || {}; S.setProfile({ marketing: on });

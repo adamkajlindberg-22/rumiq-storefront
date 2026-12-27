@@ -198,7 +198,10 @@
       },
       async update(ids, patch) { const { pics } = await this.list(); const hit = pics.filter((p) => ids.includes(p.id)); if (hit.length) await tx("readwrite", (P) => { hit.forEach((p) => P.put({ ...p, ...patch })); }); return hit.length; },
       async restore(u) { if (u && u.pic) await tx("readwrite", (P, R) => { P.put(u.pic); if (u.room) R.put(u.room); }); },
-      async clear() { await tx("readwrite", (P, R) => { P.clear(); R.clear(); }); },
+      /* who: only that customer's pictures (and unmarked ones), when someone else also uses this browser */
+      async clear(who) { if (who == null) { await tx("readwrite", (P, R) => { P.clear(); R.clear(); }); return; }
+        let pr, rr; await tx("readonly", (P, R) => { pr = all(P); rr = all(R); }); const stay = pr().filter((p) => p.who && p.who !== who), proj = new Set(stay.map((p) => p.project)), ids = new Set(stay.map((p) => p.id));
+        await tx("readwrite", (P, R) => { pr().forEach((p) => { if (!ids.has(p.id)) P.delete(p.id); }); rr().forEach((r) => { if (!proj.has(r.key)) R.delete(r.key); }); }); },
     };
   })();
   document.addEventListener("rq-owner", () => { cloud.got = null; cloud.kept.clear(); Object.keys(session).forEach((k) => delete session[k]); setTimeout(recount, 0); }); /* someone signed out: nothing of theirs is left in the page */
@@ -779,7 +782,7 @@
       sw.addEventListener("change", () => { S.store.set("rumiq-ai-autosave", sw.checked); $("#aiLibNote", root).textContent = libNote() + (sw.checked ? "" : " Nya AI-bilder sparas inte förrän du slår på det igen."); });
       libLoad().then(() => { if (RQ.ss.get("rumiq-ai-jump")) { RQ.ss.set("rumiq-ai-jump", ""); jump(); } });
     },
-    clear: () => { cloud.got = null; setCount(0); return Lib.clear().catch(() => {}); },
+    clear: (who) => { cloud.got = null; setCount(0); return Lib.clear(who).catch(() => {}); },
     groups: libGroups,
     setKey,
     count: libCount,
@@ -827,6 +830,7 @@
   }
 
   /* ------------------------------------------------------------------ Studio Plus page */
+  const syncLi = (((window.RQ_CONFIG || {}).studio || {}).serverLibrary && aiOn()) ? "<li>Bilderna finns på alla dina enheter</li>" : "";
   V.studioPlus = (thanks) => ({
     title: "Studio Plus · RumIQ",
     html: `<section class="wrap sp-hero">${RQ.crumbs([["Hem", "hem"], ["Studio", "studio"], ["Studio Plus och Pro"]])}
@@ -835,10 +839,10 @@
         <p class="lead">Du får ${FREE_IMAGES} AI-bilder gratis varje månad. Vill du göra fler väljer du ett abonnemang. Det går att säga upp när du vill.</p><a class="btn ghost sp-jump" href="#spPlans" data-sp-jump>Se abonnemangen</a></div>
         <figure class="sp-pair"><div><img src="assets/img/rum/sovrum-fore-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-fore-900.webp")}" sizes="(max-width: 700px) 46vw, 24rem" alt="Ett sovrum med tomt nattduksbord och bar säng" width="900" height="504" decoding="async"><span>Ditt foto</span></div><div><img src="assets/img/rum/sovrum-efter-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-efter-900.webp")}" sizes="(max-width: 700px) 46vw, 24rem" alt="Samma sovrum med lampa, pläd och korg på plats" width="900" height="504" decoding="async"><span>Med sakerna på plats</span></div><figcaption>Exempel: samma rum före och efter.</figcaption></figure></div></section>
       <section class="wrap sp-plans" id="spPlans">
-        <article class="sp-plan"><span class="eyebrow">Gratis</span><h2>0 kr</h2><p class="sp-for">För att prova. Ett gratis konto räcker.</p><ul><li>${FREE_IMAGES} AI-bilder i månaden</li><li>${LIM.createFree} av dem i Skapa fritt</li><li>Produkterna så nära dina punkter som möjligt</li><li>Kräver ett konto</li></ul><a class="btn ghost block" href="#mitt-rum">Börja i Mitt rum</a></article>
-        <article class="sp-plan plus"><span class="sp-tip">Vårt tips</span><span class="eyebrow">Studio Plus</span><h2>${PRICE} kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder ett rum i taget. ${perPic(PRICE, PLUS_IMAGES)} per bild.</p><ul><li>${PLUS_IMAGES} AI-bilder i månaden</li><li>Skapa fritt med alla: rum, fasad, trädgård och altan</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
+        <article class="sp-plan"><span class="eyebrow">Gratis</span><h2>0 kr</h2><p class="sp-for">För att prova. Ett gratis konto räcker.</p><ul><li>${FREE_IMAGES} AI-bilder i månaden</li><li>${LIM.createFree} av dem i Skapa fritt</li><li>Produkterna så nära dina punkter som möjligt</li>${syncLi}<li>Kräver ett konto</li></ul><a class="btn ghost block" href="#mitt-rum">Börja i Mitt rum</a></article>
+        <article class="sp-plan plus"><span class="sp-tip">Vårt tips</span><span class="eyebrow">Studio Plus</span><h2>${PRICE} kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder ett rum i taget. ${perPic(PRICE, PLUS_IMAGES)} per bild.</p><ul><li>${PLUS_IMAGES} AI-bilder i månaden</li><li>Skapa fritt med alla: rum, fasad, trädgård och altan</li><li>Prova fritt: väggfärg, golv, ljus och stil</li>${syncLi}<li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
           <div id="spBuy"></div></article>
-        <article class="sp-plan pro"><span class="eyebrow">Studio Pro</span><h2>${PRO_PRICE} kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder hela hemmet, eller jobbar med inredning.</p><ul><li>Ingen månadsgräns för AI-bilder</li><li>Upp till ${PRO_DAILY} bilder per dygn</li><li>Skapa fritt med alla: rum, fasad, trädgård och altan</li><li>Prova fritt: väggfärg, golv, ljus och stil</li><li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
+        <article class="sp-plan pro"><span class="eyebrow">Studio Pro</span><h2>${PRO_PRICE} kr <small>/ månad</small></h2><p class="sp-for">För dig som inreder hela hemmet, eller jobbar med inredning.</p><ul><li>Ingen månadsgräns för AI-bilder</li><li>Upp till ${PRO_DAILY} bilder per dygn</li><li>Skapa fritt med alla: rum, fasad, trädgård och altan</li><li>Prova fritt: väggfärg, golv, ljus och stil</li>${syncLi}<li>Ingen bindningstid, säg upp när du vill</li><li>Pris inklusive moms</li></ul>
           <div id="spBuyPro"></div></article></section>
       <section class="wrap"><ul class="sp-trust" aria-label="Tryggt att välja"><li>Ingen bindningstid</li><li>Säg upp med ett klick</li><li>14 dagars ångerrätt</li><li>Säker betalning med Stripe</li></ul></section>
       <section class="wrap sp-steps"><h2 class="h3">Så gör du en AI-bild</h2><ol><li><b>Ta en bild av ditt rum</b><span>Eller välj ett exempelrum.</span></li><li><b>Peka ut</b><span>Visa var sakerna ska stå, upp till fem på en gång.</span></li><li><b>Skapa bilden</b><span>Du får en verklighetstrogen bild med rätt ljus och skuggor.</span></li></ol></section>

@@ -2047,6 +2047,7 @@ html.sheet-lock{overflow:hidden}
 .sp-thanks{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;padding:1rem 1.2rem;border-radius:var(--r);background:var(--paper);background:color-mix(in srgb,var(--accent) 12%,var(--paper));margin:1rem 0}
 .sp-thanks span{color:var(--ink2)}
 .sp-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1.2rem;margin-bottom:3rem}
+@media (min-width:641px) and (max-width:979px){.sp-plans{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-plan.pro{grid-column:1 / -1}.sp-plan.pro ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.4rem}} /* a tablet: Pro fills its own row, no hole beside it (28 dec) */
 .sp-plan{border:1px solid var(--line);border-radius:var(--r);padding:1.6rem;display:grid;gap:1rem;align-content:start;background:var(--paper)}
 .sp-plan.plus{border-color:var(--accent);box-shadow:var(--shadow)}
 .sp-plan h2{font-size:2.4rem;letter-spacing:-.04em;font-weight:560}
@@ -3158,6 +3159,7 @@ input[type=checkbox][aria-invalid=true]{outline:2px solid var(--danger);outline-
 .hem-card-im img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.75) brightness(1.02);transition:transform .5s var(--ease)}
 .hem-card.has-pic .hem-card-im img{filter:none}
 .hem-card-im:hover img{transform:scale(1.02)}
+.hem-cards.small{color:var(--ink)} /* the class is also the one for small grey text */
 .hem-cards.small .hem-card-im{aspect-ratio:16 / 8}
 .hem-card-tx{display:grid;gap:.5rem;padding:1rem 1.1rem 1.2rem;justify-items:start}
 /* svep2: rooms made together, the groups, "Saknas i rummet", "Din stil över tid" */

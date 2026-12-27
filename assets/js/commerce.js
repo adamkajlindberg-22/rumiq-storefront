@@ -329,8 +329,8 @@
     setLang(l) { store.set("rumiq-lang", l); emit("lang"); },
     /* "Rensa allt": everything the shop has kept in this browser goes, also the room photo and the things in it.
        Only the cookie choice, the language and the light stay, they are settings and not customer data. */
-    clearAll() {
-      const keep = /^rumiq-(consent|lang|ljus)$/;
+    clearAll(mineOnly) { /* mineOnly: what another customer has put aside on this computer stays (auth.js) */
+      const keep = mineOnly ? /^rumiq-(consent|lang|ljus|aside)$/ : /^rumiq-(consent|lang|ljus)$/;
       [() => localStorage, () => sessionStorage].forEach((get) => { try { const st = get(); Object.keys(st).filter((k) => /^rumiq-/.test(k) && !keep.test(k)).forEach((k) => st.removeItem(k)); } catch (e) {} });
       S._cart = []; S._wish = []; S._seen = [];
       if (RQ.room && RQ.room.clear) { try { RQ.room.clear(); } catch (e) {} }

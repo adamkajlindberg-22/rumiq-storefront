@@ -60,11 +60,15 @@
   const SESSION = ["rumiq-chat", "rumiq-svep-result", "rumiq-svep-two", "rumiq-svep-carry", "rumiq-guide", "rumiq-gift", "rumiq-ord", "rumiq-list"];
   const asides = () => { const m = readLocal(ASIDE); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; };
   const drop = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
-  const putAside = (uid) => {
-    const m = asides(), mine = {}; PERSONAL.forEach((k) => { const v = localStorage.getItem(k); if (v != null) mine[k] = v; });
-    PERSONAL.forEach(drop); SESSION.forEach((k) => { try { sessionStorage.removeItem(k); } catch (e) {} }); /* taken away first, so that there is room for the copy */
-    if (Object.keys(mine).length) { m[uid] = mine; if (!writeLocal(ASIDE, m)) { delete m[uid]; writeLocal(ASIDE, m); } }
-    drop(OWNER); if (RQ.room && RQ.room.clear) { try { RQ.room.clear(); } catch (e) {} } /* the room photo in the tool */
+  const ROOM = ["rumiq-myroom", "rumiq-scene", "rumiq-roomlearn", "rumiq-room-view", "rumiq-room-way", "rumiq-room-landed"]; /* the photo you are working on, and what stands in it */
+  const putAside = (uid, forget) => {
+    const take = (list) => { const o = {}; list.forEach((k) => { let v = null; try { v = localStorage.getItem(k); } catch (e) {} if (v != null) o[k] = v; }); return o; };
+    const m = asides(), mine = take(PERSONAL), room = take(ROOM);
+    [...PERSONAL, ...ROOM].forEach(drop); SESSION.forEach((k) => { try { sessionStorage.removeItem(k); } catch (e) {} }); /* taken away first, so that there is room for the copy */
+    delete m[uid]; const keep = (o) => writeLocal(ASIDE, Object.keys(o).length ? { ...m, [uid]: o } : m);
+    if (forget) keep({}); else if (!keep({ ...mine, ...room }) && !keep(mine)) keep({}); /* no space: the photo goes first; the rest is in the account */
+    if (!Object.keys(asides()).length) drop(ASIDE);
+    drop(OWNER); if (RQ.room && RQ.room.reload) RQ.room.reload();
     S.syncTabs(null); document.dispatchEvent(new CustomEvent("rq-owner"));
   };
   /* before someone is let in: what another account left behind goes aside, and what this one left comes back */
@@ -72,10 +76,12 @@
     if (!uid) return; const was = readLocal(OWNER); if (was && was !== uid) putAside(was);
     const m = asides(), mine = m[uid];
     if (mine) {
-      Object.entries(mine).forEach(([k, raw]) => { const now = readLocal(k), key = Object.keys(SAVED_KEYS).find((x) => SAVED_KEYS[x] === k); let old = null; try { old = JSON.parse(raw); } catch (e) { return; }
+      const busyRoom = readLocal("rumiq-myroom") != null; /* a photo added as a guest just now stays in the tool */
+      Object.entries(mine).forEach(([k, raw]) => { if (busyRoom && ROOM.includes(k)) return; const now = readLocal(k), key = Object.keys(SAVED_KEYS).find((x) => SAVED_KEYS[x] === k); let old = null; try { old = JSON.parse(raw); } catch (e) { return; }
         if (now == null) { writeLocal(k, old); return; }
         if (key && key !== "style" && key !== "taste") { const all = joined(rowsOf(key, now), rowsOf(key, old), {}); writeLocal(k, key === "home" ? { ...old, rooms: all } : all); } }); /* what was saved as a guest in between is kept too */
       delete m[uid]; if (Object.keys(m).length) writeLocal(ASIDE, m); else drop(ASIDE);
+      if (RQ.room && RQ.room.reload && !busyRoom) RQ.room.reload();
       S.syncTabs(null);
     }
     writeLocal(OWNER, uid);
@@ -337,8 +343,8 @@
       S.signIn(email, pendingCode.name, "email"); if (pendingCode.marketing) S.setProfile({ marketing: true }); pendingCode = null; return { ok: true };
     },
 
-    async signOut() { try { await withTimeout(pushProfile(true), 6000); } catch (e) { /* no answer: what is new lies aside here and goes up at the next sign-in */ } if (A.mode === "supabase" && sb) await sb.auth.signOut(); if (A.mode === "firebase" && fb) aiOut();
-      const uid = userId, real = !!uid && (A.mode === "firebase" || A.mode === "supabase"); userId = null; S.signOut(); if (real) putAside(uid);
+    async signOut(o) { try { await withTimeout(pushProfile(true), 3000); } catch (e) { /* no answer: what is new lies aside here and goes up at the next sign-in */ } if (A.mode === "supabase" && sb) await sb.auth.signOut(); if (A.mode === "firebase" && fb) aiOut();
+      const uid = userId, real = !!uid && (A.mode === "firebase" || A.mode === "supabase"); userId = null; S.signOut(); if (real) putAside(uid, !!(o && o.forget));
       if (A.mode === "firebase" && fb) await fb.auth.signOut(fb.au); },
   });
 
