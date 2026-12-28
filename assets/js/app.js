@@ -59,6 +59,12 @@
   const ptr = () => { INPUT.dataset.input = "pointer"; };
   // a tap or click in any form (also taps a test service fakes): pointer, mouse and touch events, and a click that came from a pointer
   ["pointerdown", "mousedown", "touchstart"].forEach((t) => document.addEventListener(t, ptr, { capture: true, passive: true }));
+  /* What a link hands over to the next page (the print for the wall, the order number, the tab or the room in Min profil) is noted here,
+     on the window and before every other click handler: on phones, and with reduced motion, the next page is drawn inside the
+     same click, so a later listener was too late and the page opened without it (28 dec). */
+  const HAND = [["a[data-tv-take]", "tvTake", "rumiq-tavla-ta"], ["[data-hem-jump]", "hemJump", "rumiq-hem-jump"], ["a[data-hem-open]", "hemOpen", "rumiq-hem-open"], ["a[data-track]", "track", "rumiq-prefill"], ["a[data-wd]", "wd", "rumiq-prefill"]];
+  window.addEventListener("click", (e) => { const T = e.target; if (!T || !T.closest) return;
+    HAND.forEach(([sel, name, key]) => { const a = T.closest(sel); if (a && !(name === "hemOpen" && a.closest(".mh"))) RQ.ss.set(key, a.dataset[name]); }); }, true);
   document.addEventListener("click", (e) => { if (e.detail > 0 || e.pointerType) ptr(); }, true);
   if (matchMedia("(pointer:coarse)").matches) ptr(); // a touch screen starts without rings; a key that moves the focus brings them
   document.addEventListener("keydown", (e) => { const typing = e.target.matches && e.target.matches("input,textarea,select,[contenteditable]");

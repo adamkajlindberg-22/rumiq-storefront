@@ -167,7 +167,6 @@
       if (res === "sent") RQ.track && RQ.track("price_watch", { items: hs.length });
     }));
   });
-  document.addEventListener("click", (e) => { const a = e.target.closest("[data-tv-take]"); if (a) RQ.ss.set("rumiq-tavla-ta", a.dataset.tvTake); }); /* the print goes up on the wall in Tavelväggen */
   document.addEventListener("click", (e) => {
     const add = e.target.closest("[data-pwatch-add]"), stop = e.target.closest("[data-pwatch-stop]");
     const w = RQ.priceWatch.get(); if (!w || (!add && !stop)) return;

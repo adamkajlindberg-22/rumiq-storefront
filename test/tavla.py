@@ -223,6 +223,18 @@ def telefon(b):
         ok(not small, f"Knapparna är stora nog på {w} ({small[:4]})")
         ok(pg.evaluate("document.documentElement.scrollWidth") <= w, f"Inget sticker ut med valen öppna på {w}")
         c.close()
+    # from a print's page on a phone, also when the tool has been open before (28 dec: the page opened before the print was noted)
+    c = ctx_for(b, 390, 844, True)
+    pg = open_page(c)
+    for nr in (1, 2):
+        pg.evaluate("localStorage.removeItem('rumiq-tavla'); localStorage.removeItem('rumiq-tavla-bild'); location.hash = '#produkt-affisch-horisont-ekram'")
+        pg.wait_for_selector(".hf-ask", timeout=9000)
+        pg.wait_for_timeout(500)
+        pg.tap(".hf-ask")
+        pg.wait_for_selector("[data-tv-f]")
+        pg.wait_for_timeout(500)
+        ok(any("Horisont" in f["name"] for f in pg.evaluate(GEO)), f"Telefon: affischen hänger på väggen, gång {nr}")
+    c.close()
     # a photo of your own wall: the line is moved to the furniture, and the frames follow in scale
     c = ctx_for(b, 390, 844, True)
     pg = open_page(c)

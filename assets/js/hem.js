@@ -241,7 +241,6 @@
     const t = (RQ.byHandle(l.items[0]) || { rooms: ["vardagsrum"] }).rooms[0]; H.openInRoom({ room: l.room || t, items: l.items.map((h) => ({ h, v: 0 })) }); });
 
   // "Öppna rummet" from an answer link: Sparat opens that room when it is drawn
-  document.addEventListener("click", (e) => { const a = e.target.closest("a[data-hem-open]"); if (a && !a.closest(".mh")) RQ.ss.set("rumiq-hem-open", a.dataset.hemOpen); }, true);
 
   /* the moodboard lives with the Sparat page (site-tools); any page can open it */
   H.openBoard = (id, preset) => (RQ.loadTools ? RQ.loadTools() : Promise.resolve()).then(() => H._openBoard && H._openBoard(id, preset));

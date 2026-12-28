@@ -19,7 +19,17 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
-## 2ah. Tavelväggen, ärligare sök och chatt (28 dec, inte publicerad än)
+## 2ai. Länkar som skickar med något till nästa sida (28 dec, inte publicerad än)
+- **Felet:** på telefon, och på dator med rörelser avstängda, ritas nästa sida inne i själva klicket. Det som en senare
+  klick-lyssnare sparade kom då för sent. Följden på den publicerade sajten:
+  - "Se den på väggen" öppnade Tavelväggen utan just den affischen (när verktyget redan hade öppnats en gång).
+  - "Spåra min beställning" och "Ångra köpet här" öppnades utan beställningens nummer.
+  - "Beställningen finns i Min profil" öppnade översikten i stället för Beställningar.
+- **Rättningen:** listan `HAND` högt upp i `app.js` sparar det som ska med, på `window` och före alla andra klick-lyssnare.
+  En ny länk som ska skicka med något läggs till där, inte i en egen lyssnare.
+- **Test:** `test/skicka_med.py` (telefon, dator, dator med rörelser avstängda).
+
+## 2ah. Tavelväggen, ärligare sök och chatt (28 dec, publicerad ab28195)
 - **Tavelväggen** (`tavelvaggen/`, `assets/js/tavla.js`): egna bilder eller våra affischer i ram på väggen, i skala. Över soffan, på en tom vägg eller i kundens eget foto (dra ett streck över möbeln och skriv hur bred den är). Åtta upphängningar, fyra ramar, byt storlek och plats per ram, mått för varje spik (från mitten och uppifrån), ladda ner måtten som en sida, dela, köp affischerna. Allt stannar i webbläsaren (`rumiq-tavla`, `rumiq-tavla-bild`; läggs undan vid utloggning).
   - Upphängningarna ligger i `LAY`, väggarna i `PLACE`. En vägg smalare än 225 cm märks ut i bilden i stället för att skalas, annars hamnar ögonhöjd utanför bilden.
   - Vägar dit: Studio, menyn, sidfoten, sökningen, Måtthjälpen (Tavla), affischernas produktsidor ("Se den på väggen"), chatten och vanliga frågor.

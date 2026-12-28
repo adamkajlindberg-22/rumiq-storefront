@@ -260,9 +260,7 @@
       const tel = f.phone.value.trim();
       if (tel && !/^\+?[\d\s()-]{6,20}$/.test(tel)) { $("#profStatus", root).textContent = "Skriv telefonnumret med siffror, eller lämna fältet tomt."; f.phone.focus(); return; }
       S.setProfile({ name: `${f.first.value.trim()} ${f.last.value.trim()}`.trim(), phone: f.phone.value.trim(), address: { street: f.street.value.trim(), zip, city: f.city.value.trim() } }); $("#profStatus", root).textContent = "Sparat. Kassan fylls i automatiskt nästa gång."; });
-    root.addEventListener("click", (e) => { const t = e.target.closest("[data-track],[data-wd]"); if (t) RQ.ss.set("rumiq-prefill", t.dataset.track || t.dataset.wd); });
   };
-  document.addEventListener("click", (e) => { const j = e.target.closest && e.target.closest("[data-hem-jump]"); if (j) RQ.ss.set("rumiq-hem-jump", j.dataset.hemJump); }, true);
   /* #konto: signed out the sign-in page; signed in Min profil, opened at the account part */
   V.account = () => {
     if (!S.customer()) return authView("logga");
@@ -369,7 +367,7 @@
           <div><h2 class="h3">Vad händer nu?</h2><ol class="timeline"><li class="done"><div><b>Beställningen tas emot</b><small>Du får en bekräftelse via e-post.</small></div></li><li><div><b>Leverantören packar</b><small>Varor från olika leverantörer kan skickas separat.</small></div></li><li><div><b>Skickad</b><small>Du får spårningsnummer när fraktbolaget har det.</small></div></li><li><div><b>Levererad</b><small>${returnLine()}</small></div></li></ol>
             <div class="od-next"><h2 class="h3">Medan du väntar</h2>${live ? `<button type="button" class="od-go" data-order-room="${esc(o.number)}"><span><b>${o.lines.length === 1 ? "Se den i ditt rum" : "Se dem i ditt rum"}</b><small>Prova var det ska stå innan paketet kommer.</small></span></button>` : ""}${S.customer() ? `<a class="od-go" href="#mitt-hem" data-hem-jump="mh-order"><span><b>Beställningen finns i din profil</b><small>Följ den, köp igen eller ångra där.</small></span></a>` : `<a class="od-go" href="#skapa-konto" data-after="mitt-hem"><span><b>Spara beställningen i en profil</b><small>Ett gratis konto. Då hittar du den igen.</small></span></a>`}</div></div></section>
         ${more.length ? `<section class="wrap od-more"><h2 class="h2">Passar till det du valt</h2>${RQ.grid(more)}</section>` : ""}`,
-      mount(root) { RQ.ss.set("rumiq-prefill", o.number); root.addEventListener("click", (e) => { const t = e.target.closest("[data-track],[data-wd]"); if (t) RQ.ss.set("rumiq-prefill", t.dataset.track || t.dataset.wd); }); } };
+      mount(root) { RQ.ss.set("rumiq-prefill", o.number); } };
   };
 
   /* ---------------- Spåra min beställning */
