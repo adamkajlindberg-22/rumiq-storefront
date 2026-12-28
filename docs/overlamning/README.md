@@ -19,7 +19,7 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
-## 2aj. Långsamt nät, ifyllda formulär, fullt minne och vriden telefon (29 dec, på arbetsgrenen)
+## 2aj. Långsamt nät, ifyllda formulär, fullt minne och vriden telefon (29 dec, publicerad 10ea34a)
 - **Tidiga tryck.** På långsamt nät syns sidan flera sekunder innan koden har kommit. Tryck, valda foton och text gick förlorade.
   Nu tar ett litet skript i `tools/shell.html` (`window.RQ_EARLY`) emot dem, och `early` i `app.js` gör dem när sidan är klar.
   - Knappen svarar direkt (`.early`) och den tunna linjen högst upp visas. Samma knapp räknas en gång även vid dubbeltryck.
