@@ -255,5 +255,5 @@
       return () => { live = false; removeEventListener("resize", onSize); removeEventListener("pointermove", move); removeEventListener("pointerup", drop); };
     },
   });
-  RQ.gallery = { dim, token, layouts: LAY.map((l) => l[0]) };
+  RQ.tavla = { dim, token, layouts: LAY.map((l) => l[0]) };
 })();

@@ -19,6 +19,17 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
+## 2ah. Tavelväggen, ärligare sök och chatt (28 dec, inte publicerad än)
+- **Tavelväggen** (`tavelvaggen/`, `assets/js/tavla.js`): egna bilder eller våra affischer i ram på väggen, i skala. Över soffan, på en tom vägg eller i kundens eget foto (dra ett streck över möbeln och skriv hur bred den är). Åtta upphängningar, fyra ramar, byt storlek och plats per ram, mått för varje spik (från mitten och uppifrån), ladda ner måtten som en sida, dela, köp affischerna. Allt stannar i webbläsaren (`rumiq-tavla`, `rumiq-tavla-bild`; läggs undan vid utloggning).
+  - Upphängningarna ligger i `LAY`, väggarna i `PLACE`. En vägg smalare än 225 cm märks ut i bilden i stället för att skalas, annars hamnar ögonhöjd utanför bilden.
+  - Vägar dit: Studio, menyn, sidfoten, sökningen, Måtthjälpen (Tavla), affischernas produktsidor ("Se den på väggen"), chatten och vanliga frågor.
+- **Chatten**: 251 råd (alla på svenska och engelska) och fler svar om köpet: orderbekräftelse, inte hemma, betalsätt, ändra beställning, tygprov, kundklubb. När den inte vet säger den det och visar närliggande frågor ("Menade du"). `RQ.kbNear` hittar dem, `RQ.priceWords` läser "under hundralappen".
+- **Sökningen**: fler synonymer och färger. När inte alla ord träffar står det vad resultatet gäller ("Det här har vi när det gäller **matta**"), och finns inget visas ett svar eller ett verktyg i stället för fel varor.
+- **Bred skärm**: texten och sidan växer över 1680 px (`--wmax`, `html{font-size}` i `site.css`).
+- Startsidans dukning visar bordet i tre steg i en egen bild (`assets/img/duk/steg-*`), och Studio har fyra kort per rad på dator. Sidfoten har en egen kolumn för Studio.
+- Test: `test/tavla.py`, `test/sok_chatt.py`.
+- Kan fyllas i när grundaren bestämt det: `delivery.returnCost` (vem betalar returfrakten) och `delivery.deliveryArea` (vart levererar vi) i `config.js`. Chatten använder dem direkt.
+
 ## 2ag. Punkterna i rumsbilden öppnar produkten (publicerad 27 dec, commit 251f944)
 Grundaren såg att punkterna och prislapparna i bilden "Hela rummet" (startsidan och Mitt rums tomma sida) inte gick att trycka på. Nu är varje punkt en länk till sin produkt (`demoFig` i `home.js`, `.rh-tag` i `site.css`), med samma prick som i Looks och en liten pil i lappen. På telefon syns prickarna igen, 44 px att trycka på. Regel: visa aldrig en prick eller prislapp i en bild som inte leder någonstans. Test: `v15r5_butik.py`.
 
