@@ -19,9 +19,9 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
-## 2ai. Länkar som skickar med något till nästa sida (28 dec, inte publicerad än)
+## 2ai. Länkar som skickar med något till nästa sida (28 dec, publicerad 6af14fc)
 - **Felet:** på telefon, och på dator med rörelser avstängda, ritas nästa sida inne i själva klicket. Det som en senare
-  klick-lyssnare sparade kom då för sent. Följden på den publicerade sajten:
+  klick-lyssnare sparade kom då för sent. Följden innan rättningen:
   - "Se den på väggen" öppnade Tavelväggen utan just den affischen (när verktyget redan hade öppnats en gång).
   - "Spåra min beställning" och "Ångra köpet här" öppnades utan beställningens nummer.
   - "Beställningen finns i Min profil" öppnade översikten i stället för Beställningar.
