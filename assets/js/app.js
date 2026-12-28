@@ -1031,13 +1031,15 @@
     /* you left the sign-in page for another page: the reason you were asked (and where to go after) is forgotten, so "Logga in"
        later does not say "Fråga stylisten". The first page of a visit keeps it: Google may have brought you back there. */
     if (moved && !first && !S.customer() && !/^(logga-in|konto|skapa-konto|mitt-hem|jamfor|studio-stylist|svep-ihop)$/.test(raw)) ["rumiq-login-why", "rumiq-after-login"].forEach((k) => { if (RQ.ss.get(k)) RQ.ss.set(k, ""); });
-    const did = first ? early.take(root) : null;
+    const did = first ? early.take(root) : null, seenAt = first && !location.hash ? Math.round(window.scrollY) : 0; /* read before the page is drawn anew */
+    if (first) document.documentElement.classList.add("ready"); /* site.css: what the prerendered page (drawn on a computer) needs on a phone until now */
     root.innerHTML = view.html;
     toPathLinks(root);
     paintHead(raw, view, root, found && !view.crashed);
     let backTo = moved && popNav ? scrolls.get(raw) || 0 : 0;
     if (first) { // a reload, or Back from another site, lands where the customer was
       try { const nav = performance.getEntriesByType("navigation")[0], was = savedScrolls(); if (nav && /reload|back_forward/.test(nav.type) && was[raw] > 0) backTo = was[raw]; } catch (e) {}
+      if (seenAt > 1 && (EARLY.moved || !backTo)) backTo = seenAt; /* read on while the code was on its way: the page stays where it is, it never jumps to the top */
     }
     const stay = RQ.stayPut; RQ.stayPut = false; /* a tab on the same page (Logga in / Skapa konto) keeps its place */
     if (moved) { settle++; if (!backTo && !stay) window.scrollTo(0, 0); }

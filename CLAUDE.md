@@ -69,7 +69,7 @@ Playwright-tester i `test/*.py` (cirka 27 filer). De startar en egen lokal serve
   - Kontolägen (nekat kort, slut på bilder, uppsagt, servern svarar inte): `kontolagen.py`
   - Följsamhet: scrollfilmerna, dragning i rummet, Kliv in i rummet och snabb skroll: `foljsam.py`
   - Eget foto i Mitt rum: `eget_foto.py`. Måla väggen: `mala.py`. Måtthjälpen och storleken på produktsidan: `matt.py`. Tavelväggen: `tavla.py`. Sök, chattens svar och bred skärm: `sok_chatt.py`. Det en länk skickar med till nästa sida: `skicka_med.py`
-  - Tryck innan koden har kommit, formulär som minns, fullt minne och vriden telefon: `tidiga_tryck.py`
+  - Tryck och skroll innan koden har kommit, formulär som minns, fullt minne och vriden telefon: `tidiga_tryck.py`
 - Riktiga enheter testas med BrowserStack (MCP, produkten "devicecontrol"). Fungerande enheter:
   - "iPhone 18 Pro" (iOS 27)
   - "iPhone SE 2022" (iOS 15)

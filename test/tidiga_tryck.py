@@ -2,11 +2,13 @@
 tryck   the page is seen seconds before its code has come: what is pressed, picked or written meanwhile is done when it is ready
         (the script in tools/shell.html and `early` in app.js). Once each, also after a double tap; links go on as usual; no address
         with an e-mail in it; the pressed button answers at once and the thin line goes away; the page that never gets its code says so.
+las     the customer reads on while the code is on its way: the page stays where it is (it used to jump to the top), the header has its
+        background from the first moment and the picture wall has its phone shape, so nothing moves.
 former  the checkout, the contact form and the box in Skapa fritt are as they were left (this tab only, never the ticked terms),
         and empty after an order, a sent text or a sign-out.
 fullt   the browser's memory is full: the room, the hearts and your own photo work until the page is closed, and it is said.
 vrid    the room picture shows the same part of the room after the phone has been turned and turned back.
-Run after `python3 tools/build.py`:  python3 test/tidiga_tryck.py [tryck|former|fullt|vrid]"""
+Run after `python3 tools/build.py`:  python3 test/tidiga_tryck.py [tryck|las|former|fullt|vrid]"""
 import http.server, re, socketserver, sys, threading, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -48,7 +50,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 B = f"http://127.0.0.1:{srv.server_address[1]}/"
 PHOTO = str(ROOT / "assets/img/rum/sovrum-1600.webp")
 BASE = """try { localStorage.setItem('rumiq-consent', JSON.stringify({need: true})); sessionStorage.setItem('rumiq-splash-at', String(Date.now())); } catch (e) {}"""
-READY = "window.RQ && RQ.currentRoute && RQ.currentRoute() && !(window.RQ_EARLY || {}).on"
+READY = "window.RQ && window.RQ_EARLY && !RQ_EARLY.on"
 DONE = "!document.documentElement.classList.contains('loading-tools') && !document.querySelector('.early')"
 
 
@@ -185,6 +187,43 @@ def tryck(b):
     c.close()
 
 
+def las(b):
+    WAIT.update({"site.min.js": 1.0, "site-tools.min.js": 0.2})
+    spot = "(() => { const e = [...document.querySelectorAll('main h2, main h3, main p, main button')].find((x) => x.offsetParent && x.getBoundingClientRect().top > 120 && x.textContent.trim().length > 3); return [e.textContent.trim().slice(0, 24), Math.round(e.getBoundingClientRect().top), Math.round(scrollY)]; })()"
+    for path, mob in (("produkt-lysa-keramiklampa/", True), ("butik/", True), ("tavelvaggen/", True), ("faq/", True), ("kontakt/", True), ("produkt-lysa-keramiklampa/", False), ("tavelvaggen/", False)):
+        c, g = page(b, 390 if mob else 1366, 844 if mob else 700, mob)
+        early(g, path, "main h1")
+        ok("solid" in g.evaluate("document.querySelector('#nav').className"), f"[las] {path} the header has its background before the code")
+        g.evaluate("scrollTo({ top: 420, behavior: 'instant' })")
+        g.wait_for_timeout(150)
+        a = g.evaluate(spot)
+        ready(g, 900)
+        z = g.evaluate(spot)
+        ok(a[2] == 420 and z[2] == 420 and a[0] == z[0] and abs(a[1] - z[1]) < 4, f"[las] {path} {'phone' if mob else 'computer'}: the page stays where it was read: {a} -> {z}")
+        c.close()
+    c, g = page(b)
+    early(g, "", "main h1")
+    ok(g.evaluate("document.body.classList.contains('on-home') && !document.querySelector('#nav').classList.contains('solid')"), "[las] the start page's header lies over the film from the start")
+    g.evaluate("scrollTo({ top: 900, behavior: 'instant' })")
+    g.wait_for_timeout(200)
+    ok(g.evaluate("document.querySelector('#nav').classList.contains('solid') || !RQ_EARLY.on"), "[las] and has its background further down")
+    ready(g, 900)
+    ok(g.evaluate("scrollY") == 900, f"[las] the start page stays too: {g.evaluate('scrollY')}")
+    # a new page still opens at its top, a reload where you were
+    g.evaluate("location.hash = '#faq'")
+    g.wait_for_timeout(900)
+    ok(g.evaluate("scrollY") == 0, "[las] the next page opens at its top")
+    g.evaluate("scrollTo({ top: 500, behavior: 'instant' })")
+    g.wait_for_timeout(200)
+    g.reload(wait_until="commit")
+    g.wait_for_selector("main h1", state="attached")
+    ready(g, 1200)
+    ok(abs(g.evaluate("scrollY") - 500) < 4, f"[las] a reload lands where you were: {g.evaluate('scrollY')}")
+    ok(not g.errs, f"[las] no errors: {g.errs}")
+    c.close()
+    WAIT.update({"site.min.js": 0, "site-tools.min.js": 0})
+
+
 VALS = "[...document.querySelectorAll('#co input:not([type=radio]):not([type=checkbox]), #co textarea')].map((x) => x.name + '=' + x.value).filter((x) => !x.endsWith('=')).join('|')"
 
 
@@ -295,7 +334,7 @@ def vrid(b):
     c.close()
 
 
-ALL = {"tryck": tryck, "former": former, "fullt": fullt, "vrid": vrid}
+ALL = {"tryck": tryck, "las": las, "former": former, "fullt": fullt, "vrid": vrid}
 want = [a for a in sys.argv[1:] if a in ALL] or list(ALL)
 with sync_playwright() as pw:
     b = pw.chromium.launch()

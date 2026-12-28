@@ -5091,6 +5091,8 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 /* ---------------------------------------------------------------- Tavelväggen (28 dec, tavla.js). --cm: a centimetre of the wall on the screen */
 .tv-stage{position:relative;margin:0 auto;width:100%;max-width:calc(60vh * var(--ar,1.4));aspect-ratio:7/5;border-radius:var(--r);overflow:hidden;background:var(--img-bg);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tv-scene{position:absolute;--cm:3px;--ram:#C49A69}
+/* the page as it comes was drawn on a computer: on a phone the wall has its phone shape (PLACE.soffa.tall in tavla.js) from the first moment, so nothing moves when the code arrives */
+@media (max-width:670px){html:not(.ready) .tv-stage{aspect-ratio:1.0421!important}html:not(.ready) .tv-scene{width:197.628%!important;height:114.943%!important;left:-61.2648%!important;top:-3.44828%!important;--cm:calc((100vw - 2.5rem)*.00365)!important}}
 .tv-scene>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;max-width:none}
 .tv-f{position:absolute;display:block;padding:calc(var(--cm)*1.5);border:0;border-radius:0;background:var(--ram);box-shadow:calc(var(--cm)*-1) calc(var(--cm)*1.6) calc(var(--cm)*3.4) rgba(52,40,26,.42),inset 0 0 0 1px rgba(255,255,255,.16);cursor:pointer;touch-action:manipulation;transition:left .55s var(--ease),top .55s var(--ease),width .55s var(--ease),height .55s var(--ease),opacity .35s,background-color .3s}
 .tv-f.new{opacity:0;transition:none}

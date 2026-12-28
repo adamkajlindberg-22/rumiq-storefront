@@ -26,13 +26,16 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
   - Länkar följs som vanligt. Ett formulär som skickas tidigt hamnar aldrig i adressen.
   - Kommer koden aldrig: "Sidan kunde inte laddas klart" med en knapp för att ladda om.
   - Knappar hittas igen på id, `data-…`, namn och text. En ny knapp i en lista behöver alltså något av det som skiljer den från grannen.
+- **Sidan står still när koden kommer.** Tidigare hoppade den till toppen om man hade hunnit skrolla. Nu stannar den där man läser
+  (`seenAt` i `render`). Sidhuvudet har sin bakgrund och sidan sin klass på `body` redan i bygget, och Tavelväggen har sin
+  telefonform från början (`html:not(.ready)` i `site.css`).
 - **Verktygens kod hämtas direkt** på verktygens egna sidor (`TOOL_ROUTES` i `tools/build.py`). Ett nytt verktyg läggs till där.
 - **Formulär minns.** `RQ.keepForm(form, namn, [undantag])` i `commerce.js`: kassan och kontakt. Skapa fritt har samma sak för sin ruta.
   Sparas bara i fliken, aldrig bocken för villkoren. Töms när det är skickat, vid utloggning och när fliken stängs.
 - **Fullt minne i webbläsaren.** Det som inte får plats hålls av sidan (`S.store.mem`) tills den stängs, och det sägs.
   Tidigare gick Mitt rum inte att öppna alls. "Sparat" sägs bara när det verkligen är sparat.
 - **Vriden telefon.** Rumsbilden i Placera och skapa visar samma del av rummet efteråt.
-- **Test:** `test/tidiga_tryck.py` (delarna `tryck`, `former`, `fullt`, `vrid`).
+- **Test:** `test/tidiga_tryck.py` (delarna `tryck`, `las`, `former`, `fullt`, `vrid`).
 
 ## 2ai. Länkar som skickar med något till nästa sida (28 dec, publicerad 6af14fc)
 - **Felet:** på telefon, och på dator med rörelser avstängda, ritas nästa sida inne i själva klicket. Det som en senare

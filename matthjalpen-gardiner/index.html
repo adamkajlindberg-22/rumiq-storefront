@@ -57,9 +57,11 @@ var b=t.closest("button,[role=tab]:not(a),[role=button]");if(!mine(b))return;e.p
 d.addEventListener("submit",function(e){if(!mine(e.target))return;e.preventDefault();e.stopImmediatePropagation();q.hold(e.submitter||e.target.querySelector("[type=submit],button:not([type=button])"))},true);
 d.addEventListener("change",function(e){var t=e.target;if(t.type==="file"&&mine(t)){e.stopImmediatePropagation();q.pick(t)}},true);
 d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e.target)<0)q.fields.push(e.target)},true);
+["wheel","touchmove","keydown"].forEach(function(t){addEventListener(t,function(){if(q.on)q.moved=true},{passive:true})});
+addEventListener("scroll",function(){if(!q.app&&d.body.classList.contains("on-home"))d.getElementById("nav").classList.toggle("solid",scrollY>innerHeight*.35)},{passive:true});
 q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
 <link rel="preload" as="script" href="assets/js/site-tools.min.js?v=0f959425">
-<link rel="stylesheet" href="assets/css/site.min.css?v=8b43df48">
+<link rel="stylesheet" href="assets/css/site.min.css?v=733e04a8">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -70,7 +72,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 </div>
 
 
-<header class="nav" id="nav">
+<header class="nav solid" id="nav">
   <div class="nav-in">
     <a class="nav-logo" href="./" aria-label="RumIQ, till startsidan"><img class="logo-day" src="assets/brand/rumiq-grafit-288.webp" alt="RumIQ" width="195" height="84"><img class="logo-night" src="assets/brand/rumiq-vit-288.webp" alt="" aria-hidden="true" width="195" height="84" loading="lazy"></a>
     <nav class="menu-nav" aria-label="Huvudmeny"><ul class="menu">
@@ -178,6 +180,6 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <script src="assets/js/config.js?v=c9750e76"></script>
 <script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=0f959425"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=3d2ecfff"; window.RQ_HEADS_SRC = "assets/heads.json?v=bae13e55";</script>
 <script src="assets/js/i18n.min.js?v=bc9ba061"></script>
-<script src="assets/js/site.min.js?v=573da3d9" onerror="RQ_EARLY.fail()"></script>
+<script src="assets/js/site.min.js?v=a7da2dcc" onerror="RQ_EARLY.fail()"></script>
 </body>
 </html>

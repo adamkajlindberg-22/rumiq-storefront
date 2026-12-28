@@ -469,6 +469,7 @@ def build_meta(route, got, data, seo):
 
 
 SHELL_TOOLS = ""
+NAV, NAV_SOLID = '<header class="nav" id="nav">', '<header class="nav solid" id="nav">'  # the header has its background from the first moment, except over the start page's film
 
 
 def render_head(route, m, shell_head):
@@ -638,7 +639,7 @@ def prerender(v):
     SHELL_TOOLS = shell_body
     assert "<!--seo-->" in shell_head, "tools/shell.html has lost its <!--seo--> line"
     empty_main = '<main id="view" class="view" tabindex="-1"></main>'
-    assert empty_main in shell_body
+    assert empty_main in shell_body and NAV in shell_body
     seo = json.loads((ROOT / "tools/seo.json").read_text(encoding="utf-8"))
     # the pages are drawn from a plain page with the same scripts, so a route needs no page of its own to be built
     stage = "__build.html"
@@ -685,8 +686,13 @@ def prerender(v):
     for r, got in got_all.items():
         metas[r] = build_meta(r, got, data, seo)
         body = shell_body.replace(empty_main, got["main"])
-        if r.startswith("produkt-") or r == "kassa":  # the right header and bottom bar before the script runs (audit 3 dec)
-            body = body.replace("<body>", '<body class="%s">' % ("on-product" if r != "kassa" else "on-checkout"), 1)
+        # the right header and bottom bar before the script runs (audit 3 dec; every page since 29 dec): the same classes app.js sets
+        on = ("on-home" if r in ("", "hem") else "on-product" if r.startswith("produkt-") else "on-checkout" if r == "kassa"
+              else "on-studio" if re.match(r"mitt-rum|studio", r) else "")
+        if on:
+            body = body.replace("<body>", f'<body class="{on}">', 1)
+        if on != "on-home":
+            body = body.replace(NAV, NAV_SOLID, 1)
         pages[r] = render_head(r, metas[r], shell_head) + body
     heads_v = {"assets/heads.json": write_heads(metas)}
     for r, text in pages.items():
@@ -699,7 +705,7 @@ def prerender(v):
             "og_type": "website", "image": OG_DEFAULT, "ld": [], "extra": []}
     head404 = re.sub(r'<link rel="canonical"[^>]*>\n?|<meta property="og:url"[^>]*>\n?', "", render_head("", m404, shell_head))
     head404 = head404.replace('<base href="./">', f'<base href="{base}">').replace('content="noindex,follow"', 'content="noindex"')
-    (ROOT / "404.html").write_text(stamp(head404 + shell_body.replace(empty_main, nf["main"]), heads_v), encoding="utf-8")
+    (ROOT / "404.html").write_text(stamp(head404 + shell_body.replace(empty_main, nf["main"]).replace(NAV, NAV_SOLID, 1), heads_v), encoding="utf-8")
     # own domain (rumiq.se): GitHub Pages reads it from CNAME. The github.io address needs none, so the file only exists then.
     host = urlparse(SITE).hostname or ""
     if host and not host.endswith("github.io"):
