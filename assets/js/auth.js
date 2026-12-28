@@ -33,8 +33,10 @@
 
   /* Which customer data follows the account between devices. */
   const SAVED_KEYS = { wish: "rumiq-wish", lists: "rumiq-lists", style: "rumiq-style", articles: "rumiq-articles", looks: "rumiq-looks", orders: "rumiq-orders", taste: "rumiq-taste", home: "rumiq-home" };
-  const readLocal = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  const writeLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  /* what did not fit in a full browser is held by the page (S.store.mem): it goes to the account and away at sign-out like the rest */
+  const rawLocal = (k) => { try { return S.store.mem.has(k) ? S.store.mem.get(k) : localStorage.getItem(k); } catch (e) { return null; } };
+  const readLocal = (k) => { try { return JSON.parse(rawLocal(k)); } catch (e) { return null; } };
+  const writeLocal = (k, v) => { const s = JSON.stringify(v); try { localStorage.setItem(k, s); S.store.mem.delete(k); return true; } catch (e) { if (k !== ASIDE) S.store.mem.set(k, s); return false; } };
   /* Two devices, one account (founder 27 dec). What was last the same in both is remembered here (rumiq-sync-base: id -> fingerprint).
      So a thing that is missing on one side is told apart: new on the other side (kept) or removed here or there (gone in both),
      and of two versions of the same room or list the one that was changed wins. Before this, a room could disappear. */
@@ -59,12 +61,12 @@
     "rumiq-skapa-ok", "rumiq-skapa-n", "rumiq-skapa-active", "rumiq-seen", "rumiq-watch", "rumiq-svep-rounds", "rumiq-svep-days", "rumiq-svep-daily", "rumiq-svep-badges", "rumiq-svep-looks", "rumiq-svep-name", "rumiq-mala", "rumiq-matt", "rumiq-tavla"];
   const SESSION = ["rumiq-chat", "rumiq-svep-result", "rumiq-svep-two", "rumiq-svep-carry", "rumiq-guide", "rumiq-gift", "rumiq-ord", "rumiq-list"];
   const asides = () => { const m = readLocal(ASIDE); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; };
-  const drop = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
+  const drop = (k) => S.store.del(k);
   const ROOM = ["rumiq-myroom", "rumiq-room-fore", "rumiq-scene", "rumiq-roomlearn", "rumiq-room-view", "rumiq-room-way", "rumiq-room-landed", "rumiq-tavla-bild"]; /* the photo you are working on, and what stands in it */
   const putAside = (uid, forget) => {
-    const take = (list) => { const o = {}; list.forEach((k) => { let v = null; try { v = localStorage.getItem(k); } catch (e) {} if (v != null) o[k] = v; }); return o; };
+    const take = (list) => { const o = {}; list.forEach((k) => { const v = rawLocal(k); if (v != null) o[k] = v; }); return o; };
     const m = asides(), mine = take(PERSONAL), room = take(ROOM);
-    [...PERSONAL, ...ROOM].forEach(drop); SESSION.forEach((k) => { try { sessionStorage.removeItem(k); } catch (e) {} }); /* taken away first, so that there is room for the copy */
+    [...PERSONAL, ...ROOM].forEach(drop); RQ.dropForms(); SESSION.forEach((k) => { try { sessionStorage.removeItem(k); } catch (e) {} }); /* taken away first, so that there is room for the copy */
     delete m[uid]; const keep = (o) => writeLocal(ASIDE, Object.keys(o).length ? { ...m, [uid]: o } : m);
     if (forget) keep({}); else if (!keep({ ...mine, ...room }) && !keep(mine)) keep({}); /* no space: the photo goes first; the rest is in the account */
     if (!Object.keys(asides()).length) drop(ASIDE);

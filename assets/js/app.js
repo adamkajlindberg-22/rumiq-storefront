@@ -767,6 +767,7 @@
     const f = $("#contactForm", root); if (!f) return;
     const RULES = [["name", (v) => (v ? "" : "Skriv ditt namn.")], ["email", (v) => (MAIL_OK.test(v) ? "" : v ? "Skriv en giltig e-postadress, till exempel namn@exempel.se." : "Skriv din e-postadress.")], ["msg", (v) => (v ? "" : "Skriv ditt meddelande.")]];
     RULES.forEach(([n, rule]) => f[n].addEventListener("input", () => { if (f[n].getAttribute("aria-invalid")) RQ.fieldErr(f[n], rule(f[n].value.trim())); }));
+    RQ.keepForm(f, "kontakt");
     f.addEventListener("submit", (e) => {
       e.preventDefault();
       const st = $("#contactStatus", root);
@@ -977,6 +978,29 @@
     const next = over > 1 ? cur + over : over < -40 && cur > 0 ? Math.max(0, cur + over + 20) : cur;
     if (Math.abs(next - cur) > 0.5) { sv.style.setProperty("--sv-fit", Math.round(next) + "px"); requestAnimationFrame(fitDeck); } };
   addEventListener("resize", () => requestAnimationFrame(fitDeck)); if (window.visualViewport) visualViewport.addEventListener("resize", () => requestAnimationFrame(fitDeck));
+  /* What the customer did before the page was ready (the small script in tools/shell.html keeps it). The first drawing replaces the
+     prerendered page with the same page, so everything is found again by what it is: its id, its data, its name and its words.
+     take() reads the old page just before it goes, give() does it on the new one: what was written, the photos picked, then the taps. */
+  const EARLY = window.RQ_EARLY || { taps: [], files: [], fields: [] };
+  const early = { sig(el, full) { const d = Object.keys(el.dataset).sort().map((k) => k + "=" + el.dataset[k]).join("|"); return [el.tagName, el.id, el.name || "", el.type || "", d, el.getAttribute("aria-pressed") || "", full ? (el.getAttribute("aria-label") || "") + "|" + (el.tagName === "SELECT" ? "" : el.textContent.trim().replace(/\s+/g, " ").slice(0, 80)) : ""].join("~"); },
+    mark(el, root) { const all = [...root.querySelectorAll(el.tagName)], same = (f) => { const s = early.sig(el, f); return all.filter((x) => early.sig(x, f) === s); }; el.classList.remove("early"); const full = same(true); return { tag: el.tagName, full: early.sig(el, true), i: full.indexOf(el), slim: early.sig(el), one: same(false).length === 1 }; },
+    find(m, root) { const all = [...root.querySelectorAll(m.tag)], l = all.filter((x) => early.sig(x, true) === m.full), s = m.one ? all.filter((x) => early.sig(x) === m.slim) : []; return l[m.i] || l[0] || (s.length === 1 ? s[0] : null); },
+    take(root) { EARLY.on = false; const here = (x) => x.p === location.pathname && root.contains(x.b), a = document.activeElement;
+      const o = { taps: EARLY.taps.filter(here).map((x) => early.mark(x.b, root)), files: EARLY.files.filter(here).map((x) => ({ m: early.mark(x.b, root), l: x.l })), fields: EARLY.fields.filter((f) => root.contains(f) && f.type !== "file").map((f) => ({ m: early.mark(f, root), v: f.value, c: f.checked })) };
+      if (a && root.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)) { o.focus = early.mark(a, root); try { o.sel = [a.selectionStart, a.selectionEnd]; } catch (e) {} }
+      o.any = o.taps.length + o.files.length; EARLY.taps = EARLY.taps.filter((x) => !root.contains(x.b)); return o; },
+    put(input, list) { try { const dt = new DataTransfer(); list.forEach((f) => dt.items.add(f)); input.files = dt.files; input.dispatchEvent(new Event("change", { bubbles: true })); } catch (e) { RQ.toast("Bilden kom inte med. Välj den en gång till."); } },
+    give(o, root) { const each = (l, f) => l.forEach((x) => { const el = early.find(x.m || x, root); if (el) { try { f(el, x); } catch (e) { console.error(e); } } });
+      each(o.fields, (el, x) => { if (/^(checkbox|radio)$/.test(el.type)) { if (el.checked === x.c) return; el.checked = x.c; } else { if (el.value === x.v) return; el.value = x.v; } ["input", "change"].forEach((t) => el.dispatchEvent(new Event(t, { bubbles: true }))); });
+      if (o.focus) { const el = early.find(o.focus, root); if (el) { try { el.focus({ preventScroll: true }); if (o.sel && o.sel[0] != null) el.setSelectionRange(o.sel[0], o.sel[1]); } catch (e) {} } }
+      each(o.files, (el, x) => early.put(el, x.l)); each(o.taps, early.press);
+      if (o.any) document.documentElement.classList.remove("loading-tools"); },
+    /* sharing and Google's window are only let through by the browser straight after a real press: too late, and the button just waits for the next one */
+    press(el) { const u = navigator.userActivation; if (el.matches("[data-sso], #shareBtn, #maShare, #tvShare") && !(u && u.isActive)) { el.focus({ preventScroll: true }); return; } el.click(); },
+    /* the header, the menus and the cookie choice are the same elements all along: their taps are done as soon as the code is here */
+    shell() { EARLY.app = true; const root = $("#view"), l = EARLY.taps.filter((x) => !root.contains(x.b)); EARLY.taps = EARLY.taps.filter((x) => root.contains(x.b)); l.forEach((x) => { x.b.classList.remove("early"); if (x.b.isConnected) x.b.click(); }); if (l.length && !EARLY.taps.length && !EARLY.files.length) document.documentElement.classList.remove("loading-tools"); } };
+  /* a photo picked in a box that was open while the page became ready: the old field is gone, the new one gets the photo */
+  EARLY.late = () => { if (EARLY.on) return; const l = EARLY.files, root = $("#view"); EARLY.files = []; document.documentElement.classList.remove("loading-tools"); l.forEach((x) => { const s = early.sig(x.b), el = [...root.querySelectorAll("input[type=file]")].find((n) => early.sig(n) === s); if (el && x.p === location.pathname) early.put(el, x.l); }); };
   function render(raw) {
     let view = null, found = true;
     try { view = lookup(raw); } catch (e) { console.error(e); view = V.crashed(e); }
@@ -987,6 +1011,7 @@
         routing = null; document.documentElement.classList.remove("loading-tools");
         // the address goes back to the page that is still on screen; the customer can try again from the message
         if (current != null && currentRaw() === raw) { try { history.replaceState(null, "", pathFor(current)); } catch (e) {} }
+        EARLY.retry = () => { EARLY.retry = null; RQ.router(); }; /* the next tap on the page tries again */
         RQ.toast(`Sidan kunde inte laddas. Kontrollera anslutningen. <a href="${esc(hrefFor(raw))}">Försök igen</a>`);
       });
       return;
@@ -1006,6 +1031,7 @@
     /* you left the sign-in page for another page: the reason you were asked (and where to go after) is forgotten, so "Logga in"
        later does not say "Fråga stylisten". The first page of a visit keeps it: Google may have brought you back there. */
     if (moved && !first && !S.customer() && !/^(logga-in|konto|skapa-konto|mitt-hem|jamfor|studio-stylist|svep-ihop)$/.test(raw)) ["rumiq-login-why", "rumiq-after-login"].forEach((k) => { if (RQ.ss.get(k)) RQ.ss.set(k, ""); });
+    const did = first ? early.take(root) : null;
     root.innerHTML = view.html;
     toPathLinks(root);
     paintHead(raw, view, root, found && !view.crashed);
@@ -1045,6 +1071,7 @@
       live.textContent = ""; setTimeout(() => { const h1 = root.querySelector("h1"); live.textContent = (h1 ? h1.textContent : document.title.replace(/\s*·\s*RumIQ.*$/, "")).trim().replace(/\s+/g, " "); }, 60);
     }
     if (first) setTimeout(() => root.classList.remove("first"), 1200);
+    if (did) early.give(did, root);
   }
   /* Real addresses. Every view has its own path (rumiq.se/produkt-glob-bordslampa-opalglas/) that Google can
      index; the build script writes a prerendered page for each. Every internal link on the page is that real
@@ -1259,7 +1286,7 @@
   let fullAt = 0;
   S.onChange((w) => {
     if (w !== "full" || Date.now() - fullAt < 6000) return; fullAt = Date.now();
-    setTimeout(() => { if (!S.store.lost) { fullAt = 0; return; } S.store.lost = null; const t = $("#toast"); if (t.classList.contains("show") && /lagring|storage/i.test(t.textContent)) return; RQ.toast('Webbläsarens lagring är full, så det här sparas inte. Ta bort något du har sparat. <a href="#mitt-hem">Visa</a>'); }, 0);
+    setTimeout(() => { if (!S.store.lost) { fullAt = 0; return; } S.store.lost = null; const t = $("#toast"); if (t.classList.contains("show") && /webbläsarens minne|browser.s memory/i.test(t.textContent)) return; RQ.toast('Webbläsarens minne är fullt. Det här finns kvar tills du stänger sidan. <a href="#mitt-hem">Rensa något</a>'); }, 0);
   });
   // day/evening on a room picture: the same room after sunset, so you see how the lamps change it
   /* the total cost up front: shipping on the product page, so nothing new appears in the checkout */
@@ -1764,7 +1791,7 @@
 
   window.addEventListener("hashchange", onNav);
   document.addEventListener("DOMContentLoaded", () => {
-    RQ.router(); navCheck();
+    RQ.router(); navCheck(); early.shell();
     /* the first screen of the home page belongs to the offer: on the home page the cookie bar waits until the
        visitor has scrolled past it or gone to another page; everywhere else it shows after a moment */
     if (!document.body.classList.contains("on-home")) { setTimeout(() => RQ.showCookies(false), document.body.classList.contains("on-studio") ? 0 : 1200); return; } // Studio: at once, before you start, not in the middle of it

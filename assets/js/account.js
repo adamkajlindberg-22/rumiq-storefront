@@ -328,7 +328,7 @@
         // errors: under the field they belong to, all at once, and the first one gets the focus
         const mark = (el, box, msg) => { box.textContent = msg; box.hidden = !msg; if (msg) { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", box.id); } else { el.removeAttribute("aria-invalid"); if (el.name !== "terms") el.removeAttribute("aria-describedby"); } };
         const check = (name) => { const el = f[name], msg = name === "terms" ? (el.checked ? "" : "Kryssa i rutan för att godkänna köpvillkoren.") : CO_RULES[name](el.value.trim()); mark(el, $("#coe-" + name, f), msg); return !msg; };
-        const NAMES = [...Object.keys(CO_RULES), "terms"];
+        const NAMES = [...Object.keys(CO_RULES), "terms"], sent = RQ.keepForm(f, "kassa", ["terms"]); /* the terms, the delivery page or the shop in between: what is written stays */
         const said = (n) => (!n ? "" : n === 1 ? "En sak behöver rättas innan du kan beställa." : `${n} saker behöver rättas innan du kan beställa.`);
         // after a try, the count under the button follows every fix (changed only when the number changes, so it is not read out at every key)
         const recount = () => { const st = $("#coStatus", root); if (!st.textContent) return; const t = said($$("[aria-invalid=true]", f).length); if (t !== st.textContent) st.textContent = t; };
@@ -342,7 +342,7 @@
           const zip = digits(f.zip.value).replace(/^(\d{3})(\d{2})$/, "$1 $2");
           const o = S.placeTestOrder({ contact: { email: f.email.value.trim(), phone: f.phone.value.trim() }, address: { first: f.first.value.trim(), last: f.last.value.trim(), street: f.street.value.trim(), zip, city: f.city.value.trim(), country: f.country.value }, shippingId: f.ship.value, gift: f.gift && f.gift.checked ? { note: f.giftNote.value.trim().slice(0, 240) } : null });
           if (o && S.customer() && !(S.customer().address || {}).street) S.setProfile({ address: { street: f.street.value.trim(), zip, city: f.city.value.trim() }, phone: f.phone.value.trim() });
-          if (o) location.hash = "#order-" + o.number; else placing = false;
+          if (o) { sent(); location.hash = "#order-" + o.number; } else placing = false;
         });
         return off;
       },

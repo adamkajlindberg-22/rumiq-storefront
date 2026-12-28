@@ -179,7 +179,7 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(400)
     pg.evaluate("for (const n of [262144, 4096, 64, 1]) { let i = 0; try { for (;; i++) localStorage.setItem('f' + n + '_' + i, 'x'.repeat(n)); } catch (e) {} }")
     pg.evaluate("RQ.shop.addToCart('sand-keramikvas::0', 1); RQ.confirmAdd(null, 'Sand keramikvas')"); pg.wait_for_timeout(250)
-    ok("lagring är full" in pg.evaluate("document.getElementById('toast').textContent"), "[storage full] adding to the cart says that it will not be kept")
+    ok("minne är fullt" in pg.evaluate("document.getElementById('toast').textContent"), "[storage full] adding to the cart says that it will not be kept")
     pg.evaluate("Object.keys(localStorage).filter((k) => /^f\\d/.test(k)).forEach((k) => localStorage.removeItem(k))")
     ctx.close()
 

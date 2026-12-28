@@ -2607,6 +2607,10 @@ html[data-no-offers] [data-show=offers],html[data-no-news] [data-show=news]{disp
 .ptab .facts{margin-top:.2rem}
 .ptab .p-looks,.ptab .p-reviews{margin-top:1rem}
 .ptab .pfacts{margin-top:0}
+/* a tap before the page is ready: the button answers at once and does its thing when the code has come */
+.early{animation:earlyTap .7s ease-in-out infinite alternate}
+@keyframes earlyTap{from{opacity:1}to{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.early{animation:none;opacity:.6}}
 /* a thin bar while a tool loads */
 html.loading-tools body::before{content:"";position:fixed;left:0;top:0;height:2px;width:40%;z-index:9999;background:var(--accent);animation:rqLoad 1s var(--ease) infinite}
 @keyframes rqLoad{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}

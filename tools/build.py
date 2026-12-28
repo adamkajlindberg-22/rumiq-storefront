@@ -39,6 +39,8 @@ LAUNCH = False
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "assets/js"
 SITE_FILES = ["data", "content", "commerce", "app", "room", "flow", "svep", "myhome", "auth", "account", "ai", "hem", "home", "duk", "djup", "seo", "ask"]
+# pages drawn by the tools' own file for every visitor: it is fetched at once, beside the first one, not after it (29 dec)
+TOOL_ROUTES = re.compile(r"^(hitta-ratt(-.+)?|presentguiden|studio-(sok|hemurval|stil)|skapa|mala-vaggen|matthjalpen(-.+)?|tavelvaggen)$")
 TOOLS_FILES = ["kunskap", "inredning", "vagg", "syn", "mala", "matt", "tavla", "studio", "skapa", "hemsida"]
 ESBUILD = os.environ.get("ESBUILD", "npx --yes esbuild").split()
 
@@ -466,6 +468,9 @@ def build_meta(route, got, data, seo):
     return m
 
 
+SHELL_TOOLS = ""
+
+
 def render_head(route, m, shell_head):
     e = lambda s: html.escape(s, quote=True)
     seo = [f"<title>{html.escape(m['title'])}</title>",
@@ -483,6 +488,9 @@ def render_head(route, m, shell_head):
     for i, x in enumerate(m["ld"]):  # the first is the shop itself, the rest are about this page (assets/js/seo.js tells them apart)
         seo.append(f'<script type="application/ld+json"{"" if i == 0 else " data-page"}>' + json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>")
     h = shell_head.replace("<!--seo-->", "\n".join(seo))
+    if TOOL_ROUTES.match(route):
+        got = re.search(r'RQ_TOOLS_SRC = "([^"]+)"', SHELL_TOOLS)
+        h = h.replace('<link rel="stylesheet"', f'<link rel="preload" as="script" href="{got.group(1)}">\n<link rel="stylesheet"', 1)
     return h if not route else h.replace('<base href="./">', '<base href="../">')
 
 
@@ -626,6 +634,8 @@ def prerender(v):
     shell = stamp((ROOT / "tools/shell.html").read_text(encoding="utf-8"), v)
     cut = shell.index("</head>") + len("</head>")
     shell_head, shell_body = shell[:cut], shell[cut:]
+    global SHELL_TOOLS
+    SHELL_TOOLS = shell_body
     assert "<!--seo-->" in shell_head, "tools/shell.html has lost its <!--seo--> line"
     empty_main = '<main id="view" class="view" tabindex="-1"></main>'
     assert empty_main in shell_body

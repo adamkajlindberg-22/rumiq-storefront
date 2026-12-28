@@ -186,7 +186,8 @@
     ta.placeholder = x ? "Vad vill du ändra?" : P.place === "fritt" || !P.place ? "Skriv din idé" : "Vad vill du göra?";
     $("[data-sk-new]", ROOT).hidden = !P.msgs.length && !P.place; $(".sk-side", ROOT).classList.toggle("bare", !cards.length && !P.msgs.length && !P.place);
     $("#skSend", ROOT).disabled = busy; $$(".sk-msg.pic[data-pic]", ROOT).forEach((n) => { $("[data-sk-base]", n).hidden = n.dataset.pic === P.cur; }); };
-  const size = () => { const ta = $("#skText", ROOT); ta.style.height = "auto"; ta.style.height = Math.min(150, ta.scrollHeight + 2) + "px"; };
+  const TXT = "rumiq-form-skapa"; /* what is written and not sent yet: still there after a look at another page */
+  const size = () => { const ta = $("#skText", ROOT); RQ.ss.set(TXT, ta.value); ta.style.height = "auto"; ta.style.height = Math.min(150, ta.scrollHeight + 2) + "px"; };
   const fill = (t) => { const ta = $("#skText", ROOT); ta.value = t; size(); hint(); if (matchMedia("(hover: hover)").matches) ta.focus({ preventScroll: true }); };
   const hint = () => { const h = $("#skHint", ROOT), t = $("#skText", ROOT).value, l = named(t).filter((p) => !att.some((x) => x.h === p.handle)).slice(0, 3); h.hidden = !l.length; h.innerHTML = l.length ? `<span>Finns i butiken:</span>${l.map((p) => `<button type="button" data-sk-put="${p.handle}" aria-label="Lägg in ${esc(p.name)} i bilden"><img src="${RQ.cut(p)}" alt=""><span>${esc(p.name)}</span></button>`).join("")}` : ""; };
 
@@ -333,7 +334,7 @@
     l.innerHTML = cards.map((c) => `<li><button type="button" class="sk-open" data-sk-open="${c.id}"${c.id === P.id ? ' aria-current="true"' : ""}>${pic(c)}<span><b translate="${c.own ? "no" : "yes"}">${esc(c.title)}</b><small>${esc(day(c.at))}</small></span></button><button type="button" class="iconbtn" data-sk-del="${c.id}" aria-label="Ta bort projektet">${I.bort}</button></li>`).join(""); };
   const side2 = () => { const n = $("#skUp", ROOT); if (!n) return; const free = !st || !K.paid(st); n.innerHTML = free ? `<b>Vill du skapa mer?</b><p>Studio Plus ger ${LIM.plusImages} bilder i månaden, för rummet, huset och trädgården.</p><a class="link arrow" href="#studio-plus">${LIM.plusPrice} kr i månaden</a>` : ""; n.hidden = !free; };
   const openProj = async (id) => { if (busy) { RQ.toast("Vänta tills bilden är klar."); return; } let got = false; try { const { projects, pics } = await DB.read(), r = projects.find((p) => p.id === id), here = r ? dress(r, pics) : null, n = here ? here.msgs.length : 0; let full = here; try { full = await fetchIn(id, here); } catch (e) { if (!here) throw e; } if (!full) return; got = full.msgs.length > n; P = full; S.store.set(ACTIVE, id); } catch (e) { RQ.toast("Projektet gick inte att hämta. Kontrollera uppkopplingen och försök igen."); return; } att = []; point = null; turn++; if (got) save(P); if (ROOT) { paint(); sidebar(); const last = log().lastElementChild; setTimeout(() => toView(last), 60); } };
-  const newProj = (pl) => { if (busy) { RQ.toast("Vänta tills bilden är klar."); return; } P = fresh(pl); S.store.del(ACTIVE); att = []; point = null; turn++; $("#skText", ROOT).value = ""; paint(); sidebar(); window.scrollTo({ top: 0 }); };
+  const newProj = (pl) => { if (busy) { RQ.toast("Vänta tills bilden är klar."); return; } P = fresh(pl); S.store.del(ACTIVE); att = []; point = null; turn++; $("#skText", ROOT).value = ""; RQ.ss.del(TXT); paint(); sidebar(); window.scrollTo({ top: 0 }); };
 
   V.skapa = () => ({
     title: "Skapa fritt · RumIQ",
@@ -348,12 +349,13 @@
             <p class="sk-cost" id="skCost"></p></form>
           <p class="small sk-fine">AI-bilder är illustrationer. Kontrollera mått, material och bygglov innan du bygger.</p></div></div></section>`,
     mount(root) {
-      ROOT = root; const form = $("#skForm", root), ta = $("#skText", root), wide = matchMedia("(min-width: 1000px)"); let ht = 0;
+      ROOT = root; const form = $("#skForm", root), ta = $("#skText", root), wide = matchMedia("(min-width: 1000px)"), held = RQ.ss.get(TXT); let ht = 0;
       $(".sk-projs", root).open = wide.matches; paint(); side2(); sidebar(); saldo();
       /* a wish from the chat, the search box or Svep: a new project with the text already written. A picture being made is never left */
       const wish = busy ? "" : RQ.ss.get(RQ.WISH); try { sessionStorage.removeItem(RQ.WISH); } catch (e) {}
       if (wish) { loaded = true; newProj(guess(wish) || "rum"); fill(wish); }
       else if (!loaded) { loaded = true; const id = S.store.get(ACTIVE, ""); if (id && !P.msgs.length) openProj(id); }
+      if (!wish && held && !ta.value) { ta.value = held; size(); hint(); }
       form.addEventListener("submit", (e) => { e.preventDefault(); send(ta.value); });
       ta.addEventListener("input", () => { size(); clearTimeout(ht); ht = setTimeout(hint, 220); });
       ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(hover: hover)").matches) { e.preventDefault(); send(ta.value); } });

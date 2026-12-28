@@ -17,7 +17,6 @@
   // only a picture kept in this browser counts as a room; anything else in the storage is ignored
   if (!room || typeof room !== "object" || typeof room.img !== "string" || !(/^data:image\//.test(room.img) || (room.sample && /^assets\/img\/rum\/[a-z-]+-\d+\.webp$/.test(room.img))) || !(+room.w > 0) || !(+room.h > 0)) room = null;
   if (room) { room.w = +room.w; room.h = +room.h; if (!Array.isArray(room.pal)) room.pal = []; room.pal = room.pal.filter((x) => x && /^#[0-9a-f]{6}$/i.test(x.hex)); }
-  const FULL = "Webbläsarens lagring är full. Ta bort ett gammalt projekt i din profil och försök igen.";
 
   /* Where things belong. A lamp stands on a table, a throw lies on the sofa, a print hangs on the wall and a
      rug lies on the floor. kind = where it goes, cm = the real width of what the cut-out shows, r = the
@@ -362,15 +361,13 @@
     seen() { const k = room && !room.sample && room.karta; if (!k) return ""; const W = { golv: "golvet", vagg: "väggen", bord: k.edge.length > 1 ? "borden" : "bordet", soffa: "soffan", sang: "sängen", fonster: "fönstret" }, l = (k.ser || []).map((x) => W[x]).filter(Boolean); return l.length > 1 ? l.slice(0, -1).join(", ") + " och " + l[l.length - 1] : l[0] || ""; },
     /* Måla väggen: the same room with another colour on its wall. What stands in it, its map and its project stay; the unpainted photo is
        kept beside it, so the next colour is painted on the real wall and not on the last colour */
-    async repaint(cv, farg, fore) { if (!room) return false; let data = cv.toDataURL("image/jpeg", 0.82); const old = { ...room }, a = analyse(cv), next = { ...room, img: data, w: cv.width, h: cv.height, pal: a.pal, light: a.light, warm: a.warm, farg: farg || undefined };
+    async repaint(cv, farg, fore) { if (!room) return false; const data = cv.toDataURL("image/jpeg", 0.82), a = analyse(cv), next = { ...room, img: data, w: cv.width, h: cv.height, pal: a.pal, light: a.light, warm: a.warm, farg: farg || undefined };
       const f = ls.get(FORE, null); if (!farg) ls.del(FORE); else if (fore && (!f || f.at !== room.at)) ls.set(FORE, { at: room.at, img: fore });
-      let ok = ls.set(KEY, next); if (!ok) { ls.del(FORE); ok = ls.set(KEY, next); } if (!ok) { ls.set(KEY, old); R.lastError = FULL; return false; }
+      if (!ls.set(KEY, next)) { const g = ls.get(FORE, null); ls.del(FORE); if (!ls.set(KEY, next) && g) ls.set(FORE, g); } /* no room for both: the unpainted photo goes first, and when nothing fits both are held until the page is closed */
       room = next; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; emit("room"); return true; },
     async _keep(data, W, H, a, meta, cv) {
       const next = { img: data, w: W, h: H, pal: a.pal, light: a.light, warm: a.warm, type: meta.type || null, name: meta.name || "", sample: !!meta.sample, map: meta.map || null, ...(meta.sample ? { pic: 2 } : {}), ...(!meta.sample && meta.karta !== undefined ? { karta: okKarta(meta.karta) ? meta.karta : null } : {}), at: new Date().toISOString() };
-      let ok = ls.set(KEY, next);
-      if (!ok && cv) { data = cv.toDataURL("image/jpeg", 0.62); next.img = data; ok = ls.set(KEY, next); }
-      if (!ok) { R.lastError = "Bilden fick inte plats i webbläsarens lagring. Ta bort gamla projekt i din profil och försök igen."; if (!sheet.classList.contains("open")) RQ.toast(R.lastError); return false; }
+      if (!ls.set(KEY, next) && cv) { next.img = cv.toDataURL("image/jpeg", 0.62); if (!ls.set(KEY, next)) { next.img = data; ls.set(KEY, next); } } /* full: the room opens anyway and is held until the page is closed (commerce.js says so) */
       room = next; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; // a new photo: the old steps belonged to the old room
       ls.del(LEARN); if (room.karta && !room.type) { R._guess(room.karta); ls.set(KEY, room); }
       ls.del(FORE); if (meta.farg) { room.farg = meta.farg; ls.set(KEY, room); if (meta.fore) ls.set(FORE, { at: room.at, img: meta.fore }); }
@@ -399,9 +396,9 @@
     scene: () => { const l = ls.get(SCENE, []); return (Array.isArray(l) ? l : []).filter((it) => it && typeof it.h === "string" && RQ.byHandle(it.h) && isFinite(it.x) && isFinite(it.y) && it.w > 0); },
     /* false = the browser's storage is full and nothing was saved. Every change is a step that can be taken back;
        changes with the same tag in quick succession (a held arrow key, the wheel) are one step. */
-    saveScene(list, keep, tag) { const before = ls.get(SCENE, []); const ok = ls.set(SCENE, list) !== false;
-      if (ok && !keep) { const now = Date.now(); if (!(tag && tag === lastTag && now - lastAt < 1200)) { hist.push(before); if (hist.length > 30) hist.shift(); } lastTag = tag || ""; lastAt = now; }
-      emit("scene"); return ok; },
+    saveScene(list, keep, tag) { const before = ls.get(SCENE, []); ls.set(SCENE, list);
+      if (!keep) { const now = Date.now(); if (!(tag && tag === lastTag && now - lastAt < 1200)) { hist.push(before); if (hist.length > 30) hist.shift(); } lastTag = tag || ""; lastAt = now; }
+      emit("scene"); return true; },
     /* take back the last change (a removed thing, a move, a new size, "Inred åt mig"), one step at a time */
     canUndo: () => hist.length > 0,
     undo() { if (!hist.length) return false; const p = hist.pop(); lastTag = ""; ls.set(SCENE, p); emit("scene"); return true; },
@@ -416,7 +413,7 @@
           if (kindOf(p) === "window" && room) sp.y = +Math.min(sp.y, tw * meta(p)[2] * (sp.sy || 1) * room.w / room.h - 2).toFixed(1); } } // a curtain hangs from above the picture, a little above the floor if it is shorter than the room
       list.push({ h, x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(v > 0 && (p.variants || [])[v] ? { v } : {}), ...(sp.real ? { real: true } : {}), ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), flip: false, light: 100 });
       if (sp.row) spreadRows(list);
-      if (!R.saveScene(list)) { RQ.toast(FULL); return false; }
+      R.saveScene(list);
       R.lastMoved = sp.moved ? h : null;
       if (!quiet && sp.moved) RQ.toast(`Där var det fullt, så ${esc(p.name)} står på golvet. Dra den dit du vill.`);
       else if (!quiet) RQ.toast(/^mitt-rum/.test((RQ.currentRoute && RQ.currentRoute()) || "") ? `${esc(p.name)} står nu i ${room && room.sample ? "rummet" : "ditt rum"}.` : `${esc(p.name)} står nu i ${room && room.sample ? "exempelrummet" : "ditt rum"}. <a href="#mitt-rum">Öppna</a>`);
@@ -643,7 +640,7 @@
   const done = async (img, meta) => {
     busy(true, meta.sample ? "" : "Letar upp golv, väggar och bord"); fail("");
     const ok = await R.saveImage(img, { ...meta, type: chosenType || meta.type || null });
-    busy(false); if (!ok) { fail(R.lastError || "Bilden gick inte att spara. Försök igen."); return; }
+    busy(false); if (!ok) { fail("Bilden gick inte att spara. Försök igen."); return; }
     close();
     const cb = after; after = null;
     if (cb) cb();
@@ -1087,6 +1084,8 @@
             const len = Math.hypot(q.x - q.x0, q.y - q.y0), ang = Math.atan2(q.y - q.y0, q.x - q.x0) * 180 / Math.PI;
             b.insertAdjacentHTML("beforebegin", `<span class="pl-lead" aria-hidden="true" style="left:${q.x0}px;top:${q.y0}px;width:${len}px;transform:rotate(${ang}deg)"></span><span class="pl-dot" aria-hidden="true" style="left:${q.x0}px;top:${q.y0}px"></span>`); }); };
         /* a phone shows part of the room at a time: pins out of view are counted at the edge, a tap pans there (audit 3 dec) */
+        let seen = null; /* the part of the room that was looked at (0 to 1): the same part after the phone has been turned */
+        const middle = () => { const l = R.scene().slice(0, PLACE_MAX); if (stage.scrollWidth <= stage.clientWidth + 2 || (seen == null && !l.length)) return; const m = seen != null ? seen : l.reduce((t, x) => t + x.x, 0) / l.length / 100; stage.scrollLeft = Math.max(0, inner.offsetWidth * m - stage.clientWidth / 2); }; /* where the things are */
         const edges = () => { if (!root.isConnected || !stage.isConnected) return; const W = inner.offsetWidth, sw = stage.clientWidth; let l = 0, r = 0;
           if (W > sw + 4) R.scene().slice(0, PLACE_MAX).forEach((it) => { const px = W * it.x / 100; if (px < stage.scrollLeft + 14) l++; else if (px > stage.scrollLeft + sw - 14) r++; });
           let el = stage.parentElement.querySelector(".pl-edges");
@@ -1179,7 +1178,7 @@
           sugSeen = [...new Set([...sugSeen, ...hs])].slice(-14); sugKey = R.scene().slice(0, PLACE_MAX).map((x) => x.h).join(); select(null, true); inner.classList.remove("swapin"); void inner.offsetWidth; inner.classList.add("swapin");
           say(`Nytt förslag: ${hs.length === 1 ? "1 sak" : hs.length + " saker"}, ${price(hs)}.`); if (held) $("#plAgain", root).focus({ preventScroll: true }); });
         /* a phone: the chosen thing's controls sit right under the picture, so they are in view above the dock (review M3) */
-        stage.addEventListener("scroll", () => requestAnimationFrame(edges), { passive: true });
+        stage.addEventListener("scroll", () => { if (stage.scrollWidth > stage.clientWidth + 2) seen = (stage.scrollLeft + stage.clientWidth / 2) / inner.offsetWidth; requestAnimationFrame(edges); }, { passive: true });
         // a phone: the picture twice as wide (swipe sideways), so pins close together are easy to tell apart and to place
         const zoomTo = (h, now) => { const it = h && R.scene().find((x) => x.h === h); if (!it || stage.scrollWidth <= stage.clientWidth + 2) return; stage.scrollTo({ left: Math.max(0, inner.offsetWidth * it.x / 100 - stage.clientWidth / 2), behavior: now || calmNow() ? "auto" : "smooth" }); }; /* a phone shows the room tall and wider than the screen: it follows the chosen pin */
         /* Justera själv: the editor (size, turn, order, save as a look). Back comes here again (the popstate handler below) */
@@ -1205,13 +1204,13 @@
           $("#plBuy", res).addEventListener("click", (e2) => RQ.addMany && RQ.addMany(pins.map((x) => x.h + "::" + (x.v || 0)), e2.currentTarget, "Allt i bilden"));
           $("#plAgain", res).addEventListener("click", () => { res.hidden = true; stage.scrollIntoView({ block: "nearest", behavior: calmNow() ? "auto" : "smooth" }); const f = $("[data-pin]", marks); if (f) f.focus({ preventScroll: true }); });
           res.scrollIntoView({ block: "start", behavior: calmNow() ? "auto" : "smooth" }); const h2 = $("figcaption b", res); if (h2) { h2.tabIndex = -1; h2.focus({ preventScroll: true }); } });
-        let rw = 0; const ro = window.ResizeObserver ? new ResizeObserver(() => { const w = inner.offsetWidth; if (w && Math.abs(w - rw) > 1 && !drag) { rw = w; paint(); } }) : null; if (ro) ro.observe(inner); /* pins pushed apart in pixels: again when the picture changes size */
+        let rw = 0; const ro = window.ResizeObserver ? new ResizeObserver(() => { const w = inner.offsetWidth; if (w && Math.abs(w - rw) > 1 && !drag) { const turned = rw; rw = w; paint(); if (turned) middle(); } }) : null; if (ro) ro.observe(inner); /* pins pushed apart in pixels: again when the picture changes size */
         const onRoom = (e) => { if (e.detail === "scene" && R._quiet) return; if (e.detail === "scene") paint(); else if (e.detail === "room") RQ.router(); };
         document.addEventListener("rq-room", onRoom); R._readOld();
         // a thing that just came (a product page, the picker) is chosen, so the next tap in the picture puts it there
         const nw = RQ.ss && RQ.ss.get("rumiq-room-new"); if (nw && R.inScene(nw)) { RQ.ss.set("rumiq-room-new", ""); sel = nw;
           const l = R.scene(), i = l.findIndex((x) => x.h === nw); if (i >= PLACE_MAX) { const [it] = l.splice(i, 1); l.splice(PLACE_MAX - 1, 0, it); R.saveScene(l, true); } } // the five are full: the one you came with takes the fifth place
-        paint(); requestAnimationFrame(() => { const l = R.scene().slice(0, PLACE_MAX); if (!l.length || stage.scrollWidth <= stage.clientWidth + 2) return; if (sel) return zoomTo(sel, true); const mid = l.reduce((t, x) => t + x.x, 0) / l.length; stage.scrollLeft = Math.max(0, inner.offsetWidth * mid / 100 - stage.clientWidth / 2); }); /* where the things are */
+        paint(); requestAnimationFrame(() => { if (sel && R.scene().length && stage.scrollWidth > stage.clientWidth + 2) return zoomTo(sel, true); middle(); });
         if (sel) say(`Punkt ${R.scene().findIndex((x) => x.h === sel) + 1} är vald. Tryck i bilden där saken ska vara.`); else if (R.scene().length) say(narrow.matches && inner.offsetWidth > stage.clientWidth + 2 ? "Tryck på en sak och sedan där du vill ha den, eller dra i punkten. Svep för att se hela rummet." : "Dra en sak dit du vill ha den, eller tryck på den och sedan i bilden."); /* a first instruction (review P5, N3) */
         return () => { document.removeEventListener("rq-room", onRoom); if (ro) ro.disconnect(); };
       },

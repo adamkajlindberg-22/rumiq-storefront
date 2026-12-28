@@ -228,7 +228,7 @@
       <h2>Nödvändiga</h2><p>Varukorg, inloggning, språk och dina cookieval. Krävs för att butiken ska fungera och kan inte stängas av.</p>
       <h2>Statistik</h2><p>Hjälper oss att förstå vilka sidor som används. Bara med ditt samtycke.</p>
       <h2>Marknadsföring</h2><p>Gör annonser mer relevanta. Bara med ditt samtycke.</p>
-      <h2>Lagring i webbläsaren</h2><p>Varukorg, det du sparat och din stilprofil sparas i din webbläsares lokala lagring. Har du ett konto följer det också med ditt konto. När du loggar ut läggs ditt undan i webbläsaren, så att nästa person inte ser det, och kommer tillbaka när du loggar in igen. Delar du dator? Välj Rensa allt sparat under Min profil, Konto, så lämnar du inget kvar.</p>
+      <h2>Lagring i webbläsaren</h2><p>Varukorg, det du sparat och din stilprofil sparas i din webbläsares lokala lagring. Har du ett konto följer det också med ditt konto. När du loggar ut läggs ditt undan i webbläsaren, så att nästa person inte ser det, och kommer tillbaka när du loggar in igen. Delar du dator? Välj Rensa allt sparat under Min profil, Konto, så lämnar du inget kvar.</p><p>Det du skriver i kassan, i våra formulär och i Skapa fritt ligger kvar i fliken tills du har skickat det, loggar ut eller stänger fliken.</p>
       <p><button class="btn ghost" type="button" data-action="cookies">Ändra mina cookieval</button></p>` },
     angerratt: { title: "Ångerrätt", lead: "Din rätt att ångra ett köp på nätet.", html: () => `${draft}
       <p>Enligt lagen om distansavtal har du rätt att ångra köpet inom 14 dagar från den dag du, eller någon du utsett, tog emot varan. Vid flera varor i samma beställning räknas fristen från dagen du fick den sista.</p>${F.openDays ? `

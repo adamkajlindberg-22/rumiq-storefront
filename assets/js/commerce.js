@@ -14,7 +14,7 @@
   const emit = (what) => listeners.forEach((f) => { try { f(what); } catch (e) { console.error(e); } });
   const store = {
     get(k, d, any) {
-      let v; try { v = JSON.parse(localStorage.getItem(k)); } catch (e) { return d; }
+      let v; try { v = JSON.parse(store.mem.has(k) ? store.mem.get(k) : localStorage.getItem(k)); } catch (e) { return d; }
       if (v == null) return d;
       if (any) return v;
       if (Array.isArray(d)) return Array.isArray(v) ? v.filter((x) => x != null) : d;
@@ -23,19 +23,35 @@
     },
     // false = it did not fit (the browser's storage is full or closed); the page is told through "full".
     // lost = the key that did not fit, until a later try with the same key does (Mitt rum saves a smaller photo)
-    lost: null,
+    // What did not fit is held in this page (mem), so the room, the hearts and the tools go on working until it is closed (29 dec).
+    lost: null, mem: new Map(),
     set(k, v) {
-      try { localStorage.setItem(k, JSON.stringify(v)); if (store.lost === k) store.lost = null; return true; }
-      catch (e) { if (e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22)) { store.lost = k; emit("full"); } return false; }
+      const s = JSON.stringify(v);
+      try { localStorage.setItem(k, s); store.mem.delete(k); if (store.lost === k) store.lost = null; return true; }
+      catch (e) { if (s !== undefined) store.mem.set(k, s); if (e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22)) { store.lost = k; emit("full"); } return false; }
     },
-    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+    del(k) { store.mem.delete(k); try { localStorage.removeItem(k); } catch (e) {} },
   };
   const rows = (k, test) => store.get(k, []).filter(test);
   const words = (k) => rows(k, (x) => typeof x === "string");
   const qn = (q) => Math.max(1, Math.min(99, Math.floor(+q) || 1)); // a quantity is a whole number from 1 to 99
   const NF = new Intl.NumberFormat("sv-SE");
 
-  RQ.ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+  RQ.ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
+  /* A form the customer leaves half filled (to read the terms, the delivery page) is as it was when they come back. Kept in this tab
+     only, never passwords, card numbers or a ticked "I accept"; gone when it is sent, at sign-out and when the tab closes (29 dec). */
+  const FORM = "rumiq-form-";
+  RQ.keepForm = (f, key, skip = []) => {
+    const k = FORM + key, own = (el) => el.name && !skip.includes(el.name) && !/^(password|file|hidden|submit|button)$/.test(el.type), all = () => [...f.elements].filter(own);
+    let was = null; try { was = JSON.parse(RQ.ss.get(k) || "null"); } catch (e) {}
+    if (isObj(was)) all().forEach((el) => { const v = was[el.name]; if (typeof v !== "string") return;
+      if (el.type === "radio" || el.type === "checkbox") { const on = v === el.value; if (el.checked !== on && (on || el.type === "checkbox")) { el.checked = on; el.dispatchEvent(new Event("change", { bubbles: true })); } }
+      else if (v && el.value !== v) { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); } });
+    const save = () => { const o = {}; all().forEach((el) => { if (el.type === "radio" || el.type === "checkbox") { if (el.checked) o[el.name] = el.value; else if (el.type === "checkbox") o[el.name] = ""; } else o[el.name] = el.value; }); RQ.ss.set(k, JSON.stringify(o)); };
+    ["input", "change"].forEach((t) => f.addEventListener(t, save));
+    return () => { ["input", "change"].forEach((t) => f.removeEventListener(t, save)); RQ.ss.del(k); };
+  };
+  RQ.dropForms = () => { try { Object.keys(sessionStorage).filter((x) => x.startsWith(FORM)).forEach((x) => sessionStorage.removeItem(x)); } catch (e) {} };
   const S = (RQ.shop = {
     PROVIDER: "demo",
     store,
@@ -305,7 +321,7 @@
     customer: () => { const c = store.get("rumiq-customer", null); return c && typeof c.email === "string" ? c : null; },
     signIn(email, name, provider) { const prev = S.customer(); store.set("rumiq-customer", { ...(prev && prev.email === email ? prev : {}), email, name: name || (prev && prev.email === email ? prev.name : "") || "", provider: provider || "email", since: (prev && prev.email === email && prev.since) || new Date().toISOString() }); emit("customer"); },
     setProfile(patch) { const c = S.customer(); if (!c) return; store.set("rumiq-customer", { ...c, ...patch }); emit("customer"); },
-    signOut() { store.set("rumiq-customer", null); emit("customer"); },
+    signOut() { RQ.dropForms(); store.set("rumiq-customer", null); emit("customer"); },
 
     /* ---------------- Mitt rum: style, room projects, saved articles */
     style: () => { const s = store.get("rumiq-style", null); return s && RQ.STYLES[s.style] ? s : null; },
@@ -313,7 +329,7 @@
     projects: () => rows("rumiq-projects", (p) => isObj(p) && p.id),
     saveProject(p) {
       const list = [{ id: "p" + Date.now(), at: new Date().toISOString(), note: "", ...p }, ...S.projects()].slice(0, 12);
-      if (!store.set("rumiq-projects", list)) return false;
+      if (!store.set("rumiq-projects", list)) { store.mem.delete("rumiq-projects"); return false; } /* "saved" is only said when it is */
       emit("projects"); return true;
     },
     updateProject(id, patch) { store.set("rumiq-projects", S.projects().map((p) => (p.id === id ? { ...p, ...patch } : p))); emit("projects"); },
@@ -342,7 +358,7 @@
     clearAll(mineOnly) { /* mineOnly: what another customer has put aside on this computer stays (auth.js) */
       const keep = mineOnly ? /^rumiq-(consent|lang|ljus|aside)$/ : /^rumiq-(consent|lang|ljus)$/;
       [() => localStorage, () => sessionStorage].forEach((get) => { try { const st = get(); Object.keys(st).filter((k) => /^rumiq-/.test(k) && !keep.test(k)).forEach((k) => st.removeItem(k)); } catch (e) {} });
-      S._cart = []; S._wish = []; S._seen = [];
+      store.mem.clear(); S._cart = []; S._wish = []; S._seen = [];
       if (RQ.room && RQ.room.clear) { try { RQ.room.clear(); } catch (e) {} }
       emit("all");
     },

@@ -729,8 +729,7 @@
       }
       if (AI.projectKey() !== g.key) {
         const src = (g.room && blobUrl(g.room.photo)) || v.before; if (!src) throw new Error("photo");
-        const im = await load(src); const okay = await RQ.room.saveImage(im, (g.room && g.room.meta) || {});
-        if (!okay) { RQ.toast(esc(RQ.room.lastError || "Bilden fick inte plats i webbläsarens lagring.")); btn.disabled = false; return; }
+        const im = await load(src); await RQ.room.saveImage(im, (g.room && g.room.meta) || {});
         keepKey(g.key);
       }
       RQ.room.saveScene(liveItems(v.items).map(({ v: _v, ...it }) => it));

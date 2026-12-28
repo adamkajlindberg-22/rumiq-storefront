@@ -45,7 +45,21 @@ document.body.insertAdjacentHTML("afterbegin",'<div id="splash" aria-hidden="tru
 var go=function(){var el=document.getElementById("splash");if(!el||el.className==="out")return;el.className="out";r.classList.remove("splash");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},450);};
 var min=function(){setTimeout(go,Math.max(0,(sa?1800:1500)-(Date.now()-(window.RQ_SPLASH||0))));};
 if(document.readyState==="complete")min();else addEventListener("load",min);setTimeout(go,sa?3200:2600);});}}catch(e){}})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=e95bb413">
+<script>/* Early taps (29 dec): on a slow line the page is seen seconds before its code has come. What is pressed, picked or written
+   meanwhile waits here and is done when the page is ready (RQ.early in app.js); the thin line at the top says it is on its way. */
+(function(){var d=document,q=window.RQ_EARLY={on:true,app:false,taps:[],files:[],fields:[]},at=function(b){return b.closest("#view")},wait=function(b){d.documentElement.classList.add("loading-tools");if(b)b.classList.add("early");if(q.retry)q.retry()};
+q.hold=function(b){if(!b||b.disabled||q.taps.length>3)return;for(var i=0;i<q.taps.length;i++)if(q.taps[i].b===b)return;q.taps.push({b:b,p:location.pathname});wait(b)};
+q.pick=function(f){if(!f.files||!f.files.length)return;q.files=q.files.filter(function(x){return x.b!==f});q.files.push({b:f,p:location.pathname,l:[].slice.call(f.files)});wait(f.closest("label"));if(q.late)q.late()};
+var mine=function(b){return q.on&&b&&(!q.app||at(b))};
+d.addEventListener("click",function(e){var t=e.target;if(!q.on||!t.closest)return;
+if(t.type==="file"&&at(t)){if(!t._early){t._early=1;t.addEventListener("change",function(){if(!t.isConnected)q.pick(t)})}return}
+var b=t.closest("button,[role=tab]:not(a),[role=button]");if(!mine(b))return;e.preventDefault();e.stopImmediatePropagation();q.hold(b)},true);
+d.addEventListener("submit",function(e){if(!mine(e.target))return;e.preventDefault();e.stopImmediatePropagation();q.hold(e.submitter||e.target.querySelector("[type=submit],button:not([type=button])"))},true);
+d.addEventListener("change",function(e){var t=e.target;if(t.type==="file"&&mine(t)){e.stopImmediatePropagation();q.pick(t)}},true);
+d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e.target)<0)q.fields.push(e.target)},true);
+q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
+<link rel="preload" as="script" href="assets/js/site-tools.min.js?v=0f959425">
+<link rel="stylesheet" href="assets/css/site.min.css?v=8b43df48">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -170,8 +184,8 @@ if(document.readyState==="complete")min();else addEventListener("load",min);setT
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=c9750e76"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=13f43c0d"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=6c2b310f"; window.RQ_HEADS_SRC = "assets/heads.json?v=bae13e55";</script>
-<script src="assets/js/i18n.min.js?v=7f1bbeca"></script>
-<script src="assets/js/site.min.js?v=158dad30"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=0f959425"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=3d2ecfff"; window.RQ_HEADS_SRC = "assets/heads.json?v=bae13e55";</script>
+<script src="assets/js/i18n.min.js?v=bc9ba061"></script>
+<script src="assets/js/site.min.js?v=573da3d9" onerror="RQ_EARLY.fail()"></script>
 </body>
 </html>

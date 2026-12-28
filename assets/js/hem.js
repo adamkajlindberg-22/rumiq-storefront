@@ -18,7 +18,7 @@
     account: () => !!conf().serverSync && !!(RQ.ai && (RQ.ai.account || RQ.ai.live)()) && !!S.customer() && !!(RQ.auth && RQ.auth.client && RQ.auth.client()), /* Supabase sign-in only: with Firebase, Mitt rum already follows the account through Firebase */
     where: () => (vault.account() ? "account" : "local"),
     get: (k, d) => S.store.get(k, d),
-    set(k, v) { const ok = S.store.set(k, v); if (ok) vault.queue(k); return ok; },
+    set(k, v) { const ok = S.store.set(k, v); vault.queue(k); return ok; }, /* also when this browser is full: the account has room */
     pending: new Set(), timer: null,
     queue(k) { if (!SYNC.includes(k) || !vault.account()) return; vault.pending.add(k); clearTimeout(vault.timer); vault.timer = setTimeout(() => vault.push().catch(() => {}), 1200); },
     // the account backend: one row per key and customer (RLS: own rows only); newest wins

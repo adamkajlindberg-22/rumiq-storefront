@@ -19,6 +19,21 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
+## 2aj. Långsamt nät, ifyllda formulär, fullt minne och vriden telefon (29 dec, på arbetsgrenen)
+- **Tidiga tryck.** På långsamt nät syns sidan flera sekunder innan koden har kommit. Tryck, valda foton och text gick förlorade.
+  Nu tar ett litet skript i `tools/shell.html` (`window.RQ_EARLY`) emot dem, och `early` i `app.js` gör dem när sidan är klar.
+  - Knappen svarar direkt (`.early`) och den tunna linjen högst upp visas. Samma knapp räknas en gång även vid dubbeltryck.
+  - Länkar följs som vanligt. Ett formulär som skickas tidigt hamnar aldrig i adressen.
+  - Kommer koden aldrig: "Sidan kunde inte laddas klart" med en knapp för att ladda om.
+  - Knappar hittas igen på id, `data-…`, namn och text. En ny knapp i en lista behöver alltså något av det som skiljer den från grannen.
+- **Verktygens kod hämtas direkt** på verktygens egna sidor (`TOOL_ROUTES` i `tools/build.py`). Ett nytt verktyg läggs till där.
+- **Formulär minns.** `RQ.keepForm(form, namn, [undantag])` i `commerce.js`: kassan och kontakt. Skapa fritt har samma sak för sin ruta.
+  Sparas bara i fliken, aldrig bocken för villkoren. Töms när det är skickat, vid utloggning och när fliken stängs.
+- **Fullt minne i webbläsaren.** Det som inte får plats hålls av sidan (`S.store.mem`) tills den stängs, och det sägs.
+  Tidigare gick Mitt rum inte att öppna alls. "Sparat" sägs bara när det verkligen är sparat.
+- **Vriden telefon.** Rumsbilden i Placera och skapa visar samma del av rummet efteråt.
+- **Test:** `test/tidiga_tryck.py` (delarna `tryck`, `former`, `fullt`, `vrid`).
+
 ## 2ai. Länkar som skickar med något till nästa sida (28 dec, publicerad 6af14fc)
 - **Felet:** på telefon, och på dator med rörelser avstängda, ritas nästa sida inne i själva klicket. Det som en senare
   klick-lyssnare sparade kom då för sent. Följden innan rättningen:
