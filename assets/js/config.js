@@ -58,9 +58,16 @@ window.RQ_CONFIG = {
     redirect: "",
   },
   formEndpoint: "",
+  shopify: { domain: "", token: "", version: "2026-10" }, /* domain: butiken.myshopify.com. token: the public Storefront key (Shopify: Headless), made to be seen in a browser. Never an Admin key. */
   delivery: { fromCountry: "Lager i EU", minDays: 2, maxDays: 5, cutoffHour: 14, openPurchaseDays: 30, withdrawalDays: 14, returnText: "Returen skickas till en adress i Sverige.", returnVia: ["hos ett ombud", "i ett paketskåp"] },
-  company: { name: "", orgnr: "", address: "", phone: "", email: "support@rumiq.se" },
-  waitlist: { table: "waitlist", offer: "10 % på första köpet när vi öppnar" },
+  company: { name: "", orgnr: "", vat: "", address: "", returnAddress: "", phone: "", email: "support@rumiq.se" }, /* the one place: the footer, Kontakt, the terms, Företagsinformation and the product feed read it */
+  /* THE SWITCH FOR OPENING DAY (29 dec). false = the products are examples and nothing is charged: the pages say so. true = the shop
+     sells: every such text goes away on all pages at once, and tools/build.py lets search engines in. Code asks with RQ_WHEN(before, after).
+     The build refuses true until tools/redo.py finds nothing missing (Shopify, company, legal texts, delivery). */
+  open: false,
+  legalReviewed: false, /* true once a lawyer has read the terms: the line "Utkast" goes away */
+  /* offer: before the opening. offerOpen: afterwards, and only while the newsletter is live, since the code is sent by it */
+  waitlist: { table: "waitlist", offer: "10 % på första köpet när vi öppnar", offerOpen: "10 % på första köpet" },
   /* founder 19 dec: sign-ups go to Shopify with the customer's yes. live: true once the edge function "newsletter" is deployed
      and SHOPIFY_STORE and SHOPIFY_ADMIN_TOKEN are in Supabase (docs/overlamning/studio-server.md 19). false = the waitlist table only. */
   newsletter: { live: false, fn: "newsletter" },
@@ -75,6 +82,9 @@ window.RQ_CONFIG = {
   // "ai-library", studio-server.md 23). false = on this device only, and the page says so.
   studio: { freeImages: 10, plusImages: 50, plusPrice: 99, proPrice: 499, dailyFree: 10, dailyPlus: 30, dailyPro: 100, purchaseBonus: 10, serverLibrary: true, aiLive: true, chatLive: false, createFree: 3, createLive: true }, /* aiLive: the real AI pictures are on (founder 7 dec, with the fal key on the server). false = nothing is sent and the page shows a marked preview instead */
 };
+window.RQ_WHEN = (before, after) => (window.RQ_CONFIG.open === true ? after : before);
+/* what a sign-up gives, in the words that are true today; "" = promise nothing */
+window.RQ_OFFER = () => { const C = window.RQ_CONFIG, w = C.waitlist || {}; return C.open === true ? ((C.newsletter || {}).live ? w.offerOpen || "" : "") : w.offer || ""; };
 /* the founder's own try-out of the real AI before it is switched on for everyone (founder 7 dec): open the site once with
    ?ai-test=1 and this browser makes real AI pictures (signed in, counted and paid as usual); ?ai-test=0 turns it off again */
 try { const m = /[?&]ai-test=([01])/.exec(location.search); if (m) { if (m[1] === "1") localStorage.setItem("rumiq-ai-test", "1"); else localStorage.removeItem("rumiq-ai-test"); }

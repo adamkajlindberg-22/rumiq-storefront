@@ -128,7 +128,7 @@
   };
 
   /* ------------------------------------------------------------------ Leveranskoll */
-  const PENDING = '<span class="pending">Bekräftas innan vi öppnar</span>';
+  const PENDING = `<span class="pending">${window.RQ_WHEN("Bekräftas innan vi öppnar", "Visas i kassan")}</span>`;
   /* no parcel is delivered on a Swedish holiday: the fixed days, the days that follow Easter, and Christmas, New Year's and Midsummer Eve */
   const easter = (y) => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, g = Math.floor((8 * b + 13) / 25), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114; return new Date(y, Math.floor(n / 31) - 1, (n % 31) + 1, 12); };
   const FIXED = ["1-1", "1-6", "5-1", "6-6", "12-24", "12-25", "12-26", "12-31"];
@@ -162,7 +162,7 @@
       return `<div class="lk${plain ? " lk-plain" : ""}" role="group" aria-label="Leveranskoll"><p class="lk-h">Leveranskoll</p>
         <ol><li class="on"><i></i><b>Beställ</b><span>I dag</span></li><li class="${c.fromCountry ? "on" : ""}"><i></i><b>Skickas från</b><span>${c.fromCountry ? esc(c.fromCountry) : PENDING}</span></li><li class="${r ? "on" : ""}"><i></i><b>Målet: framme hos dig</b><span>${r || PENDING}</span></li></ol>
         ${(() => { const d = this.xmas(c); return d ? `<p class="lk-x">Hemma före jul om du beställer senast ${d.toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { weekday: "long", day: "numeric", month: "long" })}.</p>` : ""; })()}
-        <p class="lk-note">Tiderna är vårt mål och bekräftas med leverantören innan vi öppnar.</p>
+        <p class="lk-note">${window.RQ_WHEN("Tiderna är vårt mål och bekräftas med leverantören innan vi öppnar.", "Tiderna är vårt mål. Du får ett mejl när paketet är på väg.")}</p>
         <p class="lk-g">Som present: inga priser på följesedeln och en hälsning på ett kort. Du väljer det i kassan.</p>
         ${plain ? "" : `<p class="lk-f">${c.openPurchaseDays ? `${c.openPurchaseDays} dagars öppet köp.` : "14 dagars ångerrätt."} ${c.returnText ? esc(c.returnText) : "Hur returen går till står här när den är bekräftad."}${(window.RQ_CONFIG || {}).freeShippingFrom ? ` Fri frakt till ombud och paketskåp från ${kr(window.RQ_CONFIG.freeShippingFrom)}.` : ""}</p>`}</div>`;
     },
@@ -212,7 +212,7 @@
       <div class="sh-tx">
         <span class="eyebrow"><span>${esc(cat ? cat.name : "")}</span></span>
         <h2 id="shTitle">${esc(p.name)}</h2>
-        <p class="sh-price">${kr(p.price)}</p>
+        <p class="sh-price">${S.priceText(p)}</p>
         <p class="sh-short">${esc(p.short)}</p>
         ${vs.length ? `${ask ? '<p class="sh-ask" id="shAsk">Vilken färg vill du ha?</p>' : ""}<div class="sh-v" role="radiogroup" aria-label="${ask ? "Vilken färg vill du ha?" : "Variant"}">${vs.map((v, i) => `<button type="button" class="chip" role="radio" aria-checked="${!ask && i === 0}" data-shv="${i}">${esc(v)}</button>`).join("")}</div>` : ""}
         <div class="sh-act">
@@ -323,7 +323,7 @@
       const r = opts.pic ? { pos: "50% 50%", spots: [] } : RQ.HOTSPOTS[id], room = RQ.roomById(id); if (!r) return "";
       const src = opts.pic || `assets/img/rum/${id}-1600.webp`, set = opts.pic || `assets/img/rum/${id}-900.webp`;
       // opts.layer/opts.spots: products placed in the photo by the room engine (the look pages); their dots are the product itself, not a look-alike
-      const spots = r.spots.filter(([h]) => !opts.only || opts.only.includes(h)).concat(opts.spots || []).map(([h, x, y, own, top, bot, w]) => { const p = RQ.byHandle(h), like = own ? "" : " · Liknande i butiken"; return `<button class="hs" type="button" data-hs="${h}" data-x="${x}" data-y="${y}"${top != null ? ` data-top="${top}" data-bot="${bot}" data-w="${w}"` : ""} aria-label="${esc(p.name)}, ${kr(p.price)}.${own ? "" : " Liknande i butiken."}"><i aria-hidden="true"></i><span class="hs-l" aria-hidden="true"><b>${esc(p.name)}</b><em>${kr(p.price)}${like}</em></span></button>`; }).join("");
+      const spots = r.spots.filter(([h]) => !opts.only || opts.only.includes(h)).concat(opts.spots || []).map(([h, x, y, own, top, bot, w]) => { const p = RQ.byHandle(h), like = own ? "" : " · Liknande i butiken"; return `<button class="hs" type="button" data-hs="${h}" data-x="${x}" data-y="${y}"${top != null ? ` data-top="${top}" data-bot="${bot}" data-w="${w}"` : ""} aria-label="${esc(p.name)}, ${S.priceText(p)}.${own ? "" : " Liknande i butiken."}"><i aria-hidden="true"></i><span class="hs-l" aria-hidden="true"><b>${esc(p.name)}</b><em>${S.priceText(p)}${like}</em></span></button>`; }).join("");
       return `<div class="hs-stage${opts.cls ? " " + opts.cls : ""}" data-room="${id}"${opts.focus ? ` data-focus="${opts.focus.map((v) => v.toFixed(1)).join(",")}"` : ""} style="--pos:${r.pos}"><div class="hs-drift"><img class="hs-img" src="${src}" srcset="${RQ.srcset(set)}" sizes="${opts.sizes ? opts.sizes : opts.pic ? "(min-width:1000px) 54vw, 100vw" : "(min-width:900px) 64vw, 180vw"}" alt="${esc(opts.alt || (room ? room.name : ""))}, illustration" ${opts.eager ? "" : 'loading="lazy"'} decoding="async">${opts.layer || ""}<div class="hs-layer">${spots}</div></div></div>`;
     },
     caption: () => `<p class="hs-cap">Bilderna är illustrationer. Prickarna visar liknande produkter i butiken.</p>`,
@@ -526,8 +526,8 @@
     const mine = S.looks(), pct = Math.round(lookRate() * 100), lead = lookLead();
     return {
     title: "Looks · RumIQ",
-    html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Looks"]]), "Looks", `Tre till fem saker som hör ihop. Lägg hela looken i varukorgen med ett tryck, eller välj det du vill ha.${pct ? ` <b class="look-off"><span>Hela looken ger</span> ${pct} % <span>rabatt.</span></b>` : ""}`)}
-      <section class="wrap" style="padding-bottom:6rem">${lookFeature(lead)}<h2 class="sr">Alla looks</h2><div class="looks-grid stagger" data-watch>${RQ.LOOKS.filter((l) => l !== lead).map(RQ.lookCard).join("")}
+    html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Looks"]]), "Looks", !lead ? "Ställ ihop din egen look i ditt rum, eller börja i ett av våra urval." : `Tre till fem saker som hör ihop. Lägg hela looken i varukorgen med ett tryck, eller välj det du vill ha.${pct ? ` <b class="look-off"><span>Hela looken ger</span> ${pct} % <span>rabatt.</span></b>` : ""}`)}
+      <section class="wrap" style="padding-bottom:6rem">${lead ? `${lookFeature(lead)}<h2 class="sr">Alla looks</h2>` : ""}<div class="looks-grid stagger" data-watch>${RQ.LOOKS.filter((l) => l !== lead).map(RQ.lookCard).join("")}
         <a class="own-look" href="#mitt-rum"><span class="ol-plus" aria-hidden="true">+</span><span><b>Bygg din egen look i ditt rum</b><small>Ställ in det du gillar, se totalpriset och hur väl sakerna går ihop.</small></span></a></div>
         ${mine.length ? `<div class="sec-head" style="margin:4rem 0 1.4rem"><h2 class="h2">Dina sparade looks</h2></div><div class="mylooks">${RQ.savedLooksHtml()}</div>` : ""}
         <div class="sec-head" style="margin:4rem 0 1.4rem"><h2 class="h2">Samlat kring en idé</h2><p>Större urval för den som vill bläddra vidare.</p></div>${RQ.colCards()}</section>`,
@@ -558,11 +558,11 @@
       if (have) return `<p class="lp-in" role="status">${have} <span>av</span> ${l.items.length} <span>finns i varukorgen.</span>${off ? ` <span>Lägg till resten så sparar du</span> ${kr(off)}.` : ""}</p><div class="ctrl-row">${lookBtn(l)}${save}</div>`;
       return `<div class="ctrl-row">${lookBtn(l)}${save}</div>`;
     };
-    const list = `<ul class="lp-list">${l.items.map((h) => { const p = RQ.byHandle(h); return `<li class="lp-item" data-h="${h}"><button type="button" data-sheet="${h}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt=""></button><div><b>${esc(p.name)}</b><span>${kr(p.price)}</span></div>${lpAct(h)}</li>`; }).join("")}</ul>`;
+    const list = `<ul class="lp-list">${l.items.map((h) => { const p = RQ.byHandle(h); return `<li class="lp-item" data-h="${h}"><button type="button" data-sheet="${h}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt=""></button><div><b>${esc(p.name)}</b><span>${S.priceText(p)}</span></div>${lpAct(h)}</li>`; }).join("")}</ul>`;
     const sum = `<div class="lp-sum"><span>Hela looken${off ? ` <small><span>Du sparar</span> ${kr(off)}</small>` : ""}</span><b>${off ? `<s>${kr(total)}</s> ` : ""}${kr(net)}</b></div>
             <div class="lp-buy" id="lpBuy">${buy()}</div>
             ${RQ.hem ? `<div class="ai-row lp-studio"><button class="btn ghost sm" type="button" data-hem-look="${esc(l.id)}">${RQ.roomIco}<span>Se den i ditt rum</span></button><button class="tlink" type="button" data-board-new data-board-items="${esc(l.items.join(","))}" data-board-name="${esc(l.name)}">Gör en moodboard</button></div>` : ""}
-            <p class="small" style="margin-top:1rem">Produkterna är exempel tills butiken öppnar.</p>`;
+            ${window.RQ_WHEN(`<p class="small" style="margin-top:1rem">Produkterna är exempel tills butiken öppnar.</p>`, "")}`;
     /* a look whose picture has depth opens with the room, full width; its things and the price stand under it */
     const deep = !!own && !!RQ.djup && RQ.djup.can(id);
     const act = () => `${l.items.some((h) => !inCart(h)) ? lookBtn(l) : `<button class="btn" type="button" data-open-cart>Visa varukorgen</button>`}<button class="btn ghost" type="button" data-ld-list>Se sakerna</button>`;
@@ -761,7 +761,7 @@
     html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Upptäck"]]), "Upptäck", "Gå in i rummen, svep fram din stil eller ta en färdig look. Allt går att handla där du står.")}
       <section class="wrap up-top">${RQ.svepTeaser()}</section>
       ${RQ.journey.html()}
-      <section class="sec"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Looks</h2><p>Saker som hör ihop, med ett tryck.</p></div><a class="link" href="#looks">Alla looks</a></div><div class="looks-row">${RQ.LOOKS.map(RQ.lookCard).join("")}</div></div></section>
+      ${RQ.LOOKS.length ? `<section class="sec"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Looks</h2><p>Saker som hör ihop, med ett tryck.</p></div><a class="link" href="#looks">Alla looks</a></div><div class="looks-row">${RQ.LOOKS.map(RQ.lookCard).join("")}</div></div></section>` : ""}
       <section class="wrap">${RQ.voteTeaser()}</section>
       <section class="sec"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Magasin</h2><p>Korta texter om ljus, material, färg och vardag.</p></div><a class="link" href="#magasin">Alla artiklar</a></div><div class="mag-grid">${RQ.ARTICLES.slice(0, 3).map(RQ.magCard).join("")}</div></div></section>`,
     mount: (root) => RQ.journey.mount(root),

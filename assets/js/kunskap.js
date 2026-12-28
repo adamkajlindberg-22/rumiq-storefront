@@ -6,6 +6,8 @@
 (function () {
   const RQ = window.RQ;
   const C = () => window.RQ_CONFIG || {};
+  /* the welcome offer, in the words that are true today; "" when there is none to promise (config.js RQ_OFFER) */
+  const signUp = () => { const o = window.RQ_OFFER(); return o ? `Skriver du upp dig för vårt mejl får du ${o}.` : ""; };
   const ST = () => ({ freeImages: 10, plusImages: 50, plusPrice: 99, proPrice: 499, dailyPro: 100, ...(C().studio || {}) });
   const D = () => ({ minDays: 2, maxDays: 5, openPurchaseDays: 30, withdrawalDays: 14, ...(C().delivery || {}) });
   const pct = (x) => Math.round(x * 100) + " %";
@@ -90,13 +92,13 @@
       go: ["frakt", "Frakt & leverans"] },
     { id: "exempel", k: ["exempelprodukt", "märkta exempel", "går det att köpa", "kan man köpa", "är butiken öppen", "när öppnar", "förhandsversion", "testläge"],
       need: [["exempelprodukt", "köpa", "öppen", "öppnar", "förhandsversion", "testläge"], ["produkt", "butik", "köpa", "öppnar", "öppen", "förhandsversion", "testläge", "exempelprodukt"]],
-      a: () => ["RumIQ öppnar snart. Produkter märkta Exempel visar hur butiken kommer att se ut, men går inte att köpa än, och kassan är i testläge. Skriv upp dig på nyhetsbrevet, så hör vi av oss när butiken öppnar."],
-      go: ["om", "Om RumIQ"] },
+      a: () => [window.RQ_WHEN("RumIQ öppnar snart. Produkter märkta Exempel visar hur butiken kommer att se ut, men går inte att köpa än, och kassan är i testläge. Skriv upp dig på nyhetsbrevet, så hör vi av oss när butiken öppnar.", "Ja, butiken är öppen dygnet runt. Lägg det du vill ha i varukorgen och betala i Shopifys säkra kassa.")],
+      go: window.RQ_WHEN(["om", "Om RumIQ"], ["butik", "Se alla produkter"]) },
     { id: "kontakt", k: ["kontakta", "mejla", "e-post till er", "telefonnummer", "prata med en människa", "support", "kundtjänst"],
       a: () => [`Skriv till ${(C().company || {}).email || "support@rumiq.se"} så svarar vi så snart vi kan. Har du en beställning, skicka med ordernumret.`],
       go: ["kontakt", "Kontakt"] },
     { id: "nyhetsbrev", k: ["nyhetsbrev", "newsletter", "prenumerera på", "få mejl"],
-      a: () => ["Nyhetsbrevet hittar du längst ner på varje sida. Där får du nyheter, inspiration och besked när butiken öppnar. Du kan avsluta när du vill."] },
+      a: () => ["Nyhetsbrevet hittar du längst ner på varje sida. " + window.RQ_WHEN("Där får du nyheter, inspiration och besked när butiken öppnar.", "Där får du nyheter och inspiration ibland.") + " Du kan avsluta när du vill."] },
     { id: "3d", k: ["3d", "vrida på", "snurra", "från alla håll"],
       a: () => [Object.keys(RQ.MODELS || {}).length ? "På produktsidan kan du öppna 3D och vrida produkten åt alla håll, när det finns en 3D-modell för den. Vill du se den i ditt rum, tryck på Prova i Mitt rum." : "Vi visar inte produkterna i 3D just nu. Vill du se hur en sak passar hemma, tryck på Prova i Mitt rum på produktsidan. Då ställs den in i ett exempelrum eller i en bild av ditt eget rum."] },
     { id: "om", k: ["vem är rumiq", "om rumiq", "vilka är ni", "svenskt företag", "var finns ni", "about rumiq"],
@@ -162,13 +164,13 @@
       a: () => { const f = { pickup: 49, home: 89, ...(C().shipping || {}) }, free = C().freeShippingFrom || 799; return [`Hämta hos ombud eller i paketskåp kostar ${f.pickup} kr och hemleverans ${f.home} kr. Handlar du för ${free} kr eller mer är frakten till ombud och paketskåp fri.`, "Du ser alltid summan innan du betalar."]; },
       go: ["frakt", "Frakt & leverans"] },
     { id: "sakert", re: [/ (säkert|tryggt|lita på|bluff|seriös|seriösa|pålitlig|pålitliga|scam|legit) /], k: [],
-      a: () => [`Betalningen sker i Shopifys kassa, och vi ser eller sparar aldrig dina kortuppgifter. Du har ${D().openPurchaseDays} dagars öppet köp och rätt att reklamera fel i tre år.`, "Vi säger också vad som är exempel och vad som är gjort med AI, så att du vet vad du ser."],
+      a: () => [`Betalningen sker i Shopifys kassa, och vi ser eller sparar aldrig dina kortuppgifter. Du har ${D().openPurchaseDays} dagars öppet köp och rätt att reklamera fel i tre år.`, window.RQ_WHEN("Vi säger också vad som är exempel och vad som är gjort med AI, så att du vet vad du ser.", "Vi säger också vad som är gjort med AI, så att du vet vad du ser.")],
       go: ["juridik-sakerhet", "Så skyddar vi dig"] },
     { id: "presentkort", re: [/ presentkort/], k: ["presentkort", "presentkortet", "gift card"],
       a: () => ["Presentkortet gäller i ett år och går att använda på allt i butiken, flera gånger. Du väljer belopp, skriver en egen hälsning och skickar det med e-post direkt eller på ett datum du väljer.", "Det går att köpa när butiken öppnar. På sidan kan du få ett mejl när det är dags."],
       go: ["presentkort", "Se presentkortet"] },
     { id: "rabatt-forsta", re: [/ (10 %|10%|tio procent|välkomstrabatt|rabatt på första|rabattkod)/], k: [],
-      a: () => ["Skriv upp dig för vårt mejl på startsidan, så får du 10 % på första köpet när vi öppnar. En hel look ger också 10 %, och det gör minst tre saker från Svep som du köper tillsammans."],
+      a: () => [signUp(), "En hel look ger 10 %, och det gör minst tre saker från Svep som du köper tillsammans."].filter(Boolean),
       go: ["looks", "Se våra looks"] },
     { id: "mobler", re: [/ (har|säljer|finns) (ni |det )?(några )?möbler /, / vad säljer ni /, / vad har ni (för|i) (sortiment|butiken)/], k: [],
       a: () => ["Vi säljer inredning: belysning, textil, förvaring, dukning, väggkonst och detaljer. Möbler som soffor, bord och sängar har vi inte.", "Vill du ändå se hur en ny soffa eller ett nytt kök skulle se ut hemma kan du prova det i en bild i Skapa fritt."],
@@ -231,13 +233,13 @@
       a: () => ["Orderbekräftelsen kommer med e-post när köpet är klart. Titta i skräpposten först.", `Finns den inte där kan det ha blivit fel i adressen. Skriv till ${(C().company || {}).email || "support@rumiq.se"} med ditt namn och när du handlade, så letar vi upp beställningen. Är du inloggad ser du den också under Min profil.`],
       go: ["kontakt", "Kontakta oss"] },
     { id: "rea", re: [/ (black friday|black week|cyber monday|mellandagsrea\S*|rean|kampanj\S*)( |$)/], k: [],
-      a: () => ["Kampanjer och erbjudanden samlar vi på en egen sida när de finns.", "Skriver du upp dig för vårt mejl får du 10 % på första köpet när vi öppnar, och en hel look ger alltid 10 %."],
+      a: () => ["Kampanjer och erbjudanden samlar vi på en egen sida när de finns.", signUp(), "En hel look ger alltid 10 %."].filter(Boolean),
       go: ["erbjudanden", "Se erbjudanden"] },
     { id: "tygprov", re: [/ (tygprov\S*|färgprov\S*|provbit\S*|varuprov\S*)( |$)/], k: [],
       a: () => ["Tygprover har vi inte just nu. Material och skötsel står på varje produktsida, och i Mitt rum ser du färgen mot dina egna väggar.", `Blir det ändå fel har du ${D().openPurchaseDays} dagars öppet köp.`],
       go: ["mitt-rum", "Prova i Mitt rum"] },
     { id: "kundklubb", re: [/ (kundklubb\S*|medlem|medlemskap\S*|bonuspoäng|poäng)( |$)/], k: [],
-      a: () => ["Någon kundklubb har vi inte. Ett konto är gratis och sparar dina rum, bilder och beställningar.", "Skriver du upp dig för vårt mejl får du 10 % på första köpet när vi öppnar."],
+      a: () => ["Någon kundklubb har vi inte. Ett konto är gratis och sparar dina rum, bilder och beställningar.", signUp()].filter(Boolean),
       go: ["skapa-konto", "Skapa konto"] },
     { id: "suddig-bild", re: [/ (\S*bild\S*|foto\S*) .*(suddig\S*|oskarp\S*|dålig\S*|konstig\S*|ful|fult|fel)( |$)/, / (suddig\S*|oskarp\S*|konstig\S*) .*(bild\S*|foto\S*)( |$)/], k: [],
       a: () => ["Bilden blir aldrig skarpare än fotot du lägger in. Ta det i dagsljus, håll telefonen stilla och rakt, och få med både golv och vägg.", "Blev något konstigt kan du göra ett nytt försök. Välj gärna färre saker och ge dem gott om plats. En ny bild räknas som en av månadens, men försök som inte ger något resultat räknas aldrig."],

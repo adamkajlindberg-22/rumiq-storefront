@@ -4,12 +4,14 @@
 (function () {
   const RQ = (window.RQ = window.RQ || {});
 
-  RQ.COMPANY = { name: null, orgNr: null, vat: null, address: null, returnAddress: null, email: "support@rumiq.se" };
+  /* the company's details are written once, in config.js (29 dec: this page had its own empty copy and stayed empty) */
+  const co = (window.RQ_CONFIG || {}).company || {};
+  RQ.COMPANY = { name: co.name || null, orgNr: co.orgnr || null, vat: co.vat || null, address: co.address || null, returnAddress: co.returnAddress || null, email: co.email || "support@rumiq.se" };
   const C = RQ.COMPANY;
   const miss = (label) => `<span class="pending">${label ? label + ": " : ""}fylls i innan försäljningen börjar</span>`;
   /* one calm line while nothing is filled in, instead of three chips with commas between them */
   const seller = () => (!C.name && !C.orgNr && !C.address ? miss("Företagsnamn, organisationsnummer och adress") : `${C.name || miss("Företagsnamn")}, org.nr ${C.orgNr || miss("organisationsnummer")}, ${C.address || miss("adress")}`);
-  const draft = `<p class="draft">Utkast. Texten kontrolleras och kompletteras med bolags- och leverantörsuppgifter innan butiken öppnar.</p>`;
+  const draft = (window.RQ_CONFIG || {}).legalReviewed === true ? "" : `<p class="draft">Utkast. Texten kontrolleras och kompletteras med bolags- och leverantörsuppgifter innan butiken öppnar.</p>`;
   const mail = `<a href="mailto:${C.email}">${C.email}</a>`;
 
   /* The figures a customer is promised, read from config.js in ONE place, so that no page can say something else.
@@ -76,7 +78,7 @@
         <h2>Återbetalning</h2>
         <p>Vi betalar tillbaka utan onödigt dröjsmål och senast 14 dagar från ditt meddelande om att du ångrar köpet, inklusive den ursprungliga fraktkostnaden för standardleverans. Vi får vänta tills vi fått tillbaka varan eller bevis på att den skickats. Pengarna kommer tillbaka på samma sätt som du betalade, om vi inte kommer överens om något annat utan kostnad för dig.</p>
         <h2>Returfrakt</h2>
-        <p>Returen skickas till en adress i Sverige, inte till leverantören utomlands. ${miss("Vem som betalar returfrakten")}</p>
+        <p>Returen skickas till en adress i Sverige, inte till leverantören utomlands. ${((window.RQ_CONFIG || {}).delivery || {}).returnCost || miss("Vem som betalar returfrakten")}</p>
         ${(() => { const v = (((window.RQ_CONFIG || {}).delivery || {}).returnVia || []); return v.length ? `<p>Du lämnar returen ${v.length > 1 ? v.slice(0, -1).join(", ") + " eller " + v[v.length - 1] : v[0]}. Du får en returetikett i bekräftelsen när du har ångrat köpet.</p>` : ""; })()}
         <h2>Varans skick</h2>
         <p>Du får undersöka varan på samma sätt som i en butik. Om varan har hanterats mer än så kan vi göra avdrag för värdeminskningen.</p>
@@ -148,7 +150,8 @@
           ["Omfattas produkterna av garanti?", "Du har alltid rätt att reklamera fel i tre år enligt konsumentköplagen. Om en tillverkare ger en garanti utöver det står det på produktsidan."],
           ["Hur väljer jag rätt produkt?", "Läs produktsidan, prova produkten i Mitt rum eller fråga stylisten."],
           ["Vad gör jag om produkten är felaktig?", "Skriv till oss med ordernummer och gärna en bild, så löser vi det. Läs mer om <a href='#juridik-garanti'>reklamation</a>."],
-          ["Varför kan jag inte köpa vissa produkter?", "RumIQ är i en tidig fas. Produkter märkta Exempel visar hur butiken kommer att se ut men går inte att köpa än."],
+          window.RQ_WHEN(["Varför kan jag inte köpa vissa produkter?", "RumIQ är i en tidig fas. Produkter märkta Exempel visar hur butiken kommer att se ut men går inte att köpa än."],
+            ["Vad betyder Slut just nu?", "Att leverantören inte har varan i lager. Skriv din e-post på produktsidan, så hör vi av oss när den går att köpa igen."]),
         ]],
         ["Mitt rum och verktygen", [
           ["Vad kostar verktygen?", "Ingenting. Mitt rum, Svep, Hitta rätt och stylisten är gratis. Studio Plus och Studio Pro är tillval för dig som vill ha fler AI-bilder."],
@@ -158,7 +161,7 @@
           ["Räknas det om en bild misslyckas?", "Nej. Försök som inte ger något resultat räknas aldrig."],
           ["Är AI-bilderna exakta?", "Nej. Bilderna är illustrationer, och storlek, färg och detaljer kan skilja sig från den riktiga produkten. Kontrollera produktsidan innan du köper."],
           ["Vad händer med mitt foto?", "Fotot stannar i din webbläsare så länge du själv ställer in produkterna. Väljer du att skapa en AI-bild skickas fotot till vår server, men först när du har godkänt det. Där raderas det efter 30 dagar. Sparar du AI-bilden finns bilden före kvar bredvid den, privat i ditt konto, tills du tar bort den."],
-          ["Är bilderna på sajten riktiga foton?", "Nej. Bilderna på produkter och rum är skapade med AI medan vi väntar på de första produkterna. När produkterna finns byter vi till riktiga foton."],
+          ["Är bilderna på sajten riktiga foton?", window.RQ_WHEN("Nej. Bilderna på produkter och rum är skapade med AI medan vi väntar på de första produkterna. När produkterna finns byter vi till riktiga foton.", "Produktbilderna kommer från tillverkarna. Bilderna av rummen är skapade med AI, för att visa hur sakerna kan se ut tillsammans.")],
         ]],
       ],
       html() {
@@ -196,7 +199,7 @@
           ${row(pic("assets/img/look/spa-hemma-900.webp", third), "Ärligt hela vägen", "AI-bilder märks som inspiration. Pris och frakt visas innan du betalar. Vi hittar inte på recensioner, lagersaldon eller leveranslöften.")}
         </ul></section>
         <section class="wrap om-two even"><div><h2>Så vill vi förbättra hela upplevelsen</h2><p>Från att du upptäcker något, till att du ser det i ditt rum, sparar det och beställer i några få steg. Utan att du behöver gissa.</p></div>
-          <div><h2>Där vi är i dag</h2><p>RumIQ är i en tidig fas. Sortimentet växer och vissa produkter är tydligt märkta exempel som inte går att köpa än. Vi har inget eget lager. Tanken är att leverantörerna skickar direkt till dig från lager inom EU, och leverantörerna bekräftas innan butiken öppnar.</p></div></section>
+          <div><h2>Där vi är i dag</h2><p>${window.RQ_WHEN("RumIQ är i en tidig fas. Sortimentet växer och vissa produkter är tydligt märkta exempel som inte går att köpa än. Vi har inget eget lager. Tanken är att leverantörerna skickar direkt till dig från lager inom EU, och leverantörerna bekräftas innan butiken öppnar.", "Vi är en liten butik med ett handplockat sortiment som växer långsamt. Vi har inget eget lager. Din beställning skickas direkt från leverantörens lager inom EU, och därför kan den komma i flera paket.")}</p></div></section>
         <section class="wrap om-end"><div><h2 class="h2">Frågor eller idéer?</h2><p>Skriv till ${mail} eller <a href="#onska">önska något</a>. Vi läser allt.</p></div><div class="ctrl-row"><a class="btn" href="#mitt-rum">Prova i Mitt rum</a><a class="btn ghost" href="#butik">Alla produkter</a></div></section></div>`;
       },
     },
@@ -222,7 +225,15 @@
         <li><b>Mitt rum, Måla väggen och Tavelväggen:</b> foton av ditt rum och bilder du lägger in stannar i din webbläsare. Där läser vi också av var golv, väggar och bord är i bilden, utan att något skickas. Först när du själv väljer att skapa en AI-bild, och har godkänt det, skickas fotot för att skapa bilden. Se avsnittet om AI-bilder nedan.</li>
         <li><b>Kundservice:</b> det du skriver till oss, så länge ärendet pågår och därefter högst två år.</li>
         <li><b>Väntelista och nyhetsbrev:</b> e-post, språk och, om du har svept, din stil, med ditt samtycke, tills du avregistrerar dig. Utskicken skickas från vår e-handelsplattform. Du avslutar med länken i varje utskick eller under Min profil, Inställningar.</li></ul>
-      <h2>Mottagare</h2><p>E-handelsplattform, betal- och fraktpartner samt leverantörer som skickar din beställning. ${miss("Fullständig lista över personuppgiftsbiträden")}</p>
+      <h2>Mottagare</h2><p>Vi säljer aldrig dina uppgifter. De här företagen behandlar dem för vår räkning, och bara det som behövs för varje del:</p><ul>
+        <li><b>Shopify:</b> beställningar, betalning, orderbekräftelser och utskick.</li>
+        <li><b>Leverantörer och fraktbolag:</b> namn, adress och telefon, för att skicka och lämna ut ditt paket.</li>
+        <li><b>Google (Firebase):</b> inloggningen och det du sparar i ditt konto. Det du sparar ligger i Belgien.</li>
+        <li><b>Supabase:</b> AI-bilderna i ditt konto, ditt saldo och väntelistan. Servern står inom EU.</li>
+        <li><b>fal:</b> skapar AI-bilden av det foto och den text du har godkänt att vi skickar.</li>
+        <li><b>Stripe:</b> betalningen av Studio Plus och Studio Pro.</li>
+        <li><b>GitHub:</b> visar sajten och ser då din IP-adress.</li></ul>
+        <p>Några av företagen finns i USA. När uppgifter förs över dit skyddas de av EU-kommissionens standardavtalsklausuler eller av att företaget är anslutet till EU–US Data Privacy Framework.</p>
       <h2>Dina rättigheter</h2><p>Du kan begära utdrag, rättelse och radering, invända mot behandling och få dina uppgifter flyttade. Skriv till ${mail}. Du kan också klaga hos Integritetsskyddsmyndigheten (IMY).</p>` },
     cookies: { title: "Cookiepolicy", lead: "Vi använder bara nödvändiga cookies om du inte väljer något annat.", html: () => `
       <h2>Nödvändiga</h2><p>Varukorg, inloggning, språk och dina cookieval. Krävs för att butiken ska fungera och kan inte stängas av.</p>
@@ -256,8 +267,8 @@
       <h2>Varumärke och kundservice</h2><p>Varumärke: RumIQ. Kundservice och integritetsfrågor: ${mail}.</p>
       <h2>Säljare</h2><p>${seller()}</p>
       <p>Momsregistreringsnummer: ${C.vat || miss()}</p>
-      <p>Returadress: ${C.returnAddress || miss()}</p>
-      <p class="note">Supportadressen ersätter inte de obligatoriska uppgifterna om säljaren. De kompletteras innan försäljningen börjar.</p>` },
+      <p>Returadress: ${C.returnAddress || miss()}</p>${C.name && C.orgNr && C.address && C.vat && C.returnAddress ? "" : `
+      <p class="note">Supportadressen ersätter inte de obligatoriska uppgifterna om säljaren. De kompletteras innan försäljningen börjar.</p>`}` },
   };
 
   /* ---------------------------------------------------------------- Magazine */
@@ -357,5 +368,6 @@
       picks: ["affisch-linje-ekram", "svamp-uppladdningsbar-lampa", "strand-jutematta", "lin-kuddfodral"] },
   ];
 
+  if (RQ.CATALOG) RQ.ARTICLES.forEach((a) => { a.picks = RQ.likes(a.picks); }); /* with the real range: things of the same sort */
   RQ.articleBySlug = (s) => RQ.ARTICLES.find((a) => a.slug === s) || null;
 })();

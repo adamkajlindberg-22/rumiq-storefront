@@ -65,12 +65,14 @@
     variantsOf(p) {
       const names = p.variants && p.variants.length ? p.variants : ["Standard"], info = p.vinfo || [];
       return names.map((title, i) => { const x = info[i] || {};
-        return { id: `${p.handle}::${i}`, title, price: +x.price > 0 ? +x.price : p.price, was: +x.was || (+x.price > 0 ? 0 : +p.was || 0), low30: +x.low30 || (+x.price > 0 ? 0 : +p.low30 || 0), sku: x.sku || "", soldOut: !!(p.soldOut || x.soldOut), availableForSale: false }; });
+        return { id: `${p.handle}::${i}`, title, price: +x.price > 0 ? +x.price : p.price, was: +x.was || (+x.price > 0 ? 0 : +p.was || 0), low30: +x.low30 || (+x.price > 0 ? 0 : +p.low30 || 0), sku: x.sku || "", soldOut: !!(p.soldOut || x.soldOut), gid: x.id || "", pic: x.pic || "", availableForSale: false }; });
     },
     isSoldOut: (p) => !!p && S.variantsOf(p).every((v) => v.soldOut),
     /* the variant a button without a choice adds: the first one that is not sold out */
     vid: (h) => { const p = RQ.byHandle(h), i = p ? S.variantsOf(p).findIndex((v) => !v.soldOut) : 0; return `${h}::${Math.max(0, i)}`; },
     /* the lowest price among the variants one can buy, and whether they differ ("från 1 490 kr") */
+    /* a thing whose sizes cost different amounts says so wherever its price is shown */
+    priceText(p) { const r = p.vinfo ? S.priceRange(p) : null; return r ? `${r.varies ? "Från " : ""}${S.kr(r.min)}` : S.kr(p.price); },
     priceRange(p) { const vs = S.variantsOf(p), ok = vs.filter((v) => !v.soldOut), ps = (ok.length ? ok : vs).map((v) => v.price); return { min: Math.min(...ps), max: Math.max(...ps), varies: new Set(vs.map((v) => v.price)).size > 1 }; },
     variantById(id) {
       const [h, i] = String(id).split("::");

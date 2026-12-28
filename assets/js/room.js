@@ -39,15 +39,23 @@
   const INROOM = { sovrum: { "plad-ullblandning-havre": ["throw", 100, 0.873, "sang"], "vila-paslakanset-linne": ["bedding", 215, 0.352, "sang"] } };
   /* Seen from standing height a table top is almost a line: what lies on it is drawn lower than in its own photo, taken from above. */
   const LAY = { "sten-mattallrik": 0.5, "sten-assiett": 0.5, "sten-djup-tallrik": 0.55, "sten-serveringsfat": 0.55, "linje-bestick": 0.24, "salladsbestick-ek": 0.24, "jute-tablett": 0.3, "lin-servett": 0.42, "lin-bordslopare": 0.42, "lin-duk": 0.62 };
+  /* The real range (29 dec): the place comes from the product (`place`, the tag plats: in Shopify) or from what sort of thing it is, the
+     size from its measurements, and `ratio` is the cut-out's own height / width, measured when the picture was made */
+  const PLACES = { bord: "surface", golv: "floor", vagg: "wall", tak: "wall", matta: "rug", fonster: "window", soffa: "throw", kudde: "cushion", sang: "bedding" };
+  const USUAL = { lampa: ["surface", 24, 1.6], doftljus: ["surface", 9, 1.25], ljusstake: ["surface", 10, 2.4], kudde: ["cushion", 50, 0.9], plad: ["throw", 50, 1.086], sang: ["bedding", 48, 0.833], bild: ["wall", 50, 1.4], spegel: ["wall", 60, 1.2], hylla: ["wall", 60, 0.4], forvaring: ["floor", 40, 0.9],
+    kruka: ["floor", 30, 1.2], matta: ["rug", 200, 0.4], gardin: ["window", 34, 7.03], handduk: ["surface", 39, 0.64], burk: ["surface", 14, 1.2], vas: ["surface", 17, 1.3], ordning: ["surface", 28, 0.8], tval: ["surface", 9, 2.2], bricka: ["surface", 30, 0.8], tallrik: ["surface", 26, 0.55], skal: ["surface", 22, 0.7], bestick: ["surface", 16, 1.35], duk: ["surface", 40, 0.8], glas: ["surface", 9, 1.3] };
+  const guessed = new Map();
+  const guess = (p) => { const was = guessed.get(p.handle); if (was) return was; const z = p.size || {}, tall = z.h > 80, u = USUAL[p.sort || RQ.sortOf(p.handle, true)] || [p.wall ? "wall" : tall ? "floor" : "surface", p.wall ? 50 : 20, 1.2];
+    const kind = PLACES[p.place] || (tall && u[0] === "surface" ? "floor" : u[0]), flat = kind === "rug" || kind === "throw" || kind === "bedding" || kind === "window"; /* these are drawn folded or in perspective: the cloth's own width says nothing about the picture */
+    const g = [kind, kind === "rug" ? z.w && z.d ? Math.max(z.w, z.d) : u[1] : !flat && z.w > 0 ? z.w : u[1], p.ratio > 0 ? p.ratio : !flat && z.w > 0 && z.h > 0 ? z.h / z.w : u[2], ...(p.room ? [p.room] : [])]; guessed.set(p.handle, g); return g; };
   let drawIn = null; // the sample room being drawn when it is not the one that is open (the look pictures, a proposal's picture)
   const inMap = (M, fn) => { const was = drawIn; drawIn = typeof M === "string" ? M : Object.keys(MAPS).find((k) => MAPS[k] === M) || was; try { return fn(); } finally { drawIn = was; } };
-  const meta = (p) => (INROOM[drawIn || (room && (room.map || (room.sample ? room.type : ""))) || ""] || {})[p.handle] || KIND[p.handle] || [p.wall ? "wall" : "surface", p.wall ? 50 : 20, 1.2];
+  const meta = (p) => (INROOM[drawIn || (room && (room.map || (room.sample ? room.type : ""))) || ""] || {})[p.handle] || KIND[p.handle] || guess(p);
   /* a lamp's narrow foot: [how much of its height from the bottom, its width there as a share of the whole] (read off the cut-outs) */
   const BASE = { "glob-bordslampa-opalglas": [0.4, 0.45], "lysa-keramiklampa": [0.5, 0.55], "svamp-uppladdningsbar-lampa": [0.6, 0.63] };
   const kindOf = (p) => meta(p)[0];
   // the sort of a thing (Byt, the partner page, Prova i Mitt rum): only the same sort stands in for it
-  const SORTS = [[/lampa/, "lampa"], [/doftljus/, "doftljus"], [/ljusstake/, "ljusstake"], [/kuddfodral/, "kudde"], [/plad/, "plad"], [/paslakan/, "sang"], [/affisch|tavla|poster/, "bild"], [/korg|lada|forvaring(?!sburk)/, "forvaring"], [/kruka/, "kruka"], [/matta$/, "matta"], [/gardin/, "gardin"], [/handduk/, "handduk"], [/burk/, "burk"], [/vas\b|vas-|keramikvas/, "vas"]];
-  const sortOf = (hh) => { const f = SORTS.find(([re]) => re.test(hh)); return f ? f[1] : "x-" + hh; };
+  const sortOf = (hh) => RQ.sortOf(hh);
   const cutIn = (p) => (meta(p)[3] ? RQ.cut(p).replace(/\.webp$/, `-${meta(p)[3]}.webp`) : RQ.cut(p)); // the picture that stands in the room
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   /* The sample rooms are mapped by hand. A spot is [x, y, s]: x/y in % of the photo (y is where the thing
@@ -1448,7 +1456,7 @@
           if (!list.length) $("#rmFirst", root).hidden = true; // an empty room has its own question
           $("#rmHint", root).hidden = list.length > 0; $("#rmHold", root).hidden = !list.length; toastAt(); // nothing to compare with in an empty room (and messages move in beside it when it comes)
           { const ask = $("#rmAsk", root); if (ask) ask.hidden = !list.length && !!$(".rm-hintask", root); } // a new photo is asked about on the picture itself, where you look
-          $("#rmList", root).innerHTML = list.length ? list.map((it) => { const p = RQ.byHandle(it.h); return `<li class="${sel === it.h ? "on" : ""}"><button type="button" class="rm-li" data-pick="${it.h}"><img src="${RQ.img(p, 600)}" alt=""><span><b>${esc(p.name)}</b><span>${kr(p.price)}</span></span></button><button type="button" class="iconbtn" data-del="${it.h}" aria-label="Ta bort ${esc(p.name)} ur rummet">${ICO.trash}</button></li>`; }).join("") : `<li class="rm-none">Inget i rummet än. Tryck på <b>Inred åt mig</b> eller <b>Lägg till</b>.</li>`;
+          $("#rmList", root).innerHTML = list.length ? list.map((it) => { const p = RQ.byHandle(it.h); return `<li class="${sel === it.h ? "on" : ""}"><button type="button" class="rm-li" data-pick="${it.h}"><img src="${RQ.img(p, 600)}" alt=""><span><b>${esc(p.name)}</b><span>${S.priceText(p)}</span></span></button><button type="button" class="iconbtn" data-del="${it.h}" aria-label="Ta bort ${esc(p.name)} ur rummet">${ICO.trash}</button></li>`; }).join("") : `<li class="rm-none">Inget i rummet än. Tryck på <b>Inred åt mig</b> eller <b>Lägg till</b>.</li>`;
           const t = kr(R.total()); count(R.total()); $("#rmBarSum", root).textContent = `${list.length} ${list.length === 1 ? "produkt" : "produkter"} · ${t}`;
           $("#rmCount", root).textContent = list.length ? `${list.length} ${list.length === 1 ? "produkt" : "produkter"}` : "";
           $("#rmCart", root).disabled = $("#rmCart2", root).disabled = !list.length; paintCart.forEach((f) => f());
@@ -1895,7 +1903,7 @@
     const list = found.map((p) => ({ p, m: match(p) })).sort((a, b) => (t ? p2(b.p, t) - p2(a.p, t) : 0) || (b.m || 0) - (a.m || 0));
     const shown = list.slice(0, pickN), left = list.length - shown.length;
     $("#pickGrid", picker).innerHTML = list.length ? shown.map(({ p, m }) => { const on = chosenIn(p.handle), cv = vOf(p.handle), vs = p.variants || [];
-      return `<div class="pg-it"><button type="button" class="pg-b" data-room-btn="${p.handle}" aria-pressed="${on}"><span class="pg-cut"><img src="${RQ.cut(p)}" alt="" loading="lazy"></span><b>${esc(p.name)}</b><span>${kr(p.price)}${m >= 60 ? `<em> · ${m} % färgmatch</em>` : ""}</span><i aria-hidden="true"></i></button>${vs.length > 1 ? `<div class="pg-sw" role="group" aria-label="Färg på ${esc(p.name)}">${vs.slice(0, 6).map((v, i) => `<button type="button" data-pick-v="${i}" data-h="${p.handle}" aria-pressed="${i === cv}" aria-label="${esc(v)}" title="${esc(v)}"><i style="background:${esc(p.tone[i] || p.tone[0])}"></i></button>`).join("")}</div>` : ""}</div>`; }).join("")
+      return `<div class="pg-it"><button type="button" class="pg-b" data-room-btn="${p.handle}" aria-pressed="${on}"><span class="pg-cut"><img src="${RQ.cut(p)}" alt="" loading="lazy"></span><b>${esc(p.name)}</b><span>${S.priceText(p)}${m >= 60 ? `<em> · ${m} % färgmatch</em>` : ""}</span><i aria-hidden="true"></i></button>${vs.length > 1 ? `<div class="pg-sw" role="group" aria-label="Färg på ${esc(p.name)}">${vs.slice(0, 6).map((v, i) => `<button type="button" data-pick-v="${i}" data-h="${p.handle}" aria-pressed="${i === cv}" aria-label="${esc(v)}" title="${esc(v)}"><i style="background:${esc(p.tone[i] || p.tone[0])}"></i></button>`).join("")}</div>` : ""}</div>`; }).join("")
       + (left > 0 ? `<button type="button" class="btn ghost sm pick-more" id="pickMore">Visa fler (${left} till)</button>` : "")
       : `<p class="pick-none">Inget i sortimentet heter så. Prova ett annat ord eller välj en kategori här ovanför.</p>`;
     pickCount();

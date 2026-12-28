@@ -68,7 +68,7 @@
   // 50 × 70, the rug's 160 × 230, a curtain length's 140 × 250). Nothing is guessed: a product without it is drawn at an
   // approximate size and Mitt rum says so. The product page keeps saying the measurements are confirmed later.
   // gift: van, familj, vard ; tone: hex colours used by Mix & match and the style tools
-  RQ.PRODUCTS = [
+  RQ.PRODUCTS = [ /* EXEMPEL: from here to the closing line is left out of the build when there is a real range */
     { handle: "glob-bordslampa-opalglas", name: "Glob bordslampa opalglas", en: "Glob table lamp, opal glass", price: 899, cat: "belysning-atmosfar",
       rooms: ["vardagsrum", "sovrum", "hall"], material: "Opalglas och trä", care: ["glas", "ek"], tone: ["#F1EDE6", "#C9A57A"], styles: ["skandinavisk", "minimalistisk", "klassisk"], needs: ["ljus"], gift: ["van", "familj"], occ: ["inflyttning", "fodelsedag", "jul"],
       short: "Bordslampa med klotformad skärm i opalglas på en fot i ljust trä. Sprider ett mjukt, jämnt ljus.",
@@ -268,7 +268,29 @@
       story: "Tabletten ramar in tallriken och skyddar bordet. Den flätade juten ger bordet värme och struktur, och den hör ihop med jutemattan Strand.",
       use: ["Lägg en under varje tallrik.", "Använd den som underlägg för en varm gryta.", "Skaka av smulor och torka fläckar direkt, jute tål inte väta."],
       collections: ["vardagens-favoriter"], added: 36, size: { w: 38, d: 38 } },
-  ];
+  ]; /* EXEMPEL SLUT */
+
+  /* THE REAL RANGE (29 dec): tools/hamta_produkter.py writes it to assets/js/katalog.js, which the build puts before this file.
+     It takes the place of all the example products above; what names a thing that is not in it goes away (the end of this file). */
+  const K = window.RQ_CATALOG;
+  if (K && Array.isArray(K.products) && K.products.length) { RQ.CATALOG = K; RQ.CATALOG_SOURCE = K.source || "shopify"; RQ.PRODUCTS = K.products; }
+
+  /* What sort of thing a product is, read off its address or name. The first group is also what may stand in for each other in
+     Mitt rum (Byt); the second (more = true) only helps to find something alike. The last column: the category it usually is in. */
+  const SORTS = [[/lampa/, "lampa", "belysning-atmosfar"], [/doftljus/, "doftljus", "belysning-atmosfar"], [/ljusstake/, "ljusstake", "belysning-atmosfar"], [/kuddfodral/, "kudde", "hem-inredning"], [/plad/, "plad", "sovrum-komfort"], [/paslakan/, "sang", "sovrum-komfort"],
+    [/affisch|tavla|poster/, "bild", "tavlor-vaggar"], [/korg|lada|forvaring(?!sburk)/, "forvaring", "forvaring-organisering"], [/kruka/, "kruka", "uteliv"], [/matta$/, "matta", "hem-inredning"], [/gardin/, "gardin", "hem-inredning"], [/handduk/, "handduk", "badrum-valmaende"], [/burk/, "burk", "kok-matplats"], [/vas\b|vas-|keramikvas/, "vas", "hem-inredning"]];
+  const MORE = [[/matta\b|mattan\b/, "matta", "hem-inredning"], [/lykta|lampett|pendel|ljuskalla/, "lampa", "belysning-atmosfar"], [/kudd/, "kudde", "hem-inredning"], [/filt\b/, "plad", "sovrum-komfort"], [/sangklader|lakan|orngott|overkast/, "sang", "sovrum-komfort"], [/\bprint\b|canvas/, "bild", "tavlor-vaggar"], [/spegel/, "spegel", "tavlor-vaggar"], [/hylla/, "hylla", "forvaring-organisering"],
+    [/organisator|hangare|krok/, "ordning", "forvaring-organisering"], [/tvalpump|tval/, "tval", "badrum-valmaende"], [/skarbrada|bricka/, "bricka", "kok-matplats"], [/tallrik|assiett/, "tallrik", "kok-matplats"], [/skal\b|fat\b/, "skal", "kok-matplats"], [/bestick/, "bestick", "kok-matplats"], [/duk\b|lopare|servett|tablett/, "duk", "kok-matplats"], [/mugg|kopp|\bglas\b|karaff/, "glas", "kok-matplats"], [/ljus\b/, "doftljus", "belysning-atmosfar"]];
+  const plain = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const sortRow = (text, more) => SORTS.concat(more ? MORE : []).find(([re]) => re.test(text)) || null;
+  RQ.sortOf = (h, more) => { const p = RQ.CATALOG && RQ.PRODUCTS.find((x) => x.handle === h); if (p && p.sort) return p.sort; const f = sortRow(h, more); return f ? f[1] : "x-" + h; };
+  if (RQ.CATALOG) RQ.PRODUCTS.forEach((p) => { const f = sortRow(plain(p.name), true) || sortRow(p.handle, true); if (!p.sort && f) p.sort = f[1];
+    if (!RQ.CATEGORIES.some((c) => c.id === p.cat)) p.cat = f ? f[2] : "hem-inredning"; });
+  /* A handle written in the code (an article's things, the chat's tips, the picture on an answer) stands for a sort of thing. When that
+     product is not in the range, one of the same sort takes its place, else one of the same category. `taken`: already used in the row */
+  RQ.like = (h, taken) => { const free = (p) => !(taken || []).includes(p.handle), own = RQ.PRODUCTS.find((p) => p.handle === h); if (own) return own; if (!RQ.CATALOG) return null;
+    const f = sortRow(h, true); if (!f) return null; const can = RQ.PRODUCTS.filter((p) => free(p) && !p.soldOut); return can.find((p) => p.sort === f[1]) || can.find((p) => p.cat === f[2]) || null; };
+  RQ.likes = (hs) => { const out = []; (hs || []).forEach((h) => { const p = RQ.like(h, out); if (p && !out.includes(p.handle)) out.push(p.handle); }); return out; };
 
   RQ.COLLECTIONS = [
     { id: "det-organiserade-hemmet", name: "Det organiserade hemmet", en: "The organised home", lead: "Genomtänkt förvaring för ett hem i balans.",
@@ -311,7 +333,7 @@
   /* a look has a picture of its own, with its own things in it (founder 7 dec: the same picture only where it is the same thing);
      a look without one borrows its room's until its picture is made */
   const LOOK_PICS = ["lugn-hall", "mjuk-kvall", "frukostbanken", "sov-gott", "vardagsmiddag", "middagsbordet", "spa-hemma", "fokus"];
-  RQ.lookPic = (l, w) => (LOOK_PICS.indexOf(l.id) >= 0 ? `assets/img/look/${l.id}-${w || 900}.webp` : `assets/img/rum/${l.room}-${w || 900}.webp`);
+  RQ.lookPic = (l, w) => (l.pic || (!RQ.CATALOG && LOOK_PICS.indexOf(l.id) >= 0) || (RQ.LOOK_SPOTS && RQ.LOOK_SPOTS[l.id] && LOOK_PICS.indexOf(l.id) >= 0) ? `assets/img/look/${l.id}-${w || 900}.webp` : `assets/img/rum/${l.room}-${w || 900}.webp`);
   RQ.srcset = (src) => {
     const m = /^(.*\/)([a-z-]+)-(\d+)\.webp$/.exec(src || ""); if (!m) return "";
     const [, dir, name] = m, key = /\/img\/$/.test(dir) ? "home" : /sovrum-(fore|efter)$/.test(name) ? "pair" : /\/mag\/$/.test(dir) ? "mag" : /\/stil\/$/.test(dir) ? "stil" : /\/rum\/$/.test(dir) ? "rum" : /\/look\/$/.test(dir) ? "look" : /\/kol\/$/.test(dir) ? "kol" : "";
@@ -360,6 +382,14 @@
     "spa-hemma": [["vaffelhandduk-bomull", 29, 66], ["tvalpump-stengods", 9, 58], ["flatad-forvaringskorg", 85, 78]],
     "fokus": [["skrivbordsorganisator-ek", 54, 58], ["lysa-keramiklampa", 70, 52], ["affisch-linje-ekram", 45, 22], ["forvaringslada-filt", 21, 82]],
   };
+
+  /* with the real range: its own looks (or those of ours whose every thing is still sold), and no dot on a thing that is not */
+  if (RQ.CATALOG) {
+    const sold = (h) => !!RQ.byHandle(h), dots = (list) => (list || []).filter((s) => sold(s[0]));
+    RQ.LOOKS = [...(Array.isArray(RQ.CATALOG.looks) ? RQ.CATALOG.looks : []), ...RQ.LOOKS].filter((l, i, all) => l.items.length > 1 && l.items.every(sold) && all.findIndex((x) => x.id === l.id) === i);
+    Object.keys(RQ.HOTSPOTS).forEach((r) => { RQ.HOTSPOTS[r].spots = dots(RQ.HOTSPOTS[r].spots); });
+    Object.keys(RQ.LOOK_SPOTS).forEach((l) => { RQ.LOOK_SPOTS[l] = dots(RQ.LOOK_SPOTS[l]); if (!RQ.LOOK_SPOTS[l].length) delete RQ.LOOK_SPOTS[l]; });
+  }
 
   RQ.CANDIDATES = [
     { id: "ljuslykta", img: "assets/img/soon/ljuslykta-400.webp", name: "Ljuslykta i glas", line: "Levande ljus som tål ett öppet fönster.", tone: "#E9E4DA" },

@@ -66,7 +66,7 @@
           <div class="ctrl-row"><a class="btn" href="#skapa">Börja skapa</a><span class="small">Med ett gratis konto får du ${free} bilder i månaden här.</span></div></div></div></section>`; };
 
   V.home = () => {
-    const forYou = RQ.taste && RQ.taste.has();
+    const forYou = RQ.taste && RQ.taste.has(), offer = window.RQ_OFFER();
     // for you: what you have not seen yet first, then what you liked; never what you said no to (svep2)
     const featured = forYou ? (RQ.why ? RQ.why.forYou(RQ.PRODUCTS).filter((p) => !RQ.why.rejected(p.handle)) : RQ.taste.sort(RQ.PRODUCTS)).slice(0, 8) : RQ.PRODUCTS.filter((p) => p.featured).slice(0, 8);
     /* a customer who comes back goes on where they stopped, instead of being asked to begin */
@@ -118,10 +118,10 @@
         <a class="hroom all" href="#butik"><span class="hroom-im"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></span><span>Alla produkter</span></a>
       </div></section>
 
-      <section class="sec looks-sec" id="looks-hem">
+      ${RQ.LOOKS.length ? `<section class="sec looks-sec" id="looks-hem">
         <div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Looks</h2><p>Tre till fem saker som hör ihop. Ett tryck, så ligger allt i varukorgen.</p></div><span class="sec-end">${RQ.rowNav("homeLooks", "looks")}<a class="link" href="#looks">Alla looks</a></span></div>
           <div class="looks-row" id="homeLooks">${/* a phone (16 dec): Veckans rum is the first card here instead of a part of its own further down, so the page is shorter; the stylesheet shows it on a phone only */ RQ.LOOKS.length ? RQ.lookCard(RQ.LOOKS[isoWeek() % RQ.LOOKS.length]).replace('<article class="lc">', '<article class="lc lc-wk">').replace(/<span class="lc-tag">[^<]*<\/span>/, '<span class="lc-tag">Veckans rum</span>') : ""}${RQ.LOOKS.filter((x, i, L) => i !== isoWeek() % L.length).map(RQ.lookCard).join("")}</div></div>
-      </section>
+      </section>` : ""}
 
       ${RQ.svepHome ? RQ.svepHome.html() : ""}
 
@@ -137,9 +137,9 @@
       ${RQ.whyHtml()}
 
       <section class="sec cta-band" id="bli-forst">
-                <div class="wrap"><div><h2>Bli först när vi öppnar.</h2><p class="lead">${((window.RQ_CONFIG || {}).waitlist || {}).offer ? `Skriv upp dig så får du ${esc(RQ_CONFIG.waitlist.offer)}.` : "Skriv upp dig så mejlar vi när vi öppnar."} Till dess kan du prova Mitt rum gratis och se produkterna i ditt eget rum.</p></div>
-          <div class="signup" id="formBox"><form id="signup" novalidate><label for="email">Din e-post</label><div class="field"><input id="email" name="email" type="email" autocomplete="email" placeholder="namn@exempel.se" required><button class="btn" type="submit">Skriv upp mig</button></div><p class="status" id="formErr" role="alert"></p><p class="fine">Vi mejlar när vi öppnar och ibland med stylingtips. Vi delar aldrig din adress, och du kan avregistrera dig när du vill.</p></form>
-            <div class="ok" role="status" aria-live="polite"><h3>Tack. Du står på listan.</h3><p id="okText">Vi hör av oss med din rabattkod när RumIQ öppnar.</p><a class="btn ghost sm" href="#mitt-rum">Prova Mitt rum under tiden</a></div></div></div>
+                <div class="wrap"><div><h2>${window.RQ_WHEN("Bli först när vi öppnar.", offer ? `Få ${esc(offer)}.` : "Nyheter i din mejl.")}</h2><p class="lead">${window.RQ_WHEN(`${offer ? `Skriv upp dig så får du ${esc(offer)}.` : "Skriv upp dig så mejlar vi när vi öppnar."} Till dess kan du prova Mitt rum gratis och se produkterna i ditt eget rum.`, offer ? "Skriv upp dig för nyhetsbrevet, så mejlar vi din rabattkod." : "Skriv upp dig för nyhetsbrevet, så får du nya produkter och stylingtips ibland.")}</p></div>
+          <div class="signup" id="formBox"><form id="signup" novalidate><label for="email">Din e-post</label><div class="field"><input id="email" name="email" type="email" autocomplete="email" placeholder="namn@exempel.se" required><button class="btn" type="submit">Skriv upp mig</button></div><p class="status" id="formErr" role="alert"></p><p class="fine">${window.RQ_WHEN("Vi mejlar när vi öppnar och ibland med stylingtips.", "Vi mejlar nyheter och stylingtips ibland.")} Vi delar aldrig din adress, och du kan avregistrera dig när du vill.</p></form>
+            <div class="ok" role="status" aria-live="polite"><h3>Tack. Du står på listan.</h3><p id="okText">${window.RQ_WHEN(offer ? "Vi hör av oss med din rabattkod när RumIQ öppnar." : "Vi hör av oss när RumIQ öppnar.", offer ? "Din rabattkod kommer med e-post." : "Vi hör av oss när det finns något nytt.")}</p><a class="btn ghost sm" href="#mitt-rum">${window.RQ_WHEN("Prova Mitt rum under tiden", "Prova Mitt rum")}</a></div></div></div>
       </section>`,
       mount: mountHome,
     };
@@ -152,17 +152,17 @@
        left and after on the right, so the pair is shown mirrored: the things stand on the right (x below is in the mirrored photo).
        Each tag is a link to its product (founder 27 dec: a dot that cannot be pressed only confuses) */
     const SAMPLE = [{ h: "lysa-keramiklampa", x: 86, y: 47, l: 1 }, { h: "plad-ullblandning-havre", x: 44, y: 57 }, { h: "flatad-forvaringskorg", x: 75, y: 74, l: 1 }];
-    const items = SAMPLE;
+    const items = SAMPLE.filter((it) => RQ.byHandle(it.h)); /* a tag only on what the shop sells */
     const total = items.reduce((s, it) => s + RQ.byHandle(it.h).price, 0);
     const set = (k) => RQ.srcset(`assets/img/rum/sovrum-${k}-900.webp`);
     const sizes = "(max-width: 900px) 100vw, 60vw";
-    const stage = `<div class="rh-stage rh-photo" style="aspect-ratio:1344 / 752"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-fore-900.webp" srcset="${set("fore")}" sizes="${sizes}" alt="Ett ljust sovrum innan, med tomt nattduksbord och bar säng" loading="lazy" decoding="async" width="1344" height="752"><div class="ba-after"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-efter-900.webp" srcset="${set("efter")}" sizes="${sizes}" alt="Samma sovrum med Lysa keramiklampa, Pläd ullblandning havre och Flätad förvaringskorg" loading="lazy" decoding="async" width="1344" height="752">${items.map((it) => { const p = RQ.byHandle(it.h); return `<a class="rh-tag${it.l ? " l" : ""}" href="#produkt-${it.h}" style="left:${it.x}%;top:${it.y}%"><i aria-hidden="true"></i><span><b>${RQ.esc(p.name)}</b> ${S.kr(p.price)}</span></a>`; }).join("")}</div>`;
+    const stage = `<div class="rh-stage rh-photo" style="aspect-ratio:1344 / 752"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-fore-900.webp" srcset="${set("fore")}" sizes="${sizes}" alt="Ett ljust sovrum innan, med tomt nattduksbord och bar säng" loading="lazy" decoding="async" width="1344" height="752"><div class="ba-after"><img class="rh-bg rh-flip" src="assets/img/rum/sovrum-efter-900.webp" srcset="${set("efter")}" sizes="${sizes}" alt="Samma sovrum med Lysa keramiklampa, Pläd ullblandning havre och Flätad förvaringskorg" loading="lazy" decoding="async" width="1344" height="752">${items.map((it) => { const p = RQ.byHandle(it.h); return `<a class="rh-tag${it.l ? " l" : ""}" href="#produkt-${it.h}" style="left:${it.x}%;top:${it.y}%"><i aria-hidden="true"></i><span><b>${RQ.esc(p.name)}</b> ${S.priceText(p)}</span></a>`; }).join("")}</div>`;
     // the line starts left of the things, so every one of them shows "after" at first
     const start = 31;
     return `<figure class="rh-fig bav" style="--ba:${start}%">${stage}
       <span class="ba-tag ba-before" aria-hidden="true">Före</span><span class="ba-tag ba-now" aria-hidden="true">Med RumIQ</span><span class="ba-line" aria-hidden="true"><i></i></span>
       <input class="ba-range" type="range" min="0" max="100" value="${start}" aria-label="Jämför rummet före och efter. Dra åt vänster för att visa fler produkter."></div>
-      <figcaption class="rh-card"><span><b>Hela rummet</b><span>${items.length} produkter · ${S.kr(total).replace(/ (?=kr$)/, "\u00a0")}</span></span>${o && o.bare ? "" : `<button class="btn sm" type="button" data-rh-try="${items.map((it) => it.h).join(",")}">Prova det här rummet</button>`}</figcaption></figure>`;
+      <figcaption class="rh-card">${!items.length ? `<span><b>Samma rum, före och efter</b><span>Några få saker gör skillnad.</span></span>${o && o.bare ? "" : `<a class="btn sm" href="#mitt-rum">Prova i ditt rum</a>`}</figcaption></figure>` : `<span><b>Hela rummet</b><span>${items.length} ${items.length === 1 ? "produkt" : "produkter"} · ${S.kr(total).replace(/ (?=kr$)/, "\u00a0")}</span></span>${o && o.bare ? "" : `<button class="btn sm" type="button" data-rh-try="${items.map((it) => it.h).join(",")}">Prova det här rummet</button>`}</figcaption></figure>`}`;
   }
 
   /* Why RumIQ: four reasons to trust a new shop, every figure read from RQ_CONFIG */
@@ -170,7 +170,7 @@
     const C = window.RQ_CONFIG || {}, d = C.delivery || {}, mail = (C.company || {}).email || "support@rumiq.se";
     const ico = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
     const items = [
-      [ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), "Ärligt, hela vägen", "Vi säger vad som är exempel och vad som är gjort med AI, och du ser hela summan innan du betalar."], /* v15.8: "Se det hemma först" was said three times on the page */
+      [ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), "Ärligt, hela vägen", window.RQ_WHEN("Vi säger vad som är exempel och vad som är gjort med AI, och du ser hela summan innan du betalar.", "Vi säger vad som är gjort med AI, hittar inte på omdömen och visar hela summan innan du betalar.")], /* v15.8: "Se det hemma först" was said three times on the page */
       [ico('<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>'), d.minDays ? `Målet: hemma om ${d.minDays}–${d.maxDays} arbetsdagar` : "Leverans till ombud, paketskåp eller hem", `${d.fromCountry || "Lager i EU"}. Du ser beräknat datum innan du beställer och väljer ombud, paketskåp eller hem.`],
       [ico('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/>'), d.openPurchaseDays ? `${d.openPurchaseDays} dagars öppet köp` : "14 dagars ångerrätt", `Ångra med en knapp på sajten. ${d.returnText || ""}`.trim()],
       [ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'), "Du är med och väljer", "Färre, bättre saker. Rösta fram nästa produkt i Önska, så vet vi vad vi ska ta in."],
@@ -341,7 +341,7 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { err.textContent = "Skriv en e-postadress, till exempel namn@exempel.se."; form.email.focus(); return; }
       err.textContent = "";
       btn.disabled = true; btn.textContent = "Skickar…";
-      const res = await RQ.subscribe({ email: v, lista: "Väntelista" });
+      const res = await RQ.subscribe({ email: v, lista: window.RQ_WHEN("Väntelista", "Nyhetsbrev") });
       if (res === "error") { btn.disabled = false; btn.textContent = "Skriv upp mig"; err.textContent = "Det gick inte att skicka just nu. Försök igen om en stund."; return; }
       // nothing is connected to receive the address: say that, not "Tack. Du står på listan."
       if (res === "preview") { const h = $("#formBox .ok h3", root); if (h) h.textContent = "Förhandsversion"; $("#okText", root).textContent = "Adressen sparas inte ännu. Skriv gärna upp dig igen när butiken har öppnat."; }

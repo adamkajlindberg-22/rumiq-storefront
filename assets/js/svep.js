@@ -90,7 +90,7 @@
   const resolve = (h) => (h.startsWith("soon:") ? (RQ.CANDIDATES.find((c) => "soon:" + c.id === h) ? soonWrap(RQ.CANDIDATES.find((c) => "soon:" + c.id === h)) : null)
     : h.startsWith("look:") ? lookWrap(RQ.LOOKS.find((l) => "look:" + l.id === h)) : h.startsWith("duel:") ? duelWrap(h.slice(5).split("|").map((x) => RQ.byHandle(x))) : RQ.byHandle(h));
 
-  const svImgs = (p) => [{ src: RQ.img(p, 900), set: `${RQ.img(p, 600)} 600w, ${RQ.img(p, 900)} 900w`, alt: p.name }, { src: `assets/img/d/${p.handle}-1200.webp`, set: `assets/img/d/${p.handle}-600.webp 600w, assets/img/d/${p.handle}-1200.webp 1200w`, alt: `${p.name}, detalj` }];
+  const svImgs = (p) => [{ src: RQ.img(p, 900), set: `${RQ.img(p, 600)} 600w, ${RQ.img(p, 900)} 900w`, alt: p.name }, ...(!RQ.CATALOG || p.detail ? [{ src: `assets/img/d/${p.handle}-1200.webp`, set: `assets/img/d/${p.handle}-600.webp 600w, assets/img/d/${p.handle}-1200.webp 1200w`, alt: `${p.name}, detalj` }] : p.pics > 1 ? [{ src: `assets/img/p/${p.handle}-b2-1400.webp`, set: `assets/img/p/${p.handle}-b2-600.webp 600w, assets/img/p/${p.handle}-b2-1400.webp 1400w`, alt: `${p.name}, bild 2` }] : [])];
   const stamps = (yes, up) => `<span class="sv-stamp yes" aria-hidden="true">${yes}</span><span class="sv-stamp no" aria-hidden="true">Nej tack</span><span class="sv-stamp up" aria-hidden="true">${up}</span><span class="sv-stamp love" aria-hidden="true">Älskar</span>`;
   /* where a saved thing came from: Svep, or Svep with Älskar (Mitt rum's Favoriter sorts and filters by it) */
   const MKEY = "rumiq-wish-src";
@@ -102,10 +102,10 @@
       ${hasRoom() && !i ? `<button type="button" class="sv-roompill" data-sv-room aria-label="Se ${esc(p.name)} i ditt rum">${RQ.roomIco}<span>I ditt rum</span></button>` : ""}
       ${!i && RQ.film && RQ.film(p) ? `<video class="sv-film" src="${RQ.film(p)}" muted playsinline loop autoplay preload="metadata" aria-hidden="true"></video>` : ""}
       ${!i && RQ.LAMPS && RQ.LAMPS.includes(p.handle) ? `<img class="sv-off" src="assets/img/p/${p.handle}-off-1400.webp" alt="" aria-hidden="true" draggable="false" onerror="this.remove()">` : ""}
-      <div class="sv-dots" aria-hidden="true"><i class="on"></i><i></i>${hasRoom() ? "<i></i>" : ""}</div>
+      <div class="sv-dots" aria-hidden="true"><i class="on"></i>${svImgs(p).length > 1 ? "<i></i>" : ""}${hasRoom() ? "<i></i>" : ""}</div>
       ${why ? `<span class="sv-why">${esc(why)}</span>` : ""}
       ${stamps("Spara", "I varukorgen")}
-      <div class="sv-info"><div><b>${esc(p.name)}</b><span>${kr(p.price)}</span></div><small>${p.rooms.slice(0, 3).map((r) => `<span>${esc(RQ.roomById(r).name)}</span>`).join(" · ")}</small></div>
+      <div class="sv-info"><div><b>${esc(p.name)}</b><span>${S.priceText(p)}</span></div><small>${p.rooms.slice(0, 3).map((r) => `<span>${esc(RQ.roomById(r).name)}</span>`).join(" · ")}</small></div>
     </article>`;
   const svSoon = (c, i) => `<article class="sv-card soon" data-h="soon:${c.id}" style="--i:${i};--tone:${c.tone}" aria-hidden="${i ? "true" : "false"}">
       <div class="sv-soon"><span class="sv-soon-tag">Kommer snart?</span>${c.img ? `<img class="sv-soon-img" src="${c.img}" alt="${esc(c.name)}" draggable="false">` : `<span class="sv-soon-sw" aria-hidden="true"></span>`}<b>${esc(c.name)}</b><p>${esc(c.line)}</p>
@@ -627,7 +627,7 @@
   // long Swedish compounds in narrow tiles break where the words meet ("Skrivbords-organisatör"), never mid-syllable
   RQ.shy = (s) => (window.RQ_LANG === "en" ? String(s) : String(s).replace(/(skrivbords|förvarings|terrakotta|uppladdnings|förråds|våffel|keramik|ull|jute|linne|bords)(?=[a-zåäö]{4,})/giu, "$1\u00AD"));
   // with more (true or a label) the list gets ONE way to more of the same kind under it (RQ.moreBtn, RQ.moreLikeMany)
-  const tile = (p) => `<button type="button" data-sheet="${p.handle}"><img src="${RQ.cut(p)}" alt=""><span>${esc(RQ.shy(p.name))}</span><small>${kr(p.price)}</small></button>`;
+  const tile = (p) => `<button type="button" data-sheet="${p.handle}"><img src="${RQ.cut(p)}" alt=""><span>${esc(RQ.shy(p.name))}</span><small>${S.priceText(p)}</small></button>`;
   const savedTiles = (list, more) => `<div class="sv-liked">${list.map(tile).join("")}</div>${more ? RQ.moreBtn(list.map((p) => p.handle), typeof more === "string" ? more : "Mer som det här") : ""}`;
   // "Skandinavisk och klassisk", "Skandinavisk, mjuk och ombonad": one "och", a capital only first
   const styleTitle = (top) => {

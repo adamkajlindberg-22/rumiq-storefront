@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Kollar sortimentet innan det publiceras:  python3 tools/kolla_produkter.py
 
-Läser produkterna i assets/js/data.js (exempelprodukterna nu, de riktiga från Shopify sedan) och säger på svenska
+Läser sortimentet: assets/js/katalog.js (de riktiga produkterna från Shopify) om den finns, annars exemplen i assets/js/data.js, och säger på svenska
 vad som är fel och vad som saknas. Ändrar ingenting.
 
 FEL (stoppar, exit 1): sådant som får en sida att gå sönder eller visa fel, t.ex. en kategori, ett rum eller en
@@ -17,8 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 IMG = ROOT / "assets/img"
 
-JS = r"""global.window = global; require(process.argv[1] + '/assets/js/data.js');
-const R = global.RQ; console.log(JSON.stringify({ products: R.PRODUCTS, cats: R.CATEGORIES.map((c) => c.id), rooms: R.ROOMS.map((r) => r.id),
+JS = r"""global.window = global; const at = process.argv[1] + '/assets/js/'; if (require('fs').existsSync(at + 'katalog.js')) require(at + 'katalog.js'); require(at + 'data.js');
+const R = global.RQ; console.log(JSON.stringify({ real: !!R.CATALOG, products: R.PRODUCTS, cats: R.CATEGORIES.map((c) => c.id), rooms: R.ROOMS.map((r) => r.id),
   styles: Object.keys(R.STYLES || {}), care: Object.keys(R.CARE || {}) }));"""
 
 # the lists that only live in app.js: lamps (a lit and an unlit picture) and products shown without a cut-out
@@ -69,7 +69,7 @@ def main():
         if not p.get("styles"):
             miss("stil (styles): Svep och stylisten kan inte para ihop den", h)
         vs, vi = p.get("variants"), p.get("vinfo")
-        if vi is not None and (not vs or len(vi) != len(vs)):
+        if vi is not None and len(vi) != len(vs or ["Standard"]):
             say("vinfo måste ha lika många rader som variants")
         for i, x in enumerate(vi or []):
             if x.get("price") is not None and (not isinstance(x["price"], (int, float)) or x["price"] <= 0):
@@ -91,12 +91,18 @@ def main():
             miss("säkerhetsinformation (safety), krav enligt GPSR innan försäljning", h)
 
         need = [f"p/{h}-{s}.webp" for s in (600, 900, 1400)] + [f"cut/{h}.webp"]
-        if h in lamps:
+        if d["real"]:
+            need += [f"p/{h}-b{i}-{s}.webp" for i in range(2, (p.get("pics") or 1) + 1) for s in (600, 1400)]
+            if p.get("noCut"):
+                say("saknar en bild på vit eller genomskinlig botten: utan den går den inte att prova i Mitt rum")
+            if not all(v.get("id") for v in vi or [{}]):
+                say("saknar kopplingen till Shopify och går inte att köpa")
+        if p.get("off") if d["real"] else h in lamps:
             need += [f"p/{h}-off-{s}.webp" for s in (600, 1400)]
         for f in need:
             if not (IMG / f).exists():
                 say(f"bilden assets/img/{f} saknas")
-        for s in (600, 1200):
+        for s in (600, 1200) if p.get("detail") or not d["real"] else ():
             if not (IMG / f"d/{h}-{s}.webp").exists():
                 miss("detaljbild (assets/img/d/): galleriet visar en bild mindre", h)
                 break

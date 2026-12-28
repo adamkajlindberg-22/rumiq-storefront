@@ -136,7 +136,7 @@
       : `<img class="fade" src="${RQ.img(p, 600)}" srcset="${RQ.img(p, 600)} 600w, ${RQ.img(p, 900)} 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="${esc(p.name)}" ${first === "high" ? 'fetchpriority="high"' : first === "eager" ? 'loading="eager"' : 'loading="lazy"'} decoding="async" width="600" height="750">`;
     // three tab stops per card, in reading order: heart, Lägg till, the name. Snabbtitt is a mouse shortcut (the product page has it), so it stays out of the tab order.
     // No room button on a card: the card is the product; the way into the Studio is Prova i Mitt rum on the product page and in Snabbtitt
-    const ph = `${photo}<img class="hov fade" data-src="${print ? RQ.img(p, 600) : `assets/img/d/${p.handle}-600.webp`}" alt="" decoding="async" width="600" height="750" onerror="this.remove()">`;
+    const ph = `${photo}<img class="hov fade" data-src="${print ? RQ.img(p, 600) : !RQ.CATALOG || p.detail ? `assets/img/d/${p.handle}-600.webp` : p.pics > 1 ? `assets/img/p/${p.handle}-b2-600.webp` : RQ.cut(p)}" alt="" decoding="async" width="600" height="750" onerror="this.remove()">`;
     return `
     <article class="card" style="--tone:${p.tone[0]}22">
       <a class="ph" href="#produkt-${p.handle}" tabindex="-1" aria-hidden="true">${ph}${S.isSoldOut(p) ? '<span class="tag-sale tag-out">Slut just nu</span>' : p.was > p.price ? '<span class="tag-sale">Rea</span>' : ""}</a>
@@ -286,7 +286,7 @@
               </div>
               <div class="f-active" id="fActive"${nActive() ? "" : " hidden"}>${chips()}</div>
               <h2 class="sr">Produkter</h2><div id="results">${results(first)}</div>
-              <p class="example-line"><b>Exempel.</b> Produkterna visar hur butiken kommer att se ut. De går inte att köpa än, och bilderna är skapade med AI.</p>
+              ${window.RQ_WHEN(`<p class="example-line"><b>Exempel.</b> Produkterna visar hur butiken kommer att se ut. De går inte att köpa än, och bilderna är skapade med AI.</p>`, "")}
             </div>
           </div>
         </section>${extraBottom}`,
@@ -376,7 +376,7 @@
   RQ.colCards = colCards;
 
   /* ---------------- product page */
-  const LAMPS = ["glob-bordslampa-opalglas", "lysa-keramiklampa", "svamp-uppladdningsbar-lampa"];
+  const LAMPS = RQ.CATALOG ? RQ.PRODUCTS.filter((p) => p.off).map((p) => p.handle) : ["glob-bordslampa-opalglas", "lysa-keramiklampa", "svamp-uppladdningsbar-lampa"]; /* those with a picture where the light is off as well */
   RQ.LAMPS = LAMPS;
   /* a print is shown as the framed print itself (its room photo is mostly other things); soft things and the rug have no cut-out worth showing */
   const PRINT = (p) => p.cat === "tavlor-vaggar";
@@ -388,9 +388,10 @@
     const main = { k: "main", src: RQ.img(p, 1400), set: `${RQ.img(p, 600)} 600w, ${RQ.img(p, 900)} 900w, ${RQ.img(p, 1400)} 1400w`, thumb: RQ.img(p, 600), alt: `${p.name}, miljöbild` };
     const cut = { k: "cut", src: RQ.cut(p), thumb: RQ.cut(p), alt: PRINT(p) ? `${p.name}, inramad` : `${p.name}, frilagd`, cut: true };
     const g = PRINT(p) ? [cut, main] : [main];
-    g.push({ k: "detail", src: `assets/img/d/${p.handle}-1200.webp`, set: `assets/img/d/${p.handle}-600.webp 600w, assets/img/d/${p.handle}-1200.webp 1200w`, thumb: `assets/img/d/${p.handle}-600.webp`, alt: `${p.name}, detalj` });
+    if (!RQ.CATALOG || p.detail) g.push({ k: "detail", src: `assets/img/d/${p.handle}-1200.webp`, set: `assets/img/d/${p.handle}-600.webp 600w, assets/img/d/${p.handle}-1200.webp 1200w`, thumb: `assets/img/d/${p.handle}-600.webp`, alt: `${p.name}, detalj` });
     if (LAMPS.includes(p.handle)) g.push({ k: "off", src: `assets/img/p/${p.handle}-off-1400.webp`, set: `assets/img/p/${p.handle}-off-600.webp 600w, assets/img/p/${p.handle}-off-1400.webp 1400w`, thumb: `assets/img/p/${p.handle}-off-600.webp`, alt: `${p.name}, släckt` });
-    if (!PRINT(p) && !NO_CUT.includes(p.handle)) g.push(cut);
+    if (!PRINT(p) && !NO_CUT.includes(p.handle) && !p.noCut) g.push(cut);
+    for (let i = 2; i <= (p.pics || 1); i++) { const f = (w) => `assets/img/p/${p.handle}-b${i}-${w}.webp`; g.push({ k: "b" + i, src: f(1400), set: `${f(600)} 600w, ${f(1400)} 1400w`, thumb: f(600), alt: (p.alts || [])[i - 1] || `${p.name}, bild ${i}` }); } /* the supplier's other pictures */
     return g;
   };
   const ic = {
@@ -415,6 +416,9 @@
      longer fits) is left out or left still; the rest of the page works. The fault is kept in RQ.partErrors for checks. */
   RQ.partErrors = [];
   const part = RQ.part = (name, fn, alt = "") => { try { return fn(); } catch (e) { console.error(name, e); RQ.partErrors.push(name + ": " + ((e && e.message) || e)); return alt; } };
+  /* a line among the product's facts: before the opening it says what is still to come, an open shop only shows what it knows */
+  const pfact = (label, value, soon) => (value ? `<li><span>${label}</span><span>${esc(value)}</span></li>` : window.RQ_WHEN(`<li><span>${label}</span><span class="pending">${soon}</span></li>`, ""));
+
   V.produkt = (handle) => {
     const p = RQ.byHandle(handle); if (!p) return null;
     S.markSeen(handle);
@@ -430,7 +434,7 @@
     const gal = RQ.gallery(p);
     const isLamp = LAMPS.includes(p.handle);
     const ld = { "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.short, image: new URL(RQ.img(p, 900), document.baseURI).href, category: c.name, brand: { "@type": "Brand", name: "RumIQ" },
-      offers: { "@type": "Offer", priceCurrency: "SEK", price: p.price, availability: out ? "https://schema.org/OutOfStock" : "https://schema.org/PreOrder" } };
+      offers: { "@type": "Offer", priceCurrency: "SEK", price: p.price, availability: "https://schema.org/" + (out ? "OutOfStock" : window.RQ_WHEN("PreOrder", "InStock")) } };
     const look = [p, ...pairs.slice(0, 3)], pairUsed = new Set();
     const shown = gal.filter((g) => g.k !== "off");
     /* the way into Studio, on the first screen next to the price: Mitt rum opens with the product in it (in your room, or
@@ -442,7 +446,7 @@
       html: `<section class="wrap pcr">${crumbs([["Hem", "hem"], ["Butik", "butik"], [c.name, "kategori-" + c.id], [p.name]])}</section>
         <section class="wrap pdp">
           <div class="pg">
-            <div class="pg-grid" id="pgGrid" style="--tone:${p.tone[0]}22">${shown.map((g, i) => `<button type="button" class="pg-item${g.cut ? " cut" : ""}" data-gi="${gal.indexOf(g)}"><img class="fade" src="${g.src}"${g.set ? ` srcset="${g.set}" sizes="(max-width:900px) 100vw, 56vw"` : ""} alt="${esc(g.alt)}" ${i === 0 ? 'style="view-transition-name:pimg" fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${g.cut ? "" : g.k === "detail" ? 'width="1200" height="1200"' : 'width="1400" height="1750"'} onerror="this.closest('.pg-item').remove()">${i === 0 && LAMPS.includes(p.handle) ? `<img class="pg-off" src="assets/img/p/${p.handle}-off-1400.webp" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : ""}${i === 0 ? '<span class="tag">Exempel</span>' : ""}<span class="zhint">${ic.zoom}Zooma</span></button>${i === 0 && part("film", () => RQ.film(p)) ? `<div class="pg-item pg-film"><video src="${RQ.film(p)}" poster="${RQ.img(p, 900)}" muted playsinline loop autoplay preload="metadata" aria-label="${esc(p.name)} i rörelse"></video><span class="tag">Film</span></div>` : ""}`).join("")}</div>
+            <div class="pg-grid" id="pgGrid" style="--tone:${p.tone[0]}22">${shown.map((g, i) => `<button type="button" class="pg-item${g.cut ? " cut" : ""}" data-gi="${gal.indexOf(g)}"><img class="fade" src="${g.src}"${g.set ? ` srcset="${g.set}" sizes="(max-width:900px) 100vw, 56vw"` : ""} alt="${esc(g.alt)}" ${i === 0 ? 'style="view-transition-name:pimg" fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${g.cut ? "" : g.k === "detail" ? 'width="1200" height="1200"' : 'width="1400" height="1750"'} onerror="this.closest('.pg-item').remove()">${i === 0 && LAMPS.includes(p.handle) ? `<img class="pg-off" src="assets/img/p/${p.handle}-off-1400.webp" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : ""}${i === 0 ? window.RQ_WHEN('<span class="tag">Exempel</span>', "") : ""}<span class="zhint">${ic.zoom}Zooma</span></button>${i === 0 && part("film", () => RQ.film(p)) ? `<div class="pg-item pg-film"><video src="${RQ.film(p)}" poster="${RQ.img(p, 900)}" muted playsinline loop autoplay preload="metadata" aria-label="${esc(p.name)} i rörelse"></video><span class="tag">Film</span></div>` : ""}`).join("")}</div>
             ${isLamp ? `<button type="button" class="lightswitch" id="lightSw" aria-pressed="true" hidden><i></i><span>Lampan är tänd</span></button>` : ""}
             <div class="pg-dots" id="pgDots" aria-hidden="true"></div>
           </div>
@@ -465,21 +469,21 @@
             <div class="panel" id="listPanel" hidden style="margin-top:1rem">${part("lists", () => listPanel(p))}</div>
             ${RQ.delivery && !out ? part("delivery", () => RQ.delivery.html(p, true)) : ""}
             ${RQ.homeFit ? part("homefit", () => RQ.homeFit.html(p)) : ""}
-            <div class="example-note"><span>●</span><div><p><b>Exempelprodukt.</b> Den går inte att köpa än. Du kan prova varukorgen och kassan, men inget betalas. Bilderna är skapade med AI, så färg och detaljer kan skilja sig.</p>${RQ.notify && !out ? part("notify", () => RQ.notify.html(p)) : ""}</div></div>
+            ${window.RQ_WHEN(`<div class="example-note"><span>●</span><div><p><b>Exempelprodukt.</b> Den går inte att köpa än. Du kan prova varukorgen och kassan, men inget betalas. Bilderna är skapade med AI, så färg och detaljer kan skilja sig.</p>${RQ.notify && !out ? part("notify", () => RQ.notify.html(p)) : ""}</div></div>`, "")}
             <div class="ptabs" data-ptabs>
               <div class="ptab-bar" role="tablist" aria-label="Mer om produkten"><button type="button" role="tab" id="ptb-om" aria-controls="pt-om" aria-selected="true">Om</button><button type="button" role="tab" id="ptb-matt" aria-controls="pt-matt" aria-selected="false" tabindex="-1">Mått och skötsel</button><button type="button" role="tab" id="ptb-frakt" aria-controls="pt-frakt" aria-selected="false" tabindex="-1">Frakt och retur</button></div>
               <div class="ptab" role="tabpanel" id="pt-om" aria-labelledby="ptb-om"><p>${esc(p.story)}</p><h2>Så använder du den</h2><ul>${p.use.map((u) => `<li>${esc(u)}</li>`).join("")}</ul>${RQ.LOOKS && RQ.LOOKS.some((l) => l.items.includes(p.handle)) ? `<div class="p-looks"><span class="eyebrow">Ingår i looks</span><div class="chips">${RQ.LOOKS.filter((l) => l.items.includes(p.handle)).map((l) => `<a class="chip" href="#look-${l.id}">${esc(l.name)}</a>`).join("")}</div></div>` : ""}<div class="p-reviews"><span class="eyebrow">Omdömen</span><p>Inga omdömen ännu. Kunder som köpt får en fråga om produkten när de haft den i tio dagar, och svaren visas här, även de kritiska.</p></div></div>
-              <div class="ptab" role="tabpanel" id="pt-matt" aria-labelledby="ptb-matt" hidden><h2>Passar den hemma?</h2>${p.size && p.size.w ? `<p><b>Mått:</b> ${p.size.w} × ${p.size.h || p.size.d} cm${p.size.d && !p.size.h ? " (bredd × längd)" : ""}.</p>${RQ.sizeFig(p)}<p>Så kan du göra:</p>` : "<p>Exakta mått visas här när produkten är verifierad. Till dess kan du:</p>"}<ul>${RQ.sizeKind(p) ? `<li>Se rätt storlek för dina mått i <a href="#matthjalpen-${RQ.sizeKind(p)}">Måtthjälpen</a>.</li>` : "<li>Mäta platsen där den ska stå: bredd, djup och höjd.</li>"}<li>Prova produkten i ett foto av ditt rum i <a href="#mitt-rum-${p.handle}">Mitt rum</a>.</li><li>Fråga <a href="#studio-stylist">stylisten</a> om vad som passar ihop.</li></ul><h2>Material och skötsel</h2><p><b>Material:</b> ${esc(p.material)}</p><p style="margin-top:.6rem">${esc(care)}</p><p class="small" style="margin-top:.6rem">Allmänna råd för materialet. Följ alltid tillverkarens skötselråd när produkten levereras.</p><h2>Mått och fakta</h2><ul class="facts" style="margin-top:0;border-top:0">
+              <div class="ptab" role="tabpanel" id="pt-matt" aria-labelledby="ptb-matt" hidden><h2>Passar den hemma?</h2>${p.size && p.size.w ? `<p><b>Mått:</b> ${p.size.w} × ${p.size.h || p.size.d} cm${p.size.d && !p.size.h ? " (bredd × längd)" : ""}.</p>${RQ.sizeFig(p)}<p>Så kan du göra:</p>` : `<p>${window.RQ_WHEN("Exakta mått visas här när produkten är verifierad. Till dess kan du:", "Vi har inte de exakta måtten på den här. Skriv till oss, så tar vi reda på dem. Så kan du göra under tiden:")}</p>`}<ul>${RQ.sizeKind(p) ? `<li>Se rätt storlek för dina mått i <a href="#matthjalpen-${RQ.sizeKind(p)}">Måtthjälpen</a>.</li>` : "<li>Mäta platsen där den ska stå: bredd, djup och höjd.</li>"}<li>Prova produkten i ett foto av ditt rum i <a href="#mitt-rum-${p.handle}">Mitt rum</a>.</li><li>Fråga <a href="#studio-stylist">stylisten</a> om vad som passar ihop.</li></ul><h2>Material och skötsel</h2><p><b>Material:</b> ${esc(p.material)}</p><p style="margin-top:.6rem">${esc(care)}</p><p class="small" style="margin-top:.6rem">Allmänna råd för materialet. Följ alltid tillverkarens skötselråd när produkten levereras.</p><h2>Mått och fakta</h2><ul class="facts" style="margin-top:0;border-top:0">
                 <li><span>Artikel</span><span>${esc(p.sku || "RQ-" + (1001 + RQ.PRODUCTS.indexOf(p)))}</span></li>
-                <li><span>Mått</span>${p.size && p.size.w ? `<span>${p.size.w} × ${p.size.h || p.size.d} cm</span>` : `<span class="pending">Bekräftas när produkten är verifierad</span>`}</li>
-                <li><span>Vikt</span><span class="pending">Bekräftas</span></li>
+                ${pfact("Mått", p.size && p.size.w ? `${p.size.w} × ${p.size.h || p.size.d} cm` : "", "Bekräftas när produkten är verifierad")}
+                ${pfact("Vikt", p.weight, "Bekräftas")}
                 <li><span>Material</span><span>${esc(p.material)}</span></li>
                 ${p.variants ? `<li><span>${isCol ? "Färger" : esc(opt)}</span><span>${esc(p.variants.join(", "))}</span></li>` : ""}
                 <li><span>Passar i</span><span>${p.rooms.filter((r) => RQ.roomById(r)).map((r) => `<a href="#rum-${r}">${esc(RQ.roomById(r).name)}</a>`).join(", ")}</span></li>
                 <li><span>Stil</span><span>${p.styles.filter((s) => RQ.STYLES[s]).map((s) => RQ.STYLES[s].name).join(", ")}</span></li>
-                <li><span>Tillverkare</span>${p.maker ? `<span>${esc(p.maker)}</span>` : `<span class="pending">Anges innan försäljningen börjar</span>`}</li>
+                ${pfact("Tillverkare", p.maker, "Anges innan försäljningen börjar")}
                 ${p.euRep ? `<li><span>Ansvarig i EU</span><span>${esc(p.euRep)}</span></li>` : ""}
-                <li><span>Säkerhetsinformation</span>${p.safety ? `<span>${esc(p.safety)}</span>` : `<span class="pending">Anges innan försäljningen börjar</span>`}</li>
+                ${pfact("Säkerhetsinformation", p.safety, "Anges innan försäljningen börjar")}
                 ${(() => { const c = RQ.delivery ? RQ.delivery.cfg(p) : {}, r = RQ.delivery ? RQ.delivery.range(c) : ""; /* the same target as Leveranskoll, said as a target */
                   return `<li><span>Skickas från</span><span${c.fromCountry ? "" : " class=\"pending\""}>${c.fromCountry ? `${esc(c.fromCountry)} <small>(vårt mål)</small>` : "Anges innan försäljningen börjar"}</span></li>
                 <li><span>Leveranstid</span><span${r ? "" : " class=\"pending\""}>${r ? `${c.minDays}–${c.maxDays} vardagar <small>(vårt mål)</small>` : "Visas när leverantören bekräftat"}</span></li>`; })()}
@@ -649,7 +653,7 @@
         $("#mkList", root).addEventListener("submit", (e) => { e.preventDefault(); const v = $("#mkl", root).value.trim(); if (!v) return; const l = S.createList(v); RQ.ss.set("rumiq-list", l.id); RQ.router(); });
         const ac = $("#allCart", root); if (ac) ac.addEventListener("click", () => RQ.addMany(items.map((p) => p.handle), ac, cur.name)); // addMany ignores a double tap
         if (ac && RQ.addAllBtn) RQ.addAllBtn(ac, () => items.map((p) => p.handle), () => "Lägg alla i varukorgen");
-        const sh = $("#share", root); if (sh) sh.addEventListener("click", async () => { const txt = `${cur.name} (RumIQ)\n` + items.map((p) => `- ${p.name}, ${kr(p.price)}`).join("\n") + `\nTotalt ${kr(total)}`; try { await navigator.clipboard.writeText(txt); RQ.toast("Listan är kopierad. Klistra in den var du vill."); } catch (er) { RQ.toast("Kunde inte kopiera i den här webbläsaren."); } });
+        const sh = $("#share", root); if (sh) sh.addEventListener("click", async () => { const txt = `${cur.name} (RumIQ)\n` + items.map((p) => `- ${p.name}, ${S.priceText(p)}`).join("\n") + `\nTotalt ${kr(total)}`; try { await navigator.clipboard.writeText(txt); RQ.toast("Listan är kopierad. Klistra in den var du vill."); } catch (er) { RQ.toast("Kunde inte kopiera i den här webbläsaren."); } });
         const rn = $("#ren", root); if (rn) rn.addEventListener("click", () => { const h = $(".listhead h2", root); h.innerHTML = `<form id="rnf" style="display:flex;gap:.4rem"><input value="${esc(cur.name)}" maxlength="40" style="padding:.5rem .9rem"><button class="chip" type="submit">Spara</button></form>`; $("#rnf", root).addEventListener("submit", (ev) => { ev.preventDefault(); const v = ev.currentTarget.querySelector("input").value.trim(); if (v) S.renameList(cur.id, v); RQ.router(); }); });
         let armed = false; const dl = $("#del", root); if (dl) dl.addEventListener("click", () => { if (!armed) { armed = true; dl.textContent = "Klicka igen för att ta bort"; return; } S.deleteList(cur.id); RQ.ss.set("rumiq-list", "fav"); RQ.router(); });
       } };
@@ -1272,7 +1276,7 @@
     const inLook = {}; disc.forEach((d) => d.look.items.forEach((h) => { if (!inLook[h]) inLook[h] = d.look.name; }));
     const gapBlock = (nudge ? `<div class="gap look-nudge"><p class="eyebrow">Nästan hela looken ${esc(nudge.look.name)}</p><div class="gap-i"><img src="${RQ.cut(nudge.p)}" alt="" width="42" height="42" loading="lazy"><span><b>${esc(nudge.p.name)}</b><small>Lägg till och spara ${kr(nudge.save)}</small></span><button class="btn sm ghost" type="button" data-add="${nudge.p.handle}::0" aria-label="Lägg ${esc(nudge.p.name)} i varukorgen">Lägg till</button></div></div>` : RQ.fillGapHtml(lines, net)); /* your own things first, the suggestion after them (review 3 dec) */
     body.innerHTML = RQ.freeShipHtml(net) + lines.map((l) => `<div class="line"><a href="#produkt-${l.product.handle}" data-close tabindex="-1" aria-hidden="true"><img src="${RQ.img(l.product, 600)}" alt="" width="74" height="92" loading="lazy" decoding="async"></a><div><h3><a href="#produkt-${l.product.handle}" data-close>${esc(l.product.name)}</a></h3>${l.variant.title !== "Standard" ? `<div class="v">${esc(l.variant.title)}</div>` : ""}${inLook[l.product.handle] ? `<div class="v lk-tag"><span>Ingår i looken</span> <span>${esc(inLook[l.product.handle])}</span></div>` : ""}<div class="qty"><button type="button" data-line="${l.id}" data-d="-1" aria-label="Minska antalet ${esc(l.product.name)}"${l.quantity <= 1 ? " disabled" : ""}>−</button><input value="${l.quantity}" aria-label="Antal ${esc(l.product.name)}" readonly tabindex="-1"><button type="button" data-line="${l.id}" data-d="1" aria-label="Öka antalet ${esc(l.product.name)}"${l.quantity >= 99 ? " disabled" : ""}>+</button></div><button class="rm" type="button" data-rm="${l.id}" aria-label="Ta bort ${esc(l.product.name)}">Ta bort</button></div><span class="lp">${kr(l.lineTotal)}${l.quantity > 1 ? `<small>${kr(l.variant.price)}/st</small>` : ""}</span></div>`).join("") + gapBlock +
-      `<div class="example-note" style="margin-top:1.2rem"><span>●</span><span><b>Testläge.</b> Varukorgen innehåller exempelprodukter. Du kan prova kassan, men inget betalas och inget skickas.</span></div>`;
+      window.RQ_WHEN(`<div class="example-note" style="margin-top:1.2rem"><span>●</span><span><b>Testläge.</b> Varukorgen innehåller exempelprodukter. Du kan prova kassan, men inget betalas och inget skickas.</span></div>`, "");
     // a step with + or −: say the new number and the total (the drawer is drawn again, so its own text is not read)
     if (had && a.dataset.line) { const l = lines.find((x) => x.id === a.dataset.line), said = $("#cartSaid"); if (l && said) said.textContent = `${l.product.name}: ${l.quantity} st. Totalt ${kr(net + ship)}.`; }
     foot.innerHTML = `<div class="sum"><span>Delsumma</span><span>${kr(sub)}</span></div>${RQ.discRows(disc)}<div class="sum small"><span>Frakt till ombud eller paketskåp</span><span>${free ? "Fri" : kr(ship)}</span></div><div class="sum total"><span>Totalt</span><span>${kr(net + ship)}</span></div><div class="sum small"><span>Varav moms (25 %)</span><span>${kr(S.vatIncluded(net + ship))}</span></div><a class="btn block" href="#kassa" data-close>Till kassan</a><button class="btn ghost block cart-room" type="button" data-cart-room>${RQ.roomIco}Se varorna i ditt rum</button>`;
@@ -1317,7 +1321,7 @@
     const picks = RQ.PRODUCTS.filter((p) => !inCart.has(p.handle) && p.price >= gap && p.price <= gap + 400)
       .sort((a, b) => (b.rooms.some((r) => rooms.has(r)) - a.rooms.some((r) => rooms.has(r))) || a.price - b.price).slice(0, 2);
     if (!picks.length) return "";
-    return `<div class="gap"><p class="eyebrow">Passar till det du valt</p>${picks.map((p) => `<div class="gap-i"><img src="${RQ.cut(p)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${kr(p.price)}</small></span><button class="btn sm ghost" type="button" data-add="${p.handle}::0" aria-label="Lägg ${esc(p.name)} i varukorgen">Lägg till</button></div>`).join("")}</div>`;
+    return `<div class="gap"><p class="eyebrow">Passar till det du valt</p>${picks.map((p) => `<div class="gap-i"><img src="${RQ.cut(p)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${S.priceText(p)}</small></span><button class="btn sm ghost" type="button" data-add="${p.handle}::0" aria-label="Lägg ${esc(p.name)} i varukorgen">Lägg till</button></div>`).join("")}</div>`;
   };
   RQ.freeShipHtml = (net) => {
     const from = (window.RQ_CONFIG || {}).freeShippingFrom; if (!from) return "";
@@ -1777,7 +1781,7 @@
     if (!MAIL_OK.test(v)) { say(v ? "Skriv en giltig e-postadress, till exempel namn@exempel.se." : "Skriv din e-postadress.", true); f.email.setAttribute("aria-invalid", "true"); f.email.setAttribute("aria-describedby", "newsStatus"); f.email.focus(); return; }
     f.email.removeAttribute("aria-invalid"); if (btn.disabled) return; btn.disabled = true; say("");
     const res = await RQ.subscribe({ email: v, lista: "Nyhetsbrev" }); btn.disabled = false;
-    say(res === "sent" ? (((window.RQ_CONFIG || {}).waitlist || {}).offer ? `Tack. Du får nyhetsbrevet och ${RQ_CONFIG.waitlist.offer}.` : "Tack. Du får nyhetsbrevet.") : res === "preview" ? "Förhandsversion: adressen sparades inte. Skriv gärna upp dig igen när butiken har öppnat." : "Det gick inte att skicka just nu. Försök igen om en stund.", res === "error"); if (res === "sent") f.reset(); });
+    say(res === "sent" ? (window.RQ_OFFER() ? `Tack. Du får nyhetsbrevet och ${window.RQ_OFFER()}.` : "Tack. Du får nyhetsbrevet.") : res === "preview" ? "Förhandsversion: adressen sparades inte. Skriv gärna upp dig igen när butiken har öppnat." : "Det gick inte att skicka just nu. Försök igen om en stund.", res === "error"); if (res === "sent") f.reset(); });
   // company details in the footer (RQ_CONFIG.company)
   (() => { const c = (window.RQ_CONFIG || {}).company || {}, el = $("#coInfo"); if (!el) return; const parts = [c.name, c.orgnr && "Org.nr " + c.orgnr, c.address, c.phone].filter(Boolean);
     el.textContent = parts.length ? parts.join(" · ") : "Företagsnamn, organisationsnummer, adress och telefon visas här när bolaget är registrerat."; })();

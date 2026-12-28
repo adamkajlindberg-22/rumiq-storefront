@@ -13,7 +13,7 @@
   const toHsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0; const l = (mx + mn) / 2; if (mx !== mn) { const d = mx - mn; s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return [h, s, l]; };
 
   /* answers you choose with a picture: a room photo for the room, a product for what you need */
-  const pimg = (h) => `assets/img/p/${h}-600.webp`;
+  const pimg = (h) => { const p = RQ.like(h) || RQ.PRODUCTS[0]; return `assets/img/p/${p.handle}-600.webp`; };
   const NEED_IMG = { forvaring: "flatad-forvaringskorg", ljus: "lysa-keramiklampa", detaljer: "sand-keramikvas", rutiner: "tvalpump-stengods" };
   const FOR_IMG = { van: "svamp-uppladdningsbar-lampa", familj: "forradsburkar-glas-ek-3-pack", vard: "glod-doftljus-keramik" };
   const OCC_IMG = { inflyttning: "terrakottakruka-rafflad", fodelsedag: "sand-keramikvas", jul: "stilla-ljusstake-massing-2-pack", tack: "plad-ullblandning-havre" };
@@ -238,6 +238,9 @@
   const ASKFOR = /(?:^| )(?:har ni|finns det|säljer ni|vill ha|söker|letar efter|köpa|behöver|do you have|do you sell|have you got|have you any|any|i want|want|looking for|buy|need) /;
   const PLACE = /^(till|på|vid|i|under|bredvid|för|ovanför|över|runt|kring|framför|on|for|to|by|next|beside|near|in|at|above|around|over|under|behind)$/, FILL = /^(min|mitt|mina|vår|vårt|en|ett|den|det|grå|vit|svart|stora|lilla|nya|gamla|my|our|the|a|an|new|old|grey|gray|white|black|big|small)$/;
   // where a not-sold thing is named: asked for, or the place you decorate
+  if (RQ.CATALOG) { /* the real range: what it does sell is taken off the list, and the tips are things it has */
+    const sells = (w) => w.length > 3 && RQ.PRODUCTS.some((p) => S.norm(p.name).split(/[^a-zåäö0-9-]+/).some((x) => x === w || x.endsWith(w)));
+    for (let i = NOTSOLD.length - 1; i >= 0; i--) { const e = NOTSOLD[i]; if (e.w.some(sells)) NOTSOLD.splice(i, 1); else e.h = RQ.likes(e.h); } }
   const notSold = (words, t) => { for (const e of NOTSOLD) for (const w of e.w) { const ph = w.split(" "); const i = words.findIndex((x, k) => ph.every((y, j) => words[k + j] === y)); if (i < 0) continue; let k = i - 1; while (k >= 0 && FILL.test(words[k])) k--; const at = k >= 0 && PLACE.test(words[k]); return { e, at, asked: !at && ASKFOR.test(" " + words.slice(0, i).join(" ") + " "), i }; } return null; };
   // two products named with a comparing word: one line each, from the product's own description
   const COMPARE = /(?:^| )(?:skillnad|skillnaden|skiljer|jämför|jämföra|eller|vs|versus|bättre|difference|differ|compare|or|better) /;
@@ -350,7 +353,7 @@
       else if (a.color && one(a)) { out.push(MISSING[a.color] ? MISSING[a.color][0] : `${D} har vi inte i ${COLOR_NO[a.color]}.`); short = true; }
       else if (a.pack && one(a)) out.push(packOf(p) > 1 ? `${D} finns bara som ${packOf(p)}‑pack.` : `${D} säljs en och en, så du väljer antal i varukorgen.`);
       else if (a.unscented && one(a)) { out.push("Utan doft har vi den inte."); short = true; }
-      else if (a.max && one(a)) out.push(`Under ${kr(a.max)} har vi ${many ? "dem" : "den"} inte.`, many ? `Billigast är ${byPrice(ps)[0].name}, ${kr(byPrice(ps)[0].price)}.` : `${p.name} kostar ${kr(p.price)}.`);
+      else if (a.max && one(a)) out.push(`Under ${kr(a.max)} har vi ${many ? "dem" : "den"} inte.`, many ? `Billigast är ${byPrice(ps)[0].name}, ${kr(byPrice(ps)[0].price)}.` : `${p.name} kostar ${S.priceText(p)}.`);
       else if (a.mat === "ull" && ps.some((x) => meets(x, a) === null)) out.push(`${D} vi har är i ullblandning, inte i ren ull.`);
       else if ((a.size || a.shape || a.len || a.dims) && ps.some((x) => meets(x, a) === null)) sizeInfo = sizeInfo || a; // a size we cannot vouch for: where it will be said
     });
@@ -376,7 +379,7 @@
     if (word(STORE)) return none(["Vi har ingen fysisk butik just nu. RumIQ finns på nätet.", helpFacts.frakt(true)[0]], { help: { route: "frakt", label: "Frakt & leverans" } });
     if (word(SALE)) return none(["Kampanjer och erbjudanden samlar vi på en egen sida när de finns."], { help: { route: "erbjudanden", label: "Erbjudanden" } });
     if (word(COUNT)) return none([`Just nu har vi ${RQ.PRODUCTS.length} produkter, utvalda för hemmets alla rum.`], { help: { route: "butik", label: "Se alla produkter" } });
-    if (word(REAL)) return none(["Det här är en förhandsversion av RumIQ. Kassan är i testläge, så inga riktiga köp görs än."], { help: { route: "om", label: "Om RumIQ" } });
+    if (word(REAL)) return none([window.RQ_WHEN("Det här är en förhandsversion av RumIQ. Kassan är i testläge, så inga riktiga köp görs än.", "Ja, RumIQ är en riktig butik. Du betalar i Shopifys säkra kassa och har öppet köp på allt.")], { help: { route: "om", label: "Om RumIQ" } });
     if (word(WHO)) return none(["Jag är RumIQs stylist och chatt. Jag svarar med RumIQs egen kunskapsbank om inredning och om allt på RumIQ, inte med en AI-tjänst än. Jag är ingen människa, men du når oss på kontaktsidan."]);
     if (word(ABOUT)) return none(["Mer om oss och företaget står på sidan Om RumIQ."], { help: { route: "om", label: "Om RumIQ" } });
     if (word(CARD)) return none(["Presentkorten kommer när butiken öppnar. På sidan kan du få ett mejl när de går att köpa."], { help: { route: "presentkort", label: "Presentkort" } });
@@ -398,7 +401,7 @@
     }
     if (one.length >= 2 && COMPARE.test(" " + raw.join(" ") + " ")) {
       const two = one.slice(0, 3);
-      return none(["Så skiljer de sig:", ...two.map((p) => `${p.name} kostar ${kr(p.price)}. ${p.short}`)], { picks: two });
+      return none(["Så skiljer de sig:", ...two.map((p) => `${p.name} kostar ${S.priceText(p)}. ${p.short}`)], { picks: two });
     }
     if (has(SIZE_ASK) && namedHit) {
       const ps = (one.length ? one : RQ.PRODUCTS.filter((p) => q.named.some((w) => namesIt(p, w)))).slice(0, 2);
@@ -549,8 +552,8 @@
     const top = ranked.length ? ranked[0].s : 0, mix = [];
     ranked.forEach((x) => { if (mix.length < 3 && x.s >= top * 0.7 && !mix.some((m) => m.p.cat === x.p.cat)) mix.push(x); });
     ranked.forEach((x) => { if (mix.length < 3 && !mix.includes(x)) mix.push(x); });
-    if (parts.some((x) => /Börja med ljuset/.test(x)) && !mix.some((m) => (RQ.LAMPS || []).includes(m.p.handle))) { /* the advice says lamps: a lamp first (audit 3 dec) */
-      const lamp = ranked.find((x) => (RQ.LAMPS || []).includes(x.p.handle));
+    if (parts.some((x) => /Börja med ljuset/.test(x)) && !mix.some((m) => RQ.sortOf(m.p.handle) === "lampa")) { /* the advice says lamps: a lamp first (audit 3 dec) */
+      const lamp = ranked.find((x) => RQ.sortOf(x.p.handle) === "lampa");
       if (lamp) { mix.unshift(lamp); mix.length = Math.min(mix.length, 3); } }
     const picks = mix.map((x) => x.p);
     // a small home and a child's room: the things that say it best, unless you named something
@@ -724,7 +727,7 @@
       const add = (who, html) => { const d = document.createElement("div"); d.className = "msg " + who; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
       const handles = (l) => (l || []).map((x) => (typeof x === "string" ? RQ.byHandle(x) : x)).filter(Boolean);
       const prods = (a) => handles(a.picks);
-      const mini = (ps, tags) => (ps.length ? `<div class="mini">${ps.map((p, i) => `<a href="#produkt-${p.handle}"${tags && tags[i] ? ' class="tagged"' : ""}><img src="${RQ.img(p, 600)}" alt="" loading="lazy" width="600" height="750">${tags && tags[i] ? `<small>${esc(tags[i])}</small>` : ""}<span>${esc(p.name)}</span><b>${kr(p.price)}</b></a>`).join("")}</div>` : "");
+      const mini = (ps, tags) => (ps.length ? `<div class="mini">${ps.map((p, i) => `<a href="#produkt-${p.handle}"${tags && tags[i] ? ' class="tagged"' : ""}><img src="${RQ.img(p, 600)}" alt="" loading="lazy" width="600" height="750">${tags && tags[i] ? `<small>${esc(tags[i])}</small>` : ""}<span>${esc(p.name)}</span><b>${S.priceText(p)}</b></a>`).join("")}</div>` : "");
       // after an answer: put the suggestions in your room, or ask for cheaper ones
       const follow = (a) => { const ps = prods(a); if (!ps.length) return "";
         return `<div class="follow"><button class="chip" type="button" data-inroom="${ps.map((p) => p.handle).join(",")}">Ställ in i Mitt rum</button>${a.cheaper ? `<button class="chip" type="button" data-cheaper="${+a.cheaper}" data-q="${esc(a.q || "")}">Billigare förslag</button>` : ""}</div>`; };

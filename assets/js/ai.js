@@ -885,9 +885,10 @@
   });
 
   /* ------------------------------------------------------------------ terms and privacy drafts */
+  const DRAFT = (window.RQ_CONFIG || {}).legalReviewed === true ? "" : "<p><b>Utkast, ska granskas av jurist före lansering.</b></p>";
   const addLegal = (k, extra) => { const L = RQ.LEGAL && RQ.LEGAL[k]; if (!L) return; const base = L.html; L.html = () => base() + extra; };
   addLegal("villkor", `<h2>AI-bilder i Mitt rum och Studio Plus</h2>
-    <p><b>Utkast, ska granskas av jurist före lansering.</b></p>
+    ${DRAFT}
     <p>Med ett konto får du ${FREE_IMAGES} AI-bilder per kalendermånad utan kostnad. Studio Plus kostar ${PRICE} kr per månad inklusive moms och ger ${PLUS_IMAGES} AI-bilder per betalningsperiod och möjlighet att prova väggfärg, golv, ljus och stil. Oanvända bilder sparas inte till nästa period. Det finns en gräns per dygn (${LIM.dailyFree} bilder utan abonnemang, ${LIM.dailyPlus} med Studio Plus).</p>
     <p>Studio Pro kostar ${PRO_PRICE} kr per månad inklusive moms och ger samma möjlighet att prova väggfärg, golv, ljus och stil. Studio Pro har ingen gräns för antalet AI-bilder per betalningsperiod, men ett tak på ${PRO_DAILY} bilder per dygn som skydd mot automatiserad användning. Abonnemanget är för eget bruk.</p>
     <p>Abonnemanget förnyas automatiskt varje månad tills du säger upp det. Du säger upp under Min profil, och abonnemanget gäller då perioden ut.</p>
@@ -896,7 +897,7 @@
     <p>AI-bilderna är illustrationer. Färg, storlek och detaljer kan skilja sig från de riktiga produkterna. Blev en produkt fel kan du få bilden återförd till ditt saldo, högst tre gånger per månad.</p>
     <p><b>Skapa fritt:</b> i Skapa fritt beskriver du själv vad bilden ska visa. Med ett gratis konto kan ${LIM.createFree} av månadens AI-bilder göras där. Du ansvarar för att du har rätt att använda fotona du lägger in. Det är inte tillåtet att skapa bilder som är olagliga, kränkande eller sexuella, eller som visar verkliga personer på ett missvisande sätt. Bilderna är idéer och inte ritningar: kontrollera mått, konstruktion, material och om det krävs bygglov innan du bygger.</p>`);
   addLegal("integritet", `<h2>Mitt rum: AI-bilder</h2>
-    <p><b>Utkast, ska granskas före lansering.</b></p>
+    ${DRAFT}
     <p>När du väljer att skapa en AI-bild, och först efter att du har godkänt det, skickar vi fotot av ditt rum och din uppställning till vår server i EU (Supabase) och till bildtjänsten som skapar bilden. Rumsfotot raderas automatiskt efter 30 dagar. AI-bilderna sparas i ditt konto tills du tar bort dem eller tar bort kontot. Vi använder inte bilderna för att träna AI och visar dem inte för någon annan. Rättslig grund: ditt samtycke och avtalet om tjänsten. Betalningar för Studio Plus och Studio Pro hanteras av Stripe.</p>
     ${((window.RQ_CONFIG || {}).studio || {}).serverLibrary ? "<p>När du sparar en AI-bild sparar vi också en kopia av bilden före, vilka produkter som är med och vilket rum den hör till, så att du ser bilderna på alla dina enheter. Tar du bort bilden tas kopian bort samtidigt.</p>" : ""}
     <p>I Skapa fritt skickas fotot du lägger in, texten du skriver och de produkter du väljer på samma sätt, och fotot raderas efter 30 dagar. Texten sparas inte på vår server. Samtalet finns bara på din enhet tills du tar bort det. Undvik foton där andra personer går att känna igen.</p>`);

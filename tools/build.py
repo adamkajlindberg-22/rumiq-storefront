@@ -32,12 +32,14 @@ from urllib.parse import urlparse
 # ------------------------------------------------------------------------------------ the two switches
 # The address the site is published at. The ONE place to change when rumiq.se is live.
 SITE = "https://adamkajlindberg-22.github.io/rumiq-storefront/"
-# False = test site: every page says noindex and robots.txt shuts search engines out.
-# True (or --launch) = the real shop: pages can be found, except the ones in NOINDEX below.
-LAUNCH = False
-
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "assets/js"
+# Follows the one switch for opening day, `open` in assets/js/config.js.
+# False = before the opening: every page says noindex and robots.txt shuts search engines out.
+# True (or --launch, to try it) = the real shop: pages can be found, except the ones in NOINDEX below.
+EXAMPLES = "--exempel" in sys.argv  # build with the example products even when there is a real range (the tests know those)
+LAUNCH = bool(re.search(r"^  open: true,", (JS / "config.js").read_text(encoding="utf-8"), re.M))
+CATALOG = JS / "katalog.js"  # the real range, written by tools/hamta_produkter.py: it goes before data.js, whose examples are then left out
 SITE_FILES = ["data", "content", "commerce", "app", "room", "flow", "svep", "myhome", "auth", "account", "ai", "hem", "home", "duk", "djup", "seo", "ask"]
 # pages drawn by the tools' own file for every visitor: it is fetched at once, beside the first one, not after it (29 dec)
 TOOL_ROUTES = re.compile(r"^(hitta-ratt(-.+)?|presentguiden|studio-(sok|hemurval|stil)|skapa|mala-vaggen|matthjalpen(-.+)?|tavelvaggen)$")
@@ -145,8 +147,26 @@ def english():
     return out, len(extra), clashes
 
 
+def real_range():
+    return CATALOG.exists() and not EXAMPLES
+
+
+def data_js():
+    """data.js as it is, or with the real range in the place of the example products."""
+    if not real_range():
+        return minify(JS / "data.js")
+    text = (JS / "data.js").read_text(encoding="utf-8")
+    a, b = text.index("  RQ.PRODUCTS = [ /* EXEMPEL"), text.index("]; /* EXEMPEL SLUT */")
+    tmp = JS / "__data.js"
+    tmp.write_text(text[:a] + "  RQ.PRODUCTS = [" + text[b:], encoding="utf-8")
+    try:
+        return minify(CATALOG) + "\n" + minify(tmp)
+    finally:
+        tmp.unlink()
+
+
 def bundle():
-    site = "\n".join(minify(JS / f"{f}.js") for f in SITE_FILES) + "\n"
+    site = "\n".join(data_js() if f == "data" else minify(JS / f"{f}.js") for f in SITE_FILES) + "\n"
     tools = "\n".join(minify(JS / f"{f}.js") for f in TOOLS_FILES) + "\n"
     (ROOT / "assets/syn/vagg.js").write_text(minify(JS / "vagg.js") + "\n")  # the same file as a thread of its own
     tools = tools.replace("SYN_VERSION", sha(b"".join((ROOT / f"assets/syn/{f}").read_bytes() for f in ("syn.js", "syn.json", "syn.bin", "vagg.js"))))
@@ -181,8 +201,22 @@ def stamp(text, v):
     return text
 
 
+ROUTES = None
+
+
 def routes():
-    return [""] + [r.strip() for r in (ROOT / "routes.txt").read_text().split() if r.strip()]
+    """routes.txt; with the real range the products, their rooms and the looks come from it instead."""
+    global ROUTES
+    if ROUTES is None:
+        ROUTES = [""] + [r.strip() for r in (ROOT / "routes.txt").read_text().split() if r.strip()]
+        if real_range():
+            js = ("global.window = global; const fs = require('fs'); for (const f of process.argv.slice(1)) (0, eval)(fs.readFileSync(f, 'utf8'));"
+                  "console.log(JSON.stringify({ p: RQ.PRODUCTS.map((p) => p.handle), l: RQ.LOOKS.map((l) => l.id), r: RQ.ROOMS.map((r) => r.id) }))")
+            k = json.loads(subprocess.run(["node", "-e", js, str(CATALOG), str(JS / "data.js")], capture_output=True, text=True, check=True).stdout)
+            rooms = {"mitt-rum-" + r for r in k["r"]}
+            ROUTES = [r for r in ROUTES if not r.startswith(("produkt-", "look-")) and not (r.startswith("mitt-rum-") and r not in rooms)]
+            ROUTES += [f"produkt-{h}" for h in k["p"]] + [f"mitt-rum-{h}" for h in k["p"]] + [f"look-{i}" for i in k["l"]]
+    return ROUTES
 
 
 def page_path(route):
@@ -240,7 +274,9 @@ DATA = """() => {
     facts: { openDays: F.openDays || d.openPurchaseDays || 0, freeFrom: F.freeFrom || C.freeShippingFrom || 0, pickup: F.pickup || 0, home: F.home || 0,
              minDays: d.minDays || 0, maxDays: d.maxDays || 0, deliveryConfirmed: d.confirmed === true, lookDiscount: C.lookDiscount || 0,
              email: (C.company || {}).email || 'support@rumiq.se', company: C.company || {} },
-    products: RQ.PRODUCTS.map((p) => ({ handle: p.handle, name: p.name, short: p.short, story: p.story || '', price: p.price, cat: p.cat,
+    products: RQ.PRODUCTS.map((p) => ({ handle: p.handle, name: p.name, short: p.short, story: p.story || '', price: S.priceRange(p).min, cat: p.cat,
+      out: S.isSoldOut(p), was: p.was || 0, maker: (p.maker || '').split(',')[0], real: !!RQ.CATALOG, off: !!p.off, pics: p.pics || 1, option: p.option || '',
+      codes: (p.vinfo || []).map((v) => v.ean).filter(Boolean),
       material: p.material || '', variants: p.variants || null, rooms: p.rooms || [] })),
     categories: RQ.CATEGORIES.map((c) => ({ id: c.id, name: c.name, lead: c.lead, items: handles({ cat: c.id }) })),
     rooms: RQ.ROOMS.map((r) => ({ id: r.id, name: r.name, lead: r.lead, tips: r.tips || [], items: handles({ room: r.id }) })),
@@ -349,10 +385,14 @@ def ld_itemlist(route, name, desc, handles, by_handle, image=None, kind="produkt
     return page
 
 
+def stock(p, before, out, there):
+    return before if not LAUNCH else out if p["out"] else there
+
+
 def ld_product(p, cat, f):
     offer = {"@type": "Offer", "url": url("produkt-" + p["handle"]), "priceCurrency": "SEK", "price": f"{p['price']:.2f}",
-             # the products are examples that cannot be bought yet: PreOrder until they can (then InStock)
-             "availability": "https://schema.org/PreOrder", "itemCondition": "https://schema.org/NewCondition",
+             # before the opening the products are examples that cannot be bought yet
+             "availability": "https://schema.org/" + stock(p, "PreOrder", "OutOfStock", "InStock"), "itemCondition": "https://schema.org/NewCondition",
              "seller": {"@id": SITE + "#organization"}}
     if f["pickup"]:
         ship = {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": f"{ship_price(p['price'], f):.2f}", "currency": "SEK"},
@@ -363,10 +403,12 @@ def ld_product(p, cat, f):
         offer["shippingDetails"] = ship
     if f["openDays"]:
         offer["hasMerchantReturnPolicy"] = return_policy(f)
-    images = [f"assets/img/p/{p['handle']}-1400.webp", f"assets/img/d/{p['handle']}-1200.webp", f"assets/img/cut/{p['handle']}.webp"]
+    images = [f"assets/img/p/{p['handle']}-1400.webp", f"assets/img/d/{p['handle']}-1200.webp", f"assets/img/cut/{p['handle']}.webp"] + [f"assets/img/p/{p['handle']}-b{i}-1400.webp" for i in range(2, p["pics"] + 1)]
     ld = {"@context": "https://schema.org", "@type": "Product", "@id": url("produkt-" + p["handle"]) + "#product", "name": p["name"],
           "description": p["short"], "sku": p["handle"], "image": [SITE + i for i in images if (ROOT / i).exists()],
-          "brand": {"@type": "Brand", "name": "RumIQ"}, "offers": offer}
+          "brand": {"@type": "Brand", "name": p["maker"] or "RumIQ"}, "offers": offer}
+    if len(p["codes"]) == 1:
+        ld["gtin"] = p["codes"][0]
     if cat:
         ld["category"] = cat["name"]
     if p["material"]:
@@ -542,15 +584,15 @@ def write_feed(data):
                 f"    <link>{url('produkt-' + h)}</link>", f"    <g:image_link>{SITE}assets/img/p/{h}-1400.webp</g:image_link>"]
         if (ROOT / f"assets/img/d/{h}-1200.webp").exists():
             out.append(f"    <g:additional_image_link>{SITE}assets/img/d/{h}-1200.webp</g:additional_image_link>")
-        out += [f"    <g:price>{p['price']:.2f} SEK</g:price>", "    <g:availability>preorder</g:availability>", "    <g:condition>new</g:condition>",
-                "    <g:brand>RumIQ</g:brand>", "    <g:identifier_exists>no</g:identifier_exists>"]
+        out += [f"    <g:price>{p['price']:.2f} SEK</g:price>", f"    <g:availability>{stock(p, 'preorder', 'out_of_stock', 'in_stock')}</g:availability>", "    <g:condition>new</g:condition>",
+                f"    <g:brand>{x(p['maker'] or 'RumIQ')}</g:brand>", f"    <g:gtin>{x(p['codes'][0])}</g:gtin>" if len(p["codes"]) == 1 else "    <g:identifier_exists>no</g:identifier_exists>"]
         if p["cat"] in cats:
             out.append(f"    <g:product_type>{x(cats[p['cat']]['name'])}</g:product_type>")
         if p["cat"] in GOOGLE_CATEGORY:
             out.append(f"    <g:google_product_category>{x(GOOGLE_CATEGORY[p['cat']])}</g:google_product_category>")
         if p["material"]:
             out.append(f"    <g:material>{x(p['material'])}</g:material>")
-        if p["variants"]:
+        if p["variants"] and (not p["real"] or "färg" in p["option"].lower()):
             out.append(f"    <g:color>{x(p['variants'][0])}</g:color>")
         if f["pickup"]:
             out.append(f"    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>{ship_price(p['price'], f):.2f} SEK</g:price></g:shipping>")
@@ -633,6 +675,14 @@ def remove_old_routes(live):
 def prerender(v):
     from playwright.sync_api import sync_playwright
     shell = stamp((ROOT / "tools/shell.html").read_text(encoding="utf-8"), v)
+    # the footer has one line for each side of opening day: the page gets the one that is true
+    shell = re.sub(r' *<p class="ai" data-when="%s">.*?</p>\n' % ("before" if LAUNCH else "open"), "", shell).replace(f' data-when="{"open" if LAUNCH else "before"}"', "")
+    if real_range():  # the two pictures in the shop's menu: a thing from each of those categories
+        k = json.loads(re.search(r"window\.RQ_CATALOG = (\{.*\});", CATALOG.read_text(encoding="utf-8"), re.S).group(1))["products"]
+        for cat, old in (("belysning-atmosfar", "glob-bordslampa-opalglas"), ("sovrum-komfort", "plad-ullblandning-havre")):
+            pick = sorted((p for p in k if not p.get("soldOut")), key=lambda p: (p["cat"] != cat, not p.get("featured")))
+            if pick:
+                shell = shell.replace(f"assets/img/p/{old}-600.webp", f"assets/img/p/{pick[0]['handle']}-600.webp")
     cut = shell.index("</head>") + len("</head>")
     shell_head, shell_body = shell[:cut], shell[cut:]
     global SHELL_TOOLS
@@ -727,8 +777,14 @@ def prerender(v):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--fast", action="store_true", help="bundle only, stamp existing pages")
+    ap.add_argument("--exempel", action="store_true", help="use the example products, also when there is a real range")
     ap.add_argument("--launch", action="store_true", help="let search engines in (same as LAUNCH = True)")
     a = ap.parse_args()
+    if LAUNCH: # an open shop is only built when nothing that stops it is left (--launch only tries what search engines see)
+        import redo
+        stop, _ = redo.check()
+        if stop:
+            sys.exit("config.js säger open: true, men butiken är inte redo:\n  ✗ " + "\n  ✗ ".join(stop))
     LAUNCH = LAUNCH or a.launch
     v = bundle()
     if a.fast:
