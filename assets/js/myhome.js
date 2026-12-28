@@ -118,6 +118,7 @@
       if (!rooms.length) {
         if (!kind) return "";
         const a = said(p, kind);
+        if (kind === "tavla" && size && !a) return `<a class="hf hf-ask" href="#tavelvaggen" data-tv-take="${p.handle}"><span class="hf-ic" aria-hidden="true">${RULER}</span><span><b>Se den på väggen</b><small>I rätt storlek över soffan, med mått för spiken.</small></span></a>`;
         return `<a class="hf hf-ask" href="#matthjalpen-${kind}"><span class="hf-ic" aria-hidden="true">${RULER}</span><span><b>${a ? a.t : "Är det rätt storlek?"}</b><small>${a ? a.text : ASK[kind]}</small></span></a>`;
       }
       const t = RQ.taste && RQ.taste.get(), top = t && RQ.taste.top(t)[0];
@@ -166,6 +167,7 @@
       if (res === "sent") RQ.track && RQ.track("price_watch", { items: hs.length });
     }));
   });
+  document.addEventListener("click", (e) => { const a = e.target.closest("[data-tv-take]"); if (a) RQ.ss.set("rumiq-tavla-ta", a.dataset.tvTake); }); /* the print goes up on the wall in Tavelväggen */
   document.addEventListener("click", (e) => {
     const add = e.target.closest("[data-pwatch-add]"), stop = e.target.closest("[data-pwatch-stop]");
     const w = RQ.priceWatch.get(); if (!w || (!add && !stop)) return;

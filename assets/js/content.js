@@ -154,6 +154,7 @@
           ["Vad kostar verktygen?", "Ingenting. Mitt rum, Svep, Hitta rätt och stylisten är gratis. Studio Plus och Studio Pro är tillval för dig som vill ha fler AI-bilder."],
           ["Hur många rumsbilder kan jag skapa?", "Hur många du vill när du själv ställer in produkterna i ditt foto. Det sker direkt i webbläsaren. AI-bilder är något annat: med ett konto får du 10 i månaden utan kostnad, och fler med Studio Plus."],
           ["Kan jag se en ny väggfärg i mitt rum?", "Ja, i <a href='#mala-vaggen'>Måla väggen</a>. Lägg in ett foto och välj en färg, så ser du den på väggen direkt. Det är gratis och fotot stannar i din webbläsare. Skärmar visar färg olika, så ta hem ett prov innan du målar."],
+          ["Kan jag se mina egna bilder på väggen?", "Ja, i <a href='#tavelvaggen'>Tavelväggen</a>. Lägg in dina bilder, välj ramar och se dem i rätt storlek över soffan eller på ett foto av din egen vägg. Du får också mått för varje spik. Det är gratis och bilderna stannar i din webbläsare."],
           ["Räknas det om en bild misslyckas?", "Nej. Försök som inte ger något resultat räknas aldrig."],
           ["Är AI-bilderna exakta?", "Nej. Bilderna är illustrationer, och storlek, färg och detaljer kan skilja sig från den riktiga produkten. Kontrollera produktsidan innan du köper."],
           ["Vad händer med mitt foto?", "Fotot stannar i din webbläsare så länge du själv ställer in produkterna. Väljer du att skapa en AI-bild skickas fotot till vår server, men först när du har godkänt det. Där raderas det efter 30 dagar. Sparar du AI-bilden finns bilden före kvar bredvid den, privat i ditt konto, tills du tar bort den."],
@@ -218,7 +219,7 @@
       <h2>Vad vi behandlar</h2><ul>
         <li><b>Beställningar:</b> namn, adress, e-post och telefon för att leverera och för bokföring. Sparas i sju år enligt bokföringslagen.</li>
         <li><b>Konto:</b> e-post, favoriter, sparade rum och stilprofil, så länge du har kvar kontot.</li>
-        <li><b>Mitt rum och Måla väggen:</b> foton av ditt rum stannar i din webbläsare. Där läser vi också av var golv, väggar och bord är i bilden, utan att något skickas. Först när du själv väljer att skapa en AI-bild, och har godkänt det, skickas fotot för att skapa bilden. Se avsnittet om AI-bilder nedan.</li>
+        <li><b>Mitt rum, Måla väggen och Tavelväggen:</b> foton av ditt rum och bilder du lägger in stannar i din webbläsare. Där läser vi också av var golv, väggar och bord är i bilden, utan att något skickas. Först när du själv väljer att skapa en AI-bild, och har godkänt det, skickas fotot för att skapa bilden. Se avsnittet om AI-bilder nedan.</li>
         <li><b>Kundservice:</b> det du skriver till oss, så länge ärendet pågår och därefter högst två år.</li>
         <li><b>Väntelista och nyhetsbrev:</b> e-post, språk och, om du har svept, din stil, med ditt samtycke, tills du avregistrerar dig. Utskicken skickas från vår e-handelsplattform. Du avslutar med länken i varje utskick eller under Min profil, Inställningar.</li></ul>
       <h2>Mottagare</h2><p>E-handelsplattform, betal- och fraktpartner samt leverantörer som skickar din beställning. ${miss("Fullständig lista över personuppgiftsbiträden")}</p>

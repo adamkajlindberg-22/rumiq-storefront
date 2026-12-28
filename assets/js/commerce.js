@@ -78,7 +78,12 @@
       filt: ["plad"], sangklader: ["paslakanset"], lakan: ["paslakanset"], paslakan: ["paslakanset"], orngott: ["paslakanset"], tacke: ["paslakanset"], baddset: ["paslakanset"],
       stearinljus: ["ljusstake"], kandelaber: ["ljusstake"], blomkruka: ["kruka"], badlakan: ["handduk"], frotte: ["handduk"], box: ["forvaringslada"], lada: ["forvaringslada"],
       belysning: ["lampa"], nattlampa: ["lampa"], sanglampa: ["lampa"], fonsterlampa: ["lampa"], lykta: ["lampa", "doftljus"], tval: ["tvalpump"], skrivbord: ["skrivbordsorganisator"],
-      gava: ["present"], julklapp: ["present"], gift: ["present"], rug: ["matta"], lamp: ["lampa"], candle: ["doftljus", "ljusstake"], cushion: ["kuddfodral"], pillow: ["kuddfodral"], blanket: ["plad"], throw: ["plad"], curtain: ["gardin"], towel: ["handduk"], basket: ["korg"], vase: ["vas"], pot: ["kruka"] },
+      gava: ["present"], julklapp: ["present"], gift: ["present"], rug: ["matta"], lamp: ["lampa"], candle: ["doftljus", "ljusstake"], cushion: ["kuddfodral"], pillow: ["kuddfodral"], blanket: ["plad"], throw: ["plad"], curtain: ["gardin"], towel: ["handduk"], basket: ["korg"], vase: ["vas"], pot: ["kruka"],
+      tavelram: ["affisch"], ram: ["affisch"], ljuslykta: ["ljusstake", "doftljus"], varmeljus: ["ljusstake", "doftljus"], kopphandduk: ["handduk"], disktrasa: ["handduk"], overkast: ["plad"], sangoverkast: ["plad"], doft: ["doftljus"], burkar: ["burk"], servis: ["tallrik", "skal"], porslin: ["tallrik", "skal"], assiett: ["tallrik"], bordsduk: ["duk"], lopare: ["duk"], servetter: ["servett"], fat: ["tallrik", "serveringsfat"],
+      /* colours as people say them, and the names ours go by */
+      linne: ["lin"], lin: ["linne"], ylle: ["ull"], beige: ["havre", "sand", "natur"], brun: ["ek", "natur"], gron: ["salvia", "oliv"], gra: ["grafit", "askgra"], svart: ["grafit"], orange: ["terrakotta"], rost: ["terrakotta"], guld: ["massing"], silver: ["stal", "rostfritt"], tra: ["ek"] },
+    /* words that carry nothing to search for ("lampa till fönstret"): left out when something else is written */
+    _small: new Set("till i pa av en ett den det de med utan for och eller om min mitt mina var vart ett nagot nagon nagra som att vill ha har jag vi ni ny nya snygg snygga fin fina the a an for to of in on with and".split(" ")),
     _sing(w) { // the dictionary forms a plural or definite word can come from
       const o = [w], add = (x) => { if (x.length >= 3 && !o.includes(x)) o.push(x); };
       if (w.length > 4) {
@@ -97,7 +102,7 @@
       if (S._ix) return S._ix;
       const tr = window.RQ_t || (() => ""), tok = (s) => { const o = new Set(); S._words(s).forEach((w) => S._sing(w).forEach((x) => o.add(x))); return [...o]; };
       // words a slip of the finger is corrected to: the things we sell, by their everyday names
-      const vocab = new Set(["lampa", "bordslampa", "matta", "handduk", "gardin", "korg", "burk", "kruka", "doftljus", "ljusstake", "kuddfodral", "kudde", "plad", "affisch", "tavla", "poster", "paslakan", "lakan", "skarbrada", "forvaring", "belysning", "keramik", "massing", "linne"]);
+      const vocab = new Set(["lampa", "bordslampa", "matta", "handduk", "gardin", "korg", "burk", "kruka", "doftljus", "ljusstake", "kuddfodral", "kudde", "plad", "affisch", "tavla", "poster", "paslakan", "lakan", "skarbrada", "forvaring", "belysning", "keramik", "massing", "linne", "tallrik", "tallrikar", "skalar", "servett", "servetter", "bestick", "jutematta", "gardiner", "lampor", "mattor", "kuddar", "handdukar", "krukor", "ljusstakar", "doftljus", "present"]);
       const rows = RQ.PRODUCTS.map((p) => {
         const cat = RQ.catById(p.cat), rooms = p.rooms.map((r) => (RQ.roomById(r) || {}).name || "").join(" ");
         const f = [[10, tok(p.name)], [6, tok(`${p.en || ""}`)], [5, tok(`${cat ? cat.name + " " + (cat.en || "") + " " + (tr(cat.name) || "") : ""} ${rooms}`)],
@@ -138,24 +143,29 @@
     /* -> { list, fixed, short }: products best first; fixed = the query we searched for instead when the typed one
        had a slip in it ("lampa" for "lmpa"); short = fewer than two letters, nothing searched */
     search(query) {
-      const words = S._words(query);
+      const all = S._words(query), big = all.filter((w) => !S._small.has(w)), words = big.length ? big : all;
       if (words.join("").length < 2) return { list: [], fixed: "", short: true };
-      const ix = S._index();
+      const ix = S._index(); let top0 = 0;
       const run = (ws) => { const forms = ws.map((w) => S._forms(w));
-        const hits = ix.rows.map((row, k) => { const fit = forms.map((f) => S._fit(row, f)); return fit.every(Boolean) ? [row.p, fit, k] : null; }).filter(Boolean);
-        // every word must fit about as well as it does in the best product: a word that is in a name does not also
+        const every = ix.rows.map((row, k) => [row.p, forms.map((f) => S._fit(row, f)), k]), hits = every.filter((h) => h[1].every(Boolean));
+        // every word must fit about as well as it does in the best product (of all of them: "ek lampa" is not a poster that mentions a lamp): a word that is in a name does not also
         // bring in every product whose long text happens to mention it
-        const floor = forms.map((_, i) => { const top = Math.max(0, ...hits.map((h) => h[1][i])); return top >= 8 ? top * 0.3 : top >= 3 ? top * 0.45 : top * 0.3; });
+        const floor = forms.map((_, i) => { const top = Math.max(0, ...every.map((h) => h[1][i])); return top >= 8 ? top * 0.3 : top >= 3 ? top * 0.45 : top * 0.3; });
         const sum = (a) => a.reduce((s, x) => s + x, 0);
-        return hits.filter((h) => h[1].every((s, i) => s >= floor[i])).sort((a, b) => sum(b[1]) - sum(a[1]) || a[2] - b[2]).map((h) => h[0]); };
+        const l = hits.filter((h) => h[1].every((s, i) => s >= floor[i])).sort((a, b) => sum(b[1]) - sum(a[1]) || a[2] - b[2]); top0 = l.length ? sum(l[0][1]) / ws.length : 0; return l.map((h) => h[0]); };
       let list = run(words);
-      if (list.length) return { list, fixed: "", short: false };
+      /* weak: the word is only mentioned in a long text ("på hyllan"), it is not what the thing is */
+      const over = (ws, n) => ws.filter((w) => ix.rows.some((row) => S._fit(row, S._forms(w)) >= n));
+      const partOf = (ws, n) => { const keep = over(ws, n), l = keep.length && keep.length < ws.length ? run(keep) : []; return l.length ? { list: l, fixed: "", short: false, part: keep.map((w) => query.trim().split(/\s+/).find((x) => S.fold(x) === w) || w).join(" ") } : null; };
+      if (list.length) { const weak = top0 < 3.4; return (weak && partOf(words, 7)) || { list, fixed: "", short: false, weak }; } /* "rund matta": the rug, not the placemat whose text says both words */
       // nothing: was one of the words mistyped?
       let changed = false;
       const fixed = words.map((w) => { if (w.length < 4 || ix.rows.some((row) => S._fit(row, S._forms(w)))) return w; const n = S._near(w, ix.vocab); if (n) { changed = true; return n; } return w; });
       if (changed) { list = run(fixed); if (list.length) { // show the word as it is written in the shop (with å ä ö)
         const nice = fixed.map((w, i) => { if (w === words[i]) return query.trim().split(/\s+/)[i] || w; for (const row of ix.rows) for (const x of `${row.p.name} ${(RQ.catById(row.p.cat) || {}).name || ""}`.split(/[^\p{L}\d]+/u)) if (S._sing(S.fold(x)).includes(w)) return S._sing(S.fold(x))[0] === w ? x.toLocaleLowerCase("sv") : w; return w; }).join(" ");
         return { list, fixed: nice, short: false }; } }
+      /* "lampa till fönstret": the words that are things we have, when the others are nowhere */
+      const pt = partOf(fixed, 7) || partOf(fixed, 4); if (pt) return pt;
       return { list: [], fixed: "", short: false };
     },
     list({ cat = null, room = null, col = null, sort = "rel", query = "", max = Infinity, maxPrice = null, handles = null } = {}) {

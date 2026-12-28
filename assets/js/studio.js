@@ -115,7 +115,10 @@
     // English words that must stay themselves ("have" is not "havre", "tables" not "cables")
     "have", "has", "you", "your", "the", "and", "for", "with", "what", "which", "how", "does", "something", "anything", "some", "any", "there", "this", "that", "these", "those", "sell", "need", "want", "looking", "good", "best", "nice", "get", "make", "from", "about", "into", "goes", "tips", "would", "should", "could", "can", "will", "much", "many", "more", "less", "give", "between", "difference", "cheap", "cheapest", "help", "ideas", "idea", "room", "rooms", "home", "house", "flat", "apartment", "it's", "i'm", "don't", "dont", "really", "very", "just", "like", "love", "make", "makes", "feel", "feels", "looks", "look", "where", "when", "kids", "children", "child", "dog", "dogs", "cat", "cats", "pet", "pets", "rent", "rented", "renting", "rental", "student", "budget", "mum", "mom", "dad", "friend", "friends", "girlfriend", "boyfriend", "wife", "husband", "partner", "colleague"]);
   const OCC = { inflyttning: ["inflyttning", "flyttar", "housewarming", "moving"], fodelsedag: ["födelsedag", "årsdag", "fyller", "kalas", "birthday"], jul: ["jul", "julklapp", "julklappar", "christmas"], tack: ["tack för", "tacka", "värdinna", "thank", "host"] };
+  /* "under hundralappen", "max femhundra": the price in words */
+  RQ.priceWords = (s) => String(s || "").replace(/(under|max|högst|för|på|runt|omkring)(\s+(?:en|ett))?\s+(tvåhundra|trehundra|fyrahundra|femhundra|sexhundra|sjuhundra|åttahundra|niohundra|hundra|tvåtusen|tretusen|femtusen|tusen)(?:\s*lapp\S*|lapp\S*)?(?=[\s.,!?]|$)/gi, (m, a, b, w) => `${a} ${{ hundra: 100, tvåhundra: 200, trehundra: 300, fyrahundra: 400, femhundra: 500, sexhundra: 600, sjuhundra: 700, åttahundra: 800, niohundra: 900, tusen: 1000, tvåtusen: 2000, tretusen: 3000, femtusen: 5000 }[w.toLowerCase()]} kr`);
   RQ.parseNeed = (text) => {
+    text = RQ.priceWords(text);
     const fixed = [];
     const words = S.norm(text).replace(/[.,!?;:()"]/g, " ").split(/\s+/).filter(Boolean).map((w) => {
       if (w.length < 4 || /\d/.test(w) || SMALL.has(w) || VOCAB.includes(w) || VOCAB.some((v) => v.length >= 4 && w.includes(v))) return w;
@@ -201,7 +204,7 @@
     gul: ["Gult blir mjukare med vitt, havre och ek.", ["vit", "beige", "ek"]],
     rosa: ["Rosa passar med havre, vitt och salvia.", ["beige", "vit", "salvia"]],
   });
-  const MISSING = { rod: ["Rött har vi inte i sortimentet just nu, men terrakotta ligger närmast.", ["terrakotta"]], bla: ["Blått har vi inte i sortimentet just nu.", []], gul: ["Gult har vi inte i sortimentet just nu.", []], rosa: ["Rosa har vi inte i sortimentet just nu.", []] };
+  const MISSING = { rod: ["Rött har vi inte i sortimentet just nu, men terrakotta ligger närmast.", ["terrakotta"]], bla: ["Blått har vi inte i sortimentet just nu, men det här går fint till.", ["beige", "ek"]], gul: ["Gult har vi inte i sortimentet just nu, men det här går fint till.", ["beige", "ek"]], rosa: ["Rosa har vi inte i sortimentet just nu, men terrakotta ligger närmast.", ["terrakotta"]] };
   const COLOR_ASK = ["färg", "färger", "färgen", "färgerna", "kulör", "colour", "colours", "color", "colors"];
   // a colour right before something the shop does not sell ("grå soffa", "gröna väggar") is the room's base, not what you want to buy
   const BASE = ["soffa", "soffan", "soffor", "vägg", "väggen", "väggar", "väggarna", "golv", "golvet", "säng", "sängen", "stol", "stolar", "bord", "bordet", "fåtölj", "fåtöljen", "kök", "köket", "kakel", "kaklet", "klinker", "sofa", "tiles", "tile", "tiling", "couch", "wall", "walls", "floor", "bed", "chair", "chairs", "table", "armchair", "kitchen", "cabinets"];
@@ -241,7 +244,7 @@
   const COST = ["kostar", "kosta", "kostnad", "pris", "priset", "gratis", "fri frakt", "cost", "costs", "price", "how much", "free"];
   const SIZE_ASK = ["hur stor", "hur stora", "hur lång", "hur bred", "hur hög", "mått", "måtten", "storlek", "storleken", "how big", "how large", "how long", "how wide", "how tall", "size", "dimensions", "measurements"];
   // questions about the shop itself, answered only with what the site already says
-  const STORE = ["fysisk butik", "hämta i butik", "hämta i butiken", "besöka butiken", "besöka er", "butiken ligger", "showroom", "visit the shop", "visit your shop", "visit your store", "physical shop", "physical store", "pick up in store", "collect in store"];
+  const STORE = ["fysisk butik", "hämta i butik", "hämta i butiken", "besöka butiken", "besöka er", "butiken ligger", "ligger er butik", "ligger butiken", "ligger ni", "var finns ni", "showroom", "visit the shop", "visit your shop", "visit your store", "physical shop", "physical store", "pick up in store", "collect in store"];
   const SALE = ["rea", "rean", "rabatt", "rabatter", "rabattkod", "rabattkoder", "erbjudande", "erbjudanden", "kampanj", "sale", "sales", "discount", "discounts", "discount code", "coupon", "promo", "offer", "offers"];
   const COUNT = ["hur många produkter", "hur många saker", "hur stort är sortimentet", "how many products", "how many things"];
   const REAL = ["riktig butik", "seriös", "seriöst", "bluff", "på riktigt", "real shop", "real store", "legit", "a scam", "is this real"];
@@ -482,6 +485,9 @@
       if (ps.length) return none([`Dyrast är ${ps[0].name}, ${kr(ps[0].price)}.`], { picks: ps });
     }
     if (pets && !known) return none(["Saker för husdjur har vi inte, bara inredning. Med husdjur hemma håller textilier som går att tvätta och stadiga saker i stengods bäst.", "Det här går att tvätta:"], { picks: within(["lin-kuddfodral", "vila-paslakanset-linne", "vaffelhandduk-bomull"]) });
+    // only a price ("något för under hundralappen"): what there is for that money, one of each kind first
+    if (!known && q.max) { const ps = byPrice(RQ.PRODUCTS.filter((p) => priceOk(p, q.max))).reverse(), low = byPrice(RQ.PRODUCTS.slice())[0], mix0 = []; ps.forEach((p) => { if (mix0.length < 3 && !mix0.some((x) => x.cat === p.cat)) mix0.push(p); }); ps.forEach((p) => { if (mix0.length < 3 && !mix0.includes(p)) mix0.push(p); });
+      return ps.length ? none([`Det här kostar högst ${kr(q.max)}.`], { picks: mix0 }) : none([`Under ${kr(q.max)} har vi inget just nu.`, `Billigast är ${low.name}, ${kr(low.price)}.`], { picks: [low], tags: ["Billigast"] }); }
     // not understood: no advice pulled from a hat and no products that only look like an answer
     if (!known) return none(["Det där kan jag inte svara på än. Jag kan hjälpa dig med inredning, material, ljus, färg och mått, och med allt på RumIQ."], { unknown: true });
     const parts = [], craft = has(CRAFT);
@@ -534,7 +540,7 @@
     let ranked = fitting(q.max);
     // the thing you named comes alone ("har ni gardiner?" shows the curtains, not a vase next to them); "ljus" is light, not only candles
     const own = ranked.filter((x) => q.named.some((w) => !/^(ljus|light|lights)$/.test(w) && namesIt(x.p, w)) && (!only || only.includes(x.p)));
-    if (own.length) { ranked = own; if (HAVE.test(t) && !parts.length && sure) parts.push("Ja, det här har vi."); else if (!parts.length && own.length === 1) parts.push(`Den vi har är ${own[0].p.name}.`, own[0].p.short); }
+    if (own.length) { ranked = own; if (HAVE.test(t) && sure && parts.length === 1 && SOFT.includes(parts[0])) parts.length = 0; if (HAVE.test(t) && !parts.length && sure) parts.push("Ja, det här har vi."); else if (!parts.length && own.length === 1) parts.push(`Den vi har är ${own[0].p.name}.`, own[0].p.short); }
     // a colour you named that is also in the name ("något i ek") comes first
     const inName = (p) => ok.some((c) => COLOR_WORDS[c.k].some((w) => nameWords(p).some((n) => n === w || n.endsWith(w)) || S.norm(p.name).split(/[^a-zåäö]+/).includes(w)));
     ranked = [...ranked.filter((x) => inName(x.p)), ...ranked.filter((x) => !inName(x.p))];
@@ -603,12 +609,39 @@
      delivery question keeps the rules' own answer. Products: those of the topic's categories, under your limit. */
   /* Skapa fritt from the chat: the wish is already written when the page opens. see = the text, seeOwn = it was the customer's own wish */
   RQ.stylistAnswer = (text, max) => {
+    text = RQ.priceWords(text);
     const a = answer1(text, max); if (a.hi || !RQ.seePrompt) return a;
     const wish = RQ.wantsToSee(text), see = RQ.seePrompt(text, a.kb);
-    if (wish && a.kb !== "skapa" && !(a.help && a.kb && RQ.KB.some((e) => e.id === a.kb && e.site && e.re))) return { ...a, text: ["Ja, det kan du se i en bild. Lägg in ett foto i Skapa fritt, så gör vi om det du skriver och visar före och efter.", "Bilden är en illustration, så kontrollera mått, material och bygglov innan du bygger."], picks: [], tags: null, help: null, unknown: false, general: false, soft: false, cheaper: null, kb: "skapa", see: see || text.trim().replace(/[?.!]+$/, "").replace(/^(kan jag|kan man|kan ni|jag vill|vi vill|jag ska|vi ska|går det att|skulle jag kunna|hjälp mig att)\s+/i, "").replace(/^./, (c) => c.toUpperCase()), more: [] };
+    if (wish && a.kb !== "skapa" && !/^ ?(hur målar|kan man måla|går det att måla)/.test(S.norm(text)) && !(a.help && a.kb && RQ.KB.some((e) => e.id === a.kb && e.site && e.re))) return { ...a, text: ["Ja, det kan du se i en bild. Lägg in ett foto i Skapa fritt, så gör vi om det du skriver och visar före och efter.", "Bilden är en illustration, så kontrollera mått, material och bygglov innan du bygger."], picks: [], tags: null, help: null, unknown: false, general: false, soft: false, cheaper: null, kb: "skapa", see: see || text.trim().replace(/[?.!]+$/, "").replace(/^(kan jag|kan man|kan ni|jag vill|vi vill|jag ska|vi ska|går det att|skulle jag kunna|hjälp mig att)\s+/i, "").replace(/^./, (c) => c.toUpperCase()), more: [] };
     return see ? { ...a, see } : a;
   };
+  /* no guessing: a how-question that only got "Den vi har är ..." or a general line, or no answer at all, goes to the closest advice in the
+     bank when that covers most of the question. Otherwise the chat says so and offers the closest questions to press. */
+  const HOW = /( hur | varför | får man | kan man | får jag | ska man | bör man | brukar man | när ska | när är | vad gör | vad händer | vad betyder | vad är | vilken sida | var ska | var ställer | går det )/;
+  const kbPicks = (e, text, max) => {
+    const all = RQ.PRODUCTS.filter((p) => priceOk(p, max)), star = (l) => l.sort((x, y) => (y.featured ? 1 : 0) - (x.featured ? 1 : 0)), skip = /^(ljus|ljuse|bord|borde|rum|hem|farg|stil)/;
+    if (!(e.cats || []).length) return [];
+    const by = (words) => { const f = words.filter((w) => w.length >= 4 && !skip.test(w)).flatMap((w) => S._forms(w).filter((x) => !x[2]).map((x) => x[0])); return f.length ? all.filter((p) => S._words(p.name).some((n) => S._sing(n).some((t) => f.some((w) => t === w || (w.length >= 4 && t.endsWith(w)))))) : []; };
+    const asked = by(S._words(text)); if (asked.length) return star(asked).slice(0, 3);
+    const topic = by(S._words((e.k || []).slice(0, 3).join(" "))); if (topic.length) return star(topic).slice(0, 3);
+    return star(all.filter((p) => e.cats.includes(p.cat))).slice(0, 3);
+  };
   const answer1 = (text, max) => {
+    let r = answer2(text, max); if (r.hi || !RQ.kbNear || RQ.isEnglish(text)) return r;
+    if (r.kb) { if (!(r.kbs < 6) || (RQ.KB.find((e) => e.id === r.kb) || {}).site) return r;
+      const l = RQ.kbNear(text), own = l.find((x) => x.id === r.kb), sh = own ? own.share : 0; if (sh >= 0.5 || (sh >= 0.4 && !(l[0].share > sh + 0.25))) return r;
+      r = { ...r, text: ["Det där har jag inget säkert svar på än, och jag gissar hellre inte."], picks: [], tags: null, help: null, unknown: true, general: false, soft: false, cheaper: null, kb: "", more: [] }; }
+    const t = " " + S.norm(text).replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim() + " ", first = (r.text || [])[0] || "";
+    const shop = /( har ni | finns det | säljer ni | letar efter | jag söker | billig| dyrast| köpa | köper | visa )/.test(t), named = RQ.PRODUCTS.some((p) => { const w = S.norm(p.name.split(/[ ,]/)[0]); return w.length >= 4 && t.includes(" " + w + " "); });
+    const thin = !shop && !named && !r.help && HOW.test(t) && (/^(Den vi har är|Ja, det här har vi|Exakta mått visas)/.test(first) || first === FITS_SAY || r.soft);
+    if (!r.unknown && !thin) return r;
+    const near = RQ.kbNear(text), n0 = near[0];
+    if (n0 && !shop && (n0.share >= 0.72 || (n0.share >= 0.55 && n0.strong >= 2))) { const e = n0.e, picks = e.site ? [] : kbPicks(e, text, max); return { ...r, text: typeof e.a === "function" ? e.a() : e.a, picks, tags: null, help: e.go ? { route: e.go[0], label: e.go[1] } : null, unknown: false, general: false, soft: false, cheaper: null, kb: e.id, more: near.slice(1).filter((x) => x.q && x.share > 0.3).slice(0, 2).map((x) => x.q) }; }
+    const more = near.filter((x) => x.q && x.share >= 0.28).slice(0, 3).map((x) => x.q);
+    if (r.unknown) return { ...r, more };
+    return first.startsWith("Den vi har är") && !r.soft ? { ...r, unknown: true, text: ["Det där har jag inget säkert svar på än, och jag gissar hellre inte."], picks: [], tags: null, cheaper: null, general: false, more } : r;
+  };
+  const answer2 = (text, max) => {
     const a = answer0(text, max);
     const eng = RQ.isEnglish(text);
     if (!RQ.kbAnswer || a.hi || (eng && !a.unknown && !(RQ.KB_EN && (a.general || a.soft || !a.help || !/^(frakt|returer)$/.test(a.help.route))))) return a;
@@ -617,7 +650,7 @@
     if (eng && !k.e.site && !k.en) return a;
     if (eng && !a.unknown && (k.e.site || k.score < 4 || / (do you (have|sell|ship|deliver)|show me|looking for|cheapest|buy|under \d+) /.test(" " + S.norm(text).replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ") + " "))) return a;
     const engTake = eng && k.en;
-    if (k.sure) return { ...a, text: k.text, picks: k.cats.length ? RQ.PRODUCTS.filter((p) => k.cats.includes(p.cat) && priceOk(p, max)).sort((x, y) => (y.featured ? 1 : 0) - (x.featured ? 1 : 0)).slice(0, 3) : [], tags: null, help: k.go, unknown: false, general: false, soft: false, kb: k.e.id, more: [], cheaper: null };
+    if (k.sure && !(k.e.loose && RQ.PRODUCTS.some((p) => { const w = S.norm(p.name.split(/[ ,]/)[0]); return w.length >= 4 && S.norm(text).includes(w); }))) return { ...a, text: k.text, picks: kbPicks(k.e, text, max), tags: null, help: k.go, unknown: false, general: false, soft: false, kb: k.e.id, more: [], cheaper: null };
     /* a product named by its name ("Lysa", "Glob"): the rules answer from the product itself */
     const t = " " + S.norm(text).replace(/[^\p{L}\p{N} ]/gu, " ") + " ", named = RQ.PRODUCTS.some((p) => { const w = S.norm(p.name.split(/[ ,]/)[0]); return w.length >= 4 && t.includes(" " + w + " "); });
     /* "lampan", "jutemattan", "vasen": one of ours, in the definite form, so a question about it ("hur stor är jutemattan?") is a fact about the product */
@@ -647,17 +680,17 @@
     if (!take && !k.e.site && !shop && !named && k.score >= 2 && (a.text || [])[0] === GIFT_SAY && (a.picks || []).length) return { ...a, text: [...k.text, GIFT_SAY], kb: k.e.id };
     if (!take) return a;
     let picks = k.e.site || a.unknown ? [] : a.picks || [];
-    if (!k.e.site && k.cats.length) { const own = picks.filter((p) => k.cats.includes(p.cat)); picks = own.length ? own : RQ.PRODUCTS.filter((p) => k.cats.includes(p.cat) && priceOk(p, max)).sort((x, y) => (y.featured ? 1 : 0) - (x.featured ? 1 : 0)); }
+    if (!k.e.site && k.cats.length) { const own = picks.filter((p) => k.cats.includes(p.cat)); const fit = kbPicks(k.e, text, max), named1 = fit.filter((p) => own.includes(p)); picks = named1.length ? [...named1, ...fit.filter((p) => !named1.includes(p))] : own.length ? own : fit; }
     if (["fasad-farg", "bygglov"].includes(k.e.id)) picks = []; /* a house wall is not sold here */
     picks = picks.slice(0, 3);
     /* two more questions on the same subject, to ask next: the same topic first ("matta-..."), then the same kind of thing */
     const head = k.e.id.split("-")[0], near = (RQ.KB_INREDNING || []).filter((e) => e.id !== k.e.id && /\?$/.test(e.q || ""));
     const more = k.e.site ? [] : k.en ? k.more : [...near.filter((e) => e.id.split("-")[0] === head), ...near.filter((e) => e.id.split("-")[0] !== head && (e.cats || []).some((c) => k.cats.includes(c)))].slice(0, 2).map((e) => e.q);
-    return { ...a, text: k.text, picks, tags: null, help: k.go, unknown: false, general: false, soft: false, kb: k.e.id, more, cheaper: picks.length ? a.cheaper : null };
+    return { ...a, text: k.text, picks, tags: null, help: k.go, unknown: false, general: false, soft: false, kb: k.e.id, kbs: k.score, more, cheaper: picks.length ? a.cheaper : null };
   };
 
   // a question written in English gets its answer in English, also on the Swedish site
-  const EN_W = new Set(["the", "a", "an", "and", "or", "do", "does", "you", "your", "i'm", "my", "me", "we", "our", "is", "are", "what", "which", "how", "have", "has", "for", "with", "to", "of", "on", "it", "can", "should", "would", "something", "anything", "any", "some", "need", "want", "looking", "goes", "good", "best", "living", "bedroom", "kitchen", "bathroom", "hallway", "gift", "cheap", "between", "difference", "there", "this", "that", "sell", "ship", "return", "much", "cost", "price", "where", "when", "why", "if", "be", "make", "get", "go", "small", "big", "room", "home", "light", "lamp", "hello", "hi", "hey", "thanks", "thank", "please", "tips", "kids", "dog", "cat", "rent", "flat", "apartment", "don't", "doesn't", "isn't", "it's"]);
+  const EN_W = new Set(["the", "a", "an", "and", "or", "do", "does", "you", "your", "i'm", "my", "me", "we", "our", "is", "are", "what", "which", "how", "have", "has", "for", "with", "to", "of", "on", "it", "can", "should", "would", "something", "anything", "any", "some", "need", "want", "looking", "goes", "good", "best", "living", "bedroom", "kitchen", "bathroom", "hallway", "gift", "cheap", "between", "difference", "there", "this", "that", "sell", "ship", "return", "much", "cost", "price", "where", "when", "why", "if", "be", "make", "get", "go", "small", "big", "room", "home", "light", "lamp", "hello", "hi", "hey", "thanks", "thank", "please", "kids", "dog", "cat", "rent", "flat", "apartment", "don't", "doesn't", "isn't", "it's"]);
   const SV_W = new Set(["jag", "du", "ni", "vi", "och", "eller", "är", "har", "vad", "hur", "vilken", "vilka", "vilket", "till", "för", "med", "min", "mitt", "mina", "en", "ett", "det", "den", "som", "kan", "ska", "vill", "något", "någon", "passar", "finns", "mellan", "kostar", "rum", "rummet", "att", "på", "av", "inte", "hej", "tack", "mig", "dig", "oss", "sig", "lite", "mycket", "bra", "fin", "när", "var", "varför", "om", "hem", "hemma", "bara", "också", "nu", "så", "sen", "efter", "utan", "lägenhet", "barn", "hund", "katt"]);
   RQ.isEnglish = (text) => { const w = S.norm(text).replace(/[.,!?;:()"]/g, " ").split(/\s+/).filter(Boolean); let en = 0, sv = /[åäö]/.test(S.norm(text)) ? 2 : 0; w.forEach((x) => { if (EN_W.has(x)) en++; if (SV_W.has(x)) sv++; }); return en > sv; };
   const STARTERS = ["Mitt vardagsrum känns kalt, hur gör jag det mysigare?", "Jag behöver mjukare ljus vid läsfåtöljen", "Hur får jag en liten hall att kännas mer ordnad?", "Vad passar i ett litet sovrum?", "En present till en inflyttning under 500 kr"];
@@ -695,7 +728,7 @@
         return `<div class="follow"><button class="chip" type="button" data-inroom="${ps.map((p) => p.handle).join(",")}">Ställ in i Mitt rum</button>${a.cheaper ? `<button class="chip" type="button" data-cheaper="${+a.cheaper}" data-q="${esc(a.q || "")}">Billigare förslag</button>` : ""}</div>`; };
       const SEE_ICO = '<svg viewBox="0 0 24 24"><path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>';
       const answerHtml = (a) => { const text = Array.isArray(a.text) ? a.text : [a.text];
-        return `${text.map((p) => `<p>${esc(p)}</p>`).join("")}${a.help ? `<p><a class="msg-help" href="#${esc(a.help.route)}">${esc(a.help.label)}</a></p>` : ""}${a.see ? `<a class="msg-see" href="#skapa" data-sk-todo="${esc(a.see)}"><span class="msg-see-ic" aria-hidden="true">${SEE_ICO}</span><span><b>Prova på ditt foto</b><small>${esc(a.see)}</small></span></a>` : ""}${a.unknown || a.hi ? `<div class="follow">${starters.slice(0, 2).map((q) => `<button class="chip" type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}${a.unknown ? '<a class="chip" href="#kontakt">Kontakta oss</a>' : ""}</div>` : ""}${mini(handles(a.picks), a.tags)}${follow(a)}${proposal(a)}${(a.more || []).length ? `<div class="follow more"><span class="more-l">Fråga vidare</span>${a.more.map((q) => `<button class="chip" type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}`; };
+        return `${text.map((p) => `<p>${esc(p)}</p>`).join("")}${a.help ? `<p><a class="msg-help" href="#${esc(a.help.route)}">${esc(a.help.label)}</a></p>` : ""}${a.see ? `<a class="msg-see" href="#skapa" data-sk-todo="${esc(a.see)}"><span class="msg-see-ic" aria-hidden="true">${SEE_ICO}</span><span><b>Prova på ditt foto</b><small>${esc(a.see)}</small></span></a>` : ""}${(a.unknown && !(a.more || []).length) || a.hi ? `<div class="follow">${starters.slice(0, 2).map((q) => `<button class="chip" type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}${a.unknown ? '<a class="chip" href="#kontakt">Kontakta oss</a>' : ""}</div>` : ""}${mini(handles(a.picks), a.tags)}${follow(a)}${proposal(a)}${(a.more || []).length ? `<div class="follow more"><span class="more-l">${a.unknown ? "Menade du" : "Fråga vidare"}</span>${a.more.map((q) => `<button class="chip" type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}${a.unknown ? '<a class="chip" href="#kontakt">Kontakta oss</a>' : ""}</div>` : ""}`; };
       // a question about a style ends in a ready room proposal (studio2 ai: hem.js)
       const proposal = (a) => { if (!RQ.hem || !a.q) return ""; const q = RQ.parseNeed(a.q); return q.styles && q.styles.length ? RQ.hem.slot({ type: (q.rooms || [])[0] || "vardagsrum", style: q.styles[0], budget: q.max || null, from: "stylist" }) : ""; };
       // an answer to an English question is shown in English (the dictionary is loaded the first time it is needed)

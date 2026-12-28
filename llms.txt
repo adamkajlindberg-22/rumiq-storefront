@@ -139,6 +139,9 @@ Hur många du vill när du själv ställer in produkterna i ditt foto. Det sker 
 ### Kan jag se en ny väggfärg i mitt rum?
 Ja, i Måla väggen. Lägg in ett foto och välj en färg, så ser du den på väggen direkt. Det är gratis och fotot stannar i din webbläsare. Skärmar visar färg olika, så ta hem ett prov innan du målar.
 
+### Kan jag se mina egna bilder på väggen?
+Ja, i Tavelväggen. Lägg in dina bilder, välj ramar och se dem i rätt storlek över soffan eller på ett foto av din egen vägg. Du får också mått för varje spik. Det är gratis och bilderna stannar i din webbläsare.
+
 ### Räknas det om en bild misslyckas?
 Nej. Försök som inte ger något resultat räknas aldrig.
 

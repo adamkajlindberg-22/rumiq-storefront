@@ -12,6 +12,9 @@
   const perPic = (price, n) => (price / n).toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " kr";
 
   /* sajten: k = nycklar (ordets början), need = grupper där minst en nyckel i varje grupp måste finnas, a = svaret, go = sidan */
+  /* products whose own texts say a thing (dimmable, blackout …), and their names in a row */
+  const withWord = (re) => RQ.PRODUCTS.filter((p) => re.test(RQ.shop.searchText(p) + " " + (p.use || []).join(" ").toLowerCase())).slice(0, 3);
+  const names = (l) => { const n = l.map((p) => p.name); return n.length < 2 ? n.join("") : n.slice(0, -1).join(", ") + " och " + n[n.length - 1]; };
   const SITE = [
     { id: "mitt-rum", k: ["mitt rum", "se i mitt rum", "prova i mitt rum", "ladda upp", "foto av mitt rum", "bild på mitt rum", "se produkten hemma", "se hur det ser ut"],
       a: () => ["I Mitt rum ser du produkterna i ditt eget rum innan du köper. Ta ett foto eller välj ett exempelrum, så står sakerna i bilden direkt, i rätt storlek. Du kan flytta dem och köpa allt med en knapp.", "Det är gratis och du behöver inget konto. Fotot stannar i din webbläsare. Konto behövs först när du vill skapa en AI-bild."],
@@ -25,6 +28,9 @@
     { id: "mala", sure: ["måla väggen", "måla om väggen", "prova väggfärg", "prova färg på väggen", "se färgen på väggen", "se väggen i en annan färg", "ny färg på väggen", "paint the wall", "wall colour in my room", "try a wall colour"], k: ["väggfärg i bild", "prova kulör", "se färgen hemma", "fondvägg i bild"],
       a: () => ["I Måla väggen ser du en ny färg på väggen direkt. Lägg in ett foto eller ta ett exempelrum, välj bland 24 färger eller din egen, och håll ner knappen för att se rummet som det var.", "Det är gratis, utan konto, och fotot stannar i din webbläsare. När du är nöjd kan du ställa in saker i det nymålade rummet. Skärmar visar färg olika, så ta hem ett prov innan du målar."],
       go: ["mala-vaggen", "Öppna Måla väggen"] },
+    { id: "tavelvaggen", sure: ["verktyget tavelväggen", "planera tavelväggen", "planera en tavelvägg", "planera tavlorna", "mått för spikarna", "var ska spikarna sitta", "var ska spiken sitta", "mina bilder i ram", "egna bilder i ram", "egna foton i ram", "egna foton på väggen", "se tavlan på väggen", "gallery wall planner", "plan a gallery wall", "my photos in frames"], k: ["fotovägg", "bilder i ram", "planera tavlor", "familjebilder", "spikarna"],
+      a: () => ["I Tavelväggen ser du dina egna bilder, eller våra affischer, i ram på väggen i rätt storlek. Välj soffan, en tom vägg eller ett eget foto, fyll i ett mått och välj en av åtta upphängningar.", "Du får mått för varje spik: hur långt från mitten och hur högt upp. Det är gratis, utan konto, och bilderna stannar i din webbläsare."],
+      go: ["tavelvaggen", "Öppna Tavelväggen"] },
     { id: "matthjalpen", sure: ["måtthjälpen", "hjälp med mått", "räkna ut storlek", "size guide", "size helper"], k: ["rätt storlek", "rätt mått", "måttguide"],
       a: () => ["I Måtthjälpen fyller du i måtten på soffan, bordet, sängen eller fönstret. Då ser du rätt storlek på matta, gardiner, tavla eller duk i en ritning, och vilka av våra saker som passar."],
       go: ["matthjalpen", "Öppna Måtthjälpen"] },
@@ -76,7 +82,7 @@
     { id: "spara-paket", sure: ["var är mitt paket", "var är min beställning", "var är min order", "när kommer mitt paket", "spåra", "paketet har inte kommit", "har inte fått mitt paket"], k: ["spåra", "spårning", "orderstatus", "tracking"],
       a: () => ["Öppna länken i din orderbekräftelse. Där ser du var paketet är, och du får ett mejl när det har skickats.", "Hittar du inte mejlet, titta i skräpposten eller skriv till oss med ordernumret, så hjälper vi dig."],
       go: ["spara-order", "Spåra min beställning"] },
-    { id: "oppettider", sure: ["öppna på helgen", "öppettider", "har ni öppet", "är ni öppna", "när har ni öppet"], k: ["öppettider", "helgen", "opening hours"],
+    { id: "oppettider", re: [/ (har ni|när har ni|är ni) (öppet|öppna)( |$)(?!köp)/], sure: ["öppna på helgen", "öppettider"], k: ["öppettider", "helgen", "opening hours"],
       a: () => [`Sajten är öppen dygnet runt. Kundservice når du på ${(C().company || {}).email || "support@rumiq.se"}, och vi svarar så snart vi kan.`, "RumIQ finns bara på nätet, så det finns ingen fysisk butik att besöka."],
       go: ["kontakt", "Kontakt"] },
     { id: "fri-frakt", k: ["fri frakt", "gratis frakt", "fraktfritt", "free shipping"],
@@ -146,7 +152,7 @@
     { id: "mina-ordrar", re: [/ (var|hur) .*(ser|hittar) .*(beställning|beställningar|order|ordrar|köp|kvitto|kvittot)/, / (mina beställningar|mina ordrar|orderhistorik|kvitto|kvittot) /], k: [],
       a: () => ["Är du inloggad ser du dina beställningar under Min profil, i fliken Beställningar. Kvittot kommer i orderbekräftelsen via e-post. Som gäst följer du paketet med ordernumret och din e-post."],
       go: ["spara-order", "Spåra min beställning"] },
-    { id: "avbestalla", re: [/ (avbeställ\S*|makulera\S*|avbryt\S* (min |en )?(beställning|order|köp))/, / (ändra|ändrar|lägga till) .*(beställning|beställningen|order|ordern) /, / ångra(r)? .*(beställning|beställningen|order)/], k: ["avbeställa"],
+    { id: "avbestalla", re: [/ (avbeställ\S*|makulera\S*|avbryt\S* (min |en )?(beställning|order|köp))/, / (ändra|ändrar|byta|byter|lägga till) .*(beställning|beställningen|order|ordern) /, / (beställde|beställt|köpte|köpt) fel (storlek|färg|vara|sak|antal) /, / ångra(r)? .*(beställning|beställningen|order)/], k: ["avbeställa"],
       a: () => [`Skriv till oss med ordernumret innan beställningen har skickats, så ändrar eller avbryter vi den om det går. Har den redan skickats kan du använda Ångra avtalet här. Du har ${D().openPurchaseDays} dagars öppet köp.`],
       go: ["angra", "Ångra avtalet här"] },
     { id: "byta-vara", re: [/ byta .*(vara|färg|storlek|köpt|köpte|produkt)( |$)/, / byter .*(vara|varan)/], k: [],
@@ -183,7 +189,66 @@
     { id: "se-hemma", re: [/ can i see .*(at home|in my room)/, / (kan jag|går det att|hur) (se|ser|prova|provar|testa) .*(hemma|mitt rum|hos mig|vårt rum|hem)( |$)/], k: [],
       a: () => ["Ja, i Mitt rum. Lägg in ett foto av rummet eller välj ett exempelrum, så ställer du ut sakerna i bilden och ser hur de passar innan du köper. Det är gratis och kräver inget konto."],
       go: ["mitt-rum", "Öppna Mitt rum"] },
-    { id: "vad-kan-jag", re: [/ vad kan (jag|man) göra (här|på)/, / (hur|vad) (fungerar|funkar|gör) (rumiq|sidan|sajten|det här)/, / vad är rumiq /, / var (börjar|ska) jag( börja)?( |$)/], k: [],
+    { id: "returfrakt", re: [/ (retur\S*|skick\S* tillbaka|lämn\S* tillbaka) .*(kost\S*|betal\S*|gratis|avgift\S*|pris|fraktfri\S*)/, / (kost\S*|betal\S*|gratis|avgift\S*) .*(retur\S*|skick\S* tillbaka|lämn\S* tillbaka)/], k: [],
+      a: () => { const d = D(), v = d.returnVia || []; return [d.returnCost || "Vem som betalar returfrakten bekräftas innan vi öppnar, och står sedan på sidan Returer. Är varan fel eller trasig betalar du aldrig för returen.", v.length ? `Du lämnar paketet ${v.join(" eller ")}. ${d.returnText || ""}`.trim() : ""].filter(Boolean); },
+      go: ["returer", "Returer & återbetalning"] },
+    { id: "leverans-vart", re: [/ (skicka\S*|leverer\S*|leverans\S*|frakt\S*) .*(åland|norge|danmark|finland|island|tyskland|europa|eu|utomlands|utlandet|annat land|andra länder|gotland|öland|norrland|kiruna|hela (sverige|landet))( |$)/], k: [],
+      a: () => [D().deliveryArea || `Skriv din adress i kassan, så ser du om vi levererar dit innan du betalar. Gäller det Åland eller ett annat land, skriv till ${(C().company || {}).email || "support@rumiq.se"} först, så svarar vi.`],
+      go: ["frakt", "Frakt & leverans"] },
+    { id: "garanti", re: [/ (garanti\S*|reklam(era|erar|ation|ationsrätt)\S*)( |$)/], k: ["garanti", "reklamation"],
+      a: () => ["Du har rätt att reklamera fel i tre år från köpet. Det gäller fel som fanns när du fick varan, inte vanligt slitage.", "Skriv till oss med ordernumret och en bild, så löser vi det."],
+      go: ["juridik-garanti", "Reklamation & garanti"] },
+    { id: "betalsatt", re: [/ (betalsätt\S*|betalningssätt\S*|betalningsmetod\S*)( |$)/, / (vilka|vilket) kort (tar|funkar|fungerar|går|kan)( |$)/, / (american express|amex|visakort|visa kort|med visa|mastercard|apple pay|google pay|paypal|delbetal\S*|avbetal\S*|räntefri\S*)( |$)/], k: [],
+      a: () => { const p = C().payments || []; return [p.length ? `Du kan betala med ${p.slice(0, -1).join(", ")}${p.length > 1 ? " och " : ""}${p[p.length - 1]}.` : "Vilka betalsätt som finns ser du i kassan innan du betalar.", "Betalningen sker i Shopifys kassa, och vi ser eller sparar aldrig dina kortuppgifter."]; },
+      go: ["betalning", "Betalning"] },
+    { id: "halsning", re: [/ (skriva|skicka\S*|lägga|få|ha) .*(hälsning|gåvokort)( |$)/, / (skicka|skickar|skickas) .*(direkt till|som present|som gåva|till någon annan)/, / (pris|priset|priser|kvitto) .*(syns|ser|följesedel\S*|mottagar\S*)/], k: [],
+      a: () => ["Ja. I kassan kryssar du i att det är en present. Då följer en hälsning med på ett kort, och följesedeln visar inga priser."],
+      go: ["hitta-ratt-present", "Hitta rätt present"] },
+    { id: "foretagskop", re: [/ (företag|företaget|kontoret|restaurang\S*|café|hotell) .*(handla|köpa|beställa|faktura|offert|rabatt)/, / (handla|köpa|beställa) .*(företag|företaget|till kontoret|restaurang\S*|faktura)( |$)/, / (större antal|stora mängder|offert|återförsäljare) /], k: [],
+      a: () => [`RumIQ är i första hand till för hemmet, och alla priser är med moms. Vill du köpa till ett företag eller behöver många av samma sak, skriv till ${(C().company || {}).email || "support@rumiq.se"} och berätta vad du behöver.`],
+      go: ["kontakt", "Kontakta oss"] },
+    { id: "spara-vara", re: [/ (sparar|spara) .*(vara|varan|varor|produkt|produkten|produkter|saker|sak|favoriter)( |$)/, / (önskelista\S*|mina favoriter|mina sparade)( |$)/], k: ["önskelista", "favoriter"],
+      a: () => ["Tryck på hjärtat på produkten. Allt du sparat ligger samlat under hjärtat högst upp, och det behövs inget konto.", "Är du inloggad följer det sparade med till dina andra enheter."],
+      go: ["favoriter", "Mina favoriter"] },
+    { id: "dela-med", re: [/ (dela|delar|skicka|visa) .*(varukorg\S*|önskelist\S*|favoriter\S*|mitt rum|rummet|moodboard\S*|look\S*) .*(med|till|för) /, / (dela|delar)( jag| man| vi| ni)? (min |mitt |mina |ett |en |hela |länken till )?(varukorg\S*|önskelist\S*|favoriter|rum|rummet|moodboard\S*|look|looken)( |$)/], k: [],
+      a: () => ["Varukorgen går inte att dela, men ett rum gör det. Ställ in sakerna i Mitt rum och tryck på Dela, så skickar du en bild med före och efter. I ditt sparade rum finns också en länk där den andre kan svara vad hen tycker, utan konto."],
+      go: ["mitt-rum", "Öppna Mitt rum"] },
+    { id: "dela-konto", re: [/ (samma|gemensamt|dela|delar) .*konto( |$)/, / konto .*(tillsammans|två personer|båda)/], k: [],
+      a: () => ["Ett konto är gjort för en person, men du kan vara inloggad på flera enheter och se samma rum, bilder och sparade saker överallt.", "Vill ni välja ihop passar Svep tillsammans. Var och en sveper på sin telefon, och sedan ser ni vad ni båda gillar."],
+      go: ["svep-ihop", "Svep tillsammans"] },
+    { id: "barnsaker", re: [/ (har|säljer|finns) .*(barnsaker|leksaker|leksak|spjälsäng\S*|barnmöbl\S*|babysak\S*|saker (till|för) barn)( |$)/], k: [], cats: ["forvaring-organisering"],
+      a: () => ["Leksaker och barnmöbler har vi inte. Till barnrummet passar förvaring som går att ställa på golvet, så att barnet själv når och kan städa undan."], go: null },
+    { id: "olika", re: [/ (annorlunda|skillnad|skiljer|bättre|fördel\S*|speciella|unikt|unika) .*(ikea|jysk|mio|ellos|andra butiker|andra sidor|konkurrent\S*|amazon|temu)( |$)/, / (vad gör|varför) .*(er|ni|rumiq) .*(annorlunda|unika|speciella|bättre)( |$)/, / varför (ska|skulle|bör) (jag|man) (handla|köpa) .*(er|rumiq)( |$)/], k: [],
+      a: () => ["Här ser du sakerna i ditt eget rum innan du köper, på ditt eget foto och i rätt storlek. Du kan också prova en ny väggfärg, räkna ut rätt mått och hitta din stil, utan att det kostar något.", `Sortimentet är litet och utvalt, så att det mesta går att kombinera. Blir det ändå fel har du ${D().openPurchaseDays} dagars öppet köp.`],
+      go: ["mitt-rum", "Prova i Mitt rum"] },
+    { id: "mobilen", re: [/ (funkar|fungerar|använda|använder|går) .*(på|i) (min |din |en )?(mobil|mobilen|telefon|telefonen|surfplatta|surfplattan|ipad|ipaden|iphone|android)( |$)/], k: [],
+      a: () => ["Ja, allt fungerar på mobil, surfplatta och dator. Du kan också lägga RumIQ på hemskärmen, så öppnas butiken som en app.", "Är du inloggad finns dina rum och sparade saker på alla dina enheter."],
+      go: ["app", "RumIQ som app"] },
+    { id: "inte-hemma", re: [/ inte (är |vara )?hemma( |$)/, / (paketet|leveransen|budet) .*(utanför dörren|hos grannen|på posten)( |$)/], k: [],
+      a: () => ["Är du sällan hemma väljer du ombud eller paketskåp i kassan, så hämtar du paketet när det passar dig.", "Har du valt hemleverans kan du skriva till oss med ordernumret, så hjälper vi dig med vad som går att ändra."],
+      go: ["frakt", "Frakt & leverans"] },
+    { id: "orderbekraftelse", re: [/ (orderbekräftelse\S*|bekräftelse\S*|bekräftelsemejl\S*)( |$)/, / (inte|inget|aldrig) .*mejl (från er|om min)/], k: [],
+      a: () => ["Orderbekräftelsen kommer med e-post när köpet är klart. Titta i skräpposten först.", `Finns den inte där kan det ha blivit fel i adressen. Skriv till ${(C().company || {}).email || "support@rumiq.se"} med ditt namn och när du handlade, så letar vi upp beställningen. Är du inloggad ser du den också under Min profil.`],
+      go: ["kontakt", "Kontakta oss"] },
+    { id: "rea", re: [/ (black friday|black week|cyber monday|mellandagsrea\S*|rean|kampanj\S*)( |$)/], k: [],
+      a: () => ["Kampanjer och erbjudanden samlar vi på en egen sida när de finns.", "Skriver du upp dig för vårt mejl får du 10 % på första köpet när vi öppnar, och en hel look ger alltid 10 %."],
+      go: ["erbjudanden", "Se erbjudanden"] },
+    { id: "tygprov", re: [/ (tygprov\S*|färgprov\S*|provbit\S*|varuprov\S*)( |$)/], k: [],
+      a: () => ["Tygprover har vi inte just nu. Material och skötsel står på varje produktsida, och i Mitt rum ser du färgen mot dina egna väggar.", `Blir det ändå fel har du ${D().openPurchaseDays} dagars öppet köp.`],
+      go: ["mitt-rum", "Prova i Mitt rum"] },
+    { id: "kundklubb", re: [/ (kundklubb\S*|medlem|medlemskap\S*|bonuspoäng|poäng)( |$)/], k: [],
+      a: () => ["Någon kundklubb har vi inte. Ett konto är gratis och sparar dina rum, bilder och beställningar.", "Skriver du upp dig för vårt mejl får du 10 % på första köpet när vi öppnar."],
+      go: ["skapa-konto", "Skapa konto"] },
+    { id: "suddig-bild", re: [/ (\S*bild\S*|foto\S*) .*(suddig\S*|oskarp\S*|dålig\S*|konstig\S*|ful|fult|fel)( |$)/, / (suddig\S*|oskarp\S*|konstig\S*) .*(bild\S*|foto\S*)( |$)/], k: [],
+      a: () => ["Bilden blir aldrig skarpare än fotot du lägger in. Ta det i dagsljus, håll telefonen stilla och rakt, och få med både golv och vägg.", "Blev något konstigt kan du göra ett nytt försök. Välj gärna färre saker och ge dem gott om plats. En ny bild räknas som en av månadens, men försök som inte ger något resultat räknas aldrig."],
+      go: ["mitt-rum", "Öppna Mitt rum"] },
+    { id: "hejda", re: [/^ (hejdå|hej då|adjö|vi hörs|ha det bra|ha det|bye|goodbye) $/], k: [], a: () => ["Hej då, och välkommen tillbaka!"], go: null },
+    /* what the range can do, read from the products themselves, so it stays true when the real ones are in */
+    { id: "dimbar", loose: true, re: [/ (dimbar|dimbara|dimbart|dimra|dimras)( |$)/], k: [], cats: ["belysning-atmosfar"],
+      a: () => { const l = withWord(/dimbar|dimra|dimmer|ljusstyrk/); return [l.length ? `Av våra lampor går ${names(l)} att dimra.` : "Det står på produktsidan om lampan har egen dimmer.", "Har lampan en lös ljuskälla räcker det att välja en dimbar LED-lampa och en dimmer som är gjord för LED."]; }, go: null },
+    { id: "morklaggande", re: [/ (har ni|finns det|säljer ni|har du) .*(mörklägg\S*|rullgardin\S*|persienn\S*)/], k: [],
+      a: () => { const l = withWord(/mörklägg|rullgardin/); return l.length ? [`Ja, ${names(l)}.`] : ["Mörkläggande gardiner och rullgardiner har vi inte just nu.", "Vill du ha det helt mörkt fungerar det bra att hänga en enkel mörkläggande rullgardin närmast fönstret och en vacker gardin utanför. Då syns bara den vackra."]; }, go: null },
+    { id: "vad-kan-jag", re: [/ vad kan (jag|man) göra (här|på)/, / (hur|vad) (fungerar|funkar|gör) (rumiq|sidan|sajten|det här)/, / vad är rumiq /, / var (börjar jag|ska jag börja)( |$)/], k: [],
       a: () => ["Hitta din stil på en minut i Svep. Se våra saker på ett foto av ditt eget rum i Mitt rum. Gör om rummet, huset eller trädgården i en bild i Skapa fritt. Och fråga mig om allt som har med hemmet att göra."],
       go: ["studio", "Se alla verktyg"] },
   ];
@@ -191,6 +256,55 @@
   /* inredning: fylls på av RQ.KB_INREDNING längre ner */
   const norm = (s) => " " + String(s || "").toLowerCase().replace(/[‐-―]/g, "-").replace(/[.,!?;:()"'´`’]/g, " ").replace(/\s+/g, " ").trim() + " ";
   /* 2: the key is the word or its start; 1: only inside a joined word ("kudde" in "huvudkudde"); 0: not there */
+  /* whole questions, as customers put them, and the advice that answers them (runda 28 dec: a third of the ordinary questions went to
+     the wrong advice because the words differed). Not used when something is to be bought ("har ni", "säljer ni"). */
+  const ASKED = {
+    "hyresratt-utan-borr": [/ (utan|slippa) .*(spik\S*|borr\S*|hål|skruv\S*)( |$)/],
+    "gardin-langd": [/ hur (lång|långa) .*gardin/, / (ska|får|bör) gardin\S* .*(nå|gå|släpa|golvet)/],
+    "mixa-metaller": [/ (blanda|mixa|kombinera|matcha) .*(guld|silver|mässing|krom|koppar|metall\S*) .*(guld|silver|mässing|krom|koppar|svart\S*|stål)( |$)/, / (blanda|passar|mixa) .*(svart|guld|silver|krom|mässing) (och|med) (mässing|silver|guld|krom|koppar|svart)( |$)/],
+    "matcha-tra": [/ (blanda|blandar|mixa|kombinera|matcha) .*(trä|träslag|träsorter|ek|björk|valnöt|teak)( |$)/],
+    "linne-tvatt": [/ (lin|linne\S*|linet) .*(torktumla\S*|tvättmaskin\S*|stryk\S*|krymp\S*)/, / (tvätta\S*|stryk\S*|torktumla\S*) .*(lin|linne\S*)( |$)/],
+    "linne-flack": [/ (rödvin|vin|fläck\S*|kaffe|fett|sås) .*(linneduk\S*|duken|linne|servett\S*)( |$)/],
+    "fargtemperatur": [/ varmvit\S* .*kallvit/, / kallvit\S* .*varmvit/],
+    "farg-sma-rum": [/ (mörk|mörkt|mörka) .*(litet|liten|små|lilla) .*(rum|rummet|hall|badrum|toalett)( |$)/, / måla .*(litet|små|lilla) (rum|hall|badrum)/],
+    "akustik": [/ (ekar|eko|ekot|akustik\S*|bullrig\S*|ljudisoler\S*|ljuddämp\S*)( |$)/],
+    "oppen-planlosning": [/ (dela|delar|avdela|avdelar) (jag |man |vi )?(av|upp) .*rum/, / (dela|delar) .*rum\S* .*(av|upp) /, / rumsavdelare/],
+    "halkskydd": [/ (halkskydd\S*|halkmatta) /, / matta\S* .*(glider|halkar|kasar|flyttar sig)( |$)/],
+    "prydnadskuddar": [/ (storlek|mått|antal|många|stora) .*kudd\S* .*(soffa\S*|sängen)( |$)/],
+    "skarbrada-olja": [/ (olja|oljar|oljas|sköter|sköta|spruck\S*|torr) .*skärbräd/, / skärbräd\S* .*(olja|torr|spruck\S*)/],
+    "dukning-fest": [/ duka\S* .*(till|för) (åtta|nio|tio|elva|tolv|många|1\d|2\d)( |$)/],
+    "ljuspunkter-antal": [/ hur många (lampor|ljuspunkter|ljuskällor)( |$)/],
+    "tavelvagg": [/ (mellanrum|avstånd|luft|långt) .*mellan .*(tavlor\S*|tavlorna|ramar\S*|bilderna)/, / (tavelvägg|gallerivägg)/, / (flera|många|gruppera) tavlor .*(häng\S*|vägg\S*)/],
+    "litet-hem": [/ (bor|lägenhet\S*|etta\S*|lya|hem) .*(1\d|2\d|3\d|4[0-5]) ?(kvm|kvadrat\S*|m2)( |$)/, / (1\d|2\d|3\d|4[0-5]) ?(kvm|kvadrat\S*) .*(tips|inred\S*|lägenhet\S*|etta\S*)/],
+    "hanga-tavla-teknik": [/ (tavla\S*|hänga|skruva|plugg\S*|borra) .*(gips\S*|betong\S*|tegel\S*)( |$)/, / (gips\S*|betong\S*) .*(tavla\S*|hänga|skruv\S*|plugg\S*|borra)( |$)/],
+    "vaxter-ljus": [/ växt\S* .*(mörk\S*|skugg\S*|norr|utan ljus)( |$)/],
+    "duk-lopare": [/ hur (stor|lång) .*(duk|duken|löpare|löparen)( |$)/, / (duk|löpare) (till|för) .*bord .*\d/],
+    "borja-inreda": [/ (var|hur) .*(börja|börjar) .*inred/],
+    "hall": [/ (var|hur) .*(skor|skorna|jackor|jackorna)( |$)/],
+    "fel-vara": [/ (sprucken|sprucket|trasig\S*|sönder|krossad\S*|repad\S*|skadad\S*|kantstött\S*) .*(kom|fick|paket\S*|leverans\S*|levererad\S*)( |$)/, / (fick|kom|levererad\S*|beställd\S*|beställt|köpte) .*(sprucken|sprucket|trasig\S*|sönder|krossad\S*|repad\S*|skadad\S*|kantstött\S*)( |$)/, / (vasen|lampan|mattan|kudden|ljuset|tallriken|skålen|korgen|pläden|krukan|tavlan) .*(var|är) (trasig\S*|sönder|sprucken|repad|skadad|kantstött)( |$)/],
+    "leveranstid": [/ hur (snabbt|fort|länge) .*(får|kommer|levereras|leverans\S*|tar det innan)( |$)/, / när (skickas|kommer|levereras) (min|mitt|mina|varan|varorna) (beställning|vara|varor|order)( |$)/, / (få|får|hinner|hinna|kommer|levereras|hemma) .*(till|före|innan) (jul|julafton|nyår|påsk|midsommar|helgen|måndag|tisdag|onsdag|torsdag|fredag|lördag|söndag|imorgon|födelsedag\S*)( |$)/, / leverans .*(före|innan|till) (jul|julafton|helgen)( |$)/],
+    "sakert": [/ (sidan|sajten|butiken|köpet|ni) .*(säker|säkra|trygg|trygga|äkta|riktiga)( |$)/, / (säkert|tryggt|vågar) .*(handla|betala|köpa)( |$)/],
+    "lagga-in-foto": [/ (hur|vad) .*(blir|gör) .*(bilden|fotot|bilderna) .*(bra|bättre|snygg|snyggare|fin|finare)( |$)/, / vil(ken|ka) (bild|foto|bilder) (ska|passar|funkar|är bäst)( |$)/, / (tar|ta) .*bra (foto|foton|bild|bilder)( |$)/, / hur (fotar|fotograferar) (jag|man)( |$)/],
+    "mala": [/ (måla|målar|byta|byter|ändra|ändrar) .*(vägg\S*|färg\S*) .*(bild|bilden|foto|fotot|bilder)( |$)/],
+    "vad-kan-jag": [/ (kommer|komma) (jag |man |vi )?igång( |$)/],
+    "stylisten": [/ (vem|vad|vilka) (har )?(gjort|gjorde|byggt|skapat) (dig|chatten)( |$)/],
+    "oppet-kop": [/ öppet köp /, / (inte ha|inte behålla) (varan|den|kvar|det)( |$)/, / ångrar? (mitt|ett|köpet|mig)( |$)/],
+    "glansgrad": [/ (matt|blank|halvblank|glans\S*) .*(färg|väggfärg|vägg\S*)( |$)/, / (färg|väggfärg) .*(matt|blank|glans\S*)( |$)/],
+    "gardin-bredd": [/ (hur mycket|hur brett|hur breda) .*gardin/, / gardin\S* .*(bredd|breda|rynk\S*|veckade)( |$)/],
+    "belysning-mork-hall": [/ hall(en)? .*(ljusare|mörk\S*)( |$)/, / (mörk\S*|ljusare) .*hall(en)?( |$)/],
+    "jul": [/ (advent\S*|julpynt\S*|pynta .*jul|jul i|luciatåg\S*|julstjärn\S*)( |$)/],
+    "utebelysning": [/ (uteplats\S*|altan\S*|terrass\S*|trädgård\S*) .*(kväll\S*|belys\S*|ljus|lampor|mysig\S*)( |$)/],
+    "husdjur": [/ (hund\S*|katt\S*) .*(tyg|material|klädsel|soffa)( |$)/, / (tyg|material|klädsel|soffa) .*(hund\S*|katt\S*)( |$)/],
+    "trender-tidlost": [/ (trend\S*|på modet|inne just nu|modernt just nu|omodern\S*)( |$)/],
+    "matbord-storlek": [/ hur (stort|stor|långt) (ska|bör|måste|kan|är|behöver) .*(köksbord\S*|matbord\S*|bordet)( vara)?( |$)/],
+    "massing-putsa": [/ (mässing\S*) .*(fläck\S*|mörk\S*|svart\S*|grön\S*|matt|putsa\S*|rengör\S*)( |$)/, / (putsa\S*|rengör\S*) .*mässing/],
+    "dolja-tv": [/ (dölj\S*|gömm\S*) .*(tv|tvn|teve\S*)( |$)/],
+    "takhojd": [/ lågt i tak( |$)/],
+    "stil-ombonat": [/ högt i tak( |$)/],
+    "konto-kravs": [/ varför .*(logga in|konto)( |$)/],
+    "hallbarhet": [/ (hållbar\S*|miljövänlig\S*|ekologisk\S*) (inred\S*|hem|val)/]
+  };
+  const BUYING = / (har ni|finns det|säljer ni|letar efter|jag söker|billig\S*|visa mig|under \d+) /;
   /* a room named is the setting, the thing asked about weighs more: "färgtemperatur i sovrummet" is about the light */
   const ROOM = /^(sovrum|vardagsrum|kök|hall|badrum|balkong|barnrum|matplats|hem|rum)/;
   const fold = (w) => w.replace(/[åä]/g, "a").replace(/ö/g, "o").replace(/é/g, "e");
@@ -204,6 +318,7 @@
     /* a need is met by a word or the start of one, not by a piece inside another word ("temperatur" in "färgtemperatur") */
     const met = (k) => (k.includes(" ") ? t.includes(" " + k) : k.length <= 3 ? words.includes(k) : words.some((w) => w.startsWith(k)));
     if (e.re && e.re.some((r) => r.test(t))) return 24; /* a whole question we know: goes before single words */
+    if (ASKED[e.id] && (e.site || !BUYING.test(t)) && ASKED[e.id].some((r) => r.test(t))) return 25;
     if (e.sure && e.sure.some((k) => t.includes(" " + k))) return 20; /* the customer's own words for exactly this */
     if (e.need && !e.need.every((g) => g.some(met))) return 0;
     /* each word of the question counts once: "sovrum" and "sovrummet" both in "sovrummet" is one hit */
@@ -254,6 +369,18 @@
     docs.forEach((d) => { let s = 0, strong = 0; q.forEach((x, i) => { const h = d.w[x] || 0; s += h * wt[i]; if (h > 0.5) strong++; }); if (!strong) return; const ph = d.ph.reduce((m, k) => (k.every((x) => q.includes(x)) ? Math.max(m, k.length) : m), 0), share = Math.min(1, s / all + (ph ? 0.2 : 0)); hits.push({ id: d.id, r: s - 0.12 * Math.max(0, d.n - strong) + ph * 1.4, share }); });
     hits.sort((a, b) => b.r - a.r); return hits[0] && hits[0].share >= 0.5 ? { ...hits[0], more: hits.slice(1).filter((h) => h.r > hits[0].r * 0.35).slice(0, 2).map((h) => RQ.KB_EN[h.id].q) } : null; };
   RQ.kbEn = () => enP || (enP = fetch("assets/js/inredning-en.json?v=" + (String(window.RQ_TOOLS_SRC || "").split("v=")[1] || "1")).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => { RQ.KB_EN = d; }).catch((e) => { enP = null; throw e; }));
+  /* the closest questions in the bank, for a question no rule or key word recognises: every word is weighed by how rare it is and matched on
+     its stem and inside joined words ("lädersoffa" and "läder"). share = how much of the question the advice covers. */
+  const SV_STOP = new Set("jag du ni vi man en ett den det de som och eller att är var har hade kan ska skulle vill måste bör får till för på i av med om vid mot från in ut upp ner så nu när hur vad vilken vilket vilka vem varför vart inte bara också mer mest lite mycket min mitt mina din ditt dina vår vårt våra er ert era mig dig oss sig sin sitt sina något någon några nån nåt här där dem dom denna detta bra bäst rätt gör göra gjort blir bli vara varit finns ha ta tar då än ju väl kanske hos under över efter innan utan mellan passar behöver behöva tänka tänk tips hjälp hjälpa gärna snälla ge vet veta".split(" "));
+  const svStem = (w) => { const f = fold(w); return f.length < 5 ? f : f.replace(/(arnas|ernas|ornas|arna|erna|orna|ande|ende|aste|ast|are|ade|het|ar|er|or|en|et|na|ad|at|as|a|e|n|t|s)$/, (m) => (f.length - m.length >= 3 ? "" : m)); };
+  const svWords = (s) => norm(s).trim().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1 && !SV_STOP.has(w)).map(svStem);
+  let svIx = null;
+  const svIndex = () => { if (svIx && svIx.n === RQ.KB.length) return svIx; const inv = new Map(), docs = RQ.KB.map((e, i) => { const w = {}, put = (l, v) => l.forEach((x) => { w[x] = Math.max(w[x] || 0, v); }), a = typeof e.a === "function" ? "" : e.a.join(" "); put(svWords(a), 0.3); put(svWords((e.k || []).join(" ")), 0.8); put(svWords(e.q || SITE_Q[e.id] || ""), 1); Object.keys(w).forEach((x) => { if (!inv.has(x)) inv.set(x, []); inv.get(x).push([i, w[x]]); }); return e; }); return (svIx = { n: RQ.KB.length, inv, docs }); };
+  const SITE_Q = { "mitt-rum": "Hur fungerar Mitt rum?", skapa: "Vad kan jag göra i Skapa fritt?", mala: "Hur provar jag en ny väggfärg?", tavelvaggen: "Hur planerar jag tavlorna på väggen?", matthjalpen: "Hur räknar jag ut rätt storlek?", abonnemang: "Vad kostar Studio Plus?", svep: "Hur hittar jag min stil i Svep?", looks: "Vad är en look?", rabatt: "Hur får jag rabatt?", profil: "Hur loggar jag in?", "oppet-kop": "Hur länge har jag öppet köp?", leveranstid: "Hur lång är leveranstiden?", "frakt-pris": "Vad kostar frakten?", returfrakt: "Vad kostar det att returnera?", garanti: "Hur reklamerar jag en vara?", "bilder-antal": "Hur många AI-bilder får jag?", presentkort: "Hur länge gäller presentkortet?", "spara-vara": "Hur sparar jag en vara?", kontakt: "Hur når jag kundservice?", "spara-paket": "Var är mitt paket?" };
+  RQ.kbNear = (text) => { const ws = [...new Set(svWords(text))]; if (!ws.length) return []; const { inv, docs, n } = svIndex(), sc = new Map(); let all = 0;
+    ws.forEach((q) => { if (q.length >= 5 && !inv.has(q) && RQ.shop._near && ![...inv.keys()].some((x) => x.length >= 4 && (x.startsWith(q) || q.startsWith(x) || x.endsWith(q) || q.endsWith(x)))) { const v = RQ.shop._near(q, [...inv.keys()].filter((x) => x.length >= 4)); if (v) q = v; } const best = new Map(); inv.forEach((l, x) => { const m = x === q ? 1 : q.length >= 4 && x.length >= 4 ? (x.startsWith(q) || q.startsWith(x) ? 0.8 : x.endsWith(q) || q.endsWith(x) ? 0.7 : 0) : 0; if (m) l.forEach(([i, v]) => { if (m * v > (best.get(i) || 0)) best.set(i, m * v); }); });
+      let df = 0; best.forEach((v) => { df += v > 0.5 ? 1 : 0.3; }); const wt = Math.log(1 + n / (df || 0.4)); all += wt; best.forEach((v, i) => { const s = sc.get(i) || [0, 0]; s[0] += v * wt; if (v > 0.5) s[1]++; sc.set(i, s); }); });
+    return [...sc].map(([i, s]) => ({ e: docs[i], id: docs[i].id, q: docs[i].q || SITE_Q[docs[i].id] || "", share: s[0] / all, strong: s[1] })).filter((x) => x.strong).sort((a, b) => b.share - a.share).slice(0, 8); };
   RQ.kbAnswer = (text) => {
     const t = norm(text), words = t.trim().split(" "), en = RQ.KB_EN && RQ.isEnglish && RQ.isEnglish(text) ? RQ.KB_EN : null;
     let best = null;

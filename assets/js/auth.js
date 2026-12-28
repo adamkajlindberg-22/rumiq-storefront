@@ -56,11 +56,11 @@
      orders, rooms and pictures, in their own account. Pictures and projects are marked with who made them (ai.js, skapa.js). */
   const OWNER = "rumiq-owner", ASIDE = "rumiq-aside";
   const PERSONAL = [...Object.values(SAVED_KEYS), BASE, "rumiq-chat-saved", "rumiq-style-log", "rumiq-boards", "rumiq-projects", "rumiq-groups", "rumiq-ver-names", "rumiq-room-active", "rumiq-ai-n", "rumiq-ai-consent", "rumiq-ai-proj", "rumiq-ai-gone",
-    "rumiq-skapa-ok", "rumiq-skapa-n", "rumiq-skapa-active", "rumiq-seen", "rumiq-watch", "rumiq-svep-rounds", "rumiq-svep-days", "rumiq-svep-daily", "rumiq-svep-badges", "rumiq-svep-looks", "rumiq-svep-name", "rumiq-mala", "rumiq-matt"];
+    "rumiq-skapa-ok", "rumiq-skapa-n", "rumiq-skapa-active", "rumiq-seen", "rumiq-watch", "rumiq-svep-rounds", "rumiq-svep-days", "rumiq-svep-daily", "rumiq-svep-badges", "rumiq-svep-looks", "rumiq-svep-name", "rumiq-mala", "rumiq-matt", "rumiq-tavla"];
   const SESSION = ["rumiq-chat", "rumiq-svep-result", "rumiq-svep-two", "rumiq-svep-carry", "rumiq-guide", "rumiq-gift", "rumiq-ord", "rumiq-list"];
   const asides = () => { const m = readLocal(ASIDE); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; };
   const drop = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
-  const ROOM = ["rumiq-myroom", "rumiq-room-fore", "rumiq-scene", "rumiq-roomlearn", "rumiq-room-view", "rumiq-room-way", "rumiq-room-landed"]; /* the photo you are working on, and what stands in it */
+  const ROOM = ["rumiq-myroom", "rumiq-room-fore", "rumiq-scene", "rumiq-roomlearn", "rumiq-room-view", "rumiq-room-way", "rumiq-room-landed", "rumiq-tavla-bild"]; /* the photo you are working on, and what stands in it */
   const putAside = (uid, forget) => {
     const take = (list) => { const o = {}; list.forEach((k) => { let v = null; try { v = localStorage.getItem(k); } catch (e) {} if (v != null) o[k] = v; }); return o; };
     const m = asides(), mine = take(PERSONAL), room = take(ROOM);

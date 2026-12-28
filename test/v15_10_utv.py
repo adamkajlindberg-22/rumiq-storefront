@@ -61,8 +61,8 @@ with sync_playwright() as p:
         ctx, pg, errs = new(b, mobile)
         # Studio: its own page, three steps
         pg.goto(BASE + "studio/"); pg.wait_for_timeout(900)
-        ok(pg.evaluate("document.querySelector('#view h1').textContent") == "Studio" and pg.evaluate("document.querySelectorAll('.st-big').length") == 3 and pg.evaluate("document.querySelectorAll('.st .goal').length") == 7, f"{tag} /studio/ is the Studio page with three steps")
-        ok(pg.evaluate("[...document.querySelectorAll('.st-big, .st .goal')].map((a) => a.getAttribute('href').replace(/^#|\\/$/g, ''))") == ["mitt-rum", "skapa", "mala-vaggen", "svep", "hitta-ratt", "matthjalpen", "studio-stylist", "looks", "svep-ihop", "studio-plus"], f"{tag} Studio: Svep, Hitta rätt, Mitt rum in that order")
+        ok(pg.evaluate("document.querySelector('#view h1').textContent") == "Studio" and pg.evaluate("document.querySelectorAll('.st-big').length") == 3 and pg.evaluate("document.querySelectorAll('.st .goal').length") == 8, f"{tag} /studio/ is the Studio page with three steps")
+        ok(pg.evaluate("[...document.querySelectorAll('.st-big, .st .goal')].map((a) => a.getAttribute('href').replace(/^#|\\/$/g, ''))") == ["mitt-rum", "skapa", "mala-vaggen", "svep", "hitta-ratt", "matthjalpen", "tavelvaggen", "studio-stylist", "looks", "svep-ihop", "studio-plus"], f"{tag} Studio: Svep, Hitta rätt, Mitt rum in that order")
         # the hero is calm (founder 27 nov); the tool is shown in "Prova produkterna i ditt rum": the room as it is, then the slide
         pg.goto(BASE); pg.wait_for_timeout(1200)
         ok(not pg.evaluate("!!document.querySelector('#hero .hdemo, #hero a.hdemo')"), f"{tag} the hero holds only the picture, the title and two buttons")

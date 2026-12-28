@@ -29,6 +29,7 @@ rosta
 studio-plus
 skapa
 mala-vaggen
+tavelvaggen
 matthjalpen
 matthjalpen-matta
 matthjalpen-gardiner
