@@ -123,7 +123,7 @@ with sync_playwright() as p:
         a = say("Can I pay with Klarna?" if en else "Kan jag betala med Klarna?")
         ok(a[1] == 0 and "betalning" in " ".join(x or "" for x in a[2]), f"{tag} stylist: payment gets the payment page, no products")
         a = say("What colours go with a grey sofa?" if en else "Vilka färger passar ihop med en grå soffa?")
-        ok(a[1] >= 1 and ("oat" in a[0].lower() if en else "havre" in a[0]) and all("vardagsrum" in DATA[h]["rooms"] for h in a[3]), f"{tag} stylist: a colour question gets colour advice and living room products: {a[0][:80]!r} {a[3]}")
+        ok(a[1] >= 1 and ("oak" in a[0].lower() if en else " ek," in a[0]) and all("vardagsrum" in DATA[h]["rooms"] for h in a[3]), f"{tag} stylist: a colour question gets colour advice and living room products: {a[0][:80]!r} {a[3]}")
         a = say("A lamp for the living room under 1000 kr" if en else "En lampa till vardagsrummet under 1000 kr")
         ok(a[1] >= 1 and all("lampa" in h and DATA[h]["price"] <= 1000 for h in a[3]), f"{tag} stylist: 'lampa' means lamps only, no candle: {a[3]}")
         a = say("Something green for the hallway under 300 kr" if en else "Något grönt till hallen under 300 kr")

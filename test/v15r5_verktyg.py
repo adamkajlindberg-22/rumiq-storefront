@@ -121,8 +121,8 @@ with sync_playwright() as p:
     for q, want in (("Har ni en tv-bänk?", "Tv-bänkar"), ("Har ni speglar?", "Speglar har vi inte"), ("Jag letar efter en golvlampa", "golvlampor har vi inte"), ("Har ni växter?", "Växter"),
                     ("Det billigaste ni har", "billigaste"), ("Vad är populärast?", "precis börjat"), ("Kan jag hämta i butik?", "ingen fysisk butik"), ("Har ni rea?", "erbjudanden"),
                     ("Är det här en riktig butik?", "förhandsversion"), ("Kan du rita mitt rum?", "Mitt rum"), ("Är du en AI?", "AI-tjänst"), ("Har ni presentkort?", "Presentkortet"),
-                    ("Är lampan dimbar?", "inte svara säkert"), ("Hur stor är jutemattan?", "160 × 230"), ("Jag hyr och får inte borra i väggarna", "hyr"),
-                    ("Barnrummet är alltid stökigt", "barnen"), ("Tips för en liten etta på 25 kvadrat", "litet hem"), ("Jag gillar japandi", "Japandi"),
+                    ("Är lampan dimbar?", "produktsidan"), ("Hur stor är jutemattan?", "160 × 230"), ("Jag hyr och får inte borra i väggarna", "hyr"),
+                    ("Barnrummet är alltid stökigt", "barnen"), ("Tips för en liten etta på 25 kvadrat", "höjden"), ("Jag gillar japandi", "Japandi"),
                     ("Kan jag få kuddfodralet i grönt?", "salvia"), ("Vilken färg har vasen?", "en färg"), ("Hur hänger jag tavlan?", "ögonhöjd"), ("Det luktar instängt i hallen", "Vädra")):
         a = A(q)
         ok(want.lower() in a["text"].lower() and not a["unknown"], f"stylist: {q!r} answered: {a['text'][:80]!r}")

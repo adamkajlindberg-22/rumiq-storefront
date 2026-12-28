@@ -623,8 +623,10 @@
     if (!(e.cats || []).length) return [];
     const by = (words) => { const f = words.filter((w) => w.length >= 4 && !skip.test(w)).flatMap((w) => S._forms(w).filter((x) => !x[2]).map((x) => x[0])); return f.length ? all.filter((p) => S._words(p.name).some((n) => S._sing(n).some((t) => f.some((w) => t === w || (w.length >= 4 && t.endsWith(w)))))) : []; };
     const asked = by(S._words(text)); if (asked.length) return star(asked).slice(0, 3);
-    const topic = by(S._words((e.k || []).slice(0, 3).join(" "))); if (topic.length) return star(topic).slice(0, 3);
-    return star(all.filter((p) => e.cats.includes(p.cat))).slice(0, 3);
+    const rs = RQ.parseNeed(text).rooms || [], light = /lampa|lampor|ljuskäll|kelvin/.test((e.a && e.a.join ? e.a.join(" ") : "").toLowerCase()), isWax = (p) => /ljus|kandelab/i.test(p.name) && !/lampa/i.test(p.name), here = (l) => { const f = rs.length ? l.filter((p) => rs.some((r) => p.rooms.includes(r))) : l; return light && f.length && f.every(isWax) ? [] : f; }; /* a question about the hall or the sofa: only things for that room */
+    if (e.p) { const own = e.p.map((w) => star(here(by(S._words(w))))[0]).filter((p, i, l) => p && l.indexOf(p) === i); if (own.length) return own.slice(0, 3); }
+    const topic = here(by(S._words((e.k || []).slice(0, 3).join(" ")))); if (topic.length) return star(topic).slice(0, 3);
+    return star(here(all.filter((p) => e.cats.includes(p.cat)))).slice(0, 3);
   };
   const answer1 = (text, max) => {
     let r = answer2(text, max); if (r.hi || !RQ.kbNear || RQ.isEnglish(text)) return r;
