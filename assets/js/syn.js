@@ -153,5 +153,16 @@
     for (let i = 0, k = 0; i < al.length; i++, k += 4) { const a = al[i]; if (!a) continue; if (a === 255) { out[k] = lut[0][d[k]]; out[k + 1] = lut[1][d[k + 1]]; out[k + 2] = lut[2][d[k + 2]]; } else { const b = a / 255; out[k] = d[k] + (lut[0][d[k]] - d[k]) * b; out[k + 1] = d[k + 1] + (lut[1][d[k + 1]] - d[k + 1]) * b; out[k + 2] = d[k + 2] + (lut[2][d[k + 2]] - d[k + 2]) * b; } } }
   /* the same edge finder for the floor (Mitt rum: a rug lies under the sofa, not over it): the floor and what already lies on it */
   const golv = (o) => { const P = o.wall = new Float32Array(o.w * o.h); for (let i = 0; i < P.length; i++) P[i] = o.p[i * K + G.golv] + o.p[i * K + G.matta]; return o; };
-  RQ.syn = { golv, readWall, vagg, fin, maskOf, mala, G, K, can, read, karta, warm: () => { boot(); } };
+  /* the customer's own photo: where the floor is (alpha) and how dark it lies, as a small picture of its own. null: no floor to speak of.
+     The same reckoning as tools/syn/golv.py does for the sample rooms (30 dec) */
+  async function golvbild(img) { const o = await read(img, 20000, true); if (!o) return null; const m = await vagg(img, golv(o), 720); if (!m) return null;
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.min(1, 640 / Math.max(iw, ih)), W = Math.max(8, Math.round(iw * k)), H = Math.max(8, Math.round(ih * k)), f = fin(img, m, W, H); if (f.share < 0.03) return null;
+    const S = 10, gw = Math.ceil(W / S), gh = Math.ceil(H / S), n = gw * gh, a = new Float32Array(n), b = new Float32Array(n), d = f.src.data, al = f.al;
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const z = al[i]; if (z < 128) continue; const j = ((y / S) | 0) * gw + ((x / S) | 0), q = i * 4; a[j] += 0.299 * d[q] + 0.587 * d[q + 1] + 0.114 * d[q + 2]; b[j]++; }
+    const L = new Float32Array(n), all = []; for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let s = 0, c = 0; for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) { const p = x + v, q = y + u; if (p >= 0 && p < gw && q >= 0 && q < gh) { s += a[q * gw + p]; c += b[q * gw + p]; } } L[y * gw + x] = c ? s / c : -1; if (b[y * gw + x] > S * S * 0.6) all.push(s / c); }
+    if (!all.length) return null; all.sort((p, q) => p - q); const ref = Math.max(1, all[Math.floor(all.length * 0.62)]), dim = L.map((v) => (v < 0 ? 0 : clamp(1 - v / ref - 0.1, 0, 0.85)));
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d"), e = cx.createImageData(W, H);
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (al[i]) e.data[i * 4 + 3] = Math.round(al[i] * (1 - 0.8 * smp(dim, gw, gh, (x + 0.5) / S - 0.5, (y + 0.5) / S - 0.5)) / 8) * 8; /* in steps: half the file */
+    cx.putImageData(e, 0, 0); return cv.toDataURL("image/webp", 0.8); }
+  RQ.syn = { golvbild, golv, readWall, vagg, fin, maskOf, mala, G, K, can, read, karta, warm: () => { boot(); } };
 })();

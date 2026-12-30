@@ -4693,7 +4693,7 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
   .svep .sv-wrap:not(:has(.svep-result)) .sv-deck{width:max(9.5rem,calc((100svh - var(--nav-h) - 6.5rem) * .77))}
 }
 /* a finger needs room: small text links get a larger area to press, without looking larger */
-@media(pointer:coarse){.sec-row .link,.sec-end .link,.nt-open{position:relative}.sec-row .link::before,.sec-end .link::before,.nt-open::before{content:"";position:absolute;inset:-.65rem -.4rem}.link,.tlink,a.eyebrow,.fr-ai{position:relative}.link::before,.tlink::before,a.eyebrow::before,.fr-ai::before{content:"";position:absolute;inset:-.55rem -.3rem}.ptab-bar [role=tab]{position:relative}.ptab-bar [role=tab]::before{content:"";position:absolute;inset:0 -.7rem}.swatch-row button,.lightswitch{min-height:2.75rem}.qty input{height:100%}footer.site .bottom button,footer.site .bottom a{min-height:2.75rem;display:inline-flex;align-items:center}}
+@media(pointer:coarse){.sec-row .link,.sec-end .link,.nt-open{position:relative}.sec-row .link::before,.sec-end .link::before,.nt-open::before{content:"";position:absolute;inset:-.65rem 0}.link,.tlink,a.eyebrow,.fr-ai{position:relative}.link::before,.tlink::before,a.eyebrow::before,.fr-ai::before{content:"";position:absolute;inset:-.55rem 0}.ptab-bar [role=tab]{position:relative}.ptab-bar [role=tab]::before{content:"";position:absolute;inset:0 -.7rem}.swatch-row button,.lightswitch{min-height:2.75rem}.qty input{height:100%}footer.site .bottom button,footer.site .bottom a{min-height:2.75rem;display:inline-flex;align-items:center}}
 /* the smallest phones: the cards behind the first one end above the buttons, not on them */
 @media (max-width:350px) and (max-height:640px){.svep .sv-wrap:not(.compact) .sv-ctrl{margin-top:.75rem}}
 
@@ -5258,5 +5258,8 @@ h1,h2,h3{text-wrap:balance}
 .p-rv>span:last-child{color:var(--ink2)}
 @media(pointer:coarse){.p-rate{min-height:2.75rem;margin-top:.2rem}}
 /* ---- the rugs of a room: a layer of their own, cut by the floor (30 dec) */
-.rm-rugs{position:absolute;inset:0;pointer-events:none}
-.rm-rugs .rm-item{pointer-events:auto}
+.rm-rugs{position:absolute;inset:0}
+.rm-rugs .rm-item,.rm-rugs .rm-item.sel,.rm-rugs .rm-item:focus-visible{outline:none;box-shadow:none}
+.rm-rugf{position:absolute;transform:translate(-50%,-100%);pointer-events:none;display:none;border-radius:3px}
+.rm-rugf.sel{display:block;outline:2px dashed #F7F7F4;outline-offset:3px;filter:drop-shadow(0 0 1.2px rgba(20,22,26,.6))}
+.rm-rugf.foc{display:block;outline:2px solid #22252A;outline-offset:3px;box-shadow:0 0 0 7px rgba(247,247,244,.92)}

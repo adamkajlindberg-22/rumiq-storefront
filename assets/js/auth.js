@@ -62,7 +62,7 @@
   const SESSION = ["rumiq-chat", "rumiq-svep-result", "rumiq-svep-two", "rumiq-svep-carry", "rumiq-guide", "rumiq-gift", "rumiq-ord", "rumiq-list"];
   const asides = () => { const m = readLocal(ASIDE); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; };
   const drop = (k) => S.store.del(k);
-  const ROOM = ["rumiq-myroom", "rumiq-room-fore", "rumiq-scene", "rumiq-roomlearn", "rumiq-room-view", "rumiq-room-way", "rumiq-room-landed", "rumiq-tavla-bild"]; /* the photo you are working on, and what stands in it */
+  const ROOM = ["rumiq-myroom", "rumiq-room-fore", "rumiq-room-golv", "rumiq-scene", "rumiq-roomlearn", "rumiq-room-view", "rumiq-room-way", "rumiq-room-landed", "rumiq-tavla-bild"]; /* the photo you are working on, and what stands in it */
   const putAside = (uid, forget) => {
     const take = (list) => { const o = {}; list.forEach((k) => { const v = rawLocal(k); if (v != null) o[k] = v; }); return o; };
     const m = asides(), mine = take(PERSONAL), room = take(ROOM);

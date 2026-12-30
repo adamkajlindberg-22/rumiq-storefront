@@ -124,7 +124,7 @@
     rug: [[50, 98, 56, 0.45]], window: [[92, 92, 8, 1]] };
   const FALLBACK = { cushion: ["throw", "floor"], throw: ["cushion", "floor"], bedding: ["throw", "cushion", "floor"], surface: ["floor"], wall: [], floor: [] };
   const NEWPIC = ["vardagsrum", "sovrum"]; // these two sample rooms got new pictures on 25 December 2026: places kept from before are found again
-  const LEARN = "rumiq-roomlearn", FORE = "rumiq-room-fore"; /* FORE: the photo as it was before Måla väggen */
+  const LEARN = "rumiq-roomlearn", FORE = "rumiq-room-fore", GOLV = "rumiq-room-golv"; /* FORE: the photo as it was before Måla väggen. GOLV: where the floor is in the customer's own photo */
   const sampleMap = () => (room && MAPS[room.map || (room.sample ? room.type : "")]) || null;
   /* 27 dec: the customer's own photo has a map too, read from the picture on the device itself (syn.js): floor, wall, tables, sofa, bed, window */
   const mapOf = () => sampleMap() || (room && room.karta) || null;
@@ -252,14 +252,29 @@
   const orderOf = (list) => list.map((it, i) => { const zk = effKind(it); return { it, i, z: it.top ? 190 + i : it.back ? -9 + i / 100 : RANK[zk] * 10 + (it.y + (zk === "surface" ? 12 : 0)) / 12 }; }).sort((a, b) => a.z - b.z || a.i - b.i).map((x) => x.it);
   /* A rug lies on the floor, under the sofa and behind the table's legs (30 dec). assets/syn/golv-<rum>.webp says where the floor is in each sample room and how dark it lies
      (tools/syn/golv.py); the rugs have a layer of their own, cut by it. Until the file has come, or without it, the rug is drawn whole */
-  const floors = new Map(), floorGot = new Map(), ownFloor = {};
+  const floors = new Map(), floorGot = new Map(); let ownFloor = ls.get("rumiq-room-golv", null) || {}, ownJob = null, ownAsked = "";
   const floorKey = () => { const k = drawIn || (room && (room.map || (room.sample ? room.type : ""))) || ""; return MAPS[k] ? k : room && !drawIn && ownFloor.at === room.at && ownFloor.src ? "eget-" + room.at : ""; };
   const floorCss = (u) => `-webkit-mask:url(${u}) 0 0 / 100% 100% no-repeat;mask:url(${u}) 0 0 / 100% 100% no-repeat`;
   const floorP = (key) => { if (!key) return Promise.resolve(null); let p = floors.get(key); if (!p) { p = new Promise((ok) => { const im = new Image(); im.onload = () => { floorGot.set(key, im); document.querySelectorAll(`.rm-rugs[data-floor="${key}"]`).forEach((e) => e.setAttribute("style", floorCss(im.src))); ok(im); };
       im.onerror = () => { floors.delete(key); ok(null); }; im.src = MAPS[key] ? `assets/syn/golv-${key}.webp` : ownFloor.src; }); floors.set(key, p); } return p; };
+  /* the customer's own photo: the floor is found the first time a rug lies in it, on the device itself (nothing is sent), and kept beside the photo */
+  const findFloor = () => { if (!room || room.sample || room.map || drawIn || !room.karta || ownFloor.at === room.at || ownAsked === room.at) return ownJob; const at = ownAsked = room.at;
+    return ownJob = new Promise((r) => setTimeout(r, 60)).then(() => imgOf(R.url())).then((im) => (RQ.syn && RQ.syn.can() && im ? RQ.syn.golvbild(im) : null)).catch(() => null).then((src) => { if (!room || room.at !== at) return; ownFloor = { at, src: src || "" }; try { localStorage.setItem(GOLV, JSON.stringify(ownFloor)); } catch (e) {} /* no room for it: found again next time */ ownJob = null; if (src) emit("scene"); }); };
+  /* how much of a rug that would be seen where it lies: 0 on a wall, 1 on an open floor. null: we do not know */
+  const floorDots = new Map(), DW = 80, DH = 60;
+  const rugSeen = (it) => { const key = floorKey(), im = floorGot.get(key); if (!im) return null; let d = floorDots.get(key);
+    if (!d) { try { const c = document.createElement("canvas"); c.width = DW; c.height = DH; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, DW, DH); d = x.getImageData(0, 0, DW, DH).data; } catch (e) { return null; } floorDots.set(key, d); }
+    const h = it.w * meta(itemOf(it))[2] * (it.sy || 1) * (drawIn ? 1600 / 893 : room.w / room.h), y1 = it.y / 100 * DH, y0 = (it.y - h) / 100 * DH, w = it.w * 0.44, x0 = (it.x - w) / 100 * DW, x1 = (it.x + w) / 100 * DW; let n = 0, s = 0;
+    for (let y = Math.max(0, Math.round(y0)); y < Math.min(DH, y1); y++) for (let x = Math.max(0, Math.round(x0)); x < Math.min(DW, x1); x++) { n++; if (d[(y * DW + x) * 4 + 3] > 40) s++; }
+    return n ? s / n : 0; };
+  /* a rug put where a sample room has no floor would be hidden: it stays where it was. In your own photo the picture may be misread, so there the rug is drawn whole instead */
+  const offFloor = (n, was) => { if (!room || !sampleMap() || kindOf(itemOf(n)) !== "rug") return false; const s = rugSeen(n); return s != null && s < 0.12 && s < (rugSeen(was) || 0); };
+  const noFloorFor = (p) => { const k = room && !room.sample && room.karta; return !!k && ["rug", "floor"].includes(kindOf(p)) && !(k.ser || []).includes("golv"); }; /* a photo of a table top: the thing has nowhere to stand */
+  const NOFLOOR = "Där finns inget golv. Mattan ligger kvar.";
   const rugsIn = (ord) => { let n = 0; while (n < ord.length && kindOf(itemOf(ord[n])) === "rug") n++; return n; };
-  const layers = (ord, one) => { const n = rugsIn(ord); if (!n) return ord.map(one).join(""); const key = floorKey(), im = floorGot.get(key); floorP(key);
-    return `<div class="rm-rugs" data-floor="${esc(key)}"${im ? ` style="${floorCss(im.src)}"` : ""}>${ord.slice(0, n).map((it, i) => one(it, i)).join("")}</div>${ord.slice(n).map((it, i) => one(it, i + n)).join("")}`; };
+  const wholeRugs = (rugs) => /^eget-/.test(floorKey()) && rugs.some((it) => (rugSeen(it) ?? 1) < 0.12);
+  const layers = (ord, one) => { const n = rugsIn(ord), rugs = ord.slice(0, n); if (!n) return ord.map(one).join(""); const key = floorKey(), im = floorGot.get(key); findFloor(); floorP(key); const whole = wholeRugs(rugs);
+    return `<div class="rm-rugs" data-floor="${whole ? "" : esc(key)}"${im && !whole ? ` style="${floorCss(im.src)}"` : ""}>${rugs.map((it, i) => one(it, i)).join("")}</div>${rugs.map((it) => `<i class="rm-rugf" data-rf="${esc(it.h)}" aria-hidden="true" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;aspect-ratio:1 / ${(meta(itemOf(it))[2] * (it.sy || 1)).toFixed(3)}"></i>`).join("")}${ord.slice(n).map((it, i) => one(it, i + n)).join("")}`; };
   const PLACE = KIND, placeFor = (p) => spotFor(p, []);
 
   /* ---------------------------------------------------------------- real size
@@ -407,7 +422,7 @@
       const next = { img: data, w: W, h: H, pal: a.pal, light: a.light, warm: a.warm, type: meta.type || null, name: meta.name || "", sample: !!meta.sample, map: meta.map || null, ...(meta.sample ? { pic: 2 } : {}), ...(!meta.sample && meta.karta !== undefined ? { karta: okKarta(meta.karta) ? meta.karta : null } : {}), at: new Date().toISOString() };
       if (!ls.set(KEY, next) && cv) { next.img = cv.toDataURL("image/jpeg", 0.62); if (!ls.set(KEY, next)) { next.img = data; ls.set(KEY, next); } } /* full: the room opens anyway and is held until the page is closed (commerce.js says so) */
       room = next; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; // a new photo: the old steps belonged to the old room
-      ls.del(LEARN); if (room.karta && !room.type) { R._guess(room.karta); ls.set(KEY, room); }
+      ownFloor = {}; ls.del(GOLV); ls.del(LEARN); if (room.karta && !room.type) { R._guess(room.karta); ls.set(KEY, room); }
       ls.del(FORE); if (meta.farg) { room.farg = meta.farg; ls.set(KEY, room); if (meta.fore) ls.set(FORE, { at: room.at, img: meta.fore }); }
       // what stood in the old room is put where it belongs in the new one
       const moved = []; R.scene().forEach((it) => { const sp = spotFor(itemOf(it), moved, false, null, null, true), n = { h: it.h, ...(it.v ? { v: it.v } : {}), x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), flip: false, light: 100 };
@@ -428,8 +443,8 @@
         if (n) { spreadRows(list); R.saveScene(list, true); } } },
     /* forget the room: the photo, what stands in it and everything the editor remembers */
     /* signed in or out: the room in the tool is another one now */
-    reload() { room = ls.get(KEY, null); if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; emit("room"); emit("scene"); },
-    clear() { [KEY, SCENE, MODE, LEARN, FORE, "rumiq-room-night", "rumiq-room-landed", "rumiq-room-view", "rumiq-room-way"].forEach((k) => ls.del(k)); room = null; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; emit("room"); emit("scene"); },
+    reload() { room = ls.get(KEY, null); ownFloor = ls.get(GOLV, null) || {}; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; emit("room"); emit("scene"); },
+    clear() { ownFloor = {}; [KEY, SCENE, MODE, LEARN, FORE, GOLV, "rumiq-room-night", "rumiq-room-landed", "rumiq-room-view", "rumiq-room-way"].forEach((k) => ls.del(k)); room = null; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; emit("room"); emit("scene"); },
     /* scene */
     scene: () => { const l = ls.get(SCENE, []); return (Array.isArray(l) ? l : []).filter((it) => it && typeof it.h === "string" && itemOf(it) && isFinite(it.x) && isFinite(it.y) && it.w > 0); },
     /* false = the browser's storage is full and nothing was saved. Every change is a step that can be taken back;
@@ -453,14 +468,16 @@
       if (sp.row) spreadRows(list);
       R.saveScene(list);
       R.lastMoved = sp.moved ? h : null;
-      if (!quiet && sp.moved) RQ.toast(`Där var det fullt, så ${esc(p.name)} står på golvet. Dra den dit du vill.`);
+      if (!quiet && noFloorFor(p)) RQ.toast(`Vi ser inget golv i ditt foto. ${esc(p.name)} visas bäst i en bild där golvet syns.`);
+      else if (!quiet && sp.moved) RQ.toast(`Där var det fullt, så ${esc(p.name)} står på golvet. Dra den dit du vill.`);
       else if (!quiet) RQ.toast(/^mitt-rum/.test((RQ.currentRoute && RQ.currentRoute()) || "") ? `${esc(p.name)} står nu i ${room && room.sample ? "rummet" : "ditt rum"}.` : `${esc(p.name)} står nu i ${room && room.sample ? "exempelrummet" : "ditt rum"}. <a href="#mitt-rum">Öppna</a>`);
       return true;
     },
     remove(h) { R.saveScene(R.scene().filter((it) => it.h !== h)); },
     toggle(h) { if (R.inScene(h)) { R.remove(h); return false; } R.add(h); return true; },
     // a thing at true scale keeps it wherever it is moved (nearer is bigger); a size you choose yourself takes it off (real: false)
-    update(h, patch, tag) { R.saveScene(R.scene().map((it) => { if (it.h !== h) return it; const n = { ...it, ...patch }; if (n.real && !setTrue(n)) delete n.real; return n; }), false, tag); },
+    update(h, patch, tag) { if (patch.y != null) { const was = R.scene().find((it) => it.h === h), n = was && { ...was, ...patch }; if (n && n.real) setTrue(n); if (n && offFloor(n, was)) return false; }
+      return R.saveScene(R.scene().map((it) => { if (it.h !== h) return it; const n = { ...it, ...patch }; if (n.real && !setTrue(n)) delete n.real; return n; }), false, tag); },
     /* the known length: saved with the photo, then every measured thing in the room at true scale (one step for Ångra) */
     setKnown(K) { if (!room) return []; if (K) room.known = { x1: +K.x1.toFixed(2), y1: +K.y1.toFixed(2), x2: +K.x2.toFixed(2), y2: +K.y2.toFixed(2), cm: Math.round(K.cm) }; else delete room.known; ls.set(KEY, room);
       const done = []; const list = R.scene().map((it) => { const n = { ...it }; if (setTrue(n)) { done.push(it.h); return n; } const { real, ...rest } = it; return rest; });
@@ -870,7 +887,8 @@
   const snapCache = new Map();
   const imgOf = (src) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
   const drawScene = async (bg, list, W, lf, calm, map) => { const H = Math.round(W * (bg.naturalHeight || bg.height) / (bg.naturalWidth || bg.width)), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx0 = cv.getContext("2d"); cx0.drawImage(bg, 0, 0, W, H);
-    const ord = map ? inMap(map, () => orderOf(list)) : orderOf(list), rugs = map ? inMap(map, () => rugsIn(ord)) : rugsIn(ord), floor = rugs ? await floorP(map ? inMap(map, floorKey) : floorKey()) : null;
+    const ord = map ? inMap(map, () => orderOf(list)) : orderOf(list), rugs = map ? inMap(map, () => rugsIn(ord)) : rugsIn(ord), job = rugs && !map ? findFloor() : null; if (job) await Promise.race([job, new Promise((r) => setTimeout(r, 4000))]);
+    let floor = rugs ? await floorP(map ? inMap(map, floorKey) : floorKey()) : null; if (floor && !map && wholeRugs(ord.slice(0, rugs))) floor = null;
     let cx = cx0, under = null; if (floor) { under = document.createElement("canvas"); under.width = W; under.height = H; cx = under.getContext("2d"); } /* the rugs first, on a sheet of their own, cut by the floor */
     for (let n = 0; n < ord.length; n++) { const it = ord[n], p = itemOf(it); let im; if (under && n === rugs) { cx.globalCompositeOperation = "destination-in"; cx.drawImage(floor, 0, 0, W, H); cx = cx0; cx.drawImage(under, 0, 0); under = null; } try { im = await imgOf(map ? inMap(map, () => cutIn(p)) : cutIn(p)); if (im.decode) await im.decode().catch(() => {}); } catch (e) { continue; }
       if (calm) await new Promise((r) => setTimeout(r, 0)); /* one thing per task: the page can answer a tap between them */
@@ -1040,7 +1058,8 @@
     it.x = +clamp(x, 1, 99).toFixed(1); it.y = +clamp(y, 1, 100).toFixed(1); const s2 = sf || surfaceAt(h, it.x, it.y);
     it.at = s2; if ((CAN[k] || []).includes(s2)) it.on = s2; delete it.row; delete it.sg; it.pc = true;
     if (overThing(it.x, it.y)) it.over = true; else delete it.over;
-    const wa = widthAt(it); it.w = wa.w; if (wa.sure) it.real = true; else delete it.real;
+    const wa = widthAt(it); it.w = wa.w; if (wa.sure) { it.real = true; if (k === "rug") it.sy = rugSy(it); } else delete it.real;
+    if (offFloor(it, list[i])) { R.pinNote = NOFLOOR; emit("scene"); return false; }
     R.pinNote = it.over ? `Punkten står på något i bilden. AI:n byter ut det mot ${p.name}.` : "";
     list[i] = it; return R.saveScene(list); };
   /* founder 29 nov: the AI should know how each thing is to lie or stand and which way it faces. Per kind, the ways it can
@@ -1143,6 +1162,7 @@
           /* the things themselves, where their points are (the same cut-outs, order, light and colour as Justera själv) */
           things.innerHTML = layers(orderOf(pins), (it, i) => { const p = itemOf(it), r = meta(p)[2], t = R.tint(it), fl = `transform:scaleX(${it.flip ? -1 : 1})`;
             return `<div class="rm-item k-${kindOf(p)}${sel === it.h ? " sel" : ""}" data-thing="${it.h}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" draggable="false" decoding="async" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}${fl};filter:${lightFilter(it.light, it.h)}">${t ? `<i class="rm-tint" aria-hidden="true" style="background:${esc(t)};-webkit-mask-image:url(${cutIn(p)});mask-image:url(${cutIn(p)});${fl}"></i>` : ""}</div>`; });
+          $$(".rm-rugf", things).forEach((f) => f.classList.toggle("sel", f.dataset.rf === sel));
           spread(pins);
           if (focusH) { const f = $(`[data-pin="${focusH}"]`, marks); if (f) f.focus({ preventScroll: true }); }
           $("#plCount", root).textContent = list.length > PLACE_MAX ? `${PLACE_MAX} i bilden · ${list.length} i rummet` : `${list.length} av ${PLACE_MAX} valda`;
@@ -1152,10 +1172,11 @@
           const over = list.length - PLACE_MAX; $("#plGoNote", root).textContent = !pins.length ? "Lägg till minst en sak först." : over > 0 ? `Bilden tar fem saker åt gången, de fem första. ${over === 1 ? "En till" : over + " till"} väntar.` : live ? "AI:n gör en bild av rummet. Det tar en liten stund." : "AI-bilden slås på snart. Nu ser du en förhandsvisning.";
           const lo = list.some((it) => it.sg) ? R.leftOut().filter((h) => RQ.byHandle(h) && !R.inScene(h)) : [], out = $("#plOut", root); out.hidden = !lo.length;
           const lt = list.some((it) => it.sg) ? (R._later || []).filter((h) => RQ.byHandle(h) && !R.inScene(h)) : [];
-          out.hidden = !lo.length && !lt.length;
+          const nf = pins.filter((it) => noFloorFor(itemOf(it))).map((it) => it.h);
+          out.hidden = !lo.length && !lt.length && !nf.length;
           const own = noTable(), nm = (l) => l.map((h) => `<b>${esc(name(h))}</b>`).join(", "), row = (t, l, id) => `<div class="pl-out-r"><div>${nm(l)}<span>${t}</span></div>${id ? `<button type="button" class="tlink" id="${id}">Lägg till ${l.length === 1 ? "den" : "dem"}</button>` : ""}</div>`;
           /* in your own photo the room knows no table: you add the thing and point at the table yourself; a sample room really has no table left */
-          out.innerHTML = (lo.length ? (own ? row(lo.length === 1 ? "Ska stå på ett bord. Du visar var." : "Ska stå på ett bord. Du visar var de ska stå.", lo, "plTable") : row("Får inte plats. Det finns ingen ledig bordsyta i rummet.", lo)) : "")
+          out.innerHTML = (nf.length ? row("Vi ser inget golv i ditt foto. Ta gärna en bild där golvet syns.", nf) : "") + (lo.length ? (own ? row(lo.length === 1 ? "Ska stå på ett bord. Du visar var." : "Ska stå på ett bord. Du visar var de ska stå.", lo, "plTable") : row("Får inte plats. Det finns ingen ledig bordsyta i rummet.", lo)) : "")
             + (lt.length ? row(mapOf() ? `Vi ser ingen plats för ${lt.length === 1 ? "den" : "dem"} i bilden.` : "Väntar, så att bilden börjar lugnt.", lt, "plLater") : "");
           if (undoKey != null && !undoB.hidden && undoKey !== pinKey()) { undoKey = null; undoB.hidden = true; hint.textContent = ""; }
           if (sugKey && sugKey !== pins.map((x) => x.h).join()) { sugKey = ""; hint.textContent = ""; undoB.hidden = true; } $("#plAgain", root).hidden = !sugKey; /* the suggestion's sum no longer tells the truth once the things change (QA) */
@@ -1174,7 +1195,7 @@
           if (!b) { const t = e.pointerType !== "touch" && e.button === 0 && e.target.closest("[data-thing]"), it = t && R.scene().find((x) => x.h === t.dataset.thing); if (!it) return; b = $(`[data-pin="${it.h}"]`, marks); if (!b) return; const [px, py] = at(e); ox = px - it.x; oy = py - it.y; }
           e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} drag = { h: b.dataset.pin, b, x0: e.clientX, y0: e.clientY, moved: false, ox, oy }; });
         stage.addEventListener("pointermove", (e) => { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return; drag.moved = true; const [px, py] = at(e), x = clamp(px - drag.ox, 1, 99), y = clamp(py - drag.oy, 1, 100); drag.x = x; drag.y = y; if (!pRaf) pRaf = requestAnimationFrame(pinDraw); });
-        let pRaf = 0; const pinDraw = () => { pRaf = 0; if (!drag || !drag.moved) return; const t = thingOf(drag.h), l = drag.x + "%", tp = drag.y + "%"; drag.b.style.left = l; drag.b.style.top = tp; if (t) { t.classList.add("drag"); t.style.left = l; t.style.top = tp; } };
+        let pRaf = 0; const pinDraw = () => { pRaf = 0; if (!drag || !drag.moved) return; const t = thingOf(drag.h), l = drag.x + "%", tp = drag.y + "%"; drag.b.style.left = l; drag.b.style.top = tp; if (t) { t.classList.add("drag"); [t, $(`[data-rf="${drag.h}"]`, things)].forEach((e) => { if (e) { e.style.left = l; e.style.top = tp; } }); } };
         let dragged = 0; // a drag is not also a click
         /* where it stands now, and that it takes the place of what stood there in the photo */
         const moved = (h) => { const i = R.scene().findIndex((x) => x.h === h); if (i >= 0) say(R.pinNote || `Punkt ${i + 1} är flyttad.`); };
@@ -1481,6 +1502,7 @@
           const lane = new Map(nw.slice().sort((a, b) => a.x - b.x).map((it, i) => [it.h, i])); // several land from left to right
           wrap.innerHTML = layers(order, (it, i) => { const p = itemOf(it), kind = kindOf(p), isNew = !seen.has(it.h), r = meta(p)[2]; if (isNew) news.push(it);
             return `<div class="rm-item k-${kind}${sel === it.h ? " sel" : ""}${isNew && !calm() ? " land" : ""}" data-h="${it.h}" tabindex="0" role="button" aria-label="${esc(p.name)}. Dra för att flytta. Piltangenterna flyttar, plus och minus ändrar storlek, Delete tar bort." style="left:${it.x}%;top:${it.y}%;width:${it.w}%;--w:${it.w};z-index:${i + 1}${isNew && !calm() ? `;--i:${lane.get(it.h) ?? fresh++}` : ""}"><img src="${cutIn(p)}" alt="" draggable="false" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}transform:scaleX(${it.flip ? -1 : 1});filter:${lightFilter(it.light, it.h)}">${tintHtml(it, p)}</div>`; });
+          paintFrame();
           const teach = news.length && !mapOf() && !Object.keys(ls.get(LEARN, {}) || {}).length; // own photo, nothing shown yet
           const whole = !!R._whole && Date.now() - R._whole < 6000 && !mapOf(); // a set in your own photo: first the whole room, calm (studio3 review N1)
           if (news.length && whole && view.on) { wholeRoom(); const f = $("#rmFirst", root); f.textContent = "Dra sakerna dit du vill ha dem."; f.hidden = false; }
@@ -1532,7 +1554,11 @@
             else { const sp = spotFor(p, R.scene().filter((x) => x.h !== h), true, null, now); if (sp) Object.assign(patch, { x: sp.x, y: sp.y, w: sp.w }, sp.sy ? { sy: sp.sy } : {}); } }
           R.update(h, patch); const nw = R.scene().find((x) => x.h === h); if (nw) { lookAt([nw]); learn(h, nw); } said(`${ON_WORD(it, to)} ${SURF[to]}.`); };
         ["#rmOn", "#rmOn2"].forEach((q) => $(q, root).addEventListener("change", (e) => { if (sel) setOn(sel, e.target.value); }));
-        const select = (h) => { if (swap && swap.h && swap.h !== h) { swap.h = null; paintSwap(); } sel = h; $$(".rm-item", wrap).forEach((el) => el.classList.toggle("sel", el.dataset.h === h)); $$("#rmList li", root).forEach((li) => li.classList.toggle("on", !!$(`[data-pick="${h}"]`, li))); paintSel(); paintFoot(); if (h) requestAnimationFrame(actInView); };
+        /* a rug's dashed frame lies above its layer, or the floor would cut it too */
+        const paintFrame = () => { const on = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".rm-item.k-rug") : null; const it = sel && R.scene().find((x) => x.h === sel), foot = !!it && !!it.real && !!scaleAt(it); /* at its true size it has the floor's own outline already (paintFoot) */
+          $$(".rm-rugf", wrap).forEach((f) => { f.classList.toggle("sel", f.dataset.rf === sel && !foot); f.classList.toggle("foc", !!on && on.dataset.h === f.dataset.rf && on.matches(":focus-visible")); }); };
+        wrap.addEventListener("focusin", paintFrame); wrap.addEventListener("focusout", () => setTimeout(paintFrame, 0));
+        const select = (h) => { if (swap && swap.h && swap.h !== h) { swap.h = null; paintSwap(); } sel = h; $$(".rm-item", wrap).forEach((el) => el.classList.toggle("sel", el.dataset.h === h)); paintFrame(); $$("#rmList li", root).forEach((li) => li.classList.toggle("on", !!$(`[data-pick="${h}"]`, li))); paintSel(); paintFoot(); if (h) requestAnimationFrame(actInView); };
         // a short screen: the chosen thing's tools come up above the room's bar at the bottom, as far as the thing itself stays in sight (D7)
         const actInView = () => { const a = $("#rmAct", root); if (!a || a.hidden || !a.getClientRects().length) return; const r = a.getBoundingClientRect(), bar = document.querySelector(".rm-bar"), vv = window.visualViewport, vBottom = vv ? vv.offsetTop + vv.height : innerHeight, bTop = Math.min(vBottom, bar && bar.getClientRects().length && getComputedStyle(bar).visibility !== "hidden" ? bar.getBoundingClientRect().top : innerHeight);
           const need = r.bottom - bTop + 8; if (need <= 0) return; const el = $(".rm-item.sel", wrap), nav = $("#nav"), up = el ? el.getBoundingClientRect().top - (nav ? nav.getBoundingClientRect().bottom : 0) - 8 : need;
@@ -1546,7 +1572,8 @@
           const p = itemOf(it), kind = kindOf(p), hgt = it.w * meta(p)[2] * (it.sy || 1) * room.w / room.h, f = (v) => v.toFixed(2);
           const b = kind === "rug" && rugBack(it); poly.setAttribute("points", b ? [[it.x - it.w / 2, it.y], [it.x + it.w / 2, it.y], [it.x + b.w / 2, b.y], [it.x - b.w / 2, b.y]].map(([x, y]) => `${f(x)},${f(y)}`).join(" ") : "");
           lab.hidden = false; lab.textContent = measures(p); lab.style.left = it.x + "%"; lab.style.top = (b ? (it.y + b.y) / 2 : kind === "wall" ? Math.min(98, it.y + 0.8) : it.y - hgt / 2) + "%"; lab.classList.toggle("under", kind === "wall" && !b); };
-        const live = (h, patch) => { const el = drag && drag.h === h && drag.el.isConnected ? drag.el : $(`.rm-item[data-h="${h}"]`, wrap); if (!el) return; if (patch.x != null) el.style.left = patch.x + "%"; if (patch.y != null) el.style.top = patch.y + "%"; if (patch.w != null) { el.style.width = patch.w + "%"; el.style.setProperty("--w", patch.w); } };
+        const live = (h, patch) => { const el = drag && drag.h === h && drag.el.isConnected ? drag.el : $(`.rm-item[data-h="${h}"]`, wrap); if (!el) return; if (patch.x != null) el.style.left = patch.x + "%"; if (patch.y != null) el.style.top = patch.y + "%"; if (patch.w != null) { el.style.width = patch.w + "%"; el.style.setProperty("--w", patch.w); }
+          const f = $(`[data-rf="${h}"]`, wrap); if (f) { ["left", "top", "width"].forEach((k) => { f.style[k] = el.style[k]; }); if (patch.flat) f.style.aspectRatio = `1 / ${(meta(itemOf(drag.it))[2] * patch.flat).toFixed(3)}`; } };
         /* a size you choose in your own photo teaches the room its scale: the next things follow it */
         const learn = (h, it) => { if (sampleMap()) return; const Mf = mapOf(); if (Mf) { const b = meta(RQ.byHandle(h))[1] * mapScale(it, Mf); if (b > 0 && !["rug", "window"].includes(kindOf(RQ.byHandle(h)))) ls.set(LEARN, { k: +clamp(it.w / b, 0.5, 2).toFixed(2) }); return; } const p = RQ.byHandle(h), [, cm] = meta(p), kind = effKind(it), L = ls.get(LEARN, {}) || {}, base = it.row ? cm * (it.on === "bord" ? 30 : floorScale(it.y)) / 100 : spotFor(p, [], true, null, kind).w; // a thing in the row: measured against the row's own scale
           L[kind] = { x: +it.x.toFixed(1), y: +it.y.toFixed(1), s: +(it.w / cm * 100).toFixed(2), w: +it.w.toFixed(1), sy: it.sy };
@@ -1563,7 +1590,7 @@
         // two fingers resize the selected thing or, with nothing selected, zoom the room
         const pts = new Map(); let pinch = null, pan = null, dRaf = 0;
         /* a finger sends more points than the screen draws: the thing is moved once per drawn frame */
-        const dragDraw = () => { dRaf = 0; if (!drag || !drag.moved) return; live(drag.h, { x: drag.x, y: drag.y, w: drag.w }); if (drag.sy) $("img", drag.el).style.aspectRatio = `1 / ${(meta(itemOf(drag.it))[2] * drag.sy).toFixed(3)}`; if (drag.real) paintFoot({ ...drag.it, x: drag.x, y: drag.y, w: drag.w }); };
+        const dragDraw = () => { dRaf = 0; if (!drag || !drag.moved) return; live(drag.h, { x: drag.x, y: drag.y, w: drag.w, flat: drag.flat }); if (drag.flat) $("img", drag.el).style.aspectRatio = `1 / ${(meta(itemOf(drag.it))[2] * drag.flat).toFixed(3)}`; if (drag.real) paintFoot({ ...drag.it, x: drag.x, y: drag.y, w: drag.w }); };
         const far = (a, e) => Math.hypot(e.clientX - a.sx, e.clientY - a.sy) > 6;
         stage.addEventListener("pointerdown", (e) => {
           if (!e.target.closest(".rm-hold,.rm-zoom,.rm-undo,.rm-nightchip")) stopGlide();
@@ -1596,9 +1623,9 @@
           drag.x = drag.ox + (e.clientX - drag.sx) / drag.r.width * 100;
           drag.y = drag.oy + (e.clientY - drag.sy) / drag.r.height * 100;
           // on the floor, closer to the camera is bigger: the size follows the depth
-          if (drag.real) { const at = { ...drag.it, x: drag.x, y: drag.y }; if (setTrue(at)) { drag.w = at.w; if (drag.kind === "rug") drag.sy = at.sy; } }
+          if (drag.real) { const at = { ...drag.it, x: drag.x, y: drag.y }; if (setTrue(at)) { drag.w = at.w; if (drag.kind === "rug") drag.flat = at.sy; } }
           else if (drag.on === "golv" && (!drag.row || drag.kind === "floor" || drag.kind === "rug")) { const hz = (mapOf() || GENERIC).h; if (drag.oy - hz > 6) drag.w = fit(drag.h, drag.ow * clamp((clamp(drag.y, 8, 104) - hz) / (drag.oy - hz), 0.35, 2.6)); }
-          [drag.x, drag.y] = inside(drag.x, drag.y, drag.w, drag.hp * drag.w / drag.ow);
+          [drag.x, drag.y] = inside(drag.x, drag.y, drag.w, drag.flat ? drag.w * meta(itemOf(drag.it))[2] * drag.flat * room.w / room.h : drag.hp * drag.w / drag.ow);
           if (!dRaf) dRaf = requestAnimationFrame(dragDraw);
         });
         /* a thing stays inside the picture: at most a third of it may hang over the sides or the top. Below, where it
@@ -1612,7 +1639,7 @@
           if (drag) { const d = drag; drag = null; if (!d.moved) return; d.el.classList.remove("drag");
             const it = R.scene().find((x) => x.h === d.h); if (!it) return;
             const next = { x: +d.x.toFixed(1), y: +d.y.toFixed(1), w: +d.w.toFixed(1), sg: undefined, ...(it.row || (R.homeless(it) && surfaceAt(d.h, d.x, d.y) !== "golv") ? { row: undefined, on: undefined } : {}) }; /* a thing that found no table, lifted off the floor by hand: it stands where you put it */
-            R.update(d.h, next); learn(d.h, { ...it, ...next }); refocus(d.h); } // the room is drawn again: the moved thing keeps the focus, so the keys go on working
+            if (R.update(d.h, next) === false) { draw(); RQ.toast(NOFLOOR); refocus(d.h); return; } learn(d.h, { ...it, ...next }); refocus(d.h); } // the room is drawn again: the moved thing keeps the focus, so the keys go on working
         };
         stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
         // the wheel changes the size only when you mean it: over the selected thing, or with Ctrl held. Otherwise the page scrolls.
@@ -1620,7 +1647,7 @@
         const refocus = (h) => setTimeout(() => { const el = h && $(`.rm-item[data-h="${h}"]`, wrap); (el || $("#rmAdd", root)).focus({ preventScroll: true }); }, 0);
         stage.addEventListener("keydown", (e) => { const el = e.target.closest(".rm-item"); if (!el) return; const it = R.scene().find((x) => x.h === el.dataset.h); if (!it) return; const d = e.shiftKey ? 5 : 1;
           const m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key];
-          if (m) { e.preventDefault(); sel = it.h; const [x, y] = inside(it.x + m[0], it.y + m[1], it.w, el.offsetHeight / Math.max(1, canvas.offsetHeight) * 100); R.update(it.h, { x, y }, "key:" + it.h); refocus(it.h); said("Flyttad."); }
+          if (m) { e.preventDefault(); sel = it.h; const [x, y] = inside(it.x + m[0], it.y + m[1], it.w, el.offsetHeight / Math.max(1, canvas.offsetHeight) * 100); const ok = R.update(it.h, { x, y }, "key:" + it.h); refocus(it.h); said(ok === false ? NOFLOOR : "Flyttad."); }
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(it.h); }
           if (e.key === "+" || e.key === "-") { e.preventDefault(); sel = it.h; const w = +fit(it.h, it.w * (e.key === "+" ? 1.08 : 1 / 1.08)).toFixed(1); resize(it.h, w, "size:" + it.h); refocus(it.h); said(w === it.w ? (e.key === "+" ? "Största storleken." : "Minsta storleken.") : `Storlek ${Math.round(w / (it.w0 || spotFor(itemOf(it), [], true).w) * 100)} %.`); }
           if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); const l = R.ordered().map((x) => x.h), i = l.indexOf(it.h), nm = (itemOf(it) || {}).name || ""; removeIt(it.h); refocus(l[i + 1] || l[i - 1]); said(`${nm} är borttagen.`); } });
@@ -1628,7 +1655,7 @@
         const said = (t) => { const s = $("#rmSaid", root); if (s) { s.textContent = ""; setTimeout(() => { s.textContent = t; }, 30); } };
         // moving without dragging (2.5.7): the arrows in the panel nudge the chosen thing, like the arrow keys
         $("#rmSel", root).addEventListener("click", (e) => { const b = e.target.closest("[data-mv]"); if (!b || !sel) return; const it = R.scene().find((x) => x.h === sel), el = it && $(`.rm-item[data-h="${it.h}"]`, wrap); if (!el) return;
-          const [dx, dy] = b.dataset.mv.split(",").map(Number), [x, y] = inside(it.x + dx, it.y + dy, it.w, el.offsetHeight / Math.max(1, canvas.offsetHeight) * 100); R.update(it.h, { x, y }, "key:" + it.h); said("Flyttad."); });
+          const [dx, dy] = b.dataset.mv.split(",").map(Number), [x, y] = inside(it.x + dx, it.y + dy, it.w, el.offsetHeight / Math.max(1, canvas.offsetHeight) * 100); const ok = R.update(it.h, { x, y }, "key:" + it.h); said(ok === false ? NOFLOOR : "Flyttad."); });
         // Ctrl+Z (⌘Z): everywhere on the page except in a text field, where it undoes the typing. The sliders count as the room.
         const undoKey = (e) => { const t = e.target || {}; if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key || "").toLowerCase() === "z" && !/^(TEXTAREA|SELECT)$/.test(t.tagName || "") && !(t.tagName === "INPUT" && t.type !== "range") && !t.isContentEditable && R.canUndo()) { e.preventDefault(); R.undo(); RQ.toast("Ångrat."); } };
         // the Ångra button on the room: there as soon as something has changed here, gone when there is nothing left to take back

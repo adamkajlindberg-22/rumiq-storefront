@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""The way in for the real range: from the shop in Shopify to every page.   python3 test/vagen_in.py [hamta|sidor|rum|varianter|produkt|bygge]
+"""The way in for the real range: from the shop in Shopify to every page.   python3 test/vagen_in.py [hamta|sidor|rum|storlek|varianter|produkt|bygge]
 A made-up Shopify shop (test/_butik.py) with sixteen products that have nothing in common with the examples is fetched with
 tools/hamta_produkter.py into a folder of its own. Then the whole site is used with that range and none of the examples:
   hamta   the data: names, texts, variants, measurements, sales, English, the pictures, the looks, what is said to be missing
   sidor   every page on a phone and a computer: no crash, no empty part, no example product left in a text or a picture
   rum     every product in every sample room in Mitt rum, the product page's own pictures, the chat, Svep, search
+  storlek the size and the colour the customer chose, in Mitt rum: from the product page into the room, drawn as big as it is, with its own
+          picture and price, under the furniture, and dragged by the finger
   varianter  a thing in several colours or sizes: the right words, picture, price, measurements and address, from the filter and the
           search to the cart, and one row for each in the feed and the structured data
   produkt the product page: a size that is sold out can be looked at and asked for, measurements that say what they are, the thing
@@ -19,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "test"), str(ROOT / "tools")]
 import _butik  # noqa: E402
 
-PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "varianter", "produkt", "bygge"]
+PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "storlek", "varianter", "produkt", "bygge"]
 fails, n = [], 0
 
 
@@ -60,6 +62,7 @@ def part_hamta():
     ok(l["size"] == {"w": 32, "h": 148} and m["size"] == {"w": 230, "d": 160} and l["weight"] == "4,2 kg", f"{t} measurements, also in Shopify's own form: {m['size']} {l.get('weight')}")
     ok(l["vinfo"][0]["id"].startswith("gid://shopify/ProductVariant/") and "variants" not in l and l["maker"].startswith("Hemma AB"), f"{t} one variant, with its Shopify number")
     ok(m["variants"] == ["160 × 230", "200 × 300", "250 × 350"] and [v["price"] for v in m["vinfo"]] == [2490, 3990, 5490] and m["vinfo"][2].get("soldOut") and m["price"] == 2490 and m["option"] == "Storlek", f"{t} sizes with prices of their own: {m['vinfo']}")
+    ok(k["vinfo"][1].get("cut") == "v1" and not k["vinfo"][0].get("cut") and (tmp / "assets/img/cut/linnekudde-ask-v1.webp").exists(), f"{t} a colour with a picture on white has its own cut-out for the room: {k['vinfo']}")
     ok(k["vinfo"][1].get("pic") == "b2" and k["vinfo"][0].get("pic") == "cut" and len(k["tone"]) == 2 and k["tone"][0] != k["tone"][1], f"{t} a colour has its own picture and dot: {k['vinfo']} {k['tone']}")
     ok(P["korg-sjogras"].get("soldOut") and P["korg-sjogras"].get("detail"), f"{t} sold out, and a picture named detalj")
     ok(l.get("off") and (tmp / "assets/img/p/golvlampa-nord-off-1400.webp").exists(), f"{t} the lamp switched off")
@@ -209,6 +212,95 @@ def page_data(build):
         d = g.evaluate(build.DATA)
         b.close()
     return {x["handle"]: x for x in d["products"]}
+
+
+ROOM = "async ([k, f]) => { const im = new Image(); await new Promise((r) => { im.onload = r; im.src = 'assets/img/rum/' + f + '-1600.webp'; }); await RQ.loadTools(); await RQ.room.saveImage(im, { sample: true, map: k, type: k, name: k }); RQ.room.saveScene([]); }"
+SC = "RQ.room.scene().map((i) => ({ h: i.h, v: i.v || 0, x: i.x, y: i.y, w: i.w, sy: i.sy || 1, real: !!i.real }))"
+# the floor a rug covers in the picture of the room: what differs from the empty room, in thousandths of the picture
+AREA = "async (v) => { const px = async () => { const c = await RQ.room.picture(400), x = c.getContext('2d'); return [c.width, c.height, x.getImageData(0, 0, c.width, c.height).data]; }; RQ.room.saveScene([]); const a = await px(); RQ.room.add('ullmatta-fjord', true, v); const b = await px(); let n = 0, low = 0; for (let i = 0; i < a[2].length; i += 4) if (Math.abs(a[2][i] - b[2][i]) + Math.abs(a[2][i + 1] - b[2][i + 1]) + Math.abs(a[2][i + 2] - b[2][i + 2]) > 24) { n++; if (i / 4 / a[0] < a[1] * 0.5) low++; } return [Math.round(n / a[0] / a[1] * 1000), low]; }"
+
+
+def part_storlek(b):
+    t = "[storlek]"
+    for phone in (False, True):
+        w = "phone" if phone else "computer"
+        g = page(b, phone)
+        go(g, "butik", 400)
+        g.evaluate(ROOM, ["vardagsrum", "vardagsrum-tomt"])
+        # from the product page: the size and the colour that are chosen there
+        for h, choice, v in (("ullmatta-fjord", "200-x-300", 1), ("linnekudde-ask", "salvia", 1)):
+            g.evaluate("([r, q]) => RQ.go(r, false, q)", ["produkt-" + h, "?val=" + choice])
+            g.wait_for_selector(".pinroom, .roomcta a, a[href*='mitt-rum-']", state="attached")
+            g.wait_for_timeout(500)
+            to = g.evaluate("[...document.querySelectorAll('main a[href*=\"mitt-rum-\"]')].map((a) => a.getAttribute('href')).filter((x) => x.includes('" + h + "'))")
+            ok(to and all("val=" + choice in x for x in to), f"{t} {w} {h}: Prova i Mitt rum carries the choice: {to}")
+            g.evaluate("([r, q]) => RQ.go(r, false, q)", ["mitt-rum-" + h, "?val=" + choice])
+            g.wait_for_function("(h) => RQ.room.inScene(h)", arg=h, timeout=15000)
+            g.wait_for_timeout(500)
+            it = [i for i in g.evaluate(SC) if i["h"] == h][0]
+            ok(it["v"] == v and it["real"] and "val=" not in g.url, f"{t} {w} {h}: the chosen one stands in the room, once: {it} {g.url[-40:]}")
+        d = g.evaluate("(() => ({ sum: document.querySelector('#plSum b, #rmBarSum') ? document.querySelector('#plSum b, #rmBarSum').textContent.replace(/\\D/g, '') : '', li: [...document.querySelectorAll('#plList li')].map((l) => l.textContent), cut: [...document.querySelectorAll('.rm-item.k-cushion img')].map((i) => i.getAttribute('src').split('/').pop()), tint: document.querySelectorAll('.rm-item.k-cushion .rm-tint').length }))()")
+        ok(d["sum"] == str(3990 + 349), f"{t} {w}: the sum is the chosen size's price: {d['sum']}")
+        ok(any("200 × 300" in x for x in d["li"]), f"{t} {w}: the list says which size: {d['li']}")
+        ok(d["cut"] == ["linnekudde-ask-v1.webp"] and not d["tint"], f"{t} {w}: the colour has its own cut-out, no colour laid on another: {d['cut']} {d['tint']}")
+        # another photo: the choices stay
+        g.evaluate("async () => { const im = new Image(); await new Promise((r) => { im.onload = r; im.src = 'assets/img/rum/hall-1600.webp'; }); await RQ.room.saveImage(im, { sample: true, map: 'hall', type: 'hall', name: 'hall' }); }")
+        ok({i["h"]: i["v"] for i in g.evaluate(SC)} == {"ullmatta-fjord": 1, "linnekudde-ask": 1}, f"{t} {w}: a new room keeps the size and the colour: {g.evaluate(SC)}")
+        ok(not g.errs, f"{t} {w}: no errors: {g.errs[:2]}")
+        g.context.close()
+    g = page(b, False)
+    go(g, "butik", 400)
+    # a bigger rug covers more floor, in every room, and never the wall
+    for k, f in (("vardagsrum", "vardagsrum-tomt"), ("sovrum", "sovrum-tomt"), ("kok", "kok"), ("hall", "hall"), ("badrum", "badrum"), ("hemmakontor", "hemmakontor"), ("uteliv", "uteliv")):
+        g.evaluate(ROOM, [k, f])
+        a = [g.evaluate(AREA, v) for v in (0, 1, 2)]
+        ok(a[0][0] > 8 and a[0][0] <= a[1][0] + 1 and a[1][0] <= a[2][0] + 1 and (k in ("kok", "badrum") or a[2][0] > a[0][0] * 1.2), f"{t} {k}: 160 × 230, 200 × 300 and 250 × 350 cover more and more floor: {[x[0] for x in a]}")
+        ok(not any(x[1] for x in a), f"{t} {k}: no rug on the wall or over the furniture's upper half: {[x[1] for x in a]}")
+    # under the sofa, in the picture on the page as well as in the one that is saved
+    g.evaluate(ROOM, ["vardagsrum", "vardagsrum-tomt"])
+    g.evaluate("(() => { RQ.room.add('ullmatta-fjord', true, 2); RQ.room.setWay('edit'); RQ.go('mitt-rum', false); })()")
+    g.wait_for_selector(".rm-rugs .rm-item.k-rug", timeout=15000)
+    g.wait_for_timeout(900)
+    ok("golv-vardagsrum" in g.evaluate("getComputedStyle(document.querySelector('.rm-rugs')).webkitMaskImage || getComputedStyle(document.querySelector('.rm-rugs')).maskImage"), f"{t} the rug's layer is cut by the floor")
+    # dragged by the mouse: it follows, is not lost on the wall, and other things follow too
+    pull = """(h) => { const r = document.querySelector('.rm-item[data-h="' + h + '"]').getBoundingClientRect(), s = document.querySelector('.rm-stage').getBoundingClientRect(); return [(Math.max(r.left, s.left) + Math.min(r.right, s.right)) / 2, Math.min(r.bottom, s.bottom) - Math.min(24, r.height * 0.3), s.width, s.height, s.top]; }"""
+
+    def drag(h, dx, dy):
+        x, y, sw, sh, top = g.evaluate(pull, h)
+        was = [i for i in g.evaluate(SC) if i["h"] == h][0]
+        g.mouse.move(x, y)
+        g.mouse.down()
+        g.mouse.move(x + dx / 2, y + dy / 2, steps=4)
+        g.mouse.move(x + dx, y + dy, steps=6)
+        g.wait_for_timeout(120)
+        mid = g.evaluate("(h) => { const e = document.querySelector('.rm-item[data-h=\"' + h + '\"]'); return [parseFloat(e.style.left), parseFloat(e.style.top)]; }", h)
+        g.mouse.up()
+        g.wait_for_timeout(450)
+        now = [i for i in g.evaluate(SC) if i["h"] == h][0]
+        return was, mid, now, [dx / sw * 100, dy / sh * 100]
+
+    was, mid, now, want = drag("ullmatta-fjord", -60, -14)
+    ok(abs(mid[0] - was["x"] - want[0]) < 1 and abs(mid[1] - was["y"] - want[1]) < 1 and abs(now["y"] - mid[1]) < 1 and now["w"] < was["w"], f"{t} the rug follows the hand and is smaller further away: {was} {mid} {now} {want}")
+    was, mid, now, want = drag("ullmatta-fjord", 0, -380)
+    ok(now == was and "inget golv" in g.inner_text("#toast"), f"{t} let go on the wall it lies where it lay, and says so: {was} {now} {g.inner_text('#toast')!r}")
+    g.evaluate("RQ.room.add('vas-ler', true)")
+    g.wait_for_timeout(500)
+    r0 = g.evaluate("(() => { const i = document.querySelector('.rm-item[data-h=vas-ler] img').getBoundingClientRect(); return i.height / i.width; })()")
+    was, mid, now, want = drag("vas-ler", -50, 30)
+    ok(abs(mid[0] - was["x"] - want[0]) < 1 and abs(mid[1] - was["y"] - want[1]) < 1, f"{t} a vase follows the hand: {was} {mid} {want}")
+    r1 = g.evaluate("(() => { const i = document.querySelector('.rm-item[data-h=vas-ler] img').getBoundingClientRect(); return i.height / i.width; })()")
+    ok(abs(r0 - r1) < 0.05, f"{t} and keeps its shape: {r0:.2f} {r1:.2f}")
+    # Placera och skapa: a tap on the wall does not move the rug there
+    g.evaluate("(() => { RQ.room.setWay('place'); RQ.router(); })()")
+    g.wait_for_selector("[data-pin=ullmatta-fjord]", state="attached")
+    g.wait_for_timeout(500)
+    a = g.evaluate(SC)
+    said = g.evaluate("(() => { const r = RQ.room.movePin('ullmatta-fjord', 40, 12); return [r, RQ.room.pinNote]; })()")
+    ok(said[0] is False and "inget golv" in said[1] and g.evaluate(SC) == a, f"{t} a tap on the wall leaves the rug on the floor: {said}")
+    # a size changed in Byt: the measurements, the size in the picture and the sum
+    g.evaluate("RQ.room.swapWith && RQ.room.swapWith('ullmatta-fjord', 'ullmatta-fjord', 0)")
+    ok(not g.errs, f"{t} no errors: {g.errs[:2]}")
+    g.context.close()
 
 
 def part_varianter(b):
@@ -376,13 +468,13 @@ if "hamta" in PARTS:
     part_hamta()
 if "bygge" in PARTS:
     part_bygge()
-if {"sidor", "rum", "varianter", "produkt"} & set(PARTS):
+if {"sidor", "rum", "storlek", "varianter", "produkt"} & set(PARTS):
     def run(job):
         with sync_playwright() as p:
             b = p.chromium.launch()
             job(b)
             b.close()
-    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
+    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_storlek] if "storlek" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         for f in [pool.submit(run, j) for j in jobs]:
             f.result()

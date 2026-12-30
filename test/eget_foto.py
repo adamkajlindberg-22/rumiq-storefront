@@ -94,6 +94,18 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_function("!!(window.RQ && RQ.room && RQ.room.has())", timeout=15000)
     ok(pg.evaluate("RQ.room.get().karta") is None and not pg.errs, f"En trasig avläsning kastas utan fel ({pg.errs[:2]})")
     c.close()
+    # mattan ligger på golvet i det egna fotot, under soffan och bakom bordsbenen (30 dec): golvet hittas på enheten och sparas bredvid fotot
+    c = ctx_for(b, 1366, 900, False); pg = page(c); own(pg, IMG / "vardagsrum-tomt-1600.webp"); pg.evaluate("RQ.room.setWay('edit'); RQ.router()"); pg.wait_for_selector("#rmScale", timeout=10000)
+    pg.evaluate("(h) => RQ.room.add(h, true)", THINGS[0]); pg.wait_for_function("JSON.parse(localStorage.getItem('rumiq-room-golv') || '{}').src", timeout=20000); pg.wait_for_timeout(400)
+    m = pg.evaluate("(() => { const e = document.querySelector('.rm-rugs'), s = getComputedStyle(e), g = JSON.parse(localStorage.getItem('rumiq-room-golv')); return [e.dataset.floor, (s.webkitMaskImage || s.maskImage).slice(0, 16), g.at === RQ.room.get().at, g.src.length]; })()")
+    ok(m[0].startswith("eget-") and "data:image" in m[1] and m[2] and m[3] < 60000, f"Eget foto: mattan klipps av golvet, och golvets fil är liten ({m})")
+    dots = pg.evaluate("""async () => { const c = await RQ.room.picture(800), x = c.getContext('2d'), im = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = RQ.room.url(); }), d = document.createElement('canvas'); d.width = c.width; d.height = c.height; const y = d.getContext('2d'); y.drawImage(im, 0, 0, d.width, d.height);
+      const dif = (X, Y) => { const a = x.getImageData(X * c.width / 100, Y * c.height / 100, 3, 3).data, b = y.getImageData(X * c.width / 100, Y * c.height / 100, 3, 3).data; let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / 27; }; const s = RQ.room.scene()[0]; return { sofa: dif(58, 70), wall: dif(30, 40), rug: dif(s.x, s.y - 4) }; }""")
+    ok(dots["sofa"] < 4 and dots["wall"] < 4 and dots["rug"] > 12, f"Eget foto: soffan och väggen är orörda, mattan syns på golvet ({dots})")
+    pg.reload(); pg.wait_for_function("!!(window.RQ && RQ.room && RQ.room.has()) && !!document.querySelector('.rm-rugs')", timeout=15000); pg.wait_for_timeout(600)
+    ok(pg.evaluate("document.querySelector('.rm-rugs').dataset.floor").startswith("eget-"), "Eget foto: golvet är kvar när sidan laddas om")
+    pg.evaluate("RQ.room.clear()"); ok(pg.evaluate("localStorage.getItem('rumiq-room-golv')") is None and not pg.errs, f"Golvets fil försvinner med rummet ({pg.errs[:2]})")
+    c.close()
     # placera och skapa på dator, eget foto
     c = ctx_for(b, 1366, 900, False); pg = page(c); own(pg, IMG / "kok-1600.webp"); seen = pg.evaluate("RQ.room.seen()")
     ok("golvet" in seen or "väggen" in seen, f"Köket läses av på dator ({seen})")
@@ -130,6 +142,8 @@ with sync_playwright() as p:
     pts = pg.evaluate("RQ.room.scene().map((i) => [i.x, i.y])"); ok(len({(round(x), round(y)) for x, y in pts}) == len(pts), f"Skrivbordet: varje sak har en egen plats ({pts})")
     pg.evaluate("RQ.room.openWith({ own: true, items: ['lin-kuddfodral', 'glod-doftljus-keramik'] })"); pg.wait_for_timeout(900)
     ok(pg.evaluate("!RQ.room.inScene('lin-kuddfodral') && RQ.room.inScene('glod-doftljus-keramik')") and "ingen plats" in pg.inner_text("#plOut"), f"Kudden väntar bredvid, och kunden får veta varför ({pg.inner_text('#plOut')[:90]!r})")
+    pg.evaluate("(h) => { RQ.room.saveScene([]); RQ.room.add(h, true); }", THINGS[0]); pg.wait_for_timeout(2500)
+    ok("inget golv" in pg.inner_text("#plOut") and pg.evaluate("document.querySelector('.rm-rugs').dataset.floor") == "", f"Skrivbordet: en matta visas hel, och kunden får veta att inget golv syns ({pg.inner_text('#plOut')[:80]!r})")
     ok(not pg.errs, f"Skrivbordet: inga skriptfel ({pg.errs[:2]})")
     c.close()
     # när avläsningen inte går att hämta fungerar rummet som förut

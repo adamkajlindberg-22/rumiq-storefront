@@ -155,5 +155,8 @@
  "{0} av {1}": "{0} of {1}",
  "{0},{1} av {2}": "{0}.{1} out of {2}",
  "Mät platsen hemma: bredd, djup och höjd.": "Measure the spot at home: width, depth and height.",
- "Sett ovanifrån, bredvid ett A4-papper": "Seen from above, beside an A4 sheet"
+ "Sett ovanifrån, bredvid ett A4-papper": "Seen from above, beside an A4 sheet",
+ "Där finns inget golv. Mattan ligger kvar.": "There is no floor there. The rug stays where it was.",
+ "Vi ser inget golv i ditt foto. Ta gärna en bild där golvet syns.": "We cannot see a floor in your photo. Try one where the floor is visible.",
+ "Vi ser inget golv i ditt foto. {PA} visas bäst i en bild där golvet syns.": "We cannot see a floor in your photo. {PA} looks best in a picture where the floor is visible."
 }
