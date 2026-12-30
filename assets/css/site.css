@@ -246,7 +246,7 @@ main{min-height:60vh}
 .banner-img img{width:100%;height:100%;object-fit:cover}
 .reveal,.stagger > *{opacity:1}
 .empty{border:1px dashed var(--line);border-radius:var(--r);padding:3rem 2rem;text-align:center;color:var(--muted)}
-.empty h3{font-weight:560;font-size:var(--t-h3);letter-spacing:-.02em;color:var(--ink);margin-bottom:.5rem}
+.empty :is(h2,h3){font-weight:560;font-size:var(--t-h3);letter-spacing:-.02em;color:var(--ink);margin-bottom:.5rem}
 .empty .btn{margin-top:1.4rem}
 /* 404: search first, a few places to go, then what is popular */
 .nf{padding-bottom:clamp(2.5rem,5vw,4rem)}
@@ -630,7 +630,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .panel+.panel{margin-top:1.2rem}
 .co-note{margin:0 0 1.2rem} /* the checkout's Testläge note: in the form column, as wide as the steps under it */
 .contact{display:grid;grid-template-columns:1.6fr 1fr;gap:3rem}
-.contact-side h3{font-weight:560;font-size:var(--t-h3);margin:1.2rem 0 .3rem}
+.contact-side :is(h2,h3){font-weight:560;font-size:var(--t-h3);margin:1.2rem 0 .3rem}
 .contact-side a{color:var(--ink)}
 
 /* ---------------------------------------------------------------- prose */
@@ -1736,7 +1736,7 @@ html.sheet-lock{overflow:hidden}
 .svt-cards img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;box-shadow:0 14px 28px -16px rgba(0,0,0,.5);transform:rotate(calc((var(--k) - 1) * 7deg)) translateX(calc((var(--k) - 1) * 10px));transition:transform .6s var(--spring)}
 .svt:hover .svt-cards img{transform:rotate(calc((var(--k) - 1) * 13deg)) translateX(calc((var(--k) - 1) * 22px))}
 .svt-tx{display:grid;gap:.5rem;justify-items:start}
-.svt-tx h3,.vtz h3{font-size:1.6rem;letter-spacing:-.035em;font-weight:560;line-height:1.08}
+.svt-tx :is(h2,h3),.vtz h3{font-size:1.6rem;letter-spacing:-.035em;font-weight:560;line-height:1.08}
 .svt-tx p,.vtz p{color:var(--muted);font-size:.95rem}
 .vtz{display:grid;gap:1rem;text-decoration:none;color:inherit;background:var(--paper);border:1px solid var(--line2);border-radius:var(--r);padding:1.4rem 1.6rem;align-content:space-between;transition:box-shadow .5s var(--ease)}
 .vtz:hover{box-shadow:var(--shadow)}
@@ -1781,7 +1781,7 @@ html.sheet-lock{overflow:hidden}
 @media (max-width:640px){
   /* phones: the cards beside the heading, the text and button under both, so the card has no empty half (wider screens keep cards beside all of it) */
   .svt{grid-template-columns:auto 1fr;column-gap:1.3rem;row-gap:.55rem;align-items:end;padding:1.3rem 1.3rem 1.4rem}.svt-tx{display:contents}
-  .svt-cards{grid-row:1/3;width:5.6rem;height:6.9rem;margin:.3rem 0 .5rem .5rem}.svt-tx .eyebrow{grid-column:2}.svt-tx h3{grid-column:2;align-self:start;font-size:1.4rem}
+  .svt-cards{grid-row:1/3;width:5.6rem;height:6.9rem;margin:.3rem 0 .5rem .5rem}.svt-tx .eyebrow{grid-column:2}.svt-tx :is(h2,h3){grid-column:2;align-self:start;font-size:1.4rem}
   .svt-tx p,.svt-tx .btn{grid-column:1/-1}.svt-tx .btn{justify-self:start;margin-top:.3rem}}
 
 /* tone chips in search, looks on product page */
@@ -2068,12 +2068,12 @@ html.sheet-lock{overflow:hidden}
 .sp-steps span{color:var(--muted)}
 .sp-faq{max-width:44rem;padding-bottom:5rem;display:grid;gap:.4rem}
 .sp-faq h2{margin-bottom:.8rem}
-.sp-faq details{border-bottom:1px solid var(--line);padding:.9rem 0}
-.sp-faq summary{cursor:pointer;font-weight:560;list-style:none}
+.sp-faq details{border-bottom:1px solid var(--line)}
+.sp-faq summary{cursor:pointer;font-weight:560;list-style:none;padding:.95rem 0}
 .sp-faq summary::-webkit-details-marker{display:none}
 .sp-faq summary::after{content:"+";float:right;color:var(--muted)}
 .sp-faq details[open] summary::after{content:"–"}
-.sp-faq p{color:var(--ink2);margin-top:.6rem}
+.sp-faq p{color:var(--ink2);margin:-.2rem 0 1.1rem}
 @media (prefers-reduced-motion:reduce){.ai-fig.shimmer::after,.ai-spin,.ai-retrying .ai-wait .ai-h{animation:none}.ai-knob,.ai-tag,.ai-ba-hint{transition:none}}
 
 /* ===== v6: review fixes ===== */
@@ -4703,7 +4703,7 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
   .svep .sv-wrap:not(:has(.svep-result)) .sv-deck{width:max(9.5rem,calc((100svh - var(--nav-h) - 6.5rem) * .77))}
 }
 /* a finger needs room: small text links get a larger area to press, without looking larger */
-@media(pointer:coarse){.sec-row .link,.sec-end .link,.nt-open{position:relative}.sec-row .link::before,.sec-end .link::before,.nt-open::before{content:"";position:absolute;inset:-.65rem -.4rem}footer.site .bottom button,footer.site .bottom a{min-height:2.75rem;display:inline-flex;align-items:center}}
+@media(pointer:coarse){.sec-row .link,.sec-end .link,.nt-open{position:relative}.sec-row .link::before,.sec-end .link::before,.nt-open::before{content:"";position:absolute;inset:-.65rem -.4rem}.link,.tlink,a.eyebrow,.fr-ai{position:relative}.link::before,.tlink::before,a.eyebrow::before,.fr-ai::before{content:"";position:absolute;inset:-.55rem -.3rem}.ptab-bar [role=tab]{position:relative}.ptab-bar [role=tab]::before{content:"";position:absolute;inset:0 -.7rem}.swatch-row button,.lightswitch{min-height:2.75rem}.qty input{height:100%}footer.site .bottom button,footer.site .bottom a{min-height:2.75rem;display:inline-flex;align-items:center}}
 /* the smallest phones: the cards behind the first one end above the buttons, not on them */
 @media (max-width:350px) and (max-height:640px){.svep .sv-wrap:not(.compact) .sv-ctrl{margin-top:.75rem}}
 
@@ -5230,3 +5230,5 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 .sh-v .chip:disabled,.varlist .chip:disabled{opacity:.5;cursor:not-allowed}
 .sh-note{margin-top:-.2rem}
 .card .swatches i.on{margin:0 .2rem}
+/* no heading ends with one word alone on its last line */
+h1,h2,h3{text-wrap:balance}

@@ -359,7 +359,7 @@
   V.favoriter = () => shopView({ title: "Våra favoriter", lead: "Det vi själva tycker extra mycket om.", only: (p) => p.featured, noSort: true, trail: [["Hem", "hem"], ["Butik", "butik"], ["Våra favoriter"]] });
   V.erbjudanden = () => ({
     html: `${head(crumbs([["Hem", "hem"], ["Butik", "butik"], ["Erbjudanden"]]), "Erbjudanden", "Här samlar vi kampanjer och erbjudanden när de finns.")}
-      <section class="wrap" style="padding-bottom:6rem"><div class="empty"><h3>Inga erbjudanden just nu</h3><p>Vi sätter hellre rätt pris från början än hittar på rabatter. När det finns ett riktigt erbjudande syns det här, med tydligt vad det gäller och hur länge.</p><a class="btn ghost" href="#butik">Se alla produkter</a></div></section>
+      <section class="wrap" style="padding-bottom:6rem"><div class="empty"><h2>Inga erbjudanden just nu</h2><p>Vi sätter hellre rätt pris från början än hittar på rabatter. När det finns ett riktigt erbjudande syns det här, med tydligt vad det gäller och hur länge.</p><a class="btn ghost" href="#butik">Se alla produkter</a></div></section>
       <section class="wrap sec" style="padding-top:0"><div class="sec-row"><h2 class="h2">Våra favoriter</h2><a class="link arrow" href="#favoriter">Se alla</a></div><div class="grid">${RQ.PRODUCTS.filter((p) => p.featured).slice(0, 4).map((p, i) => RQ.card(p, i < 2 ? "eager" : false)).join("")}</div></section>`,
   });
   V.kategori = (id) => {
@@ -705,7 +705,7 @@
   const readMin = (a) => Math.max(1, Math.round(String(a.body || "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 200));
   RQ.magCard = (a) => `<a class="mag" href="#artikel-${a.slug}"><div class="im"><img src="${a.img}" srcset="${RQ.srcset(a.img)}" sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy"></div><h3>${esc(a.title)}</h3><p>${esc(a.lead)}</p>${readMin(a) > 1 ? `<span class="min">${readMin(a)} min läsning</span>` : ""}</a>`;
   V.magasin = () => ({ html: `${head(crumbs([["Hem", "hem"], ["Magasin"]]), "Magasin", "Idéer för ditt hem. Korta texter om ljus, material, färg och vardag.")}
-      <section class="wrap" style="padding-bottom:6rem"><div class="mag-grid mag-lead stagger" data-watch>${RQ.ARTICLES.map(RQ.magCard).join("")}</div></section>` });
+      <section class="wrap" style="padding-bottom:6rem"><h2 class="sr">Alla artiklar</h2><div class="mag-grid mag-lead stagger" data-watch>${RQ.ARTICLES.map(RQ.magCard).join("")}</div></section>` });
   V.artikel = (slug) => {
     const a = RQ.articleBySlug(slug); if (!a) return null;
     const saved = S.savedArticles().includes(slug), savedTxt = () => (S.customer() ? "Sparad i din profil" : "Sparad");

@@ -30,7 +30,7 @@
       title: "Så fungerar RumIQ", kicker: "Från första idé till färdigt rum",
       lead: "Fem steg från att du hittar något du gillar till att det står hemma hos dig.",
       html: () => `
-        <ol class="steps-list">
+        <h2 class="sr">Fem steg</h2><ol class="steps-list">
           <li><h3>Upptäck</h3><p>Bläddra i butiken efter kategori eller rum, läs magasinet eller beskriv med egna ord vad du behöver. Svep, Hitta rätt och stylisten föreslår produkter, och ingen av dem behöver en bild.</p></li>
           <li><h3>Se det i ditt rum</h3><p>Lägg till ett foto av ditt rum eller välj ett exempelrum. Välj produkter och placera dem där du vill ha dem. Resultatet är en bild att inspireras av, så storlek och färg kan skilja sig från verkligheten. Kontrollera alltid produktsidan.</p></li>
           <li><h3>Spara det du gillar</h3><p>I din profil samlar du produkter, dina rumsprojekt och din stil, så att du kan fortsätta där du slutade.</p></li>
@@ -113,10 +113,10 @@
           <p class="status full" role="status" id="contactStatus"></p>
         </form><div id="contactOut"></div></div>
         <aside class="contact-side">
-          <h3>Snabbast hjälp</h3>
+          <h2>Snabbast hjälp</h2>
           <p><a href="#faq">Vanliga frågor</a><br><a href="#spara-order">Spåra min beställning</a><br><a href="#angra">Ångra avtalet här</a><br><a href="#returer">Returer & återbetalning</a></p>
-          <h3>E-post</h3><p>${mail}</p>
-          <h3>Företaget</h3><p class="small">${seller()}</p>
+          <h2>E-post</h2><p>${mail}</p>
+          <h2>Företaget</h2><p class="small">${seller()}</p>
         </aside></div>`,
     },
     faq: {

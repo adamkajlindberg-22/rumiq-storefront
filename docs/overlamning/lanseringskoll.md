@@ -17,7 +17,7 @@ Varje del nedan tas för sig och bockas av först när **alla** krav är uppfyll
 |---|---|---|---|
 | 0 | En brytare för öppen butik | klar | `open` i `config.js` styr alla texter, kassan och sökmotorerna. `tools/redo.py` stoppar en halvfärdig öppning. `oppen_butik.py` 211/211 (var röd 193/206). |
 | 1 | Startsidan | klar | Orden över bilden går att läsa på små telefoner (rubriken hade 1,6–2,3 i kontrast, nu över 3), inga ensamma ord i rubrikerna, Veckans rum på en rad och inte intill Dukningen, alla rum får plats på surfplatta. `startsidan.py` 53/53, rött på gamla versionen. |
-| 2 | Butik, kategorier, filter och sök | pågår | |
+| 2 | Butik, kategorier, filter och sök | klar | Filtrerar man på en färg, eller söker "grön kudde" eller "matta 200x300", visas just den färgen eller storleken: egen bild, rätt pris, egen adress (`?val=salvia`) och förvald i snabbtitten, på produktsidan och i korgen. Storlekar kallas storlekar. Det som är av färgen kommer först, slutsålda färger räknas inte. Varje färg och storlek får en egen rad i flödet till Google. Jämna rubriker och större tryckytor på alla sidor. `vagen_in.py varianter` 29/29 (röd på förra versionen), `v15r3_butik.py` 344/344, `sok_chatt.py` 68/68, `v16_katalog.py` 236/236 |
 | 3 | Produktsidan | | |
 | 4 | Varukorg, kassa, tack, spåra och ångra | klar | Riktig kassa via Shopify med rabattkoder, tacksida, spårning och lagens tvåstegsånger. Chatten och returssidan säger samma sak. `kassa_shopify.py` 96/96, `inkorg.py` 40/40. Väntar: driftsätta `inkorg` (ja från grundaren). |
 | 5 | Mitt rum: exempelrum, eget foto, Placera och skapa | | |
