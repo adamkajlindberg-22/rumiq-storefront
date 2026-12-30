@@ -115,7 +115,13 @@ def bygget():
     ok(any("Shopify är inte kopplat" in x for x in stop) and any("exempelprodukterna" in x for x in stop) and any("organisationsnummer" in x for x in stop), f"[bygget] redo.py says what is missing: {stop}")
     d["C"].update({k: v for k, v in OPEN.items()})
     d["C"]["delivery"].update(MORE)
-    d.update(source="shopify", noid=[], nosafe=[])
+    d.update(source="shopify", noid=[], nosafe=[], looks=2, empty=["Uteliv"], card=False)
+    ok(len(redo.check(d)[0]) == 1 and "inkorg" in redo.check(d)[0][0], f"[bygget] a withdrawal that nobody receives stops: {redo.check(d)[0]}")
+    d["C"]["inbox"] = {"live": True}
+    soft = redo.check(d)[1]
+    ok(any("Bara 2 looks" in x for x in soft) and any("Uteliv" in x for x in soft) and any("presentkort" in x for x in soft) and not any("engelska" in x for x in soft), f"[bygget] and what ought to be done: {soft}")
+    d["C"]["delivery"]["returnCost"] = "Returen kostar en slant."
+    ok(any("delivery.returnCost saknar engelska" in x for x in redo.check(d)[1]), "[bygget] a line of our own without English is told")
     ok(redo.check(d)[0] == [], f"[bygget] nothing stops a shop where all is filled in: {redo.check(d)[0]}")
     d.update(noid=["Matta"], nosafe=["Lampa", "Matta"])
     ok(len(redo.check(d)[0]) == 2, f"[bygget] a product that cannot be bought, or has no maker, stops: {redo.check(d)[0]}")

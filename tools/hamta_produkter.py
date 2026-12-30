@@ -30,7 +30,7 @@ Q_PRODUCTS = """query Sortiment($after: String, $land: CountryCode, $sprak: Lang
   products(first: 25, after: $after, sortKey: CREATED_AT) {
     pageInfo { hasNextPage endCursor }
     nodes {
-      id handle title descriptionHtml productType vendor tags publishedAt availableForSale
+      id handle title descriptionHtml productType vendor tags publishedAt availableForSale isGiftCard
       collections(first: 20) { nodes { handle } }
       options { name optionValues { name swatch { color } } }
       images(first: 10) { nodes { id url altText width height } }
@@ -662,6 +662,9 @@ def main():
     nodes = s.pages(Q_PRODUCTS, "products", {"land": "SE", "sprak": "SV"})
     if not nodes:
         sys.exit("Shopify svarade, men inga produkter är publicerade i den försäljningskanal nyckeln hör till (Headless). Publicera dem där och försök igen.")
+    # the gift card is not a thing for a room: it gets its own page (presentkort/), with the amounts it has in Shopify
+    card = [{"id": v["id"], "price": round(float(v["price"]["amount"]))} for n in nodes if n.get("isGiftCard") for v in n["variants"]["nodes"] if v["availableForSale"]]
+    nodes = [n for n in nodes if not n.get("isGiftCard")]
     english = {n["id"]: n for n in s.pages(Q_PRODUCTS, "products", {"land": "SE", "sprak": "EN"})}
     cols = [c for c in s.pages(Q_LOOKS, "collections", {"sprak": "SV"}) if c["handle"].startswith("look-")]
     cols_en = {c["handle"]: c for c in s.pages(Q_LOOKS, "collections", {"sprak": "EN"})} if cols else {}
@@ -725,7 +728,7 @@ def main():
                 eng[x] = y
         looks.append(l)
 
-    text = "/* Sortimentet från Shopify. Skrivs av tools/hamta_produkter.py, ändra det i Shopify i stället. */\nwindow.RQ_CATALOG = " + json.dumps({"source": "shopify", "at": today, "products": products, "looks": looks}, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    text = "/* Sortimentet från Shopify. Skrivs av tools/hamta_produkter.py, ändra det i Shopify i stället. */\nwindow.RQ_CATALOG = " + json.dumps({"source": "shopify", "at": today, "products": products, "looks": looks, **({"giftCard": sorted(card, key=lambda x: x["price"])} if card else {})}, ensure_ascii=False, separators=(",", ":")) + ";\n"
     sheet = [(h, files.get(f"assets/img/cut/{h}.webp") or (to / f"assets/img/cut/{h}.webp").read_bytes()) for h in sold]
     if a.torr:
         say(f"Torrkörning: {len(products)} produkter, {len(looks)} looks och {len(files)} nya bildfiler skulle skrivas.")

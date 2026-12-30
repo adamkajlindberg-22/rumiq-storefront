@@ -78,7 +78,7 @@
         <h2>Återbetalning</h2>
         <p>Vi betalar tillbaka utan onödigt dröjsmål och senast 14 dagar från ditt meddelande om att du ångrar köpet, inklusive den ursprungliga fraktkostnaden för standardleverans. Vi får vänta tills vi fått tillbaka varan eller bevis på att den skickats. Pengarna kommer tillbaka på samma sätt som du betalade, om vi inte kommer överens om något annat utan kostnad för dig.</p>
         <h2>Returfrakt</h2>
-        <p>Returen skickas till en adress i Sverige, inte till leverantören utomlands. ${((window.RQ_CONFIG || {}).delivery || {}).returnCost || miss("Vem som betalar returfrakten")}</p>
+        <p><span>Returen skickas till en adress i Sverige, inte till leverantören utomlands.</span> ${((window.RQ_CONFIG || {}).delivery || {}).returnCost ? `<span>${window.RQ_CONFIG.delivery.returnCost}</span>` : miss("Vem som betalar returfrakten")}</p>
         ${(() => { const v = (((window.RQ_CONFIG || {}).delivery || {}).returnVia || []); return v.length ? `<p>Du lämnar returen ${v.length > 1 ? v.slice(0, -1).join(", ") + " eller " + v[v.length - 1] : v[0]}. Du får en returetikett i bekräftelsen när du har ångrat köpet.</p>` : ""; })()}
         <h2>Varans skick</h2>
         <p>Du får undersöka varan på samma sätt som i en butik. Om varan har hanterats mer än så kan vi göra avdrag för värdeminskningen.</p>
@@ -229,7 +229,8 @@
         <li><b>Shopify:</b> beställningar, betalning, orderbekräftelser och utskick.</li>
         <li><b>Leverantörer och fraktbolag:</b> namn, adress och telefon, för att skicka och lämna ut ditt paket.</li>
         <li><b>Google (Firebase):</b> inloggningen och det du sparar i ditt konto. Det du sparar ligger i Belgien.</li>
-        <li><b>Supabase:</b> AI-bilderna i ditt konto, ditt saldo och väntelistan. Servern står inom EU.</li>
+        <li><b>Supabase:</b> ${RQ.inboxLive && RQ.inboxLive() ? "AI-bilderna i ditt konto, ditt saldo, väntelistan och det du skickar från våra formulär. Servern står inom EU." : "AI-bilderna i ditt konto, ditt saldo och väntelistan. Servern står inom EU."}</li>${RQ.inboxLive && RQ.inboxLive() ? `
+        <li><b>Resend:</b> skickar bekräftelsen till dig när du ångrar ett köp.</li>` : ""}
         <li><b>fal:</b> skapar AI-bilden av det foto och den text du har godkänt att vi skickar.</li>
         <li><b>Stripe:</b> betalningen av Studio Plus och Studio Pro.</li>
         <li><b>GitHub:</b> visar sajten och ser då din IP-adress.</li></ul>

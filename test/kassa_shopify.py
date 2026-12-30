@@ -5,9 +5,11 @@ Runs against the made-up shop in test/_butik.py, with the shop open and connecte
   kassa   the step to the checkout: the right things, discount codes, present and e-mail; what has changed is told before the payment
   tack    an order that has been paid empties the cart, is thanked for and lies in the profile; an unpaid one does nothing
   angra   the withdrawal: no sign-in, two steps, a receipt; and tracking
+  kort    a gift card: to somebody (at once, on a day) or to the buyer, paid by itself, the cart is left alone
+  koll    tools/kolla_kassan.py finds every difference between Shopify's checkout and what the site promises
   form    Kontakt, ideas and votes: sent to the server when it is there, otherwise written as an e-mail
 and that nothing at all is asked of Shopify while the shop is not connected."""
-import concurrent.futures, json, re, shutil, sys, tempfile
+import concurrent.futures, json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -15,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "test"))
 import _butik  # noqa: E402
 
-PARTS = sys.argv[1:] or ["lage", "kassa", "tack", "angra", "form"]
+PARTS = sys.argv[1:] or ["lage", "kassa", "tack", "kort", "koll", "angra", "form"]
 fails, n = [], [0]
 
 
@@ -206,6 +208,78 @@ def part_tack(b, site):
     g.context.close()
 
 
+def part_kort(b, site):
+    t, shop = "[kort]", site.shop
+    attrs = lambda: {a["key"]: a["value"] for a in shop.carts[-1]["lines"][0].get("attributes") or []}
+    g = site.page(b, True, opened=True, K=K)
+    add(g, "mugg-sten::0")
+    go(g, "presentkort", 500)
+    ok("250 kr" in text(g, ".gc-amts") and "2 000" not in text(g, ".gc-amts") and "500 kr" in text(g, "#gcAmt"), f"{t} the amounts there are in Shopify: {text(g, '.gc-amts')}")
+    ok("öppnar" not in text(g).replace("Öppnar", "") and not g.evaluate("!!document.querySelector('#gcForm')"), f"{t} it can be bought, no waiting list")
+    g.click("#gcBuy button[type=submit]")
+    ok("Skriv vem" in text(g, "#gcSt"), f"{t} the name is asked for")
+    g.fill("#gcBuy [name=name]", "Kim <b>K</b>")
+    g.click("#gcBuy button[type=submit]")
+    ok("e-postadress" in text(g, "#gcSt"), f"{t} and the e-mail")
+    ok(text(g, "#gcHi") == "Till Kim <b>K</b>", f"{t} the name is on the card, as written: {text(g, '#gcHi')}")
+    g.fill("#gcBuy [name=email]", "kim@exempel.se"), g.fill("#gcBuy [name=note]", "Grattis!")
+    day = g.evaluate("(() => { const d = new Date(Date.now() + 5 * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })()")
+    g.fill("#gcBuy [name=date]", day)
+    g.click("[data-gc] >> nth=2")
+    ok("1 000 kr" in text(g, "#gcAmt"), f"{t} another amount shows on the card")
+    shop.fail = 500
+    g.click("#gcBuy button[type=submit]")
+    g.wait_for_function("/svarar inte/.test(document.querySelector('#gcSt').innerText)", timeout=8000)
+    shop.fail = None
+    g.click("#gcBuy button[type=submit]")
+    g.wait_for_url(re.compile(r"/checkouts/\d+$"), timeout=8000)
+    a = attrs()
+    ok(shop.carts[-1]["lines"][0]["merchandiseId"].endswith("/9900") and a.get("__shopify_send_gift_card_to_recipient") == "true" and a.get("Recipient email") == "kim@exempel.se" and a.get("Recipient name") == "Kim <b>K</b>" and a.get("Message") == "Grattis!" and a.get("Send on") == day and "__shopify_offset" in a, f"{t} Shopify gets what it needs to send it on the day: {a}")
+    shop.paid.add(f"gid://shopify/Cart/{len(shop.carts)}?key=1")
+    g.goto(site.url + "tack/")
+    g.wait_for_function("window.RQ && RQ.shop && /^order-/.test(RQ.currentRoute() || '')", timeout=9000)
+    g.wait_for_timeout(400)
+    s = text(g)
+    ok("Presentkort" in s and "1 000 kr" in s and "undefined" not in s and "i ditt rum" not in s and "Köp igen" not in s and "packar" not in s and "arbetsdagar" not in s and "Presentkortet mejlas" in s and "Till Kim <b>K</b>" in s, f"{t} thanked for: {s[:300]}")
+    ok(g.evaluate("RQ.shop.cartCount()") == 1, f"{t} the cart is left alone")
+    go(g, "presentkort", 400)
+    g.check("#gcBuy [name=who][value=me]")
+    ok(not g.is_visible("#gcTo") and text(g, "#gcHi") == "", f"{t} to myself: nothing about a receiver")
+    g.click("#gcBuy button[type=submit]")
+    g.wait_for_url(re.compile(r"/checkouts/\d+$"), timeout=8000)
+    ok(attrs() == {}, f"{t} and nothing is sent to anybody else: {attrs()}")
+    ok(not g.errs, f"{t} no errors {g.errs}")
+    g.context.close()
+    # no gift card in the shop: a waiting list, without a promise that has passed
+    g = site.page(b, False, opened=True, K={k: v for k, v in K.items() if k != "giftCard"})
+    go(g, "presentkort", 400)
+    ok("Presentkorten är inte här riktigt än" in text(g) and g.evaluate("!!document.querySelector('#gcForm')"), f"{t} without a gift card in Shopify: the waiting list")
+    g.context.close()
+
+
+def part_koll(b, site):
+    """tools/kolla_kassan.py: says yes when the shop counts as the site does, and says what is wrong when it does not."""
+    t, shop = "[koll]", site.shop
+
+    def run():
+        r = subprocess.run([sys.executable, str(ROOT / "tools/kolla_kassan.py"), "--adress", shop.url, "--till", str(tmp)], capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+    code, said = run()
+    ok(code == 0 and "Kassan räknar lika som sajten." in said and "LOOK-MJUKT-HORN" in said and "Svep-paketet" in said, f"{t} all is well: {said[-500:]}")
+    keep = dict(shop.codes)
+    for what, change, words in (
+            ("a look's code is missing", lambda: shop.codes.pop("LOOK-MJUKT-HORN"), "koden LOOK-MJUKT-HORN finns inte"),
+            ("another discount than promised", lambda: shop.codes.update({"SVEP": (0.05, None, 3)}), "Svep-paketet: koden SVEP ger"),
+            ("a code that also works on one thing", lambda: shop.codes.update({"LOOK-LUGNT-BADRUM": (0.1, _butik.LOOKS[1][6], 1)}), "rabatt på en ensam sak"),
+            ("another freight", lambda: shop.ship.__setitem__(1, ("Hem till dörren", 99, 0)), "Frakten till hem till dörren är 89 kr på sajten"),
+            ("no free freight", lambda: shop.ship.__setitem__(0, ("Ombud eller paketskåp", 49, 0)), "lovar fri frakt från 799 kr")):
+        ship = list(shop.ship)
+        change()
+        code, said = run()
+        ok(code == 1 and words in said, f"{t} {what}: {code} {said[-400:]}")
+        shop.codes, shop.ship = dict(keep), ship
+
+
 def part_angra(b, site):
     t = "[angra]"
     g = site.page(b, True, opened=True, K=K)
@@ -283,7 +357,7 @@ def part_form(b, site):
         g.context.close()
 
 
-JOBS = {"lage": [part_lage], "kassa": [lambda b, s: part_kassa(b, s, True), lambda b, s: part_kassa(b, s, False)], "tack": [part_tack], "angra": [part_angra], "form": [part_form]}
+JOBS = {"lage": [part_lage], "kassa": [lambda b, s: part_kassa(b, s, True), lambda b, s: part_kassa(b, s, False)], "tack": [part_tack], "koll": [part_koll], "kort": [part_kort], "angra": [part_angra], "form": [part_form]}
 
 
 def run(job):

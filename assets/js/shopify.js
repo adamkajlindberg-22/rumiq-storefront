@@ -51,8 +51,8 @@
 
   /* ---------------- 2. to the checkout */
   /* the discounts of the site are codes in Shopify, sent along when the cart has earned them: one per look
-     (LOOK-<name>, or what the collection's field rumiq.code says) and one for a Svep-paket. tools/kolla_kassan.py tries them all. */
-  const codeOf = (look) => (String(look.id).startsWith("b:") ? (cfg().codes || {}).svep || "SVEP" : look.code || "LOOK-" + String(look.id).toUpperCase());
+     (LOOK-<name>) and one for a Svep-paket. tools/kolla_kassan.py tries them all. */
+  const codeOf = (look) => (String(look.id).startsWith("b:") ? (cfg().codes || {}).svep || "SVEP" : "LOOK-" + String(look.id).toUpperCase());
   const KEY = "rumiq-checkout";
   const nameOf = (l) => l.product.name + (l.variant.title !== "Standard" ? `, ${l.variant.title}` : "");
   /* resolves to { state: "go", url } | { state: "changed", said: [sentences] } | { state: "error" } */
@@ -87,6 +87,18 @@
     return { state: "go", url: cart.checkoutUrl };
   };
 
+  /* the gift card is bought by itself: its own cart, straight to the payment. `to`: { email, name, note, date }, Shopify then mails the
+     card to that person (at once or on the day); without it the card comes to the buyer in the order confirmation */
+  S.giftCards = () => (S.live() && Array.isArray(RQ.CATALOG.giftCard) ? RQ.CATALOG.giftCard : []);
+  S.buyGiftCard = async (card, to) => {
+    const who = S.customer() || {}, attributes = to && to.email ? [["__shopify_send_gift_card_to_recipient", "true"], ["Recipient email", to.email], ["Recipient name", to.name], ["Message", to.note], ["Send on", to.date], ["__shopify_offset", to.date ? String(new Date().getTimezoneOffset()) : ""]].filter((x) => x[1]).map(([key, value]) => ({ key, value })) : [];
+    let d; try { d = (await ask(Q.kassa, { input: { lines: [{ merchandiseId: card.id, quantity: 1, attributes }], buyerIdentity: { countryCode: "SE", ...(who.email ? { email: who.email } : {}) } }, land: "SE", sprak: window.RQ_LANG === "en" ? "EN" : "SV" }, 15000)).cartCreate || {}; } catch (e) { return { state: "error" }; }
+    const cart = d.cart, sum = cart ? ((cart.lines || {}).nodes || []).reduce((s, n) => s + +n.cost.totalAmount.amount, 0) : 0;
+    if (!cart || !cart.checkoutUrl || Math.abs(sum - card.price) > 1) return { state: "error" };
+    store.set(KEY, { id: cart.id, at: Date.now(), gift: null, email: who.email || "", subtotal: card.price, discount: 0, card: { name: (to && to.name) || "", date: (to && to.date) || "" }, lines: [{ v: "", handle: "", title: "Presentkort", variant: "Standard", quantity: 1, price: card.price }] });
+    return { state: "go", url: cart.checkoutUrl };
+  };
+
   /* ---------------- 3. back again */
   const stamp = (t) => { const d = new Date(t), two = (n) => String(n).padStart(2, "0"); return `W${String(d.getFullYear()).slice(2)}${two(d.getMonth() + 1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`; };
   let looking = null;
@@ -101,7 +113,7 @@
       const still = store.get(KEY, null); if (!still || still.id !== k.id) return null; /* another tab has already taken care of it */
       store.del(KEY);
       const o = { number: stamp(k.at), createdAt: new Date(k.at).toISOString(), contact: { email: k.email || "" }, address: null, shippingId: "", gift: k.gift || null,
-        lines: k.lines.map(({ v, ...l }) => l), subtotal: k.subtotal, discount: k.discount, shipping: null, total: k.subtotal - k.discount, status: "placed" };
+        lines: k.lines.map(({ v, ...l }) => l), subtotal: k.subtotal, discount: k.discount, shipping: null, total: k.subtotal - k.discount, status: "placed", ...(k.card ? { card: k.card } : {}) };
       store.set("rumiq-orders", [o, ...S.orders()]);
       k.lines.forEach((l) => { const now = S._cart.find((x) => x.v === l.v); if (now) S.setQty(l.v, now.q - l.quantity); }); /* what was put in the cart after that stays */
       S.emit("orders"); RQ.track && RQ.track("purchase", { value: o.total, currency: "SEK", items: o.lines.map((l) => ({ item_id: l.handle, quantity: l.quantity })) });

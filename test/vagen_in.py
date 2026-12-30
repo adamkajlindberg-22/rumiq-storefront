@@ -62,6 +62,7 @@ def part_hamta():
     ok(l["en"] == "Nord floor lamp" and json.loads((tmp / "tools/i18n-add/katalog.json").read_text())["Havre"] == "Oat", f"{t} English from Shopify")
     ok("was" not in m["vinfo"][1] and "lägsta pris" in said, f"{t} a sale without a known lowest price is not shown, and is pointed out")
     ok(P["serveringsbricka-lon"].get("noCut") and "serveringsbricka-lon: saknar en bild på vit" in said and "kruka-gard: saknar taggen kategori" in said, f"{t} what is missing is said")
+    ok([x["price"] for x in K.get("giftCard") or []] == [250, 500, 1000] and not any("presentkort" in p["handle"] for p in K["products"]), f"{t} the gift card has its own place and is not among the things: {K.get('giftCard')}")
     ok([x["id"] for x in K["looks"]] == ["mjukt-horn", "lugnt-badrum"] and K["looks"][0]["pic"] and K["looks"][1]["room"] == "badrum", f"{t} looks from collections: {[x['id'] for x in K['looks']]}")
     from PIL import Image
     for h, p in P.items():
@@ -202,6 +203,14 @@ def part_bygge():
     f.write_text("global.window = global;\n" + js + "\nconsole.log(RQ.PRODUCTS.length, RQ.CATALOG_SOURCE, RQ.LOOKS.length);", encoding="utf-8")
     r = subprocess.run(["node", str(f)], capture_output=True, text=True)
     ok(r.stdout.split() == [str(len(P)), "shopify", "2"], f"{t} the built file runs: {r.stdout} {r.stderr[-200:]}")
+    # a category without a single thing: no page, no line in any menu
+    shell = (ROOT / "tools/shell.html").read_text(encoding="utf-8")
+    ok(build.menus(shell) == shell and "kategori-uteliv" in rs, f"{t} every category has something: the menus are whole {build.EMPTY}")
+    less = dict(K, products=[p for p in K["products"] if p["handle"] != "kruka-gard"])
+    build.CATALOG, build.ROUTES = tmp / "mindre.js", None
+    build.CATALOG.write_text("window.RQ_CATALOG = " + json.dumps(less, ensure_ascii=False) + ";", encoding="utf-8")
+    m = build.menus(shell)
+    ok("kategori-uteliv" not in build.routes() and "kategori-uteliv" not in m and "kategori-badrum-valmaende" in m and m.count("<li>") == shell.count("<li>") - 1 and m.count("<a ") == shell.count("<a ") - 2, f"{t} an empty category leaves the menus: {build.EMPTY}")
 
 
 if "hamta" in PARTS:

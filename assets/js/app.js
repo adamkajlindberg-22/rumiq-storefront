@@ -1430,7 +1430,7 @@
     if (found.weak && tools.length) list.length = 0;
     if (found.short) { sRes.innerHTML = `<p class="small s-note">Skriv minst två bokstäver.</p>${POPULAR()}`; said("Skriv minst två bokstäver."); return; }
     const arts = RQ.ARTICLES.filter((a) => S.norm(a.title + " " + a.lead).includes(S.norm(q)));
-    const cats = RQ.CATEGORIES.filter((c) => S.fold(c.name).includes(S.fold(q)));
+    const cats = RQ.CATEGORIES.filter((c) => S.fold(c.name).includes(S.fold(q)) && RQ.PRODUCTS.some((p) => p.cat === c.id));
     const help = HELP.filter((h) => words.some((w) => h[2].test(w)) || (h[3] && raw.some((w) => h[3].test(w))) || h[2].test(S.fold(q)));
     const links = `${cats.map((c) => `<a class="chip" href="#kategori-${c.id}" data-close>${esc(c.name)}</a>`).join("")}${help.map((h) => `<a class="chip s-help" href="#${h[0]}" data-close>${h[1]}</a>`).join("")}`;
     if (near.length) { said("Inga träffar"); sRes.innerHTML = `<p class="s-fix">Inget under ${kr(pr.max)} just nu. Det här ligger närmast.</p>${RQ.grid(near)}`; RQ.watch(sRes); pick(); return; }

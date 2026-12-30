@@ -382,7 +382,7 @@
     if (word(REAL)) return none([window.RQ_WHEN("Det här är en förhandsversion av RumIQ. Kassan är i testläge, så inga riktiga köp görs än.", "Ja, RumIQ är en riktig butik. Du betalar i Shopifys säkra kassa och har öppet köp på allt.")], { help: { route: "om", label: "Om RumIQ" } });
     if (word(WHO)) return none(["Jag är RumIQs stylist och chatt. Jag svarar med RumIQs egen kunskapsbank om inredning och om allt på RumIQ, inte med en AI-tjänst än. Jag är ingen människa, men du når oss på kontaktsidan."]);
     if (word(ABOUT)) return none(["Mer om oss och företaget står på sidan Om RumIQ."], { help: { route: "om", label: "Om RumIQ" } });
-    if (word(CARD)) return none(["Presentkorten kommer när butiken öppnar. På sidan kan du få ett mejl när de går att köpa."], { help: { route: "presentkort", label: "Presentkort" } });
+    if (word(CARD)) return none([S.giftCards && S.giftCards().length ? "Ja, du kan köpa presentkort. Du väljer belopp, skriver en hälsning och bestämmer om det ska mejlas till mottagaren eller till dig. Det gäller i ett år på allt i butiken." : window.RQ_WHEN("Presentkorten kommer när butiken öppnar. På sidan kan du få ett mejl när de går att köpa.", "Presentkorten är inte här riktigt än. På sidan kan du få ett mejl när de går att köpa.")], { help: { route: "presentkort", label: "Presentkort" } });
     if (word(DRAW)) return none(["Rita kan jag inte, men i Mitt rum laddar du upp ett foto av ditt rum och ställer in produkterna där. Fotot stannar i din webbläsare."], { help: { route: "mitt-rum", label: "Mitt rum" } });
     const help = HELP.find((h) => has(h[0]) || (h[3] === "frakt" && has(ABROAD)));
     // a question about delivery, returns or paying gets only that answer, with the shop's own facts and the page

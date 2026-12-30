@@ -235,10 +235,54 @@
     };
   };
 
-  /* ---------------- Presentkort: the page is ready, the card itself comes with Shopify (gift cards are
-     built in there). Until then the page collects e-mails on the list "Presentkort". */
+  /* ---------------- Presentkort: with a gift card in Shopify it is bought here (S.buyGiftCard) and paid in Shopify's checkout.
+     Until then the page collects e-mails on the list "Presentkort". */
   const AMOUNTS = [250, 500, 1000, 1500];
-  V.giftCard = () => ({
+  const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  V.giftCard = () => (S.giftCards && S.giftCards().length ? cardShop(S.giftCards()) : cardSoon());
+  const cardShop = (cards) => { const at = Math.max(0, cards.findIndex((c) => c.price >= 500)), now = new Date(), far = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 90);
+    return {
+      title: "Presentkort · RumIQ",
+      html: `<header class="page-head wrap">${RQ.crumbs([["Hem", "hem"], ["Presentkort"]])}</header>
+      <section class="wrap gc gc-buy" style="padding-bottom:5rem">
+        <div class="gc-card" aria-hidden="true"><img src="assets/brand/rumiq-vit.webp" alt="" width="557" height="240"><span class="gc-hi" id="gcHi" translate="no"></span><span class="gc-amt" id="gcAmt">${kr(cards[at].price)}</span><span class="gc-sub">Presentkort · gäller i ett år</span></div>
+        <div class="gc-info"><span class="eyebrow">Present</span><h1 class="h1">Ge bort ett lugnare hem.</h1>
+          <p class="lead">Mottagaren väljer själv och kan se allt i sitt eget rum först.</p>
+          <form id="gcBuy" novalidate>
+            <div class="gc-amts" role="radiogroup" aria-label="Belopp">${cards.map((c, i) => `<button type="button" class="chip" role="radio" aria-checked="${i === at}" data-gc="${i}">${kr(c.price)}</button>`).join("")}</div>
+            <fieldset class="wd-what"><legend>Vem får det?</legend>
+              <label class="check"><input type="radio" name="who" value="them" checked> Mejla det till mottagaren</label>
+              <label class="check"><input type="radio" name="who" value="me"> Skicka det till mig, så ger jag det själv</label></fieldset>
+            <div id="gcTo" class="form-grid" style="margin-top:1.1rem">
+              <label>Mottagarens namn<input name="name" maxlength="60" autocomplete="off"></label>
+              <label>Mottagarens e-post<input name="email" type="email" maxlength="120" autocomplete="off" placeholder="namn@exempel.se"></label>
+              <label class="full">Hälsning (frivillig)<textarea name="note" rows="3" maxlength="200" placeholder="Grattis på nya hemmet!"></textarea></label>
+              <label>Skickas<input name="date" type="date" min="${dayOf(now)}" max="${dayOf(far)}" value="${dayOf(now)}"><span class="small">Väljer du idag skickas det så fort betalningen är klar.</span></label></div>
+            <button class="btn full" type="submit">Till betalningen</button><p class="status err" id="gcSt" role="alert"></p></form>
+          <ul class="gc-points" style="margin-top:1.4rem"><li>Går att använda på allt i butiken, flera gånger</li><li>Du betalar i Shopifys säkra kassa. Presentkortet betalas för sig, och din varukorg ligger kvar.</li></ul>
+          <p class="small">Letar du efter en present nu? <a href="#hitta-ratt-present">Hitta rätt present</a> hjälper dig att välja.</p></div>
+      </section>`,
+      mount(root) {
+        const f = $("#gcBuy", root), st = $("#gcSt", root), to = $("#gcTo", root), hi = $("#gcHi", root), btn = f.querySelector("button[type=submit]"), them = () => f.elements.who.value === "them";
+        const paint = () => { to.hidden = !them(); hi.textContent = them() ? (f.elements.name.value.trim() ? `Till ${f.elements.name.value.trim()}` : "") : ""; };
+        const picked = () => cards[+$("[data-gc][aria-checked=true]", root).dataset.gc];
+        $$("[data-gc]", root).forEach((b) => b.addEventListener("click", () => { $$("[data-gc]", root).forEach((x) => x.setAttribute("aria-checked", String(x === b))); $("#gcAmt", root).textContent = kr(picked().price); }));
+        const un = RQ.keepForm ? RQ.keepForm(f, "presentkort", ["date"]) : null; f.addEventListener("input", paint); f.addEventListener("change", paint); paint();
+        f.addEventListener("submit", async (e) => { e.preventDefault(); st.textContent = ""; if (btn.disabled) return; const v = (n) => f.elements[n].value.trim();
+          if (them()) {
+            if (!v("name")) return RQ.badField(f.elements.name, st, "Skriv vem presentkortet är till.");
+            if (!emailOk(v("email"))) return RQ.badField(f.elements.email, st, "Skriv mottagarens e-postadress, till exempel namn@exempel.se.");
+            if (v("date") && (v("date") < dayOf(new Date()) || v("date") > dayOf(far))) return RQ.badField(f.elements.date, st, "Välj en dag från idag och högst tre månader fram.");
+          }
+          btn.disabled = true; btn.textContent = "Öppnar kassan …";
+          const day = v("date"), r = await S.buyGiftCard(picked(), them() ? { name: v("name"), email: v("email"), note: v("note"), date: day && day > dayOf(new Date()) ? day : "" } : null);
+          if (r.state === "go") { location.href = r.url; return; }
+          btn.disabled = false; btn.textContent = "Till betalningen"; st.textContent = "Kassan svarar inte just nu. Försök igen om en stund."; });
+        const back = (e) => { if (e.persisted) { btn.disabled = false; btn.textContent = "Till betalningen"; } }; window.addEventListener("pageshow", back);
+        return () => { window.removeEventListener("pageshow", back); if (typeof un === "function") un(); };
+      },
+    }; };
+  const cardSoon = () => ({
     title: "Presentkort · RumIQ",
     html: `<header class="page-head wrap">${RQ.crumbs([["Hem", "hem"], ["Presentkort"]])}</header>
       <section class="wrap gc" style="padding-bottom:5rem">
@@ -247,7 +291,7 @@
           <p class="lead">Mottagaren väljer själv och kan se allt i sitt eget rum först.</p>
           <div class="gc-amts" role="radiogroup" aria-label="Belopp">${AMOUNTS.map((a, i) => `<button type="button" class="chip" role="radio" aria-checked="${i === 1}" data-gc="${a}">${kr(a)}</button>`).join("")}</div>
           <ul class="gc-points"><li>Skickas med e-post direkt, eller på ett datum du väljer</li><li>Med en egen hälsning</li><li>Går att använda på allt i butiken, flera gånger</li></ul>
-          <div class="gc-soon"><p><b>Presentkorten kommer när butiken öppnar.</b> Skriv upp dig, så mejlar vi när de går att köpa.</p>
+          <div class="gc-soon"><p><b>${window.RQ_WHEN("Presentkorten kommer när butiken öppnar.", "Presentkorten är inte här riktigt än.")}</b> Skriv upp dig, så mejlar vi när de går att köpa.</p>
             <form id="gcForm" novalidate><label class="sr" for="gcEmail">Din e-post</label><div class="field"><input id="gcEmail" type="email" autocomplete="email" placeholder="namn@exempel.se"><button class="btn" type="submit">Säg till mig</button></div><p class="status" id="gcSt" role="alert"></p></form></div>
           <p class="small" style="margin-top:1.4rem">Letar du efter en present nu? <a href="#hitta-ratt-present">Hitta rätt present</a> hjälper dig att välja.</p></div>
       </section>`,

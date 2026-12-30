@@ -87,8 +87,8 @@ class Shop:
 
     def __init__(self):
         self.price, self.out, self.asked, self.carts, self.fail = {}, set(), [], [], None
-        self.codes, self.paid = {"SVEP": (0.1, None), "LOOK-MJUKT-HORN": (0.1, LOOKS[0][6])}, set()  # a code: (rate, the products it covers or None = all)
-        self.left, self.ship = {}, [("Ombud eller paketskåp", 49), ("Hem till dörren", 89)]  # left: how many there are of a thing
+        self.codes, self.paid = {"SVEP": (0.1, None, 3), "LOOK-MJUKT-HORN": (0.1, LOOKS[0][6], 4), "LOOK-LUGNT-BADRUM": (0.1, LOOKS[1][6], 2)}, set()  # a code: (rate, the products it covers or None = all, how many are needed)
+        self.left, self.ship = {}, [("Ombud eller paketskåp", 49, 799), ("Hem till dörren", 89, 0)]  # left: how many there are of a thing. ship: name, price, free from
         me = self
 
         class H(http.server.BaseHTTPRequestHandler):
@@ -153,38 +153,50 @@ class Shop:
                 "images": {"nodes": [{"id": f"{GID}ProductImage/{i}{k}", "url": f"{self.base}/bild/{p}.jpg?v={k}", "altText": alt or None, "width": 1500, "height": 1500} for k, (p, alt) in enumerate(pics)]},
                 "variants": {"nodes": vs}, "metafields": [{"key": k, "value": str(v)} if v else None for k, v in mf.items()]}
 
+    def card(self):
+        """The gift card, as Shopify lists it among the products."""
+        return {"id": f"{GID}Product/99", "handle": "presentkort", "title": "Presentkort", "descriptionHtml": "", "productType": "", "vendor": "RumIQ", "tags": [], "publishedAt": "2027-01-02T08:00:00Z", "availableForSale": True, "isGiftCard": True,
+                "collections": {"nodes": []}, "options": [{"name": "Belopp", "optionValues": []}], "images": {"nodes": []}, "metafields": [], "variants": {"nodes": [
+                    {"id": f"{GID}ProductVariant/{9900 + k}", "title": f"{a} kr", "sku": "", "barcode": None, "availableForSale": a != 2000, "weight": 0, "weightUnit": "KILOGRAMS", "price": {"amount": f"{a}.0", "currencyCode": "SEK"}, "compareAtPrice": None, "selectedOptions": [], "image": None}
+                    for k, a in enumerate((1000, 250, 500, 2000))]}}
+
     def answer(self, query, v):
         en = v.get("sprak") == "EN"
         if "products(first: 25" in query:
             at, step = int(v.get("after") or 0), 7  # shorter pages than asked for: the importer has to follow the cursor
             part = SHOP[at:at + step]
-            return {"products": {"pageInfo": {"hasNextPage": at + step < len(SHOP), "endCursor": str(at + step)}, "nodes": [self.product(at + k, s, en) for k, s in enumerate(part)]}}
+            return {"products": {"pageInfo": {"hasNextPage": at + step < len(SHOP), "endCursor": str(at + step)}, "nodes": [self.product(at + k, s, en) for k, s in enumerate(part)] + ([] if at else [self.card()])}}
         if "collections(first: 50" in query:
             return {"collections": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": [{"handle": "allt", "title": "Allt", "description": "", "image": None, "metafield": None, "products": {"nodes": []}}] + [
                 {"handle": h, "title": te if en else t, "description": le if en else l, "image": {"url": f"{self.base}/bild/{im}.jpg", "width": 1600, "height": 893} if im else None, "metafield": {"value": room} if room else None, "products": {"nodes": [{"handle": x} for x in hs]}} for h, t, te, l, le, room, hs, im in LOOKS]}}
         every = {x["id"]: x for i, s in enumerate(SHOP) for x in self.variants(i, s)}
+        every.update({x["id"]: x for x in self.card()["variants"]["nodes"]})
         if "nodes(ids:" in query:
             return {"nodes": [every.get(x) for x in v["ids"]]}
         if "cart(id:" in query:
             return {"cart": None if v["id"] in self.paid else {"id": v["id"]}}
         if "cartCreate" in query:
-            i = v["input"]
+            i = v.get("input") or {"lines": v["lines"], "discountCodes": v["codes"]}
             self.carts.append(i)
             bad = [l for l in i["lines"] if l["merchandiseId"] not in every]
             if bad:
                 return {"cartCreate": {"cart": None, "userErrors": [{"code": "INVALID", "field": ["input", "lines"], "message": "The merchandise does not exist."}], "warnings": []}}
-            handle = {x["id"]: SHOP[(int(x["id"].rsplit("/", 1)[1]) - 1000) // 10][0] for x in every.values()}
+            handle = {x: SHOP[(n - 1000) // 10][0] if n < 9900 else "presentkort" for x in every for n in [int(x.rsplit("/", 1)[1])]}
+
+            def works(c):  # as in Shopify: enough of the things the code covers
+                return c in self.codes and sum(l["quantity"] for l in i["lines"] if self.codes[c][1] is None or handle[l["merchandiseId"]] in self.codes[c][1]) >= self.codes[c][2]
 
             def line(l):
                 m = every[l["merchandiseId"]]
                 n = min(l["quantity"], self.left.get(handle[m["id"]], 999))
-                rate = max([r for c in i.get("discountCodes") or [] for r, only in [self.codes.get(c, (0, None))] if only is None or handle[m["id"]] in only] or [0])
+                rate = max([r for c in i.get("discountCodes") or [] if works(c) for r, only, _ in [self.codes[c]] if only is None or handle[m["id"]] in only] or [0])
                 return {"quantity": n, "merchandise": m, "cost": {"totalAmount": {"amount": f'{n * float(m["price"]["amount"]) * (1 - rate):.2f}'}}}
             lines = [line(l) for l in i["lines"] if every[l["merchandiseId"]]["availableForSale"]]
             warn = [{"code": "MERCHANDISE_OUT_OF_STOCK", "message": "Out of stock", "target": l["merchandiseId"]} for l in i["lines"] if not every[l["merchandiseId"]]["availableForSale"]]
-            ship = [{"handle": str(k), "title": n, "estimatedCost": {"amount": str(p)}} for k, (n, p) in enumerate(self.ship)]
+            value = sum(float(l["cost"]["totalAmount"]["amount"]) for l in lines)
+            ship = [{"handle": str(k), "title": n, "estimatedCost": {"amount": str(0 if free and value >= free else p)}} for k, (n, p, free) in enumerate(self.ship)]
             return {"cartCreate": {"cart": {"id": f"{GID}Cart/{len(self.carts)}?key=1", "checkoutUrl": f"{self.base}/checkouts/{len(self.carts)}", "lines": {"nodes": lines},
-                                            "discountCodes": [{"code": c, "applicable": c in self.codes} for c in i.get("discountCodes") or []], "deliveryGroups": {"nodes": [{"deliveryOptions": ship}]}}, "userErrors": [], "warnings": warn}}
+                                            "discountCodes": [{"code": c, "applicable": works(c)} for c in i.get("discountCodes") or []], "deliveryGroups": {"nodes": [{"deliveryOptions": ship}]}}, "userErrors": [], "warnings": warn}}
         return {}
 
 

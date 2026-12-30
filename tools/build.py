@@ -204,6 +204,18 @@ def stamp(text, v):
 ROUTES = None
 
 
+EMPTY = set()  # categories the real range has nothing in: no page, and no line in the menus
+
+
+def menus(shell):
+    """The menus in tools/shell.html, without the categories that are empty."""
+    routes()
+    for c in EMPTY:
+        shell = re.sub(rf'<li><a href="{c}/">.*?</a></li>', "", shell)
+        shell = re.sub(rf'<a href="{c}/">.*?</a>', "", shell, flags=re.S)
+    return shell
+
+
 def routes():
     """routes.txt; with the real range the products, their rooms and the looks come from it instead."""
     global ROUTES
@@ -211,10 +223,11 @@ def routes():
         ROUTES = [""] + [r.strip() for r in (ROOT / "routes.txt").read_text().split() if r.strip()]
         if real_range():
             js = ("global.window = global; const fs = require('fs'); for (const f of process.argv.slice(1)) (0, eval)(fs.readFileSync(f, 'utf8'));"
-                  "console.log(JSON.stringify({ p: RQ.PRODUCTS.map((p) => p.handle), l: RQ.LOOKS.map((l) => l.id), r: RQ.ROOMS.map((r) => r.id) }))")
+                  "console.log(JSON.stringify({ p: RQ.PRODUCTS.map((p) => p.handle), l: RQ.LOOKS.map((l) => l.id), r: RQ.ROOMS.map((r) => r.id), c: RQ.CATEGORIES.filter((c) => !RQ.PRODUCTS.some((p) => p.cat === c.id)).map((c) => 'kategori-' + c.id) }))")
             k = json.loads(subprocess.run(["node", "-e", js, str(CATALOG), str(JS / "data.js")], capture_output=True, text=True, check=True).stdout)
             rooms = {"mitt-rum-" + r for r in k["r"]}
-            ROUTES = [r for r in ROUTES if not r.startswith(("produkt-", "look-")) and not (r.startswith("mitt-rum-") and r not in rooms)]
+            ROUTES = [r for r in ROUTES if not r.startswith(("produkt-", "look-")) and not (r.startswith("mitt-rum-") and r not in rooms) and r not in k["c"]]
+            EMPTY.update(k["c"])
             ROUTES += [f"produkt-{h}" for h in k["p"]] + [f"mitt-rum-{h}" for h in k["p"]] + [f"look-{i}" for i in k["l"]]
     return ROUTES
 
@@ -683,6 +696,7 @@ def prerender(v):
             pick = sorted((p for p in k if not p.get("soldOut")), key=lambda p: (p["cat"] != cat, not p.get("featured")))
             if pick:
                 shell = shell.replace(f"assets/img/p/{old}-600.webp", f"assets/img/p/{pick[0]['handle']}-600.webp")
+    shell = menus(shell)
     cut = shell.index("</head>") + len("</head>")
     shell_head, shell_body = shell[:cut], shell[cut:]
     global SHELL_TOOLS
