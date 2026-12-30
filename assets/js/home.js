@@ -125,14 +125,14 @@
 
       ${RQ.svepHome ? RQ.svepHome.html() : ""}
 
-      ${skapaHome()}
-
       ${weekly()}
 
-      <section class="hduk" aria-label="Nytt: Dukning"><a class="hduk-in" href="#kategori-kok-matplats">
+      ${skapaHome()}
+
+      ${RQ.PRODUCTS.some((p) => p.cat === "kok-matplats") ? `<section class="hduk" aria-label="Nytt: Dukning"><a class="hduk-in" href="#kategori-kok-matplats">
         <picture><source media="(max-width: 820px)" srcset="assets/img/duk/steg-m-540.webp 540w, assets/img/duk/steg-m-1080.webp 1080w" sizes="100vw"><img src="assets/img/duk/steg-1920.webp" srcset="assets/img/duk/steg-960.webp 960w, assets/img/duk/steg-1920.webp 1920w, assets/img/duk/steg-2880.webp 2880w" sizes="100vw" alt="Samma bord i tre steg: tabletter och löpare, sedan tallrikar och bestick, sist maten" loading="lazy" decoding="async" width="1920" height="823"></picture>
         <span class="hduk-card"><span class="eyebrow">Nytt</span><span class="hduk-h">Duka bordet, steg för steg.</span><span class="hduk-p">Tallrikar i stengods, bestick, linne och jute som hör ihop. Se bordet bli dukat när du scrollar.</span><span class="btn sm">Se dukningen</span></span>
-      </a></section>
+      </a></section>` : ""}
 
       ${RQ.whyHtml()}
 
@@ -195,7 +195,7 @@
     return `<section class="sec wk" id="veckans-rum" aria-labelledby="wkH"><div class="wrap wk-in">
         <a class="wk-im" href="#look-${l.id}" tabindex="-1" aria-hidden="true"><img src="${RQ.lookPic(l)}" srcset="${RQ.srcset(RQ.lookPic(l))}" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" width="1600" height="893"></a>
         <div class="wk-tx"><span class="eyebrow">Veckans rum · vecka ${w}</span><h2 class="h2" id="wkH">${esc(l.name)}</h2><p class="lead">${esc(l.lead)}</p>
-          <div class="wk-items">${ps.map((p) => `<a href="#produkt-${p.handle}" class="wk-it"><img src="${RQ.cut(p)}" alt="" loading="lazy"><span>${esc(p.name)}</span></a>`).join("")}</div>
+          <div class="wk-items" style="--n:${Math.min(5, ps.length)}">${ps.map((p) => `<a href="#produkt-${p.handle}" class="wk-it"><img src="${RQ.cut(p)}" alt="" loading="lazy"><span>${esc(p.name)}</span></a>`).join("")}</div>
           <p class="small"><span>${ps.length} saker · ${S.kr(sum)}</span>${rate ? ` · <span>hela looken ${Math.round(rate * 100)} % lägre</span>` : ""}</p>
           <div class="ctrl-row"><button class="btn" type="button" data-rh-try="${ps.map((p) => p.handle).join(",")}" data-rh-room="${l.room}">${RQ.roomIco}<span>Prova rummet</span></button><a class="btn ghost" href="#look-${l.id}">Se looken</a></div>
           <p class="small wk-next">Ett nytt rum varje måndag.</p></div></div></section>`; };

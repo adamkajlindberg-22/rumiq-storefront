@@ -55,6 +55,7 @@ Playwright-tester i `test/*.py` (cirka 27 filer). De startar en egen lokal serve
   - Svep: `svep2.py`
   - Telefoner: `device1.py`
   - Sök, chatt och vägen till Skapa fritt: `svar.py`, `fraga_chat.py`, `skapa.py`
+  - Startsidans läsbarhet, rubriker, ordning och länkar: `startsidan.py`
   - Startsidan, återkommande kund, stor text och engelska råd: `aterkomst.py`
   - Två flikar, ifyllda uppgifter och sidfoten: `tva_flikar.py`. Utan nät: `utan_nat.py`
   - Ett konto på två enheter (AI-bilder, rum, hjärtan, Skapa fritt): `tva_enheter.py`

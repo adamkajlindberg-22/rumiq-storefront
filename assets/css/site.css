@@ -3677,7 +3677,7 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .wk-im{display:block;border-radius:var(--r);overflow:hidden;aspect-ratio:16/10}
 .wk-im img{width:100%;height:100%;object-fit:cover}
 .wk-tx{display:grid;gap:.9rem;align-content:start}
-.wk-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.wk-items{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:.5rem}
 .wk-it{display:grid;gap:.3rem;align-content:start;color:var(--ink);text-decoration:none;font-size:.78rem;line-height:1.25}
 .wk-it img{aspect-ratio:1;object-fit:contain;background:var(--paper);border-radius:.7rem;padding:.4rem;width:100%}
 .wk-tx .btn svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.7}
@@ -5211,3 +5211,11 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 .gc-buy form .btn{margin-top:1.4rem}
 .gc-mini{display:block;width:3rem;aspect-ratio:1.586;border-radius:5px;background:linear-gradient(140deg,#5b5a55,#1c1d1f)}
 @media (max-width:820px){.gc-buy .gc-card{position:relative;top:auto}}
+/* start page (30 dec): no lone word on the last line of a big heading; the picture changes side from one part to the next */
+.display,.cta-band h2{text-wrap:balance}
+@media (min-width:901px){.skh .skh-in{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.skh .skh-im{order:2}}
+@media (min-width:641px) and (max-width:900px){.skh .skh-im{margin-inline:0;border-radius:var(--r-img)}}
+@media (min-width:740px) and (max-width:1099px){.hrooms-in{gap:.4rem;justify-content:space-between}.hroom{width:5rem}}
+@media (min-width:740px) and (max-width:1099px){.hroom.all{white-space:nowrap}}
+/* 30 dec: on a phone the words stand on the light wall. The shade follows the words, whatever the phone's height, so the first line is as easy to read as the last (it was 1.9 in contrast, now over 3) */
+@media (max-width:480px){.band.settle{isolation:isolate}.band.settle::before{content:"";position:absolute;z-index:-1;top:-7rem;bottom:calc(-2rem - var(--dock-h));left:calc(var(--gutter) * -1);right:calc(var(--gutter) * -1);pointer-events:none;background:linear-gradient(180deg,rgba(30,25,20,0) 0,rgba(30,25,20,.2) 4rem,rgba(30,25,20,.44) 7.4rem,rgba(30,25,20,.4) 16rem,rgba(30,25,20,.1) 100%)}}
