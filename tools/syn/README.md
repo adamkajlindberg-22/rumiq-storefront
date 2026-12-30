@@ -9,7 +9,8 @@ Hittar vägg, golv, bord, soffa, säng och fönster i ett foto. Allt räknas ut 
 | `assets/syn/syn.wasm`, `syn-simd.wasm` | Räknemotorn från TensorFlow.js. |
 | `assets/syn/vagg.js` | Väggens kant, en egen tråd. `tools/build.py` skapar den av `assets/js/vagg.js`. |
 | `assets/syn/vagg-<rum>.webp` | Exempelrummens väggar, kontrollerade för hand. Görs med `masker.py` och `masker.json`. |
-| `assets/js/syn.js` | Det sidorna använder: `RQ.syn.read`, `karta`, `readWall`, `vagg`, `fin`, `mala`. |
+| `assets/syn/golv-<rum>.webp` | Exempelrummens golv: var det syns och hur mörkt det ligger. Mattorna i Mitt rum klipps av det, så att soffan och bordsbenen står ovanpå. Görs med `golv.py` och `golv.json`; titta på provbilderna efteråt. |
+| `assets/js/syn.js` | Det sidorna använder: `RQ.syn.read`, `karta`, `readWall`, `vagg`, `fin`, `mala` och `golvbild` (golvet i kundens eget foto, räknas ut första gången en matta läggs in). |
 
 ## Bygga om läsaren (behövs sällan)
 

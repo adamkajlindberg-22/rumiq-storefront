@@ -67,7 +67,7 @@ Playwright-tester i `test/*.py` (cirka 27 filer). De startar en egen lokal serve
   - Efter köpet (beställningar, köp igen, ångra en del), tomma lägen, moodboardens start och bordssaker i eget foto: `helhet.py`
   - Hela köpresan: `v15_dator-kopresa.py`, `v15_mobil-kopresa.py`
   - SEO: `v15_seo-fart.py`
-  - Öppen butik och Shopify: `oppen_butik.py` (brytaren `open`), `kassa_shopify.py` (kassa, tack, presentkort, ånger), `vagen_in.py` (hämta sortimentet, bygga, alla sidor med riktiga produkter, färger och storlekar, produktsidan), `inkorg.py` (serverns inkorg och mejlet när en vara är tillbaka)
+  - Öppen butik och Shopify: `oppen_butik.py` (brytaren `open`), `kassa_shopify.py` (kassa, tack, presentkort, ånger), `vagen_in.py` (hämta sortimentet, bygga, alla sidor med riktiga produkter, storlek och färg i Mitt rum, färger och storlekar, produktsidan), `inkorg.py` (serverns inkorg och mejlet när en vara är tillbaka)
   - Kontolägen (nekat kort, slut på bilder, uppsagt, servern svarar inte): `kontolagen.py`
   - Följsamhet: scrollfilmerna, dragning i rummet, Kliv in i rummet och snabb skroll: `foljsam.py`
   - Eget foto i Mitt rum: `eget_foto.py`. Måla väggen: `mala.py`. Måtthjälpen och storleken på produktsidan: `matt.py`. Tavelväggen: `tavla.py`. Sök, chattens svar och bred skärm: `sok_chatt.py`. Det en länk skickar med till nästa sida: `skicka_med.py`
@@ -93,6 +93,7 @@ Committa aldrig hemligheter. Ta bort skräp som `gc.log` och skärmbildsmappar i
 - `assets/js/app.js`: router, sidor och gemensamt. `RQ.part()` kapslar varje del av produktsidan så att ett fel inte fäller sidan.
 - `assets/js/room.js`: rummotorn (Mitt rum).
   - Rumskartor med yt-, upptaget- och kantpunkter per exempelrum.
+  - Mattor ligger i ett eget lager (`.rm-rugs`) som klipps av golvet: `assets/syn/golv-<rum>.webp` (`tools/syn/golv.py`), och för eget foto `rumiq-room-golv` i webbläsaren. Storlek och färg (`v`) följer med överallt: använd `itemOf(it)`, inte `RQ.byHandle(it.h)`.
   - API:er: `RQ.room.openWith`, `fits`, `pins`, `place`, `movePin`, `pinOrder`, `preview`, `way`/`setWay`.
   - Händelsen `rq-place-create`.
 - `assets/js/ai.js`: AI-bilder.

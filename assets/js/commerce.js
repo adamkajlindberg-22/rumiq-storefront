@@ -67,6 +67,8 @@
       return names.map((title, i) => { const x = info[i] || {};
         return { id: `${p.handle}::${i}`, title, price: +x.price > 0 ? +x.price : p.price, was: +x.was || (+x.price > 0 ? 0 : +p.was || 0), low30: +x.low30 || (+x.price > 0 ? 0 : +p.low30 || 0), sku: x.sku || "", soldOut: !!(p.soldOut || x.soldOut), gid: x.id || "", pic: x.pic || "", availableForSale: false }; });
     },
+    /* this very size or colour is out ("handle::1", or the handle and the number apart) */
+    isGone: (h, v) => { const r = S.variantById(String(h).includes("::") ? h : `${h}::${v || 0}`); return !r || !r.variant || !!r.variant.soldOut; },
     isSoldOut: (p) => !!p && S.variantsOf(p).every((v) => v.soldOut),
     /* the variant a button without a choice adds: the first one that is not sold out */
     vid: (h) => { const p = RQ.byHandle(h), i = p ? S.variantsOf(p).findIndex((v) => !v.soldOut) : 0; return `${h}::${Math.max(0, i)}`; },

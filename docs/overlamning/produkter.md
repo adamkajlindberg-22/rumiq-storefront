@@ -18,7 +18,7 @@ Den här sidan säger vad varje produkt behöver, hur looks, rabatter och presen
 |---|---|---|
 | Namn, beskrivning | Titel och beskrivning | Första stycket blir den korta texten, resten berättelsen, och en punktlista blir "Tips". |
 | Pris och tidigare pris | Pris och "Jämförpris" | Rea visas bara när lägsta priset de senaste 30 dagarna är känt, som lagen kräver. Det räknas ut av sig självt efter några veckor, eller fylls i som `rumiq.low30`. |
-| Varianter | Alternativ (Storlek, Färg) | Egna priser, bilder och lager per variant. Kalla alternativet just **Färg** eller **Storlek**, så säger sajten rätt ord. Skriv storlekar som `160 × 230`: måtten läses ur namnet. Färgprickar kommer från alternativets färgprov. Ge varje färg en egen bild. |
+| Varianter | Alternativ (Storlek, Färg) | Egna priser, bilder och lager per variant. Kalla alternativet just **Färg** eller **Storlek**, så säger sajten rätt ord. Skriv storlekar som `160 × 230`: måtten läses ur namnet. Färgprickar kommer från alternativets färgprov. Ge varje färg en egen bild, helst på **vit bakgrund**: då visas rätt färg också i Mitt rum och i AI-bilden. Annars tonas den första färgen om, och det blir bara ungefärligt (hämtningen säger till). |
 | Lager | Lagerstatus | "Slut just nu" och "Få ett mejl när den är tillbaka", också för en enskild färg eller storlek |
 | Kategori | Tagg `kategori:` | `hem-inredning`, `kok-matplats`, `badrum-valmaende`, `forvaring-organisering`, `belysning-atmosfar`, `tavlor-vaggar`, `sovrum-komfort`, `uteliv` |
 | Rum | Tagg `rum:` (gärna flera) | `vardagsrum`, `sovrum`, `kok`, `badrum`, `hall`, `hemmakontor`, `uteliv` |

@@ -158,5 +158,18 @@
  "Sett ovanifrån, bredvid ett A4-papper": "Seen from above, beside an A4 sheet",
  "Där finns inget golv. Mattan ligger kvar.": "There is no floor there. The rug stays where it was.",
  "Vi ser inget golv i ditt foto. Ta gärna en bild där golvet syns.": "We cannot see a floor in your photo. Try one where the floor is visible.",
- "Vi ser inget golv i ditt foto. {PA} visas bäst i en bild där golvet syns.": "We cannot see a floor in your photo. {PA} looks best in a picture where the floor is visible."
+ "Vi ser inget golv i ditt foto. {PA} visas bäst i en bild där golvet syns.": "We cannot see a floor in your photo. {PA} looks best in a picture where the floor is visible.",
+ "{0} i bilden · {1} i rummet": "{0} in the picture · {1} in the room",
+ "Bilden tar fem saker åt gången, de fem första. En till väntar.": "The picture takes five things at a time, the first five. One more is waiting.",
+ "Bilden tar fem saker åt gången, de fem första. {0} till väntar.": "The picture takes five things at a time, the first five. {0} more are waiting.",
+ "Ljusstyrka": "Brightness",
+ "Slut just nu:": "Sold out for now:",
+ "{0} saker i bilden, {1} slut": "{0} items in the picture, {1} sold out",
+ "1 sak i bilden, 1 slut": "1 item in the picture, sold out",
+ "{0} produkter, {1} slut · {2}": "{0} items, {1} sold out · {2}",
+ "{0} produkter, {1} slut · {2} kr": "{0} items, {1} sold out · {2} kr",
+ "1 produkt, 1 slut · {0} kr": "1 item, sold out · {0} kr",
+ "Slut just nu · {0} cm": "Sold out for now · {0} cm",
+ "Slut just nu · {0} × {1} cm": "Sold out for now · {0} × {1} cm",
+ "{0} × {1} · Slut just nu": "{0} × {1} · Sold out for now"
 }

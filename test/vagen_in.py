@@ -133,7 +133,7 @@ OLD = json.loads(subprocess.run(["node", "-e", "global.window = global; require(
 def page(b, phone, lang="sv"):
     c = b.new_context(viewport={"width": 390, "height": 844} if phone else {"width": 1366, "height": 800}, is_mobile=phone, has_touch=phone, service_workers="block")
     c.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort())
-    c.add_init_script("window.RQ_CATALOG = " + json.dumps(K) + ";try { localStorage.setItem('rumiq-consent', JSON.stringify({ need: true })); localStorage.setItem('rumiq-lang', '" + lang + "'); sessionStorage.setItem('rumiq-splash-at', String(Date.now())); } catch (e) {}")
+    c.add_init_script("window.RQ_CATALOG = " + json.dumps(K) + ";try { localStorage.setItem('rumiq-consent', JSON.stringify({ need: true })); localStorage.setItem('rumiq-lang', JSON.stringify('" + lang + "')); sessionStorage.setItem('rumiq-splash-at', String(Date.now())); } catch (e) {}")
     g = c.new_page()
     g.errs, g.gone = [], []
     g.on("response", lambda r: g.gone.append(r.url.split("/assets/")[-1]) if r.status == 404 and "/assets/" in r.url else None)
@@ -248,6 +248,34 @@ def part_storlek(b):
         ok({i["h"]: i["v"] for i in g.evaluate(SC)} == {"ullmatta-fjord": 1, "linnekudde-ask": 1}, f"{t} {w}: a new room keeps the size and the colour: {g.evaluate(SC)}")
         ok(not g.errs, f"{t} {w}: no errors: {g.errs[:2]}")
         g.context.close()
+    # a size that is sold out can be looked at in the room, but is not in the sum or the cart, and the customer is told
+    for lang in ("sv", "en"):
+        g = page(b, False, lang)
+        go(g, "butik", 400)
+        g.evaluate(ROOM, ["vardagsrum", "vardagsrum-tomt"])
+        g.evaluate("(() => { RQ.room.add('ullmatta-fjord', true, 2); RQ.room.add('linnekudde-ask', true, 1); RQ.room.add('plad-dis', true); RQ.room.setWay('place'); RQ.go('mitt-rum', false); })()")
+        g.wait_for_selector("#plSum b", timeout=15000)
+        g.wait_for_timeout(500)
+        d = g.evaluate("[document.querySelector('#plSum').textContent, document.querySelector('#plBuyKr').textContent, document.querySelector('#plList li').textContent].map((x) => x.replace(/\\u00a0/g, ' '))")
+        ok(all(re.search(r"1[ ,]148 kr", x) for x in d[:2]) and ("slut" in d[0] and "Slut just nu" in d[2] if lang == "sv" else "sold out" in d[0] and "Sold out" in d[2]), f"{t} {lang} Placera: the sold-out size is named and not in the sum: {d}")
+        g.evaluate("document.querySelector('#plBuyAll').click()")
+        g.wait_for_timeout(500)
+        said, cart = g.inner_text("#toast"), g.evaluate("RQ.shop.cartLines().map((l) => l.id)")
+        ok(cart == ["linnekudde-ask::1", "plad-dis::0"] and re.search(r"\b2 (produkter|items|products)", said) and "250 × 350" in said and ("Slut just nu:" in said if lang == "sv" else "Sold out" in said), f"{t} {lang} buy all: two things in the cart, and what is sold out by name: {cart} {said!r}")
+        g.evaluate("(() => { RQ.shop.clearCart(); RQ.room.setWay('edit'); RQ.router(); })()")
+        g.wait_for_selector("#rmList li")
+        g.wait_for_timeout(500)
+        d = g.evaluate("[document.querySelector('#rmBarSum').textContent, document.querySelector('#rmList').textContent].map((x) => x.replace(/\\u00a0/g, ' '))")
+        pic = g.evaluate("document.querySelector('[data-pick=linnekudde-ask] img').getAttribute('src').split('/').pop()")
+        ok(re.search(r"1[ ,]148 kr", d[0]) and ("1 slut" in d[0] and "250 × 350 · Slut just nu" in d[1] if lang == "sv" else "1 sold out" in d[0] and "250 × 350 · Sold out" in d[1]) and "b2" in pic, f"{t} {lang} Justera: the list says the size, the colour's own picture and what is sold out: {d} {pic}")
+        g.evaluate("document.querySelector('#rmCart').click()")
+        g.wait_for_timeout(500)
+        said, cart = g.inner_text("#toast"), g.evaluate("RQ.shop.cartLines().map((l) => l.id)")
+        ok(cart == ["linnekudde-ask::1", "plad-dis::0"] and "250 × 350" in said, f"{t} {lang} the whole room into the cart: {cart} {said!r}")
+        th = [i for i in g.evaluate(SC) if i["h"] == "plad-dis"][0]
+        ok(not th["real"] and th["w"] < 30, f"{t} {lang} a throw hangs over the sofa, not as wide as the cloth: {th}")
+        ok(not g.errs, f"{t} {lang}: no errors: {g.errs[:2]}")
+        g.context.close()
     g = page(b, False)
     go(g, "butik", 400)
     # a bigger rug covers more floor, in every room, and never the wall
@@ -290,13 +318,18 @@ def part_storlek(b):
     ok(abs(mid[0] - was["x"] - want[0]) < 1 and abs(mid[1] - was["y"] - want[1]) < 1, f"{t} a vase follows the hand: {was} {mid} {want}")
     r1 = g.evaluate("(() => { const i = document.querySelector('.rm-item[data-h=vas-ler] img').getBoundingClientRect(); return i.height / i.width; })()")
     ok(abs(r0 - r1) < 0.05, f"{t} and keeps its shape: {r0:.2f} {r1:.2f}")
-    # Placera och skapa: a tap on the wall does not move the rug there
+    # Placera och skapa: the point is free, also on the wall (a hanging for the AI), and the rug is then drawn whole, never lost
     g.evaluate("(() => { RQ.room.setWay('place'); RQ.router(); })()")
     g.wait_for_selector("[data-pin=ullmatta-fjord]", state="attached")
     g.wait_for_timeout(500)
-    a = g.evaluate(SC)
-    said = g.evaluate("(() => { const r = RQ.room.movePin('ullmatta-fjord', 40, 12); return [r, RQ.room.pinNote]; })()")
-    ok(said[0] is False and "inget golv" in said[1] and g.evaluate(SC) == a, f"{t} a tap on the wall leaves the rug on the floor: {said}")
+    lay = "document.querySelector('.rm-rugs').dataset.floor"
+    a = [g.evaluate(lay)]
+    for x, y in ((40, 30), (52, 97)):
+        g.evaluate("([x, y]) => RQ.room.movePin('ullmatta-fjord', x, y)", [x, y])
+        g.wait_for_timeout(250)
+        it = [i for i in g.evaluate(SC) if i["h"] == "ullmatta-fjord"][0]
+        a += [g.evaluate(lay), (it["x"], it["y"]) == (x, y)]
+    ok(a == ["vardagsrum", "", True, "vardagsrum", True], f"{t} the point goes where you put it: whole on the wall, under the sofa on the floor: {a}")
     # a size changed in Byt: the measurements, the size in the picture and the sum
     g.evaluate("RQ.room.swapWith && RQ.room.swapWith('ullmatta-fjord', 'ullmatta-fjord', 0)")
     ok(not g.errs, f"{t} no errors: {g.errs[:2]}")

@@ -5263,3 +5263,6 @@ h1,h2,h3{text-wrap:balance}
 .rm-rugf{position:absolute;transform:translate(-50%,-100%);pointer-events:none;display:none;border-radius:3px}
 .rm-rugf.sel{display:block;outline:2px dashed #F7F7F4;outline-offset:3px;filter:drop-shadow(0 0 1.2px rgba(20,22,26,.6))}
 .rm-rugf.foc{display:block;outline:2px solid #22252A;outline-offset:3px;box-shadow:0 0 0 7px rgba(247,247,244,.92)}
+/* ---- Placera och skapa: the four steps always on one line on a phone (30 dec) */
+.pl-steps li{white-space:nowrap}
+@media (max-width:460px){.pl-steps[data-now="2"] .pl-room{display:none}}

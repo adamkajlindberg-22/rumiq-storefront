@@ -117,10 +117,13 @@
     if (ask.length && RQ.room && RQ.room.openVariants) { RQ.room.openVariants(ask, (pick) => putMany(todo.map((e) => (e.includes("::") ? e : e + "::" + (pick[e] || 0))), btn, label, said, skip), S.ask(ask.map(RQ.byHandle))[ask.length === 1 ? "one" : "many"]); return 0; }
     return putMany(todo.map((e) => (e.includes("::") ? e : S.vid(e))), btn, label, said, skip);
   };
+  /* "Slut just nu: Ullmatta Fjord 250 × 350." */
+  RQ.goneSaid = (ids) => (ids.length ? `<span>Slut just nu:</span> ${ids.map((id) => { const r = S.variantById(id); return r && r.product ? `<span>${esc(r.product.name)}</span>${S.several(r.product) ? ` <span>${esc(r.variant.title)}</span>` : ""}` : ""; }).filter(Boolean).join(", ")}.` : "");
   const putMany = (ids, btn, label, said, skip) => {
-    ids.forEach((id) => S.addToCart(id, 1));
-    const n = ids.length, lead = label ? `<span>${esc(label)}</span>: ` : "";
-    RQ.toast(`${said || `<span>${lead}<span>${skip ? `${n} ${n === 1 ? "ny" : "nya"} i varukorgen.` : `${n} ${n === 1 ? "produkt" : "produkter"} ligger i varukorgen.`}</span>${skip ? ` <span>${skip} låg redan där.</span>` : ""}</span>`} <a href="#" data-open-cart>Visa</a>`);
+    const out = ids.filter((id) => S.isGone(id)), gone = RQ.goneSaid(out), n = ids.length - out.length; ids.filter((id) => !out.includes(id)).forEach((id) => S.addToCart(id, 1));
+    if (!n) { RQ.toast(gone); return 0; }
+    const lead = label ? `<span>${esc(label)}</span>: ` : ""; if (gone && said) said = `${said} ${gone}`; else if (gone) skip = skip || 0;
+    RQ.toast(`${said || `<span>${lead}<span>${skip ? `${n} ${n === 1 ? "ny" : "nya"} i varukorgen.` : `${n} ${n === 1 ? "produkt" : "produkter"} ligger i varukorgen.`}</span>${skip ? ` <span>${skip} låg redan där.</span>` : ""}${gone && !said ? ` ${gone}` : ""}</span>`} <a href="#" data-open-cart>Visa</a>`);
     if (btn && btn.classList) { btn.classList.add("done"); clearTimeout(btn._t); btn._t = setTimeout(() => btn.classList.remove("done"), 1600); }
     return n;
   };

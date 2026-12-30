@@ -267,12 +267,13 @@
     const h = it.w * meta(itemOf(it))[2] * (it.sy || 1) * (drawIn ? 1600 / 893 : room.w / room.h), y1 = it.y / 100 * DH, y0 = (it.y - h) / 100 * DH, w = it.w * 0.44, x0 = (it.x - w) / 100 * DW, x1 = (it.x + w) / 100 * DW; let n = 0, s = 0;
     for (let y = Math.max(0, Math.round(y0)); y < Math.min(DH, y1); y++) for (let x = Math.max(0, Math.round(x0)); x < Math.min(DW, x1); x++) { n++; if (d[(y * DW + x) * 4 + 3] > 40) s++; }
     return n ? s / n : 0; };
-  /* a rug put where a sample room has no floor would be hidden: it stays where it was. In your own photo the picture may be misread, so there the rug is drawn whole instead */
+  /* Justera själv shows the room as it will look: a rug let go where a sample room has no floor stays where it was */
   const offFloor = (n, was) => { if (!room || !sampleMap() || kindOf(itemOf(n)) !== "rug") return false; const s = rugSeen(n); return s != null && s < 0.12 && s < (rugSeen(was) || 0); };
   const noFloorFor = (p) => { const k = room && !room.sample && room.karta; return !!k && ["rug", "floor"].includes(kindOf(p)) && !(k.ser || []).includes("golv"); }; /* a photo of a table top: the thing has nowhere to stand */
   const NOFLOOR = "Där finns inget golv. Mattan ligger kvar.";
   const rugsIn = (ord) => { let n = 0; while (n < ord.length && kindOf(itemOf(ord[n])) === "rug") n++; return n; };
-  const wholeRugs = (rugs) => /^eget-/.test(floorKey()) && rugs.some((it) => (rugSeen(it) ?? 1) < 0.12);
+  /* a point may be put anywhere (Placera och skapa: a rug on the wall is a hanging for the AI), and a photo may be misread: a rug the floor would hide is drawn whole */
+  const hiddenRug = (it) => { const s = rugSeen(it); return s != null && s < 0.12; }, wholeRugs = (rugs) => rugs.some(hiddenRug);
   const layers = (ord, one) => { const n = rugsIn(ord), rugs = ord.slice(0, n); if (!n) return ord.map(one).join(""); const key = floorKey(), im = floorGot.get(key); findFloor(); floorP(key); const whole = wholeRugs(rugs);
     return `<div class="rm-rugs" data-floor="${whole ? "" : esc(key)}"${im && !whole ? ` style="${floorCss(im.src)}"` : ""}>${rugs.map((it, i) => one(it, i)).join("")}</div>${rugs.map((it) => `<i class="rm-rugf" data-rf="${esc(it.h)}" aria-hidden="true" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;aspect-ratio:1 / ${(meta(itemOf(it))[2] * (it.sy || 1)).toFixed(3)}"></i>`).join("")}${ord.slice(n).map((it, i) => one(it, i + n)).join("")}`; };
   const PLACE = KIND, placeFor = (p) => spotFor(p, []);
@@ -309,7 +310,7 @@
     let a = lng ? L : Z, d = lng ? Z : L; if (a * k1 > 110 && d < a) [a, d] = [d, a]; /* wider than the whole picture: the other way */
     return [clamp(a * k, 1, 110), sp && sp[3] ? sp[2] * 0.37 * sp[3] * ar * far(y, k, d) / far(sp[1], k1, lng ? 160 : 230) : far(y, k, d)]; };
   /* the width (in % of the photo) a measured thing has at its place, or null */
-  const trueW = (it) => { const p = itemOf(it), z = FOLDED.test(it.h) ? null : sizeOf(p), k = z && room ? scaleAt(it) : 0; if (!k) return null; const kind = kindOf(p); if (kind === "window" && mapOf() && !(mapOf().foto && k0())) return null; /* in a sample room the curtain is measured for that very window */
+  const trueW = (it) => { const p = itemOf(it), kind = kindOf(p), z = FOLDED.test(it.h) || kind === "throw" || kind === "bedding" ? null : sizeOf(p), k = z && room ? scaleAt(it) : 0; if (!k) return null; /* a throw hangs and bed linen lies folded in its picture: the cloth's own width says nothing there */ if (kind === "window" && mapOf() && !(mapOf().foto && k0())) return null; /* in a sample room the curtain is measured for that very window */
     if (kind === "rug") return +rugGeo(z, it.y, mapOf(), k, room.w / room.h)[0].toFixed(1);
     const w = z.h && (kind === "wall" || kind === "window") ? z.h * k / (meta(p)[2] * (it.sy || 1)) // a print and a curtain by their height: a hung curtain is gathered
       : z.w * k;
@@ -489,7 +490,8 @@
     /* everything in the room into the cart, once: what already lies there is left as it is. Products with colours ask first. */
     cartAll(btn, chosen) {
       const list = R.scene(); if (!list.length || (btn && btn.hasAttribute("data-open-cart"))) return; // all of it lies there: the button opens the cart
-      const inCart = new Set(S.cartLines().map((l) => l.product.handle)), todo = list.filter((it) => !inCart.has(it.h));
+      const inCart = new Set(S.cartLines().map((l) => l.product.handle)), miss = list.filter((it) => R.gone(it) && !inCart.has(it.h)), said = RQ.goneSaid(miss.map((it) => `${it.h}::${it.v || 0}`)), todo = list.filter((it) => !inCart.has(it.h) && !miss.includes(it));
+      if (!todo.length && miss.length) { RQ.toast(said); return; }
       if (!todo.length) { RQ.toast('Allt i rummet ligger redan i varukorgen. <a href="#" data-open-cart>Visa</a>'); return; }
       const ask = todo.filter((it) => (itemOf(it).variants || []).length > 1 && it.v == null);
       if (ask.length && !chosen) { R.openVariants(ask.map((it) => it.h), (pick) => R.cartAll(btn, pick)); return; }
@@ -497,9 +499,11 @@
       const n = S.cartLines().filter((l) => todo.some((it) => it.h === l.product.handle)).length;
       if (!n) { RQ.toast("Det gick inte att lägga sakerna i varukorgen. Försök igen."); return; }
       RQ.confirmAdd(btn, "");
-      RQ.toast(`${n === 1 ? "1 produkt" : n + " produkter"} från ${room && room.sample ? "rummet" : "ditt rum"} ${n === 1 ? "ligger" : "ligger"} i varukorgen${todo.length < list.length ? ", resten låg redan där" : ""}. <a href="#" data-open-cart>Visa</a>`);
+      RQ.toast(`${n === 1 ? "1 produkt" : n + " produkter"} från ${room && room.sample ? "rummet" : "ditt rum"} ${n === 1 ? "ligger" : "ligger"} i varukorgen${todo.length + miss.length < list.length ? ", resten låg redan där" : ""}.${said ? ` ${said}` : ""} <a href="#" data-open-cart>Visa</a>`);
     },
-    total: () => R.scene().reduce((s, it) => s + itemOf(it).price, 0),
+    /* what the things in the room cost: a size or a colour that is sold out can be looked at, not bought */
+    gone: (it) => S.isGone(it.h, it.v),
+    total: () => R.scene().reduce((s, it) => s + (R.gone(it) ? 0 : itemOf(it).price), 0),
     /* Byt: what can take this thing's place (the same kind of thing, for the same surface), best colour match first */
     alternatives(h) { const p = RQ.byHandle(h); if (!p) return []; const have = new Set(R.scene().map((it) => it.h));
       // a lamp for a lamp, a candle for a candle, a textile for a textile, a print for a print, a rug for a rug, a thing on the table or the floor for the same
@@ -888,7 +892,7 @@
   const imgOf = (src) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
   const drawScene = async (bg, list, W, lf, calm, map) => { const H = Math.round(W * (bg.naturalHeight || bg.height) / (bg.naturalWidth || bg.width)), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx0 = cv.getContext("2d"); cx0.drawImage(bg, 0, 0, W, H);
     const ord = map ? inMap(map, () => orderOf(list)) : orderOf(list), rugs = map ? inMap(map, () => rugsIn(ord)) : rugsIn(ord), job = rugs && !map ? findFloor() : null; if (job) await Promise.race([job, new Promise((r) => setTimeout(r, 4000))]);
-    let floor = rugs ? await floorP(map ? inMap(map, floorKey) : floorKey()) : null; if (floor && !map && wholeRugs(ord.slice(0, rugs))) floor = null;
+    let floor = rugs ? await floorP(map ? inMap(map, floorKey) : floorKey()) : null; if (floor && (map ? inMap(map, () => wholeRugs(ord.slice(0, rugs))) : wholeRugs(ord.slice(0, rugs)))) floor = null;
     let cx = cx0, under = null; if (floor) { under = document.createElement("canvas"); under.width = W; under.height = H; cx = under.getContext("2d"); } /* the rugs first, on a sheet of their own, cut by the floor */
     for (let n = 0; n < ord.length; n++) { const it = ord[n], p = itemOf(it); let im; if (under && n === rugs) { cx.globalCompositeOperation = "destination-in"; cx.drawImage(floor, 0, 0, W, H); cx = cx0; cx.drawImage(under, 0, 0); under = null; } try { im = await imgOf(map ? inMap(map, () => cutIn(p)) : cutIn(p)); if (im.decode) await im.decode().catch(() => {}); } catch (e) { continue; }
       if (calm) await new Promise((r) => setTimeout(r, 0)); /* one thing per task: the page can answer a tap between them */
@@ -1059,7 +1063,6 @@
     it.at = s2; if ((CAN[k] || []).includes(s2)) it.on = s2; delete it.row; delete it.sg; it.pc = true;
     if (overThing(it.x, it.y)) it.over = true; else delete it.over;
     const wa = widthAt(it); it.w = wa.w; if (wa.sure) { it.real = true; if (k === "rug") it.sy = rugSy(it); } else delete it.real;
-    if (offFloor(it, list[i])) { R.pinNote = NOFLOOR; emit("scene"); return false; }
     R.pinNote = it.over ? `Punkten står på något i bilden. AI:n byter ut det mot ${p.name}.` : "";
     list[i] = it; return R.saveScene(list); };
   /* founder 29 nov: the AI should know how each thing is to lie or stand and which way it faces. Per kind, the ways it can
@@ -1114,7 +1117,7 @@
       title: "Placera och skapa · RumIQ",
       html: `<section class="wrap rm-top has-room pl-top">${RQ.crumbs([["Hem", "hem"], ["Studio", "studio"], ["Mitt rum"]])}<div class="rm-title"><h1 class="h1">Placera och skapa</h1>${projChips()}<p class="lead">${room.sample ? "Här står sakerna i rummet. Flytta dem dit du vill. Sedan gör AI:n en verklighetstrogen bild av rummet åt dig." : "Här står sakerna i ditt rum. Flytta dem dit du vill. Sedan gör AI:n en verklighetstrogen bild av rummet åt dig."}</p></div></section>
         <section class="wrap pl" id="pl">
-          <ol class="pl-steps" aria-label="Så går det till"><li data-step="1"><b>1</b> ${room.sample ? esc(room.name || "Exempelrummet") : "Ditt rum"} <button type="button" class="tlink" data-room-setup>Byt rum</button></li><li data-step="2"><b>2</b> Välj saker</li><li data-step="3"><b>3</b> Sätt ut</li><li data-step="4"><b>4</b> Skapa bilden</li></ol>
+          <ol class="pl-steps" aria-label="Så går det till"><li data-step="1"><b>1</b> <span class="pl-room">${room.sample ? esc(room.name || "Exempelrummet") : "Ditt rum"}</span> <button type="button" class="tlink" data-room-setup>Byt rum</button></li><li data-step="2"><b>2</b> Välj saker</li><li data-step="3"><b>3</b> Sätt ut</li><li data-step="4"><b>4</b> Skapa bilden</li></ol>
           <div class="pl-grid"><div class="pl-left">
             <div class="pl-stage" id="plStage"><div class="pl-in" id="plIn" style="aspect-ratio:${room.w} / ${room.h};--ar:${(room.w / room.h).toFixed(4)}"><img class="pl-bg" src="${R.url()}" alt="${room.sample ? "Exempelrummet" : "Ditt rum"}" draggable="false" decoding="async"><div class="rm-items pl-things" id="plThings" aria-hidden="true"></div><div class="pl-marks" id="plMarks"></div></div><div class="pl-emptyover" id="plEmpty" hidden><p>${R.seen() ? `Vi ser ${R.seen()}. Välj saker, så hamnar de rätt.` : "Välj saker att se i rummet."}</p><div><button type="button" class="btn sm" data-pl-suggest>${ICO.wand}<span>Föreslå saker</span></button><button type="button" class="btn ghost sm" data-pl-add>${ICO.plus}<span>Lägg till en sak</span></button></div></div></div>
             <button type="button" class="tlink pl-zoom" id="plZoom" aria-pressed="false">Förstora bilden</button>
@@ -1131,7 +1134,7 @@
         let undoKey = null; /* the things as they were right after the removal: Ångra is only offered while nothing else has changed (review 3 dec) */
         const pinKey = () => R.pins().map((x) => x.h + ":" + (x.v || "")).join();
         const undoB = $("#plUndo", root), say = (t, undo) => { hint.textContent = ""; undoB.hidden = !undo; undoKey = undo ? pinKey() : null; setTimeout(() => { hint.textContent = t; }, 30); };
-        const stepNow = (n) => root.querySelectorAll("[data-step]").forEach((li) => { const on = +li.dataset.step === n; li.classList.toggle("now", on); li.classList.toggle("done", +li.dataset.step < n); if (on) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+        const stepNow = (n) => ($(".pl-steps", root).dataset.now = n, root).querySelectorAll("[data-step]").forEach((li) => { const on = +li.dataset.step === n; li.classList.toggle("now", on); li.classList.toggle("done", +li.dataset.step < n); if (on) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
         const name = (h) => RQ.byHandle(h).name;
         const pinLabel = (it, i) => `Punkt ${i + 1}, ${name(it.h)}, flytta med piltangenterna`;
         const boxOf = (it) => { const p = itemOf(it), k = kindOf(p), ar = room.w / room.h, hP = it.w * meta(p)[2] * (it.sy || 1) * ar; return { l: it.x - it.w / 2, t: it.y - hP, w: it.w, h: hP }; };
@@ -1155,6 +1158,7 @@
             el.addEventListener("click", (e) => { const b = e.target.closest(".pl-edge"); if (b) stage.scrollBy({ left: (b.classList.contains("l") ? -1 : 1) * stage.clientWidth * 0.7, behavior: calmNow() ? "auto" : "smooth" }); }); }
           const [bl, br] = el.children, word = (n) => (n === 1 ? "1 punkt" : n + " punkter");
           bl.hidden = !l; br.hidden = !r; bl.textContent = "← " + word(l); br.textContent = word(r) + " →"; el.style.top = Math.round(stage.offsetTop + stage.clientHeight / 2) + "px"; };
+        const sumOf = (l) => l.reduce((t, it) => t + (R.gone(it) ? 0 : itemOf(it).price || 0), 0); /* what one can buy of it */
         const paint = () => {
           const list = R.scene(), pins = list.slice(0, PLACE_MAX); if (sel && !pins.some((it) => it.h === sel)) sel = null;
           const focusH = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.pin : null;
@@ -1166,9 +1170,9 @@
           spread(pins);
           if (focusH) { const f = $(`[data-pin="${focusH}"]`, marks); if (f) f.focus({ preventScroll: true }); }
           $("#plCount", root).textContent = list.length > PLACE_MAX ? `${PLACE_MAX} i bilden · ${list.length} i rummet` : `${list.length} av ${PLACE_MAX} valda`;
-          { const sm = $("#plSum", root), tot = pins.reduce((t, it) => t + (itemOf(it).price || 0), 0); sm.hidden = !pins.length; sm.innerHTML = pins.length ? `<span>${pins.length === 1 ? "1 sak" : pins.length + " saker"} i bilden</span><b>${kr(tot)}</b>` : ""; } /* the sum of what the picture will show (founder 29 nov) */ /* the room bar and the badge count the whole room (review P8) */
+          { const sm = $("#plSum", root), tot = sumOf(pins), off = pins.filter(R.gone).length; sm.hidden = !pins.length; sm.innerHTML = pins.length ? `<span>${pins.length === 1 ? "1 sak" : pins.length + " saker"} i bilden${off ? `, ${off} slut` : ""}</span><b>${kr(tot)}</b>` : ""; } /* the sum of what the picture will show (founder 29 nov) */ /* the room bar and the badge count the whole room (review P8) */
           $("#plList", root).innerHTML = list.map((it, i) => { const p = itemOf(it), z = measures(p);
-            return `<li class="${i >= PLACE_MAX ? "out" : ""}${sel === it.h ? " on" : ""}"><button type="button" class="pl-li" data-pick="${it.h}" aria-pressed="${sel === it.h}"><span class="pl-n">${i < PLACE_MAX ? i + 1 : "–"}</span><img src="${RQ.cut(p)}" alt=""><span class="pl-li-t"><b>${esc(p.name)}</b><span class="small">${i < PLACE_MAX ? "" : "Väntar, tryck för att ta med · "}${z ? esc(z) : "Mått kommer"}</span></span></button><button type="button" class="iconbtn pl-x" data-del="${it.h}" aria-label="Ta bort ${esc(p.name)}" title="Ta bort"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }).join("") || `<li class="pl-empty"><span class="small">Inga saker än. Lägg till en, eller låt oss föreslå några som passar rummet.</span><button type="button" class="btn ghost sm" id="plSuggest">${ICO.wand}<span>Föreslå saker</span></button></li>`;
+            return `<li class="${i >= PLACE_MAX ? "out" : ""}${sel === it.h ? " on" : ""}"><button type="button" class="pl-li" data-pick="${it.h}" aria-pressed="${sel === it.h}"><span class="pl-n">${i < PLACE_MAX ? i + 1 : "–"}</span><img src="${RQ.cut(p)}" alt=""><span class="pl-li-t"><b>${esc(p.name)}</b><span class="small">${i < PLACE_MAX ? "" : "Väntar, tryck för att ta med · "}${R.gone(it) ? "Slut just nu · " : ""}${z ? esc(z) : "Mått kommer"}</span></span></button><button type="button" class="iconbtn pl-x" data-del="${it.h}" aria-label="Ta bort ${esc(p.name)}" title="Ta bort"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }).join("") || `<li class="pl-empty"><span class="small">Inga saker än. Lägg till en, eller låt oss föreslå några som passar rummet.</span><button type="button" class="btn ghost sm" id="plSuggest">${ICO.wand}<span>Föreslå saker</span></button></li>`;
           const over = list.length - PLACE_MAX; $("#plGoNote", root).textContent = !pins.length ? "Lägg till minst en sak först." : over > 0 ? `Bilden tar fem saker åt gången, de fem första. ${over === 1 ? "En till" : over + " till"} väntar.` : live ? "AI:n gör en bild av rummet. Det tar en liten stund." : "AI-bilden slås på snart. Nu ser du en förhandsvisning.";
           const lo = list.some((it) => it.sg) ? R.leftOut().filter((h) => RQ.byHandle(h) && !R.inScene(h)) : [], out = $("#plOut", root); out.hidden = !lo.length;
           const lt = list.some((it) => it.sg) ? (R._later || []).filter((h) => RQ.byHandle(h) && !R.inScene(h)) : [];
@@ -1181,7 +1185,7 @@
           if (undoKey != null && !undoB.hidden && undoKey !== pinKey()) { undoKey = null; undoB.hidden = true; hint.textContent = ""; }
           if (sugKey && sugKey !== pins.map((x) => x.h).join()) { sugKey = ""; hint.textContent = ""; undoB.hidden = true; } $("#plAgain", root).hidden = !sugKey; /* the suggestion's sum no longer tells the truth once the things change (QA) */
           stepNow(pins.length ? 3 : 2); $("#plZoom", root).hidden = !pins.length; $("#plEdit", root).hidden = !pins.length; $("#plShow", root).hidden = !pins.length; $("#plScale", root).hidden = !pins.length || R.pins().every((x) => x.scale.sure);
-          $("#plCreate", root).disabled = !pins.length; $("#plBuyAll", root).disabled = !pins.length; $("#plBuyKr", root).textContent = pins.length ? kr(pins.reduce((t, it) => t + (itemOf(it).price || 0), 0)) : ""; $("#plAdd", root).disabled = false; $(".pl-go", root).classList.toggle("none", !pins.length); $("#pl", root).classList.toggle("none", !pins.length);
+          $("#plCreate", root).disabled = !pins.length; $("#plBuyAll", root).disabled = pins.every(R.gone); $("#plBuyKr", root).textContent = pins.length ? kr(sumOf(pins)) : ""; $("#plAdd", root).disabled = false; $(".pl-go", root).classList.toggle("none", !pins.length); $("#pl", root).classList.toggle("none", !pins.length);
           $("#plEmpty", root).hidden = !!pins.length;
           if (pins.length !== lastN) { const was = lastN; lastN = pins.length; if (was >= 0 || pins.length) requestAnimationFrame(() => panTo(pins)); } /* new things: the picture pans to them (review N3) */
           paintPin(); setTimeout(edges, 450); };
@@ -1195,7 +1199,8 @@
           if (!b) { const t = e.pointerType !== "touch" && e.button === 0 && e.target.closest("[data-thing]"), it = t && R.scene().find((x) => x.h === t.dataset.thing); if (!it) return; b = $(`[data-pin="${it.h}"]`, marks); if (!b) return; const [px, py] = at(e); ox = px - it.x; oy = py - it.y; }
           e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} drag = { h: b.dataset.pin, b, x0: e.clientX, y0: e.clientY, moved: false, ox, oy }; });
         stage.addEventListener("pointermove", (e) => { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return; drag.moved = true; const [px, py] = at(e), x = clamp(px - drag.ox, 1, 99), y = clamp(py - drag.oy, 1, 100); drag.x = x; drag.y = y; if (!pRaf) pRaf = requestAnimationFrame(pinDraw); });
-        let pRaf = 0; const pinDraw = () => { pRaf = 0; if (!drag || !drag.moved) return; const t = thingOf(drag.h), l = drag.x + "%", tp = drag.y + "%"; drag.b.style.left = l; drag.b.style.top = tp; if (t) { t.classList.add("drag"); [t, $(`[data-rf="${drag.h}"]`, things)].forEach((e) => { if (e) { e.style.left = l; e.style.top = tp; } }); } };
+        let pRaf = 0; const pinDraw = () => { pRaf = 0; if (!drag || !drag.moved) return; const t = thingOf(drag.h), l = drag.x + "%", tp = drag.y + "%"; drag.b.style.left = l; drag.b.style.top = tp; if (t) { t.classList.add("drag"); [t, $(`[data-rf="${drag.h}"]`, things)].forEach((e) => { if (e) { e.style.left = l; e.style.top = tp; } });
+          const lay = t.closest(".rm-rugs"), it = lay && R.scene().find((q) => q.h === drag.h), im = floorGot.get(floorKey()); if (it && im) { const off = hiddenRug({ ...it, x: drag.x, y: drag.y }); if ((lay.dataset.floor === "") !== off) { lay.dataset.floor = off ? "" : floorKey(); lay.setAttribute("style", off ? "" : floorCss(im.src)); } } } };
         let dragged = 0; // a drag is not also a click
         /* where it stands now, and that it takes the place of what stood there in the photo */
         const moved = (h) => { const i = R.scene().findIndex((x) => x.h === h); if (i >= 0) say(R.pinNote || `Punkt ${i + 1} är flyttad.`); };
@@ -1262,7 +1267,7 @@
           const detail = { pins: R.pins(), room: { src: R.url(), w: room.w, h: room.h, type: room.type || null, sample: !!room.sample, map: room.map || null, known: room.known || null } };
           const ev = new CustomEvent("rq-place-create", { detail, cancelable: true }); document.dispatchEvent(ev); if (ev.defaultPrevented) return; // the AI side makes the picture
           const res = $("#plResult", root); res.hidden = false; res.innerHTML = `<p class="small">Gör förhandsvisningen …</p>`;
-          const u = await R.preview(1400); if (!u || !document.contains(res)) return; const pins = R.pins(), all = pins.every((x) => x.scale.sure), tot = pins.reduce((t, x) => t + RQ.byHandle(x.h).price, 0);
+          const u = await R.preview(1400); if (!u || !document.contains(res)) return; const pins = R.pins(), all = pins.every((x) => x.scale.sure), tot = sumOf(pins);
           res.innerHTML = `<figure class="pl-prev"><img src="${u}" alt="Förhandsvisning: ${room.sample ? "rummet" : "ditt rum"} med ${esc(pins.map((x) => name(x.h)).join(", "))}"><figcaption><b>Förhandsvisning – så här blir bilden när AI:n är på</b><span>Sakerna är där du satte punkterna, i ${all ? "rätt" : "ungefärlig"} storlek. AI:n ställer, lägger eller hänger upp dem så att de passar rummet. Ingenting har skickats.</span></figcaption></figure>
             <div class="pl-res-a"><button type="button" class="btn" id="plBuy">Köp allt i bilden · ${kr(tot)}</button><button type="button" class="tlink" id="plAgain">Ändra punkterna</button></div>`;
           $("#plBuy", res).addEventListener("click", (e2) => RQ.addMany && RQ.addMany(pins.map((x) => x.h + "::" + (x.v || 0)), e2.currentTarget, "Allt i bilden"));
@@ -1357,7 +1362,7 @@
               <div class="range-row rm-onrow"><span id="rmOnL">Står på</span><span class="rm-on"><select id="rmOn" aria-labelledby="rmOnL"></select><b class="rm-on1" id="rmOnb" hidden></b></span></div>
               <p class="small rm-real" id="rmReal"></p>
               <div class="range-row"><span>Storlek</span><input type="range" id="rmSize" min="3" max="96" step=".1" aria-label="Storlek"></div>
-              <div class="range-row"><span>Ljus</span><input type="range" id="rmLight" min="60" max="135" aria-label="Ljus"></div>
+              <div class="range-row"><span>Ljusstyrka</span><input type="range" id="rmLight" min="60" max="135" aria-label="Ljusstyrka"></div>
               <div class="range-row rm-move" role="group" aria-label="Flytta"><span aria-hidden="true">Flytta</span><div><button type="button" class="chip" data-mv="-2,0" aria-label="Flytta åt vänster">←</button><button type="button" class="chip" data-mv="0,-2" aria-label="Flytta uppåt">↑</button><button type="button" class="chip" data-mv="0,2" aria-label="Flytta nedåt">↓</button><button type="button" class="chip" data-mv="2,0" aria-label="Flytta åt höger">→</button></div></div>
               <div class="rm-sel-a"><button type="button" class="chip" id="rmFlip">${ICO.flip}Spegelvänd</button><button type="button" class="chip" id="rmFront">${ICO.front}Längst fram</button><button type="button" class="chip" id="rmBack">${ICO.back}Längst bak</button><button type="button" class="chip" id="rmDel">${ICO.trash}Ta bort</button></div>
             </div>
@@ -1515,10 +1520,10 @@
           if (!list.length) $("#rmFirst", root).hidden = true; // an empty room has its own question
           $("#rmHint", root).hidden = list.length > 0; $("#rmHold", root).hidden = !list.length; toastAt(); // nothing to compare with in an empty room (and messages move in beside it when it comes)
           { const ask = $("#rmAsk", root); if (ask) ask.hidden = !list.length && !!$(".rm-hintask", root); } // a new photo is asked about on the picture itself, where you look
-          $("#rmList", root).innerHTML = list.length ? list.map((it) => { const p = itemOf(it); return `<li class="${sel === it.h ? "on" : ""}"><button type="button" class="rm-li" data-pick="${it.h}"><img src="${RQ.img(p, 600)}" alt=""><span><b>${esc(p.name)}</b><span>${S.priceText(p)}</span></span></button><button type="button" class="iconbtn" data-del="${it.h}" aria-label="Ta bort ${esc(p.name)} ur rummet">${ICO.trash}</button></li>`; }).join("") : `<li class="rm-none">Inget i rummet än. Tryck på <b>Inred åt mig</b> eller <b>Lägg till</b>.</li>`;
-          const t = kr(R.total()); count(R.total()); $("#rmBarSum", root).textContent = `${list.length} ${list.length === 1 ? "produkt" : "produkter"} · ${t}`;
+          $("#rmList", root).innerHTML = list.length ? list.map((it) => { const p = itemOf(it); return `<li class="${sel === it.h ? "on" : ""}"><button type="button" class="rm-li" data-pick="${it.h}"><img ${RQ.vImg(RQ.byHandle(it.h), it.v || 0)} alt=""><span><b>${esc(p.name)}</b><span>${S.several(p) ? `${esc(p.variants[it.v || 0])} · ` : ""}${R.gone(it) ? "Slut just nu" : kr(p.price)}</span></span></button><button type="button" class="iconbtn" data-del="${it.h}" aria-label="Ta bort ${esc(p.name)} ur rummet">${ICO.trash}</button></li>`; }).join("") : `<li class="rm-none">Inget i rummet än. Tryck på <b>Inred åt mig</b> eller <b>Lägg till</b>.</li>`;
+          const t = kr(R.total()); count(R.total()); const off = list.filter(R.gone).length; $("#rmBarSum", root).textContent = `${list.length} ${list.length === 1 ? "produkt" : "produkter"}${off ? `, ${off} slut` : ""} · ${t}`;
           $("#rmCount", root).textContent = list.length ? `${list.length} ${list.length === 1 ? "produkt" : "produkter"}` : "";
-          $("#rmCart", root).disabled = $("#rmCart2", root).disabled = !list.length; paintCart.forEach((f) => f());
+          $("#rmCart", root).disabled = $("#rmCart2", root).disabled = off === list.length; paintCart.forEach((f) => f());
           const hm = R.harmony(); $("#rmHarm", root).hidden = !hm; $("#rmLook", root).hidden = list.length < 2;
           if (hm) { $("#rmHm", root).style.width = hm.score + "%"; $("#rmHmv", root).textContent = hm.word; $("#rmHmt", root).textContent = hm.tip; }
           paintSel(); paintUndo(); paintFoot(); paintScale();
@@ -1529,8 +1534,8 @@
           $("#rmAct", root).hidden = !it; box.classList.toggle("picking", !!it);
           if (!it) return;
           const p = itemOf(it);
-          $("#rmSelImg", root).src = RQ.img(p, 600); $("#rmSelName", root).textContent = p.name; $("#rmSelPrice", root).textContent = kr(p.price);
-          $("#rmSelLink", root).href = "#produkt-" + p.handle; { const sz = $("#rmSize", root), [a, b] = span(it.h); sz.min = a.toFixed(1); sz.max = b.toFixed(1); sz.value = it.w; sz.dataset.base = it.w0 || spotFor(p, [], true).w; sizeText(sz);
+          { const im = $("#rmSelImg", root), v = RQ.varPic(RQ.byHandle(it.h), S.several(p) ? it.v || 0 : null); im.src = v ? v.thumb : RQ.img(p, 600); im.classList.toggle("cutph", !!(v && v.cut)); } $("#rmSelName", root).textContent = p.name; $("#rmSelPrice", root).textContent = R.gone(it) ? "Slut just nu" : kr(p.price);
+          $("#rmSelLink", root).setAttribute("href", RQ.pHref(RQ.byHandle(it.h), it.v || null)); { const sz = $("#rmSize", root), [a, b] = span(it.h); sz.min = a.toFixed(1); sz.max = b.toFixed(1); sz.value = it.w; sz.dataset.base = it.w0 || spotFor(p, [], true).w; sizeText(sz);
             $('[data-act="bigger"]', root).setAttribute("aria-disabled", it.w >= b - 0.05); $('[data-act="smaller"]', root).setAttribute("aria-disabled", it.w <= a + 0.05); } $("#rmLight", root).value = it.light;
           $("#rmActOrder", root).textContent = it.back ? "Framför" : "Bakom"; $("#rmActOrderB", root).setAttribute("aria-label", it.back ? "Lägg framför" : "Lägg bakom");
           $("#rmActName", root).textContent = p.name; paintOn(it);
@@ -1858,7 +1863,7 @@
           if (S.looks().some((l) => l.handles.join() === hs.join())) { RQ.toast('Den looken är redan sparad. <a href="#mitt-hem">Se dina rum</a>'); return; }
           S.saveLook(hs, "Mitt rum " + new Date().toLocaleDateString("sv-SE")); RQ.toast('Looken är sparad. <a href="#mitt-hem">Se dina rum</a>'); });
         $("#rmCart", root).addEventListener("click", (e) => R.cartAll(e.currentTarget)); $("#rmCart2", root).addEventListener("click", (e) => R.cartAll(e.currentTarget));
-        ["#rmCart", "#rmCart2"].forEach((id) => paintCart.push(RQ.addAllBtn($(id, root), () => R.scene().map((it) => it.h), () => "Lägg allt i varukorgen")));
+        ["#rmCart", "#rmCart2"].forEach((id) => paintCart.push(RQ.addAllBtn($(id, root), () => R.scene().filter((it) => !R.gone(it)).map((it) => it.h), () => "Lägg allt i varukorgen")));
         // evening: the room dims and every lamp and candle you placed glows, so you see the light at home
         let lastSave = "";
         /* the room with its things as one picture, W px wide (Spara, Visa någon) */
