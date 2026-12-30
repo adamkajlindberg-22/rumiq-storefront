@@ -15,10 +15,11 @@ Varje del nedan tas för sig och bockas av först när **alla** krav är uppfyll
 ## Delarna
 | # | Del | Läge | Rättat och bevis |
 |---|---|---|---|
+| 0 | En brytare för öppen butik | klar | `open` i `config.js` styr alla texter, kassan och sökmotorerna. `tools/redo.py` stoppar en halvfärdig öppning. `oppen_butik.py` 211/211 (var röd 193/206). |
 | 1 | Startsidan | pågår | |
 | 2 | Butik, kategorier, filter och sök | | |
 | 3 | Produktsidan | | |
-| 4 | Varukorg, kassa, tack, spåra och ångra | | |
+| 4 | Varukorg, kassa, tack, spåra och ångra | klar | Riktig kassa via Shopify med rabattkoder, tacksida, spårning och lagens tvåstegsånger. Chatten och returssidan säger samma sak. `kassa_shopify.py` 96/96, `inkorg.py` 40/40. Väntar: driftsätta `inkorg` (ja från grundaren). |
 | 5 | Mitt rum: exempelrum, eget foto, Placera och skapa | | |
 | 6 | AI-bilden och Skapa fritt | | |
 | 7 | Svep, Svep tillsammans och röstning | | |
@@ -29,7 +30,7 @@ Varje del nedan tas för sig och bockas av först när **alla** krav är uppfyll
 | 12 | Presentkort, presentguide, önskelista, Önska, Nyheter och Upptäck | | |
 | 13 | Frågor, kontakt, Om, Så fungerar det, returer och juridik | | |
 | 14 | Appen, menyer, sidfot, startbild, utan nät och 404 | | |
-| 15 | Vägen in för riktiga produkter: Shopify, varianter, lager, SEO och flöde | | |
+| 15 | Vägen in för riktiga produkter: Shopify, varianter, lager, SEO och flöde | klar | `tools/hamta_produkter.py` hämtar allt, `kolla_kassan.py` provar rabatter och frakt, guiden `produkter.md`. `vagen_in.py`: hämtning, bygge, sidor och rum gröna med ett påhittat sortiment. Provas mot den riktiga butiken när den finns. |
 | 16 | Servern: säkerhet, gränser, betalning, radering och loggar | | |
 | 17 | Tvärs över allt: engelska, tillgänglighet, mörkt läge, äldre iPhone och fart | | |
 | 18 | Slutkontroll: fullt bygge, hela testomgången, köpresan från början till slut | | |

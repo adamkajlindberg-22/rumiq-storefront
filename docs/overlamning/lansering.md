@@ -1,25 +1,27 @@
-# Lanseringslistan (19 december)
+# Lanseringslistan (30 december)
 
 Allt som ska hända från i dag till att RumIQ säljer på riktigt, i ordning. **Du** = grundaren. **Claude** = görs i Claude Code när du säger till.
-Sajten själv är klar: funktioner, verktyg, utseende, texter, regler och mejl är granskade och testade. Det som återstår är att koppla in de riktiga delarna.
+Vad som är genomgånget på sajten, del för del, står i `lanseringskoll.md`. `python3 tools/redo.py` säger när som helst vad som stoppar öppningen.
 
 ## 1. Före allt annat: bolaget och sortimentet
 - [ ] **Du:** Företaget registrerat: namn, organisationsnummer, adress och telefon.
-- [ ] **Claude:** Fyller i `company` i `assets/js/config.js` (sidfoten, villkoren och kvittot) och raden `bolag` överst i mejlen.
+- [ ] **Claude:** Fyller i `company` i `assets/js/config.js` (namn, organisationsnummer, momsnummer, adress, returadress) och raden `bolag` överst i mejlen.
 - [ ] **Du:** 80–150 produkter i Shopify. Främst lampor, textil, tavlor, förvaring och småmöbler, och mindre dukning och kök.
   - Leverantörens egna produktbilder.
-  - Mått som metafields (`rumiq.width_cm`, `height_cm`, `depth_cm`, `surface`, `pack_count`).
+  - Mått som metafält (`rumiq.width_cm`, `height_cm`, `depth_cm`).
   - Uppgifterna om produktsäkerhet (`rumiq.maker`, `rumiq.eu_responsible`, `rumiq.safety`). Lampor ska vara CE-märkta.
 - [ ] **Du:** Provbeställ från leverantören och kontrollera att varan ser ut som bilden och att paketet är neutralt.
-- [ ] **Du:** Taggar och metafält enligt `produkter.md`, och en Storefront-nyckel.
-- [ ] **Claude:** Kopplar Shopify till sajten i stället för exempelprodukterna (`assets/js/data.js`). Kör `tools/kolla_produkter.py` och gör om looks, exempelrum, film och Svep-teman med riktiga produkter.
+- [ ] **Du:** Taggar, metafält, minst fyra looks och en publik Storefront-nyckel enligt `produkter.md`.
+- [ ] **Claude:** Fyller i `shopify` i `config.js` och kör `tools/hamta_produkter.py`. Produkter, bilder, looks och engelska kommer då på plats av sig själva. Tittar igenom startsidans film, exempelrummen och artiklarna mot de riktiga sakerna.
 
 ## 2. Betalning och frakt
 - [ ] **Du:** Slå på betalsätten i Shopify (kort, Klarna, Swish, Apple Pay, Google Pay).
 - [ ] **Claude:** Fyller i `payments` i `config.js`, så att raden med betalsätt syns.
 - [ ] **Du:** Välj fraktbolag och priser. Bestäm gränsen för fri frakt (i dag 799 kr), returadressen och ombuden.
-- [ ] **Du:** Bekräfta leverantörernas leveransregler och lagerplats, och vilka länder vi säljer till. (Stod tidigare på sidan Frakt & leverans, där kunder såg det.)
-- [ ] **Claude:** Uppdaterar `shipping`, `freeShippingFrom` och `delivery` i `config.js`.
+- [ ] **Du:** Bekräfta leverantörernas leveransregler och lagerplats, vart vi levererar och vem som betalar returfrakten.
+- [ ] **Claude:** Uppdaterar `shipping`, `freeShippingFrom` och `delivery` (även `returnCost` och `deliveryArea`, med engelska) i `config.js`.
+- [ ] **Du:** Rabattkoder: en per look och `SVEP`, och presentkortet som produkt (`produkter.md` avsnitt 4).
+- [ ] **Claude:** Kör `tools/kolla_kassan.py`, som provar rabatterna och frakten i Shopifys kassa.
 - [ ] **Du:** Gör ett riktigt köp och en retur från början till slut.
 
 ## 3. Mejl (se `mejl.md`)
@@ -27,12 +29,15 @@ Sajten själv är klar: funktioner, verktyg, utseende, texter, regler och mejl �
 - [ ] **Du:** Använd en avsändaradress på egen domän, verifiera domänen och skicka testmejl.
 - [ ] **Du:** Skapa rabattkoden `VALKOMMEN10` och lägg in utskicken i Shopify Messaging.
 - [ ] **Du:** Slå på e-postmarknadsföring i kassan (tom från början).
-- [ ] **Valfritt:** nyhetsbrevet direkt till Shopify (`studio-server.md` avsnitt 19).
+- [ ] **Du säger ja, Claude driftsätter:** inkorgen för Kontakt och Ångra avtalet (`studio-server.md` avsnitt 25). Lagen kräver att en ånger tas emot direkt och bekräftas, så butiken går inte att öppna utan den. Du behöver ett konto hos Resend, som skickar mejlen.
+- [ ] **Du säger ja, Claude driftsätter:** mejlet när en slutsåld vara är tillbaka (avsnitt 26).
+- [ ] **Valfritt:** nyhetsbrevet direkt till Shopify (avsnitt 19).
 
 ## 4. Studio Plus och Studio Pro (se `studio-server.md` avsnitt 17)
 - [ ] **Du:** Lägg in `STRIPE_SECRET_KEY` och `STRIPE_WEBHOOK_SECRET` i Supabase och skapa webhooken i Stripe.
 - [ ] **Du:** Slå på byte mellan abonnemang i kundportalen och kvitton i Stripe.
 - [ ] **Du:** Provköp båda i testläge och sedan på riktigt.
+- [ ] **Du:** Fyll på saldot hos fal (Billing). I dag svarar bildtjänsten att saldot är slut, så ingen bild kan göras.
 - [ ] **Du:** Gör den första riktiga AI-bilden i Mitt rum och titta på resultatet.
 
 ## 5. Egen domän (till exempel rumiq.se)
@@ -47,8 +52,8 @@ Gör hela steget på en gång, samma dag.
 - [ ] **Du:** Klistra in aviseringarna i Shopify igen om raden `site` har ändrats.
 
 ## 6. Lanseringsdagen
-- [ ] **Claude:** Sätter `LAUNCH = True` i `tools/build.py`. Då får sökmotorerna läsa sajten; i dag säger varje sida `noindex`.
-- [ ] **Claude:** Sätter `showNews: true` när det finns riktiga nyheter. Raden "Utkast. Texten kontrolleras ..." överst i villkoren och policyerna tas bort när en jurist har läst dem.
+- [ ] **Claude:** Sätter `legalReviewed: true` när en jurist har läst villkoren, och `open: true` i `config.js`. Det är den enda brytaren: kassan, texterna och sökmotorerna följer med. Bygget vägrar om `tools/redo.py` hittar något som stoppar.
+- [ ] **Claude:** Sätter `showNews: true` när det finns riktiga nyheter.
 - [ ] **Claude:** Kör ett fullt bygge och alla tester, och publicerar efter ditt ja.
 - [ ] **Du:** Lägg till sajten i Google Search Console och skicka in `sitemap.xml`. Lägg in produktflödet `feed/products.xml` i Google Merchant Center om du vill synas under Shopping.
 - [ ] **Du:** Prova på din egen telefon: köp, Mitt rum, Svep, inloggning och nyhetsbrev.

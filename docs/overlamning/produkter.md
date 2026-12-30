@@ -1,63 +1,83 @@
-# Riktiga produkter: vad varje produkt behöver
+# Riktiga produkter: från Shopify till sajten
 
-Exempelprodukterna i `assets/js/data.js` byts mot de riktiga från Shopify. Den här sidan säger vad varje produkt
-behöver för att allt på sajten ska fungera: butiken, produktsidan, Mitt rum, Svep, stylisten och kassan.
+Exempelprodukterna i `assets/js/data.js` byts mot de riktiga genom att hämta dem från Shopify. Du ändrar allt i Shopify, aldrig i koden.
+Den här sidan säger vad varje produkt behöver, hur looks, rabatter och presentkort läggs upp, och vilka kommandon som körs.
 
-## Kontrollerat 19 december
-- **Katalogtestet** (`test/v16_katalog.py`) lägger till 120 påhittade produkter i webbläsaren och går igenom butiken,
-  produktsidorna, sök, sortering, varukorg och kassa, Svep, Mitt rum och Fråga RumIQ på telefon och dator. Det
-  provar sådant en riktig katalog har:
-  - mycket långa namn och tecken som & < > "
-  - 9 kr och 49 990 kr, och rea
-  - tolv varianter, och varianter med egna priser
-  - slutsålda varianter och produkter
-  - produkter utan mått, texter, stil, rum, färgton eller bilder
-  - en varukorg med 50 saker
-- **Nytt för riktiga produkter:**
-  - **Varianter med egna priser.** Till exempel en matta i tre storlekar. Kortet visar "Från 1 490 kr", och produktsidan, köpraden och varukorgen följer valet.
-  - **Vad varianterna heter.** "Storlek" i stället för "Färg".
-  - **Slutsålt.** Kortet visar "Slut just nu" och köpknappen är avstängd. En slutsåld storlek går inte att välja, en slutsåld produkt hamnar sist i butiken och visas inte i Svep, och varukorgen tar inte emot den.
-- **`python3 tools/kolla_produkter.py`** kollar hela sortimentet och säger på svenska vad som är fel och vad som
-  saknas. Kör den före varje publicering med nya produkter. Fel stoppar, saknade uppgifter varnar.
+## 1. En gång: koppla butiken
+1. I Shopify: installera kanalen **Headless**, skapa en butik där och kopiera den **publika** Storefront-nyckeln. Den är gjord för att synas i en
+   webbläsare. En Admin-nyckel ska aldrig in i koden.
+2. Bocka i att produkter, samlingar, metafält, lager och varukorg får läsas med nyckeln. Sätt på "Storefront-åtkomst" på varje metafält nedan.
+3. Fyll i `shopify` i `assets/js/config.js`: `domain` (`butiken.myshopify.com`), `token` och `account` (adressen till kundkontona, så att "Spåra min
+   beställning" kan öppna kundens beställningar).
+4. I kassans inställningar: sätt länken tillbaka från tacksidan till `…/tack/` på sajten.
+5. Körs hämtningen från Claude Code behöver miljöns nätverk tillåta `butiken.myshopify.com` och `cdn.shopify.com`.
 
-## Vad varje produkt behöver i Shopify
+## 2. Vad varje produkt behöver
 
 | Uppgift | Var i Shopify | Behövs för |
 |---|---|---|
-| Namn, beskrivning | Titel och beskrivning | Allt. Första stycket blir den korta texten, resten blir berättelsen, och en punktlista blir "Så använder du den". |
-| Pris och tidigare pris | Pris och "Jämförelsepris" | Kortet och kassan. Rea visas med lägsta priset de senaste 30 dagarna, som lagen kräver. |
-| Varianter | Alternativ (t.ex. Storlek eller Färg) med eget pris | Varianter med egna priser fungerar. |
-| Lager | Lagerstatus, eller "Sälj inte när slut i lager" | "Slut just nu" |
-| Kategori | Taggen `kategori:belysning-atmosfar` (en av de åtta) | Butikens kategorier |
-| Rum | Taggar `rum:vardagsrum`, `rum:sovrum` … | Rumssidor, Mitt rum, Svep per rum |
-| Stil | Taggar `stil:skandinavisk`, `stil:minimalistisk`, `stil:klassisk`, `stil:mjuk` | Svep, stylisten, "Passar ihop" |
-| Skötsel | Tagg `skotsel:lin` (t.ex. lin, ull, bomull, ek, keramik, jute) | Skötselråd på produktsidan |
+| Namn, beskrivning | Titel och beskrivning | Första stycket blir den korta texten, resten berättelsen, och en punktlista blir "Så använder du den". |
+| Pris och tidigare pris | Pris och "Jämförpris" | Rea visas bara när lägsta priset de senaste 30 dagarna är känt, som lagen kräver. Det räknas ut av sig självt efter några veckor, eller fylls i som `rumiq.low30`. |
+| Varianter | Alternativ (Storlek, Färg) | Egna priser, bilder och lager per variant. Färgprickar kommer från alternativets färgprov. |
+| Lager | Lagerstatus | "Slut just nu" och "Mejla mig när den är tillbaka" |
+| Kategori | Tagg `kategori:` | `hem-inredning`, `kok-matplats`, `badrum-valmaende`, `forvaring-organisering`, `belysning-atmosfar`, `tavlor-vaggar`, `sovrum-komfort`, `uteliv` |
+| Rum | Tagg `rum:` (gärna flera) | `vardagsrum`, `sovrum`, `kok`, `badrum`, `hall`, `hemmakontor`, `uteliv` |
+| Stil | Tagg `stil:` | `skandinavisk`, `minimalistisk`, `klassisk`, `mjuk` (Svep, Hitta rätt, "Passar ihop") |
+| Skötsel | Tagg `skotsel:` | `ek`, `glas`, `keramik`, `lin`, `ull`, `bomull`, `filt`, `korg`, `stengods`, `plast`, `massing`, `ljus`, `jute`, `papper`, `stengodsduk`, `stal`, `terrakotta` |
 | Material | Metafält `rumiq.material` | Produktsidan och sök |
-| Mått | Metafält `rumiq.width_cm`, `height_cm`, `depth_cm` | Rätt storlek i Mitt rum. Utan mått ritas saken ungefärligt och Mitt rum säger det. |
-| Tillverkare och säkerhet | Metafält `rumiq.maker`, `rumiq.eu_responsible`, `rumiq.safety` | Krav enligt EU:s regler (GPSR) innan försäljning |
-| Bilder | Produktbilderna, den första i miljö och gärna en på vit botten | Se nedan |
+| Mått i cm | Metafält `rumiq.width_cm`, `rumiq.height_cm`, `rumiq.depth_cm` | Rätt storlek i Mitt rum och Måtthjälpen. Utan mått säger sajten att storleken är ungefärlig. |
+| Säkerhet | Metafält `rumiq.maker`, `rumiq.eu_responsible`, `rumiq.safety` | Krav enligt EU:s regler (GPSR). Butiken går inte att öppna utan tillverkare. |
 
-Gärna också: taggen `utvald` för "Våra favoriter", `present:van`, `present:familj` eller `present:vard` för
-presentguiden, och `behov:forvaring` eller `behov:ljus` för Hitta rätt.
+**Bara när det behövs**
+- `utvald`: visas bland favoriterna på startsidan.
+- `present:…`, `behov:…` och `tillfalle:…`: presentguiden, Hitta rätt och dukningen. Skriver du ett värde som inte finns säger hämtningen vilka som gäller.
+- `plats:bord`, `golv`, `vagg`, `tak`, `matta`, `fonster`, `soffa`, `kudde` eller `sang`: var saken ska hamna i Mitt rum, om den hamnar fel av sig själv.
+- `kuvert`: ett kuddfodral som visas utan innerkudde.
 
-## Bilder
-Varje produkt får de här bilderna. Importen gör dem av leverantörens bilder.
-- **Huvudbilden** i tre storlekar (600, 900 och 1400 px, stående 4:5).
-- **En detaljbild** (600 och 1200 px, kvadrat).
-- **En frilagd bild** utan bakgrund. Den används när saken ställs in i Mitt rum. En bild på vit botten går att frilägga automatiskt, men den bör ses över.
-- **Lampor:** gärna en bild tänd och en släckt.
+## 3. Bilder
+Lägg in leverantörens bilder i så hög upplösning som möjligt, minst 1 200 px. Resten görs vid hämtningen: storlekar, frilagd bild och färgton.
+- **Första bilden** gärna i miljö. Den blir huvudbilden.
+- **En bild på vit eller genomskinlig botten.** Den friläggs och används i Mitt rum och i AI-bilden.
+- Skriv ett ord i bildens **alternativtext** när du vill styra: `detalj` (närbild), `släckt` (lampan släckt), `frilagd` (använd just den här i rummet).
+- Titta alltid igenom kartan `tools/katalog/oversikt.jpg` efter en hämtning. Där syns alla frilagda saker.
 
-## Vägen in (förslag, byggs när produkterna finns i Shopify)
-1. **En importfil** läser produkterna från Shopify med en läsnyckel. Det är Shopifys Storefront-nyckel, som bara kan läsa det som ändå syns i butiken. Importen:
-   - skriver produktdatan
-   - hämtar och förminskar bilderna
-   - frilägger bilder på vit botten
-   - tar fram färgtonen ur bilden
-2. **`tools/kolla_produkter.py`** visar vad som saknas. Du fyller i det i Shopify och kör importen igen.
-3. **Innehåll som i dag hör till exempelprodukterna görs om med riktiga produkter.** Det gäller looks, exempelrummen i Mitt rum, filmen på förstasidan, Svep-teman och mejlens förhandsbilder.
-4. **Fullt bygge, alla tester och publicering.** Lagerstatus och pris kan sedan hämtas direkt från Shopify när sidan
-   visas, så att "Slut just nu" alltid stämmer utan ny publicering.
+## 4. Looks, rabatter och presentkort
+- **En look** är en samling vars adress börjar på `look-`, till exempel `look-mjukt-horn`. Två till fem saker. Samlingens namn, text och bild används.
+  Metafältet `rumiq.room` på samlingen säger vilket rum den hör till. Gör minst fyra.
+- **Rabatt på hela looken:** en rabattkod per look. Koden heter `LOOK-` och lookens namn med stora bokstäver, alltså `LOOK-MJUKT-HORN`. 10 % på den
+  samlingen, med minsta antal lika med antalet saker i looken.
+- **Rabatt från Svep:** koden `SVEP`, 10 % från tre saker.
+- **Presentkort:** skapa produkten som Shopifys presentkort med beloppen som varianter, och sätt giltigheten till ett år.
+  Då byter sidan Presentkort själv från intresselista till köp.
+- **Engelska:** lägg in engelska i Shopify (appen Translate & Adapt), så följer texterna med.
 
-Det som behövs från dig: produkterna i Shopify med taggarna och metafälten ovan, och en Storefront-nyckel. En
-Storefront-nyckel är gjord för att synas i webbläsaren och är inte hemlig på samma sätt som andra nycklar, men lägg
-ändå in den själv.
+## 5. Varje gång sortimentet ändras
+```bash
+python3 tools/hamta_produkter.py --torr
+```
+Visar vad som skulle hända. Skriver ingenting.
+```bash
+python3 tools/hamta_produkter.py
+```
+Hämtar allt, gör bilderna och säger på svenska vad som saknas per produkt.
+```bash
+python3 tools/kolla_kassan.py
+```
+Provar varje look, Svep-rabatten och frakten i Shopifys egen kassa. Inget köps.
+```bash
+python3 tools/redo.py
+```
+Säger vad som stoppar öppningen och vad som bör göras.
+```bash
+python3 tools/build.py
+```
+
+Pris och lager hämtas dessutom direkt från Shopify när en kund är på sidan. Ny hämtning behövs alltså bara för nya produkter, bilder och texter.
+
+## 6. Så öppnas butiken
+`open: true` i `config.js`. Bygget vägrar så länge `tools/redo.py` hittar något som stoppar. När butiken öppnar ändras på en gång: kassan, tacksidan, spårning, ångra, presentkort, alla
+texter som i dag säger "när butiken öppnar", och sökmotorerna släpps in.
+
+## Provat utan riktig butik
+`test/vagen_in.py` (hämtning, bygge och alla sidor med ett påhittat sortiment), `test/oppen_butik.py` (öppen butik), `test/kassa_shopify.py` (kassa, tack, presentkort, ånger) och `test/v16_katalog.py`
+(120 udda produkter: långa namn, många varianter, slutsålda, utan mått).

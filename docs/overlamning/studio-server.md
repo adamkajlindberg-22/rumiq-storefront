@@ -1072,3 +1072,35 @@ Koden: `supabase/functions/ai-library/` (`index.ts` och samma `shared.ts` som de
 - Provad lokalt med låtsad databas: 12 av 12. På servern: 401 utan inloggning, och frågan mot databasen går igenom. Ingen riktig bild har sparats än, eftersom ingen har blivit klar (saldot hos fal).
 
 Ångra: sätt `serverLibrary: false` och publicera, då gäller bara enheten igen.
+
+## 24. Öppen butik: det webbläsaren själv frågar Shopify (byggt 29–30 dec, vilar tills `open: true`)
+
+`assets/js/shopify.js`. Ingen egen server behövs. Allt går med den publika Storefront-nyckeln.
+- Dagens pris och lager på kort, produktsida och i varukorgen.
+- Steget till kassan: en ny varukorg i Shopify med rabattkoder (`LOOK-…`, `SVEP`), och kunden skickas till Shopifys kassa. Svarar Shopify inte står varukorgen kvar och kunden får veta det.
+- Tacksidan `/tack/`: varukorgen är borta i Shopify när köpet är klart, så då töms den på sajten också.
+- Presentkort: köps för sig, till sig själv eller till någon annan med hälsning och datum (Shopify skickar kortet).
+- Spåra: länk till kundkontot i Shopify (`shopify.account`).
+
+## 25. Inkorgen: `inkorg` (förslag 30 dec, inget är deployat)
+
+Kod: `supabase/functions/inkorg/`. Databas: `supabase/migrations/20261230_inkorg.sql` (tabellerna `inbox` och `votes`, och en rensning som tar bort meddelanden efter 12 månader och ångringar efter 24).
+Tar emot **Ångra avtalet**, Kontakt, idéer och röster, och svarar kunden med ett kvitto via e-post. Lagen kräver sedan 19 juni 2026 att en ånger på nätet går att göra i två steg utan
+inloggning och bekräftas skriftligt. Utan inkorgen skriver sidan i stället ett färdigt mejl åt kunden, och `tools/redo.py` stoppar öppningen.
+
+Så slås den på, efter grundarens ja:
+1. Grundaren skapar ett konto hos Resend, verifierar domänen och lägger själv in `RESEND_API_KEY` i Supabase.
+2. Hemligheterna `INBOX_TO` (dit meddelandena ska) och `INBOX_FROM` (`RumIQ <hej@rumiq.se>`). `SITE_ORIGIN` måste vara sajtens adress. `RETURN_ADDRESS` (samma som `company.returnAddress`) gör att kvittot på ångran säger vart varan ska skickas.
+3. Kör migrationen, driftsätt med `verify_jwt` **av** (kunden ska kunna ångra utan inloggning).
+4. `inbox.live: true` i `config.js`, bygg och prova en ånger och ett meddelande på riktigt.
+
+Provad här med låtsad databas och låtsad e-post: `test/inkorg.py`. Ångra: `inbox.live: false`.
+
+## 26. Tillbaka i lager: `lager` (förslag 30 dec, inget är deployat)
+
+Kod: `supabase/functions/lager/`. Databas: `supabase/migrations/20261230_lager.sql` (ett schemalagt jobb klockan 06.12 UTC, inga nya tabeller).
+"Mejla mig när den är tillbaka" sparas redan i `waitlist` som `Produkt: <adress>`. Jobbet frågar Shopify vilka av sakerna som går att köpa igen, mejlar var och en en gång på det språk
+kunden läste sajten på, och tar sedan bort adressen. Kommer saken inte tillbaka på ett halvår tas adressen bort ändå. Högst 80 mejl per morgon.
+
+Så slås den på, efter grundarens ja: `SHOPIFY_STORE`, `SHOPIFY_STOREFRONT_TOKEN`, samma Resend-hemligheter som avsnitt 25, `SITE_URL`; driftsätt med `verify_jwt` **av** (jobbet visar sin egen nyckel ur
+valvet, som `ai-cleanup`), och kör migrationen. Provad i `test/inkorg.py`, och frågan till Shopify är kontrollerad mot deras schema. Ångra: `select cron.unschedule('lager-mejl');`.

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The inbox on the server (supabase/functions/inkorg), run here with a made-up database and mail.   python3 test/inkorg.py
+"""The inbox and the back-in-stock mail on the server (supabase/functions/inkorg and lager), run here with a made-up database and mail.   python3 test/inkorg.py
 What the function does with every kind of message, good and bad. It says nothing about the server itself: that is tried after a deploy."""
 import subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CODE = r"""
-const { handle, esc } = await import(process.argv[2]);
+const { handle } = await import(process.argv[2] + "/inkorg/inkorg.ts"), { run, handleOf } = await import(process.argv[2] + "/lager/lager.ts");
 let n = 0, bad = 0; const ok = (c, t) => { n++; if (!c) { bad++; console.log("  FAIL " + t); } };
 const make = (o = {}) => { const L = { rows: [], votes: {}, mails: [], marks: [] };
   return [L, { keep: async (r) => { if (o.broken) throw new Error("store"); L.rows.push(r); return String(L.rows.length); }, vote: async (v, x) => { L.votes[v] = x; }, today: async () => o.today || 0,
@@ -21,6 +21,7 @@ const W = { kind: "angra", lang: "sv", name: "Kim <b>Kund</b>", email: "kim@exem
   ok(c.html.includes("Kim &lt;b&gt;Kund&lt;/b&gt;") && !c.html.includes("<b>Kund"), "what the customer wrote is text, never code");
   ok(o && o.replyTo === "kim@exempel.se" && /14 dagar/.test(o.text), "RumIQ gets one of its own, and can answer it");
   ok(L.marks.length === 1, "it is noted that the acknowledgement went out"); }
+{ const [L, d] = make(); await handle(W, { ...d, returnTo: "RumIQ, Lagergatan 1, 123 45 Staden" }); const c = L.mails.find((m) => m.to === "kim@exempel.se"); ok(/Lagergatan 1/.test(c.text) && /Lagergatan 1/.test(c.html) && /inom 14 dagar/.test(c.text), "with a return address the receipt says where to send it"); }
 { const [L, d] = make({ mail: false }), r = await handle(W, d); ok(r.body.ok && r.body.mailed === false && L.rows.length === 1 && L.marks.length === 0, "no mail service: still received, and the site is told that no e-mail went out"); }
 { const [L, d] = make({ today: 5000 }), r = await handle(W, d); ok(r.body.ok && L.rows.length === 1, "a withdrawal is taken in however full the day is"); }
 { const [L, d] = make(), r = await handle({ ...W, lang: "en" }, d); ok(/withdrawal/.test(L.mails[0].subject) && /1 February 2027/.test(L.mails[0].text), "in English to somebody who reads the site in English"); }
@@ -40,11 +41,30 @@ for (const [k, v, e] of [["name", " ", "name"], ["email", "kim", "email"], ["ema
   const r = await handle({ kind: "rost", voter: "'; drop table", votes: [] }, d); ok(r.status === 400, "a made-up voter is refused");
   await handle({ kind: "rost", voter: v, votes: ["<b>", 5, null, "ok-1"] }, d); ok(L.votes[v].join() === "ok-1", "only names of things count"); }
 for (const b of [{}, null, [], { kind: "annat" }, { kind: "__proto__" }]) { const [L, d] = make(), r = await handle(b, d); ok(r.status === 400 && !L.rows.length, "refused: " + JSON.stringify(b)); }
+/* back in stock */
+const day = (n) => new Date(Date.parse("2027-02-01T06:00:00Z") - n * 864e5).toISOString();
+const shop = (o = {}) => { const L = { mails: [], gone: [], asked: [] }; const W = o.w || [];
+  return [L, { wishes: async () => W, things: async (hs, l) => { if (o.down) throw new Error("shopify 500"); L.asked.push([l, hs]); return Object.fromEntries(hs.map((h) => [h, h === "borta" ? null : { title: l === "en" ? "Clay vase" : "Vas Ler", price: "449 kr", open: h !== "slut" }])); },
+    mail: async (m) => { L.mails.push(m); return !(o.no || []).includes(m.to); }, done: async (x) => { L.gone.push(...x); }, site: "https://rumiq.se", inbox: "support@rumiq.se", now: () => new Date("2027-02-01T06:00:00Z") }]; };
+const w = (id, email, h, lang = "sv", d = 5) => ({ id, email, list: "Produkt: " + h, lang, created_at: day(d) });
+{ const [L, d] = shop({ w: [w("1", "a@e.se", "vas-ler"), w("2", "b@e.se", "slut"), w("3", "A@e.se", "vas-ler"), w("4", "c@e.se", "borta"), w("5", "d@e.com", "vas-ler", "en"), w("6", "f@e.se", "slut", "sv", 200)] }), r = await run(d);
+  ok(L.mails.length === 2 && L.mails[0].to === "a@e.se" && /Vas Ler är tillbaka/.test(L.mails[0].subject) && L.mails[0].html.includes('href="https://rumiq.se/produkt-vas-ler/"') && L.mails[0].text.includes("449 kr"), "those whose thing is back are told once, with a link and the price: " + L.mails.map((m) => m.to));
+  ok(/Clay vase is back/.test(L.mails[1].subject), "in the language they read the site in");
+  ok(L.gone.sort().join() === "1,3,5,6", "the wish is taken away afterwards, and after half a year: " + L.gone);
+  ok(r.sent === 2 && r.waiting === 2, "the others go on waiting: " + JSON.stringify(r)); }
+{ const [L, d] = shop({ w: [w("1", "a@e.se", "vas-ler")], no: ["a@e.se"] }), r = await run(d); ok(r.failed === 1 && !L.gone.length, "the mail did not go out: the wish stays for next time"); }
+{ const [L, d] = shop({ w: [w("1", "a@e.se", "vas-ler")], down: true }); let threw = false; try { await run(d); } catch (e) { threw = true; } ok(threw && !L.gone.length && !L.mails.length, "Shopify does not answer: nothing is sent and nothing is lost"); }
+{ const [L, d] = shop({ w: Array.from({ length: 200 }, (_, i) => w(String(i), `k${i}@e.se`, "vas-ler")) }), r = await run(d); ok(L.mails.length === 80 && r.waiting === 120, "at most eighty at a time, the rest tomorrow: " + JSON.stringify(r)); }
+ok(handleOf("Produkt: vas-ler") === "vas-ler" && handleOf("Produkt: x OR title:*") === "" && handleOf("Nyhetsbrev") === "", "only real addresses of things reach the question to Shopify");
 console.log(`inkorg: ${n - bad}/${n} ok`); process.exit(bad ? 1 : 0);
 """
+for f in ("brev.ts", "shared.ts"):
+    a, b = [(ROOT / "supabase/functions" / d / f).read_text(encoding="utf-8") for d in ("inkorg", "lager")]
+    if a != b:
+        sys.exit(f"inkorg/{f} och lager/{f} skiljer sig")
 with tempfile.TemporaryDirectory() as t:
     f = Path(t) / "prov.mjs"
     f.write_text(CODE, encoding="utf-8")
-    r = subprocess.run(["node", "--experimental-strip-types", "--no-warnings", str(f), str(ROOT / "supabase/functions/inkorg/inkorg.ts")], capture_output=True, text=True)
+    r = subprocess.run(["node", "--experimental-strip-types", "--no-warnings", str(f), str(ROOT / "supabase/functions")], capture_output=True, text=True)
 print((r.stdout + r.stderr).strip()[-3000:])
 sys.exit(r.returncode)

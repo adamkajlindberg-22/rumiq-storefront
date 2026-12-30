@@ -3,6 +3,7 @@
 // in Supabase. See docs/overlamning/studio-server.md 25. verify_jwt off: withdrawals must be possible without signing in.
 // POST { kind, lang, ... } -> { ok: true, mailed: boolean } | { error }
 import { CORS, admin, env, json } from "./shared.ts";
+import { send } from "./brev.ts";
 import { handle, type Deps } from "./inkorg.ts";
 
 const PER_HOUR = Number(env("INBOX_PER_HOUR") || 20);
@@ -23,16 +24,8 @@ const deps: Deps = {
   vote: async (voter, votes) => { const { error } = await admin().from("votes").upsert({ voter, votes, updated_at: new Date().toISOString() }); if (error) throw new Error("store"); },
   today: async () => { const { count } = await admin().from("inbox").select("id", { count: "exact", head: true }).gte("created_at", new Date(Date.now() - 864e5).toISOString()); return count || 0; },
   mark: async (id) => { await admin().from("inbox").update({ mailed_at: new Date().toISOString() }).eq("id", id); },
-  mail: async (m) => {
-    const key = env("RESEND_API_KEY"), from = env("INBOX_FROM");
-    if (!key || !from || !m.to) return false;
-    try {
-      const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ from, to: [m.to], reply_to: m.replyTo || undefined, subject: m.subject, text: m.text, html: m.html }), signal: AbortSignal.timeout(8000) });
-      if (!r.ok) console.error("inkorg mail", r.status);
-      return r.ok;
-    } catch (e) { console.error("inkorg mail", (e as Error).name); return false; }
-  },
-  inbox: env("INBOX_TO"),
+  mail: (m) => send(m, env("RESEND_API_KEY"), env("INBOX_FROM")),
+  inbox: env("INBOX_TO"), returnTo: env("RETURN_ADDRESS"),
   now: () => new Date(),
 };
 

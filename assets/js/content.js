@@ -72,14 +72,14 @@
       lead: "Har du ångrat dig, eller är något fel på varan? Så här gör du.",
       html: () => `${draft}
         <h2>${F.openDays ? `${F.openDays} dagars öppet köp` : "Ångerrätt"}</h2>
-        <p>${openBuy} Du behöver inte ange något skäl. Det enklaste sättet att ångra är <a href="#angra">Ångra avtalet här</a>, som finns i sidfoten och under varje beställning i ditt konto.</p>
+        <p>${openBuy} Du behöver inte ange något skäl. Det enklaste sättet att ångra är <a href="#angra">Ångra avtalet här</a>, som finns i sidfoten på alla sidor.</p>
         <h2>Så skickar du tillbaka</h2>
-        <ol><li>Ångra köpet via knappen. Du får en bekräftelse direkt.</li><li>Packa varan väl, gärna i originalförpackningen.</li><li>Skicka varan inom 14 dagar från att du ångrade köpet. Returadressen står i bekräftelsen.</li></ol>
+        <ol><li>Ångra köpet via knappen. Du får ett kvitto på det direkt.</li><li>Packa varan väl, gärna i originalförpackningen.</li><li>Skicka varan inom 14 dagar från att du ångrade köpet. Returadressen får du via e-post.</li></ol>
         <h2>Återbetalning</h2>
         <p>Vi betalar tillbaka utan onödigt dröjsmål och senast 14 dagar från ditt meddelande om att du ångrar köpet, inklusive den ursprungliga fraktkostnaden för standardleverans. Vi får vänta tills vi fått tillbaka varan eller bevis på att den skickats. Pengarna kommer tillbaka på samma sätt som du betalade, om vi inte kommer överens om något annat utan kostnad för dig.</p>
         <h2>Returfrakt</h2>
         <p><span>Returen skickas till en adress i Sverige, inte till leverantören utomlands.</span> ${((window.RQ_CONFIG || {}).delivery || {}).returnCost ? `<span>${window.RQ_CONFIG.delivery.returnCost}</span>` : miss("Vem som betalar returfrakten")}</p>
-        ${(() => { const v = (((window.RQ_CONFIG || {}).delivery || {}).returnVia || []); return v.length ? `<p>Du lämnar returen ${v.length > 1 ? v.slice(0, -1).join(", ") + " eller " + v[v.length - 1] : v[0]}. Du får en returetikett i bekräftelsen när du har ångrat köpet.</p>` : ""; })()}
+        ${(() => { const v = (((window.RQ_CONFIG || {}).delivery || {}).returnVia || []); return v.length ? `<p>Du lämnar returen ${v.length > 1 ? v.slice(0, -1).join(", ") + " eller " + v[v.length - 1] : v[0]}. Hur du gör står i mejlet med returadressen.</p>` : ""; })()}
         <h2>Varans skick</h2>
         <p>Du får undersöka varan på samma sätt som i en butik. Om varan har hanterats mer än så kan vi göra avdrag för värdeminskningen.</p>
         <h2>Fel på varan</h2>

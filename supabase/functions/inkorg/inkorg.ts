@@ -7,14 +7,17 @@
      rost     { voter, votes: [ids] }                       at most three votes per browser, changed by voting again
    Everything from outside is measured and cut before it is kept, and written as plain text, never as code, in the e-mails. */
 
+import { letter, plain, type Mail } from "./brev.ts";
+
 export type Row = { kind: string; lang: string; email: string | null; name: string | null; data: Record<string, string> };
 export type Deps = {
   keep: (row: Row) => Promise<string>; /* the row's number; throws when it cannot be kept */
   vote: (voter: string, votes: string[]) => Promise<void>;
   today: () => Promise<number>; /* how many messages were kept the last 24 hours */
-  mail: (m: { to: string; replyTo?: string; subject: string; text: string; html: string }) => Promise<boolean>; /* false = no mail service, or it said no */
+  mail: (m: Mail) => Promise<boolean>; /* false = no mail service, or it said no */
   mark: (id: string) => Promise<void>; /* the acknowledgement has gone out */
   inbox: string; /* RumIQ's own address */
+  returnTo?: string; /* where returns are sent (RETURN_ADDRESS); without it the letter says that the address will follow */
   now: () => Date;
 };
 
@@ -22,16 +25,7 @@ const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PER_DAY = 600; /* a wave of rubbish fills a table, not the inbox: above this only withdrawals are taken in */
 const line = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").trim().slice(0, max);
 const text = (v: unknown, max: number) => String(v ?? "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]+/g, "").trim().slice(0, max);
-export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
 const when = (d: Date, en: boolean) => new Intl.DateTimeFormat(en ? "en-GB" : "sv-SE", { timeZone: "Europe/Stockholm", dateStyle: "long", timeStyle: "short" }).format(d);
-
-/* the same calm look as RumIQ's other mails (tools/mejl): stone, a paper card, the logo and a thin line */
-const LOGO = "https://adamkajlindberg-22.github.io/rumiq-storefront/assets/brand/mejl/rumiq-logo.png";
-export function letter(lang: string, title: string, lead: string, facts: [string, string][], end: string) {
-  const rows = facts.filter((f) => f[1]).map(([k, v]) => `<tr><td style="padding:10px 0;border-top:1px solid #E2E1DA;font-size:14px;color:#6B6E73">${esc(k)}</td></tr><tr><td style="padding:0 0 10px;font-size:16px;color:#22252A;white-space:pre-wrap">${esc(v)}</td></tr>`).join("");
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title></head><body style="margin:0;background:#EDEDE8;font-family:'Familjen Grotesk',Helvetica,Arial,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#F7F7F4;border-radius:12px"><tr><td style="padding:32px"><img src="${LOGO}" alt="RumIQ" width="96" style="display:block;border:0"><h1 style="font-size:26px;line-height:1.2;font-weight:600;color:#22252A;margin:28px 0 12px">${esc(title)}</h1><p style="font-size:16px;line-height:1.55;color:#4A4D52;margin:0 0 20px">${esc(lead)}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table><p style="font-size:14px;line-height:1.55;color:#6B6E73;margin:22px 0 0">${esc(end)}</p></td></tr></table></td></tr></table></body></html>`;
-}
-const plain = (lead: string, facts: [string, string][], end: string) => `${lead}\n\n${facts.filter((f) => f[1]).map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${end}\n`;
 
 export async function handle(body: Record<string, unknown>, d: Deps): Promise<{ status: number; body: Record<string, unknown> }> {
   const no = (error: string, status = 400) => ({ status, body: { error } });
@@ -77,9 +71,10 @@ export async function handle(body: Record<string, unknown>, d: Deps): Promise<{ 
   const facts: [string, string][] = en
     ? [["Order number", order], ["What you withdraw from", what], ["Name", name], ["Email", email], ["Received", when(at, true)]]
     : [["Ordernummer", order], ["Det du ångrar", what], ["Namn", name], ["E-post", email], ["Mottaget", when(at, false)]];
+  const to = text(d.returnTo || "", 300); if (to) facts.push([en ? "Send it to" : "Skicka varan till", to]);
   const T = en
-    ? { s: `We have received your withdrawal ${order}`, t: "We have received your withdrawal", l: "Keep this email as your receipt. We will get in touch with a return address and instructions.", e: "Did you not do this? Reply to this email and nothing more will happen." }
-    : { s: `Vi har tagit emot din ångran ${order}`, t: "Vi har tagit emot din ångran", l: "Spara mejlet som kvitto. Vi hör av oss med returadress och instruktioner.", e: "Var det inte du? Svara på mejlet, så händer inget mer." };
+    ? { s: `We have received your withdrawal ${order}`, t: "We have received your withdrawal", l: to ? "Keep this email as your receipt. Pack it well and send it within 14 days. Put the order number in the parcel." : "Keep this email as your receipt. We will get in touch with a return address and instructions.", e: "Did you not do this? Reply to this email and nothing more will happen." }
+    : { s: `Vi har tagit emot din ångran ${order}`, t: "Vi har tagit emot din ångran", l: to ? "Spara mejlet som kvitto. Packa varan väl och skicka den inom 14 dagar. Lägg med ordernumret i paketet." : "Spara mejlet som kvitto. Vi hör av oss med returadress och instruktioner.", e: "Var det inte du? Svara på mejlet, så händer inget mer." };
   const own: [string, string][] = [["Ordernummer", order], ["Det kunden ångrar", what], ["Kund", `${name}, ${email}`], ["Mottaget", when(at, false)]];
   const [mailed] = await Promise.all([
     d.mail({ to: email, replyTo: d.inbox, subject: T.s, text: plain(T.l, facts, T.e), html: letter(lang, T.t, T.l, facts, T.e) }),

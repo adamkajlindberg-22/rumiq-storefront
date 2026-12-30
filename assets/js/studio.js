@@ -377,7 +377,7 @@
     const rt = " " + raw.join(" ") + " ", word = (list) => list.some((w) => rt.includes(" " + w + " ")); // whole words only ("rea" is not "realistisk")
     // the shop itself: what the site already says, and the page
     if (word(STORE)) return none(["Vi har ingen fysisk butik just nu. RumIQ finns på nätet.", helpFacts.frakt(true)[0]], { help: { route: "frakt", label: "Frakt & leverans" } });
-    if (word(SALE)) return none(["Kampanjer och erbjudanden samlar vi på en egen sida när de finns."], { help: { route: "erbjudanden", label: "Erbjudanden" } });
+    if (word(SALE)) return none([+((window.RQ_CONFIG || {}).lookDiscount || 0) ? "Köper du alla saker i en look får du 10 %, och minst tre saker från Svep ger också 10 %. Rabatten dras av sig själv i varukorgen." : "", "Kampanjer och erbjudanden samlar vi på en egen sida när de finns."].filter(Boolean), { help: { route: "looks", label: "Se våra looks" } });
     if (word(COUNT)) return none([`Just nu har vi ${RQ.PRODUCTS.length} produkter, utvalda för hemmets alla rum.`], { help: { route: "butik", label: "Se alla produkter" } });
     if (word(REAL)) return none([window.RQ_WHEN("Det här är en förhandsversion av RumIQ. Kassan är i testläge, så inga riktiga köp görs än.", "Ja, RumIQ är en riktig butik. Du betalar i Shopifys säkra kassa och har öppet köp på allt.")], { help: { route: "om", label: "Om RumIQ" } });
     if (word(WHO)) return none(["Jag är RumIQs stylist och chatt. Jag svarar med RumIQs egen kunskapsbank om inredning och om allt på RumIQ, inte med en AI-tjänst än. Jag är ingen människa, men du når oss på kontaktsidan."]);
