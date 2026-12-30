@@ -102,16 +102,16 @@
       title: "Kontakt", kicker: "Kundservice",
       lead: "Vi läser varje meddelande och svarar så snart vi kan.",
       html: () => `<div class="contact">
-        <form id="contactForm" class="form-grid" novalidate>
+        <div><form id="contactForm" class="form-grid" novalidate>
           <label>Namn<input name="name" autocomplete="name" required></label>
           <label>E-post<input name="email" type="email" autocomplete="email" required></label>
-          <label>Ordernummer, om du har ett<input name="order" placeholder="Till exempel TEST-1001"></label>
+          <label>Ordernummer, om du har ett<input name="order" placeholder="${window.RQ_WHEN("Till exempel TEST-1001", "Till exempel #1001")}"></label>
           <label>Vad gäller det?<select name="topic"><option>En beställning</option><option>En produkt</option><option>Retur eller reklamation</option><option>Mitt rum och verktygen</option><option>Något annat</option></select></label>
           <label class="full">Meddelande<textarea name="msg" rows="6" required></textarea></label>
           <p class="note full">Skicka aldrig lösenord eller fullständiga kortuppgifter.</p>
           <button class="btn" type="submit">Skicka meddelandet</button>
           <p class="status full" role="status" id="contactStatus"></p>
-        </form>
+        </form><div id="contactOut"></div></div>
         <aside class="contact-side">
           <h3>Snabbast hjälp</h3>
           <p><a href="#faq">Vanliga frågor</a><br><a href="#spara-order">Spåra min beställning</a><br><a href="#angra">Ångra avtalet här</a><br><a href="#returer">Returer & återbetalning</a></p>

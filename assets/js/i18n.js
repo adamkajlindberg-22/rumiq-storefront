@@ -18,7 +18,7 @@
     const D = EN.dict;
     // product names: data.js says each product's English name (field en), so a name is written in one place;
     // the dictionary's own list is only for names data.js does not have
-    const own = ((window.RQ && window.RQ.PRODUCTS) || []).filter((p) => p.en).map((p) => [p.name, p.en]);
+    const own = [...((window.RQ && window.RQ.PRODUCTS) || []), ...((window.RQ && window.RQ.LOOKS) || [])].filter((p) => p.en).map((p) => [p.name, p.en]);
     const ALL = [...own, ...EN.prods.filter(([sv]) => !own.some((o) => o[0] === sv))];
     const PRODS = ALL.slice().sort((a, b) => b[0].length - a[0].length);
     const PROD_EN = Object.fromEntries(ALL);

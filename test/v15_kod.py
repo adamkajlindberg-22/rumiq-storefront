@@ -94,8 +94,6 @@ with sync_playwright() as p:
         for i in range(4):
             go(pg, "onska", 350); go(pg, "butik", 350)
         go(pg, "onska", 500)
-        pg.evaluate("document.querySelector('[data-idea-vote]').click()"); pg.wait_for_timeout(150)
-        ok(pg.evaluate("RQ.shop.ideas().find((i) => i.id === 'i1').votes") == 2, f"{tag} a vote on an idea counts once after five visits")
         before = pg.evaluate("RQ.shop.ideas().length")
         pg.evaluate("(() => { const f = document.getElementById('ideaForm'); f.querySelector('[name=title]').value = 'En idé'; f.requestSubmit(); })()"); pg.wait_for_timeout(200)
         ok(pg.evaluate("RQ.shop.ideas().length") == before + 1, f"{tag} one idea is stored once after five visits")

@@ -2,7 +2,7 @@
 It answers the site's and the importer's questions the way the Storefront API does (2026-10), with sixteen products that have
 nothing in common with the examples: other names, other handles, other sizes. Their pictures are put together from the example
 pictures: some on white ground, some in a room, one lamp switched off, one rug from above."""
-import http.server, io, json, socketserver, threading
+import http.server, io, json, os, re, socketserver, subprocess, sys, threading
 from pathlib import Path
 
 import numpy as np
@@ -86,7 +86,9 @@ class Shop:
     """The shop's state can be changed by a test: shop.price["golvlampa-nord"] = 1299, shop.out.add("vas-ler")."""
 
     def __init__(self):
-        self.price, self.out, self.asked, self.carts, self.fail, self.codes = {}, set(), [], [], None, {"VALKOMMEN10": True}
+        self.price, self.out, self.asked, self.carts, self.fail = {}, set(), [], [], None
+        self.codes, self.paid = {"SVEP": (0.1, None), "LOOK-MJUKT-HORN": (0.1, LOOKS[0][6])}, set()  # a code: (rate, the products it covers or None = all)
+        self.left, self.ship = {}, [("Ombud eller paketskåp", 49), ("Hem till dörren", 89)]  # left: how many there are of a thing
         me = self
 
         class H(http.server.BaseHTTPRequestHandler):
@@ -163,15 +165,86 @@ class Shop:
         every = {x["id"]: x for i, s in enumerate(SHOP) for x in self.variants(i, s)}
         if "nodes(ids:" in query:
             return {"nodes": [every.get(x) for x in v["ids"]]}
+        if "cart(id:" in query:
+            return {"cart": None if v["id"] in self.paid else {"id": v["id"]}}
         if "cartCreate" in query:
             i = v["input"]
             self.carts.append(i)
             bad = [l for l in i["lines"] if l["merchandiseId"] not in every]
             if bad:
                 return {"cartCreate": {"cart": None, "userErrors": [{"code": "INVALID", "field": ["input", "lines"], "message": "The merchandise does not exist."}], "warnings": []}}
-            total = sum(l["quantity"] * float(every[l["merchandiseId"]]["price"]["amount"]) for l in i["lines"])
-            lines = [{"quantity": l["quantity"], "merchandise": every[l["merchandiseId"]]} for l in i["lines"] if every[l["merchandiseId"]]["availableForSale"]]
+            handle = {x["id"]: SHOP[(int(x["id"].rsplit("/", 1)[1]) - 1000) // 10][0] for x in every.values()}
+
+            def line(l):
+                m = every[l["merchandiseId"]]
+                n = min(l["quantity"], self.left.get(handle[m["id"]], 999))
+                rate = max([r for c in i.get("discountCodes") or [] for r, only in [self.codes.get(c, (0, None))] if only is None or handle[m["id"]] in only] or [0])
+                return {"quantity": n, "merchandise": m, "cost": {"totalAmount": {"amount": f'{n * float(m["price"]["amount"]) * (1 - rate):.2f}'}}}
+            lines = [line(l) for l in i["lines"] if every[l["merchandiseId"]]["availableForSale"]]
             warn = [{"code": "MERCHANDISE_OUT_OF_STOCK", "message": "Out of stock", "target": l["merchandiseId"]} for l in i["lines"] if not every[l["merchandiseId"]]["availableForSale"]]
-            return {"cartCreate": {"cart": {"id": GID + "Cart/abc?key=1", "checkoutUrl": f"{self.base}/checkouts/abc?key=1", "cost": {"totalAmount": {"amount": f"{total:.1f}"}, "subtotalAmount": {"amount": f"{total:.1f}"}},
-                                            "discountCodes": [{"code": c, "applicable": bool(self.codes.get(c))} for c in i.get("discountCodes") or []], "lines": {"nodes": lines}}, "userErrors": [], "warnings": warn}}
+            ship = [{"handle": str(k), "title": n, "estimatedCost": {"amount": str(p)}} for k, (n, p) in enumerate(self.ship)]
+            return {"cartCreate": {"cart": {"id": f"{GID}Cart/{len(self.carts)}?key=1", "checkoutUrl": f"{self.base}/checkouts/{len(self.carts)}", "lines": {"nodes": lines},
+                                            "discountCodes": [{"code": c, "applicable": c in self.codes} for c in i.get("discountCodes") or []], "deliveryGroups": {"nodes": [{"deliveryOptions": ship}]}}, "userErrors": [], "warnings": warn}}
         return {}
+
+
+class Site:
+    """The project served with the range from the made-up shop laid over it. page() opens it as a visitor; Shopify's address is answered by the shop."""
+    DOMAIN = "rumiq-prov.myshopify.com"
+    READY = "window.RQ && window.RQ_EARLY && !RQ_EARLY.on"
+
+    def __init__(self, shop, root, tmp):
+        self.shop, self.root, self.tmp = shop, root, tmp
+        me = self
+
+        class H(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                p = self.path.split("?")[0]
+                rel = p.lstrip("/")
+                self.directory = str(me.tmp if (me.tmp / rel).is_file() else me.root)
+                if p.endswith("/") and p != "/" and not (me.root / rel / "index.html").exists():
+                    self.path = "/404.html"
+                super().do_GET()
+
+        class T(socketserver.ThreadingTCPServer):
+            daemon_threads = True
+
+            def handle_error(self, *a):
+                pass
+        self.srv = T(("127.0.0.1", 0), lambda *a, **k: H(*a, directory=str(root), **k))
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.url = f"http://127.0.0.1:{self.srv.server_address[1]}/"
+
+    def fetch(self, *more):
+        env = {**os.environ, "RUMIQ_MODELL": "av"}  # the same pictures on every computer, with or without the model
+        r = subprocess.run([sys.executable, str(self.root / "tools/hamta_produkter.py"), "--adress", self.shop.url, "--till", str(self.tmp), *more], capture_output=True, text=True, env=env)
+        return r.returncode, r.stdout + r.stderr
+
+    def catalog(self):
+        return json.loads(re.search(r"window\.RQ_CATALOG = (\{.*\});", (self.tmp / "assets/js/katalog.js").read_text(encoding="utf-8"), re.S).group(1))
+
+    def page(self, b, phone, lang="sv", opened=False, config="", at="butik/", K=None):
+        """opened: the shop is open and connected to Shopify. config: more changes, as code on v (RQ_CONFIG)."""
+        c = b.new_context(viewport={"width": 390, "height": 844} if phone else {"width": 1366, "height": 800}, is_mobile=phone, has_touch=phone, service_workers="block")
+        c.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort())
+
+        def shopify(r):
+            if self.shop.fail:
+                return r.fulfill(status=self.shop.fail, body="{}")
+            q = r.request.post_data_json
+            self.shop.asked.append((r.request.headers, q))
+            r.fulfill(status=200, content_type="application/json", body=json.dumps({"data": self.shop.answer(q["query"], q.get("variables") or {})}))
+        c.route(f"https://{self.DOMAIN}/**", shopify)
+        on = f"v.open = true; v.legalReviewed = true; v.shopify.domain = '{self.DOMAIN}'; v.shopify.token = 'offentlig-nyckel';" if opened else ""
+        c.add_init_script("Object.defineProperty(window, 'RQ_CONFIG', { configurable: true, get() { return this.__c; }, set(v) { " + on + config + " this.__c = v; } });"
+                          "window.RQ_CATALOG = " + json.dumps(K or self.catalog()) + ";try { localStorage.setItem('rumiq-consent', JSON.stringify({ need: true })); localStorage.setItem('rumiq-lang', '\"" + lang + "\"'); sessionStorage.setItem('rumiq-splash-at', String(Date.now())); } catch (e) {}")
+        g = c.new_page()
+        g.errs, g.gone = [], []
+        g.on("pageerror", lambda e: g.errs.append(str(e)[:160]))
+        g.on("response", lambda r: g.gone.append(r.url.split("/assets/")[-1]) if r.status == 404 and "/assets/" in r.url else None)
+        g.goto(self.url + at, wait_until="load")
+        g.wait_for_function(self.READY)
+        return g

@@ -356,10 +356,10 @@
       if (r.wish && S.isWished(r.h)) S.toggleWish(r.h);
       if (r.src !== undefined) RQ.wishSrc.set(r.h, r.src); st.loved = (st.loved || []).filter((x) => x !== r.h);
       (r.wishes || []).forEach((x) => S.isWished(x) && S.toggleWish(x)); Object.keys(r.srcs || {}).forEach((x) => RQ.wishSrc.set(x, r.srcs[x]));
-      (r.bags || []).forEach((x) => { const line = S.cartLines().find((l) => l.id === x + "::0"); if (line) S.setQty(line.id, line.quantity - 1); });
+      (r.bags || []).forEach((x) => { const line = S.cartLines().find((l) => l.id === S.vid(x)); if (line) S.setQty(line.id, line.quantity - 1); });
       if (r.saves && r.saves.length) st.saved = st.saved.filter((x) => !r.saves.includes(x)); if (r.bags && r.bags.length) st.bagged = st.bagged.filter((x) => !r.bags.includes(x)); (r.ans || []).forEach((x) => delete st.answers[x]);
       if (r.h.startsWith("look:")) { st.lookDone = false; if (r.lookSeen) ls.set(LKEY, r.lookSeen); } if (r.h.startsWith("duel:")) st.duelDone = false;
-      if (r.bag) { const line = S.cartLines().find((l) => l.id === r.h + "::0"); if (line) S.setQty(line.id, line.quantity - 1); }
+      if (r.bag) { const line = S.cartLines().find((l) => l.id === S.vid(r.h)); if (line) S.setQty(line.id, line.quantity - 1); }
       st.saved = st.saved.filter((x) => x !== r.h); st.bagged = st.bagged.filter((x) => x !== r.h); delete st.answers[r.h];
       st.done = st.done.filter((x) => x !== r.h); st.forced = [r.h, ...st.forced]; paint();
       const c = topCard(); if (c && !reduced()) c.animate([{ transform: "translate(0,-30px) scale(.96)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "ease-out" });

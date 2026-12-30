@@ -1,19 +1,21 @@
-/* Account, checkout (test mode), order tracking and withdrawal.
-   Demo layer: sign-in, orders and withdrawals are kept in this browser only.
-   In production, checkout opens Shopify's hosted checkout and accounts are Shopify customer accounts. */
+/* Account, checkout, order tracking and withdrawal.
+   With Shopify connected (S.live, shopify.js) the checkout is one short page that leads on to Shopify's own, the orders are Shopify's
+   and the withdrawal is a real statement sent to RumIQ. Until then the checkout makes test orders, kept in this browser only. */
 (function () {
   const RQ = window.RQ, S = RQ.shop, V = RQ.views, $ = RQ.$, $$ = RQ.$$, esc = RQ.esc, kr = S.kr;
   const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim());
   const date = (iso) => new Date(iso).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" });
 
   /* what is left of the order after a withdrawal decides its state: all of it, a part of it or nothing */
-  const left = (o) => S.orderLeft(o), allGone = (o) => !left(o).length, stateOf = (o) => (allGone(o) ? "ÅNGRAD" : o.withdrawnAt ? "DELVIS ÅNGRAD" : "TESTORDER");
+  const left = (o) => S.orderLeft(o), allGone = (o) => !left(o).length, placed = (o) => o.status === "placed", stateOf = (o) => (allGone(o) ? "ÅNGRAD" : o.withdrawnAt ? "DELVIS ÅNGRAD" : placed(o) ? "BESTÄLLD" : "TESTORDER");
+  /* an order paid in Shopify's checkout: its number is in the confirmation e-mail, here it goes by its day */
+  const orderName = (o) => (placed(o) ? "Din beställning" : o.number), numEx = () => window.RQ_WHEN("Till exempel TEST-1001", "Till exempel #1001");
   const lineRows = (o) => { const l0 = left(o); return `<ul class="rc-lines">${o.lines.map((l) => { const p = RQ.byHandle(l.handle), gone = !l0.includes(l); return `<li${gone ? ' class="gone"' : ""}>${p ? `<img src="${RQ.img(p, 600)}" alt="" width="48" height="60" loading="lazy" decoding="async">` : "<span></span>"}<span><b>${p ? `<a href="#produkt-${p.handle}">${esc(l.title)}</a>` : esc(l.title)}</b><small><span>${l.quantity} st</span>${l.variant !== "Standard" ? ` · <span>${esc(l.variant)}</span>` : ""}${gone ? " · <span>Ångrad</span>" : ""}</small></span><span class="lp">${kr(l.price * l.quantity)}</span></li>`; }).join("")}</ul>`; };
   /* founder 26 dec: the order is shown with its things in pictures, and from it you see them in your room or buy them again */
   const orderCard = (o, here) => { const live = o.lines.some((l) => RQ.byHandle(l.handle));
-    return `<div class="order"><header><div><b>${esc(o.number)}</b><div class="small">${date(o.createdAt)}</div></div><span class="st">${stateOf(o)}</span></header>
+    return `<div class="order"><header><div><b>${esc(orderName(o))}</b><div class="small">${date(o.createdAt)}</div></div><span class="st">${stateOf(o)}</span></header>
     ${lineRows(o)}
-    <div class="order-sum"><span>Totalt</span><b>${kr(o.total)}</b></div>${o.gift ? `<p class="small gift-line">${o.gift.note ? `<span>Present.</span> <span>Hälsning:</span> ”${esc(o.gift.note)}”` : "Present, utan priser på följesedeln"}</p>` : ""}
+    <div class="order-sum">${placed(o) ? "<span>Varor</span>" : "<span>Totalt</span>"}<b>${kr(o.total)}</b></div>${o.gift ? `<p class="small gift-line">${o.gift.note ? `<span>Present.</span> <span>Hälsning:</span> ”${esc(o.gift.note)}”` : "Present, utan priser på följesedeln"}</p>` : ""}
     <div class="ctrl-row">${here === true ? "" : `<a class="btn sm" href="#spara-order" data-track="${o.number}">Spåra min beställning</a>`}${live ? `<button class="btn ghost sm" type="button" data-order-room="${esc(o.number)}">${o.lines.length === 1 ? "Se den i ditt rum" : "Se dem i ditt rum"}</button><button class="btn ghost sm" type="button" data-order-again="${esc(o.number)}">Köp igen</button>` : ""}${allGone(o) ? "" : `<a class="btn ghost sm" href="#angra" data-wd="${o.number}">Ångra köp</a>`}</div></div>`; };
   /* the colour that was bought: "handle::i"; one that is gone or sold out is left out */
   const againIds = (o) => o.lines.map((l) => { const p = RQ.byHandle(l.handle); if (!p) return null; const vs = S.variantsOf(p), i = Math.max(0, vs.findIndex((v) => v.title === l.variant)); return vs[i] && !vs[i].soldOut ? { id: `${l.handle}::${i}`, q: l.quantity } : null; }).filter(Boolean);
@@ -285,9 +287,52 @@
     zip: (v) => (digits(v).length === 5 && /^[\d\s]+$/.test(v) ? "" : "Fem siffror, till exempel 123 45."),
     city: (v) => (/\p{L}{2}/u.test(v) ? "" : "Skriv orten."),
   };
+  /* the step to Shopify's checkout: what you have chosen, the present, and one button. Address, delivery and payment are filled in there */
+  const liveCheckout = () => {
+    const sum = () => { const ls = S.cartLines(), n = S.cartCount(), free = S.freeShipping(), low = S.shippingCost("ombud");
+      return `<div class="sec-row" style="margin:0"><h2 class="h3">${n} ${n === 1 ? "vara" : "varor"}</h2><button type="button" class="tlink" data-open-cart>Ändra</button></div>
+        <div class="co-things">${ls.map((l) => `<div class="line" style="grid-template-columns:3.6rem 1fr auto"><img src="${RQ.img(l.product, 600)}" alt="" width="58" height="72" loading="lazy" decoding="async"><div><h3>${esc(l.product.name)}</h3><div class="v">${l.quantity} st${l.variant.title !== "Standard" ? " · " + esc(l.variant.title) : ""}</div></div><span class="lp">${kr(l.lineTotal)}</span></div>`).join("")}</div>
+        <div class="co-sums"><div class="sum"><span>Delsumma</span><span>${kr(S.cartSubtotal())}</span></div>${RQ.discRows(S.allDiscounts())}<div class="sum"><span>Frakt</span><span>${free ? "Fri till ombud och paketskåp" : `Från ${kr(low)}`}</span></div><div class="sum total"><span>Totalt</span><span>${kr(S.cartTotalBeforeShipping() + (free ? 0 : low))}</span></div><div class="sum small"><span>Varav moms</span><span>${kr(S.vatIncluded(S.cartTotalBeforeShipping() + (free ? 0 : low)))}</span></div></div>`; };
+    return { title: "Kassa · RumIQ",
+      html: `<header class="page-head wrap" style="padding-bottom:1rem">${RQ.crumbs([["Hem", "hem"], ["Kassa"]])}<h1 class="h1">Kassa</h1><p class="lead">Titta igenom det du valt. Adress, leverans och betalning fyller du i på nästa sida, i Shopifys säkra kassa.</p></header>
+        <section class="wrap split co-split co-live" style="padding-bottom:5rem;align-items:start">
+          <div class="panel" id="coSum">${sum()}</div>
+          <form class="panel" id="coLive" novalidate>
+            <label class="check"><input type="checkbox" name="gift" id="coGift"> Det är en present</label>
+            <div class="gift-box" id="coGiftBox" hidden><p class="small">Priserna syns inte på följesedeln. Skriv en hälsning, så lägger vi den på ett kort i paketet.</p><label class="full">Hälsning (frivillig)<textarea name="giftNote" rows="3" maxlength="240" placeholder="Grattis på nya hemmet!"></textarea></label></div>
+            <div class="co-said" id="coSaid" role="alert"></div>
+            <button class="btn block" type="submit"><span>Till betalningen</span></button>
+            <p class="small co-terms">När du går vidare gäller <a href="#juridik-villkor">köpvillkoren</a>. Du har alltid <a href="#juridik-angerratt">ångerrätt</a>.</p>
+            ${RQ.payRow ? RQ.payRow() : ""}
+            <ul class="co-calm"><li>Vi ser aldrig dina kortuppgifter</li><li>${returnLine()}</li></ul>
+            <p class="small co-help">Behöver du hjälp? <a href="#kontakt">Kontakta oss</a> · <a href="#juridik-integritet">Integritetspolicy</a></p>
+          </form></section>`,
+      mount(root) {
+        const f = $("#coLive", root), box = $("#coSum", root), said = $("#coSaid", root), btn = $("button[type=submit]", f), word = $("span", btn); let going = false;
+        RQ.keepForm(f, "kassa"); const giftBox = () => { $("#coGiftBox", root).hidden = !f.gift.checked; }; f.gift.addEventListener("change", giftBox); giftBox();
+        const paint = () => { if (!S.cartLines().length) { if (!going) RQ.router(); return; } box.innerHTML = sum(); };
+        const off = S.onChange((w) => { if (w === "cart" || w === "range" || w === "all") paint(); });
+        S.refreshRange(true); /* today's price and stock before you go on */
+        const rest = () => { going = false; btn.disabled = false; f.removeAttribute("aria-busy"); word.textContent = "Till betalningen"; };
+        f.addEventListener("submit", async (e) => {
+          e.preventDefault(); if (going) return; going = true; btn.disabled = true; f.setAttribute("aria-busy", "true"); word.textContent = "Öppnar kassan …"; said.innerHTML = "";
+          const r = await S.toCheckout(f.gift.checked ? { note: f.giftNote.value.trim().slice(0, 240) } : null);
+          if (r.state === "go") { location.assign(r.url); setTimeout(rest, 8000); return; }
+          rest();
+          if (r.state === "changed") { if (!S.cartLines().length) { RQ.router(); if (r.said[0]) RQ.toast(esc(r.said[0])); return; }
+            said.innerHTML = `<div class="example-note"><span>●</span><div><b>Något har ändrats sedan du valde.</b>${r.said.map((x) => `<p>${esc(x)}</p>`).join("")}<p>Titta igenom och tryck igen om det ser bra ut.</p></div></div>`; paint(); }
+          else said.innerHTML = `<p class="status err">Kassan svarar inte just nu. Försök igen om en stund. Det du valt ligger kvar.</p>`;
+          said.scrollIntoView({ block: "center", behavior: "auto" });
+        });
+        const back = (e) => { if (e.persisted) rest(); }; addEventListener("pageshow", back); /* Back from Shopify's page */
+        return () => { off(); removeEventListener("pageshow", back); };
+      } };
+  };
   V.checkout = () => {
     const lines = S.cartLines();
-    if (!lines.length) return { html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Kassa"]]), "Kassa", "")}<section class="wrap" style="padding-bottom:5rem">${RQ.emptyCartHtml(true)}</section>` };
+    if (lines.length && S.live()) return liveCheckout();
+    if (!lines.length) return { html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Kassa"]]), "Kassa", "")}<section class="wrap" style="padding-bottom:5rem">${RQ.emptyCartHtml(true)}</section>`,
+      mount: () => S.onChange((w) => { if (w === "cart" && S.cartLines().length) RQ.router(); }) }; /* something added from here: the checkout itself */
     const c = S.customer() || {};
     const nm = String(c.name || "").trim().split(/\s+/), first = nm[0] || "", last = nm.slice(1).join(" ");
     // the summary is drawn from the cart each time, so it always shows what will be ordered
@@ -308,7 +353,7 @@
             <div class="panel"><h2 class="h3">4. Betalning</h2><p style="margin-top:.6rem;color:var(--ink2)">${window.RQ_WHEN("När butiken öppnar betalar du i Shopifys kassa. Vi ser aldrig dina kortuppgifter. I testläget hoppar vi över betalningen.", "Du betalar i Shopifys säkra kassa. Vi ser aldrig dina kortuppgifter.")}</p>${RQ.payRow ? RQ.payRow() : ""}
               <label class="check" style="margin-top:1rem"><input type="checkbox" name="terms" required aria-describedby="coe-terms"> <span>Jag godkänner <a href="#juridik-villkor">köpvillkoren</a> och har läst om min <a href="#juridik-angerratt">ångerrätt</a>.</span></label><span class="ferr" id="coe-terms" hidden></span>
               <div class="co-final"><div class="sum"><span>Frakt</span><span data-co="ship"></span></div><div class="sum total"><span>Totalt</span><span data-co="total"></span></div></div>
-              <button class="btn block" type="submit" style="margin-top:1.2rem"><span><span>Lägg testorder</span> · <span data-co="total"></span></span></button><p class="status err" id="coStatus" role="alert"></p><p class="small co-help">Behöver du hjälp? <a href="#kontakt">Kontakta oss</a> · <a href="#juridik-integritet">Integritetspolicy</a></p></div>
+              <button class="btn block" type="submit" style="margin-top:1.2rem"><span><span>${window.RQ_WHEN("Lägg testorder", "Till betalningen")}</span> · <span data-co="total"></span></span></button><p class="status err" id="coStatus" role="alert"></p><p class="small co-help">Behöver du hjälp? <a href="#kontakt">Kontakta oss</a> · <a href="#juridik-integritet">Integritetspolicy</a></p></div>
           </form>
           <aside class="panel co-sum" id="coSum">${summary()}</aside>
         </section>`,
@@ -350,29 +395,44 @@
   };
   // the receipt on the thank-you page: what was ordered, where it goes, how, and what it cost
   const receipt = (o) => { const a = o.address || {}, sh = shipOf(o.shippingId), eta = RQ.delivery ? RQ.delivery.range(RQ.delivery.cfg(), o.createdAt) : "", net = o.subtotal - (o.discount || 0) + (o.shipping || 0);
-    return `<div class="order receipt"><header><div><b>${esc(o.number)}</b><div class="small">${date(o.createdAt)}</div></div><span class="st">${stateOf(o)}</span></header>
+    return `<div class="order receipt"><header><div><b>${esc(orderName(o))}</b><div class="small">${date(o.createdAt)}</div></div><span class="st">${stateOf(o)}</span></header>
       ${lineRows(o)}
-      <div class="co-sums"><div class="sum"><span>Delsumma</span><span>${kr(o.subtotal)}</span></div>${o.discount ? `<div class="sum disc"><span>Rabatt på hel look</span><span>−${kr(o.discount)}</span></div>` : ""}<div class="sum"><span>Frakt</span><span>${shipPrice(o.shipping)}</span></div><div class="sum total"><span>Totalt</span><span>${kr(o.total)}</span></div><div class="sum small"><span>Varav moms</span><span>${kr(S.vatIncluded(net))}</span></div></div>
-      <dl class="rc-facts">${a.street ? `<div><dt>Levereras till</dt><dd>${esc(a.first || "")} ${esc(a.last || "")}<br>${esc(a.street)}<br>${esc(a.zip || "")} ${esc(a.city || "")}</dd></div>` : ""}<div><dt>Leveranssätt</dt><dd>${esc(sh.title)}${sh.eta ? `<br>Målet är ${esc(sh.eta)}` : ""}${eta ? `<br><span class="small">Beräknat: <span>${eta}</span></span>` : ""}</dd></div>${o.gift ? `<div><dt>Present</dt><dd>${o.gift.note ? `<span>Hälsning:</span> ”${esc(o.gift.note)}”` : "Utan priser på följesedeln"}</dd></div>` : ""}</dl></div>`; };
+      <div class="co-sums">${placed(o) && !o.discount ? "" : `<div class="sum"><span>Delsumma</span><span>${kr(o.subtotal)}</span></div>`}${o.discount ? `<div class="sum disc"><span>Rabatt på hel look</span><span>−${kr(o.discount)}</span></div>` : ""}${placed(o) ? `<div class="sum total"><span>Varor</span><span>${kr(o.total)}</span></div><p class="small">Frakten och hela summan står i orderbekräftelsen.</p></div>` : `<div class="sum"><span>Frakt</span><span>${shipPrice(o.shipping)}</span></div><div class="sum total"><span>Totalt</span><span>${kr(o.total)}</span></div><div class="sum small"><span>Varav moms</span><span>${kr(S.vatIncluded(net))}</span></div></div>`}
+      <dl class="rc-facts">${a.street ? `<div><dt>Levereras till</dt><dd>${esc(a.first || "")} ${esc(a.last || "")}<br>${esc(a.street)}<br>${esc(a.zip || "")} ${esc(a.city || "")}</dd></div>` : ""}<div><dt>${placed(o) ? "Leverans" : "Leveranssätt"}</dt><dd>${placed(o) ? (sh.eta ? `Målet är ${esc(sh.eta)}` : "Tiden står i orderbekräftelsen") : `${esc(sh.title)}${sh.eta ? `<br>Målet är ${esc(sh.eta)}` : ""}`}${eta ? `<br><span class="small">Beräknat: <span>${eta}</span></span>` : ""}</dd></div>${o.gift ? `<div><dt>Present</dt><dd>${o.gift.note ? `<span>Hälsning:</span> ”${esc(o.gift.note)}”` : "Utan priser på följesedeln"}</dd></div>` : ""}</dl></div>`; };
   /* what goes with the order: other kinds of things for the same rooms and in the same style, one from each kind first */
   const goesWith = (o) => { const got = o.lines.map((l) => RQ.byHandle(l.handle)).filter(Boolean), hs = new Set(got.map((p) => p.handle)), cats = new Set(got.map((p) => p.cat)), any = (a, k) => got.some((p) => (p[k] || []).some((x) => (a[k] || []).includes(x)));
     const l = RQ.PRODUCTS.filter((p) => !hs.has(p.handle) && !S.isSoldOut(p) && any(p, "rooms") && any(p, "styles")).sort((a, b) => cats.has(a.cat) - cats.has(b.cat));
     return l.filter((x, i) => l.findIndex((y) => y.cat === x.cat) === i).concat(l.filter((x, i) => l.findIndex((y) => y.cat === x.cat) !== i)).slice(0, 4); };
   V.orderDone = (num) => {
     const o = S.orders().find((x) => x.number === num); if (!o) return null;
-    const more = goesWith(o), live = o.lines.some((l) => RQ.byHandle(l.handle));
-    return { title: "Tack för din testorder · RumIQ",
-      html: `<header class="page-head wrap"><span class="eyebrow">Testorder ${esc(o.number)}</span><h1 class="h1">Tack! Så här hade det sett ut.</h1><p class="lead">Ingen betalning gjordes och inget skickas. När butiken är öppen får du en orderbekräftelse via e-post till ${esc(o.contact.email)}.</p></header>
-        <section class="wrap split" style="padding-bottom:5rem;align-items:start"><div>${receipt(o)}<div class="ctrl-row" style="margin-top:1.2rem"><a class="btn" href="#butik">Fortsätt handla</a><a class="btn ghost" href="#spara-order" data-track="${o.number}">Spåra min beställning</a></div>${allGone(o) ? "" : `<p class="small" style="margin-top:1rem">Ångrat dig? <a href="#angra" data-wd="${o.number}">Ångra köpet här</a>. Du kan prova det med testordern också.</p>`}</div>
+    const more = goesWith(o), live = o.lines.some((l) => RQ.byHandle(l.handle)), real = placed(o);
+    return { title: real ? "Tack för din beställning · RumIQ" : "Tack för din testorder · RumIQ",
+      html: `${real ? `<header class="page-head wrap"><span class="eyebrow">Beställningen är gjord</span><h1 class="h1">Tack för din beställning!</h1><p class="lead">Orderbekräftelsen kommer i mejlen inom några minuter. Där står ordernumret, och där följer du leveransen.</p></header>` : `<header class="page-head wrap"><span class="eyebrow">Testorder ${esc(o.number)}</span><h1 class="h1">Tack! Så här hade det sett ut.</h1><p class="lead">Ingen betalning gjordes och inget skickas. När butiken är öppen får du en orderbekräftelse via e-post till ${esc(o.contact.email)}.</p></header>`}
+        <section class="wrap split" style="padding-bottom:5rem;align-items:start"><div>${receipt(o)}<div class="ctrl-row" style="margin-top:1.2rem"><a class="btn" href="#butik">Fortsätt handla</a><a class="btn ghost" href="#spara-order" data-track="${o.number}">Spåra min beställning</a></div>${allGone(o) ? "" : `<p class="small" style="margin-top:1rem">Ångrat dig? <a href="#angra" data-wd="${o.number}">Ångra köpet här</a>.${real ? "" : " <span>Du kan prova det med testordern också.</span>"}</p>`}</div>
           <div><h2 class="h3">Vad händer nu?</h2><ol class="timeline"><li class="done"><div><b>Beställningen tas emot</b><small>Du får en bekräftelse via e-post.</small></div></li><li><div><b>Leverantören packar</b><small>Varor från olika leverantörer kan skickas separat.</small></div></li><li><div><b>Skickad</b><small>Du får spårningsnummer när fraktbolaget har det.</small></div></li><li><div><b>Levererad</b><small>${returnLine()}</small></div></li></ol>
             <div class="od-next"><h2 class="h3">Medan du väntar</h2>${live ? `<button type="button" class="od-go" data-order-room="${esc(o.number)}"><span><b>${o.lines.length === 1 ? "Se den i ditt rum" : "Se dem i ditt rum"}</b><small>Prova var det ska stå innan paketet kommer.</small></span></button>` : ""}${S.customer() ? `<a class="od-go" href="#mitt-hem" data-hem-jump="mh-order"><span><b>Beställningen finns i din profil</b><small>Följ den, köp igen eller ångra där.</small></span></a>` : `<a class="od-go" href="#skapa-konto" data-after="mitt-hem"><span><b>Spara beställningen i en profil</b><small>Ett gratis konto. Då hittar du den igen.</small></span></a>`}</div></div></section>
         ${more.length ? `<section class="wrap od-more"><h2 class="h2">Passar till det du valt</h2>${RQ.grid(more)}</section>` : ""}`,
       mount(root) { RQ.ss.set("rumiq-prefill", o.number); } };
   };
 
+  /* back from Shopify's checkout with an order paid: its page if you come to Tack or the start, otherwise a quiet word where you are */
+  RQ.orderBack = (o) => { const at = RQ.currentRoute() || ""; if (/^order-/.test(at)) return; if (["", "hem", "tack", "kassa"].includes(at)) { RQ.go("order-" + o.number, true); return; }
+    RQ.toast(`<span>Tack för din beställning!</span> <a href="#order-${o.number}">Visa</a>`); };
+  V.thanks = () => ({ title: "Tack för din beställning · RumIQ",
+    html: `<header class="page-head wrap"><span class="eyebrow">Beställningen är gjord</span><h1 class="h1">Tack för din beställning!</h1><p class="lead">Orderbekräftelsen kommer i mejlen inom några minuter. Där står ordernumret, och där följer du leveransen.</p></header>
+      <section class="wrap" style="padding-bottom:5rem"><div class="ctrl-row"><a class="btn" href="#butik">Fortsätt handla</a><a class="btn ghost" href="#spara-order">Spåra min beställning</a></div><p class="ti-note" style="margin-top:1rem">Ångrat dig? <a class="tlink" href="#angra">Ångra köpet här</a>.</p></section>`,
+    mount() { const done = S.orders().find((o) => placed(o) && Date.now() - new Date(o.createdAt) < 36e5); if (!S.pendingCheckout || !S.pendingCheckout()) { if (done) RQ.go("order-" + done.number, true); return; } S.checkBack().then((o) => { if (o) RQ.orderBack(o); }); } });
+
   /* ---------------- Spåra min beställning */
-  V.track = () => RQ.infoPage("spara-order", "Kundservice", "Spåra min beställning", "Ange ordernummer och e-post, så ser du var beställningen är.",
-    `<form id="trForm" class="form-grid" novalidate><label>Ordernummer<input name="num" placeholder="Till exempel TEST-1001" autocapitalize="characters" autocomplete="off" spellcheck="false" required></label><label>E-post<input type="email" name="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></label><button class="btn" type="submit">Visa status</button><p class="status full" id="trStatus" role="alert"></p></form><div id="trOut"></div>
+  /* with Shopify the orders are on the customers' own pages there: signed in with a code from the e-mail, no password */
+  const liveTrack = () => { const mine = S.orders().filter(placed), url = S.accountUrl();
+    return RQ.infoPage("spara-order", "Kundservice", "Spåra min beställning", "Här ser du var paketet är, och vad som har skickats.",
+      `${url ? `<div class="panel tr-live"><h2 class="h3" style="margin-top:0">Mina beställningar</h2><p>Logga in med e-postadressen du handlade med. Du får en kod i mejlen, så du behöver inget lösenord.</p><a class="btn" href="${esc(url)}" rel="noopener">Öppna mina beställningar</a></div>` : ""}
+       <h2>Från mejlet</h2><p>I orderbekräftelsen finns en knapp som visar var beställningen är. När paketet lämnar lagret får du ett mejl till, med spårningsnummer och länk till fraktbolaget. Varor från olika leverantörer kan komma i separata paket.</p>
+       <h2>Hittar du inte mejlet?</h2><p>Titta i skräpposten först. Finns det inte där heller, <a href="#kontakt">skriv till oss</a> med namnet och ungefär när du handlade.</p>
+       ${mine.length ? `<h2>Beställt i den här webbläsaren</h2><div class="tr-mine">${mine.slice(0, 5).map((o) => orderCard(o, true)).join("")}</div>` : ""}`); };
+  V.track = () => S.live() ? liveTrack() : RQ.infoPage("spara-order", "Kundservice", "Spåra min beställning", "Ange ordernummer och e-post, så ser du var beställningen är.",
+    `<form id="trForm" class="form-grid" novalidate><label>Ordernummer<input name="num" placeholder="${numEx()}" autocapitalize="characters" autocomplete="off" spellcheck="false" required></label><label>E-post<input type="email" name="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></label><button class="btn" type="submit">Visa status</button><p class="status full" id="trStatus" role="alert"></p></form><div id="trOut"></div>
      <h2>Så följer du paketet</h2><p>Använd länken till orderstatus i orderbekräftelsen. Spårning från fraktbolaget visas när leverantören eller fraktbolaget skickar den. Varor från olika leverantörer kan komma i separata paket.</p>`,
     (root) => {
       const f = $("#trForm", root), out = $("#trOut", root); const pre = RQ.ss.get("rumiq-prefill"), preO = pre && S.findOrder(pre); if (pre) { f.num.value = pre; if (preO) f.email.value = preO.contact.email; }
@@ -400,8 +460,54 @@
     });
 
   /* ---------------- Ångra avtalet här */
-  V.withdraw = () => RQ.infoPage("angra", "Kundservice", "Ångra avtalet här", "Ångra hela eller delar av en beställning. Du behöver inte logga in och inte ange något skäl.",
-    `<div id="wdStep1"><form id="wdForm" class="form-grid" novalidate><label>Ordernummer<input name="num" required placeholder="Till exempel TEST-1001" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><label>E-post som användes vid köpet<input type="email" name="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></label><button class="btn" type="submit">Hitta beställningen</button><p class="status full" id="wdStatus" role="alert"></p></form></div>
+  /* The withdrawal function the law asks for since 19 June 2026: found on every page, no sign-in and no reason needed, two steps
+     (the statement, then a button that confirms it), and a receipt with the day and the time that the customer keeps. */
+  const WD_LAW = () => `<h2>Bra att veta</h2><ul><li>${returnLine()}</li><li>Efter att du ångrat har du 14 dagar på dig att skicka tillbaka varan.</li><li>Vi betalar tillbaka senast 14 dagar efter ditt meddelande, men får vänta tills varan kommit tillbaka.</li><li>Du kan också skriva till ${esc(RQ.COMPANY.email)} eller använda Konsumentverkets standardformulär.</li></ul>`;
+  const liveWithdraw = () => RQ.infoPage("angra", "Kundservice", "Ångra avtalet här", "Ångra hela eller delar av en beställning. Du behöver inte logga in och inte ange något skäl.",
+    `<div id="wdStep1"><form id="wdLive" class="form-grid" novalidate><label>Namn<input name="name" autocomplete="name" required></label><label>E-post som användes vid köpet<input type="email" name="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></label>
+       <label class="full">Ordernummer<input name="num" required placeholder="Till exempel #1001" autocomplete="off" spellcheck="false"><span class="small">Det står i orderbekräftelsen.</span></label>
+       <fieldset class="full wd-what"><legend>Vad vill du ångra?</legend><label class="check"><input type="radio" name="what" value="all" checked> Hela beställningen</label><label class="check"><input type="radio" name="what" value="some"> Några av varorna</label></fieldset>
+       <div class="full" id="wdSome" hidden></div>
+       <button class="btn" type="submit">Fortsätt</button><p class="status full" id="wdStatus" role="alert"></p></form></div>
+     <div id="wdStep2" tabindex="-1"></div>${WD_LAW()}`,
+    (root) => {
+      const f = $("#wdLive", root), s1 = $("#wdStep1", root), s2 = $("#wdStep2", root), some = $("#wdSome", root), who = S.customer() || {};
+      if (who.name) f.name.value = who.name; if (who.email) f.email.value = who.email;
+      /* bought in this browser: its things can be ticked instead of written */
+      const pre = RQ.ss.get("rumiq-prefill"), known = S.orders().find((o) => placed(o) && !allGone(o) && o.number === pre) || null;
+      some.innerHTML = known ? `<div class="wd-list">${left(known).map((l) => { const p = RQ.byHandle(l.handle); return `<label class="wd-it"><input type="checkbox" name="l" value="${esc(S.lineKey(l))}">${p ? `<img src="${RQ.img(p, 600)}" alt="" width="48" height="60" loading="lazy" decoding="async">` : "<span></span>"}<span><b>${esc(l.title)}</b><small><span>${l.quantity} st</span>${l.variant !== "Standard" ? ` · <span>${esc(l.variant)}</span>` : ""}</small></span><span class="lp">${kr(l.price * l.quantity)}</span></label>`; }).join("")}</div>` : `<label class="full">Vilka varor?<textarea name="which" rows="3" maxlength="600" placeholder="Till exempel: 2 linnekuddar i salvia"></textarea></label>`;
+      if (known && known.contact.email && !f.email.value) f.email.value = known.contact.email;
+      RQ.keepForm(f, "angra", ["l"]);
+      const part = () => { some.hidden = f.what.value !== "some"; }; $$("[name=what]", f).forEach((r) => r.addEventListener("change", part)); part();
+      [f.name, f.email, f.num].forEach((el) => el.addEventListener("input", () => { if (el.getAttribute("aria-invalid")) RQ.fieldErr(el, ""); }));
+      f.addEventListener("submit", (e) => {
+        e.preventDefault(); const st = $("#wdStatus", root), ticked = known ? $$("[name=l]:checked", f) : [];
+        const bad = [[f.name, f.name.value.trim() ? "" : "Skriv ditt namn."], [f.email, emailOk(f.email.value) ? "" : "Skriv e-postadressen du använde vid köpet."], [f.num, f.num.value.trim() ? "" : "Skriv ordernumret. Det står i orderbekräftelsen."]].filter(([el, m]) => !RQ.fieldErr(el, m)).map((x) => x[0]);
+        if (bad.length) { st.textContent = ""; bad[0].focus(); return; }
+        const wants = f.what.value === "some" ? (known ? ticked.map((x) => { const l = known.lines.find((y) => S.lineKey(y) === x.value); return `${l.quantity} st ${l.title}${l.variant !== "Standard" ? ", " + l.variant : ""}`; }).join("\n") : f.which.value.trim()) : "";
+        if (f.what.value === "some" && !wants) { st.textContent = known ? "Välj minst en vara." : "Skriv vilka varor det gäller."; const el = $("textarea,input", some); if (el) el.focus(); return; }
+        st.textContent = "";
+        const d = { name: f.name.value.trim().slice(0, 120), email: f.email.value.trim(), order: f.num.value.trim().slice(0, 40), what: wants ? wants.slice(0, 600) : "Hela beställningen" };
+        s1.hidden = true;
+        s2.innerHTML = `<div class="panel wd-ok"><span class="eyebrow">Kontrollera och bekräfta</span><h2 class="h3">Jag ångrar mitt köp</h2><dl class="rc-facts"><div><dt>Ordernummer</dt><dd>${esc(d.order)}</dd></div><div><dt>Det jag ångrar</dt><dd>${esc(d.what).replace(/\n/g, "<br>")}</dd></div><div><dt>Namn</dt><dd>${esc(d.name)}</dd></div><div><dt>E-post</dt><dd>${esc(d.email)}</dd></div></dl><div class="ctrl-row"><button class="btn" type="button" id="wdYes">Bekräfta att jag ångrar köpet</button><button class="btn ghost" type="button" id="wdBack">Ändra</button></div></div>`;
+        s2.focus({ preventScroll: true }); s2.scrollIntoView({ block: "start", behavior: "auto" }); scrollBy(0, -120);
+        $("#wdBack", s2).addEventListener("click", () => { s2.innerHTML = ""; s1.hidden = false; f.name.focus(); });
+        $("#wdYes", s2).addEventListener("click", async (ev) => {
+          const b = ev.currentTarget; if (b.disabled) return; b.disabled = true; b.textContent = "Skickar …";
+          const now = new Date(), when = now.toLocaleString("sv-SE", { dateStyle: "long", timeStyle: "short" });
+          const text = `Jag meddelar härmed att jag ångrar mitt köp.\n\nOrdernummer: ${d.order}\nDet jag ångrar: ${d.what}\nNamn: ${d.name}\nE-post: ${d.email}\nTid: ${when}`;
+          const r = await RQ.send("angra", { ...d, at: now.toISOString() });
+          if (known) S.withdrawOrder(known.number, wants ? ticked.map((x) => x.value) : null);
+          const keep = `<div class="ctrl-row"><button class="btn ghost sm" type="button" id="wdSave">Spara kvittot</button></div>`;
+          s2.innerHTML = r.state === "sent" ? `<div class="result"><span class="eyebrow">Kvitto på ånger</span><h2 style="margin-top:.4rem">Vi har tagit emot det</h2><p style="margin-top:.6rem"><span>Order ${esc(d.order)}</span>, <span>${esc(when)}</span>.</p><p>${r.mailed ? `En bekräftelse är skickad till ${esc(d.email)}.` : "Spara kvittot. Vi hör av oss med returadress och instruktioner."}</p>${keep}</div>`
+            : `<div class="result"><span class="eyebrow">Ett steg kvar</span><h2 style="margin-top:.4rem">Skicka mejlet, så är köpet ångrat</h2>${r.state === "error" ? `<p style="margin-top:.6rem">Det gick inte att skicka härifrån just nu.</p>` : ""}${RQ.mailDraft(`Jag ångrar mitt köp, order ${d.order}`, text)}${keep}</div>`;
+          $("#wdSave", s2).addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([`RumIQ\n\n${text}\n`], { type: "text/plain;charset=utf-8" })); a.download = `angrat-kop-${d.order.replace(/[^\wåäö-]/gi, "") || "rumiq"}.txt`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+          s2.focus({ preventScroll: true });
+        });
+      });
+    });
+  V.withdraw = () => window.RQ_CONFIG.open === true ? liveWithdraw() : RQ.infoPage("angra", "Kundservice", "Ångra avtalet här", "Ångra hela eller delar av en beställning. Du behöver inte logga in och inte ange något skäl.",
+    `<div id="wdStep1"><form id="wdForm" class="form-grid" novalidate><label>Ordernummer<input name="num" required placeholder="${numEx()}" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><label>E-post som användes vid köpet<input type="email" name="email" autocomplete="email" autocapitalize="off" spellcheck="false" required></label><button class="btn" type="submit">Hitta beställningen</button><p class="status full" id="wdStatus" role="alert"></p></form></div>
      <div id="wdStep2"></div>
      <h2>Bra att veta</h2><ul><li>${returnLine()}</li><li>Efter att du ångrat har du 14 dagar på dig att skicka tillbaka varan.</li><li>Vi betalar tillbaka senast 14 dagar efter ditt meddelande, men får vänta tills varan kommit tillbaka.</li><li>Du kan också skriva till support@rumiq.se eller använda Konsumentverkets standardformulär.</li></ul>
      <p class="note">I förhandsversionen hittar formuläret bara testordrar som lagts i den här webbläsaren.</p>`,

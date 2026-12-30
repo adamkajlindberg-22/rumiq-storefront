@@ -544,6 +544,10 @@
         }
         });
         part("colours", () => {
+        /* a colour with a picture of its own (from Shopify): the first picture becomes that one */
+        const showPic = (k) => { const g = k && gal.find((x) => x.k === k), im = $(".pg-item img", $("#pgGrid", root)); if (!g || !im) return;
+          if (g.set) im.setAttribute("srcset", g.set); else im.removeAttribute("srcset"); im.src = g.src; im.alt = g.alt; im.classList.toggle("cutph", !!g.cut); im.closest(".pg-item").dataset.gi = gal.indexOf(g);
+          $("#vnote", root).hidden = true; $("#pgGrid", root).scrollTo({ left: 0, behavior: "auto" }); };
         $$("[data-v]", $(".pinfo", root)).forEach((b) => b.addEventListener("click", () => {
           variant = b.dataset.v; $$("[data-v]", $(".pinfo", root)).forEach((x) => x.setAttribute("aria-checked", x === b));
           const vt = S.variantById(variant).variant.title;
@@ -553,7 +557,8 @@
           /* a variant with its own price (a bigger size): the price, the sale line and the buy bar follow the choice */
           if (p.vinfo) { const vv = S.variantById(variant).variant, pl = $(".priceline", root), tmp = document.createElement("span"); tmp.innerHTML = RQ.priceHtml(p, "pdp", vv);
             $$(".low30", pl).forEach((x) => x.parentNode.removeChild(x)); $(".pprice", pl).replaceWith(...tmp.childNodes); $("#bbPrice", root).textContent = kr(vv.price);
-            const sn = $(".ship-note", root); if (sn) sn.outerHTML = RQ.shipNote(p, vv.price); }
+            const sn = $(".ship-note", root); if (sn) sn.outerHTML = RQ.shipNote(p, vv.price);
+            showPic(vv.pic); }
         }));
         });
         const q = $("#qty", root), qNote = $("#qtyNote", root), MAXQ = 99;
@@ -771,14 +776,19 @@
     const f = $("#contactForm", root); if (!f) return;
     const RULES = [["name", (v) => (v ? "" : "Skriv ditt namn.")], ["email", (v) => (MAIL_OK.test(v) ? "" : v ? "Skriv en giltig e-postadress, till exempel namn@exempel.se." : "Skriv din e-postadress.")], ["msg", (v) => (v ? "" : "Skriv ditt meddelande.")]];
     RULES.forEach(([n, rule]) => f[n].addEventListener("input", () => { if (f[n].getAttribute("aria-invalid")) RQ.fieldErr(f[n], rule(f[n].value.trim())); }));
-    RQ.keepForm(f, "kontakt");
+    const sent = RQ.keepForm(f, "kontakt");
     f.addEventListener("submit", (e) => {
       e.preventDefault();
       const st = $("#contactStatus", root);
       const bad = RULES.filter(([n, rule]) => !RQ.fieldErr(f[n], rule(f[n].value.trim())));
       if (bad.length) { st.textContent = bad.length === 1 ? "En sak behöver rättas innan du kan skicka." : `${bad.length} saker behöver rättas innan du kan skicka.`; st.classList.add("err"); f[bad[0][0]].focus(); return; }
       st.classList.remove("err");
-      st.textContent = "Förhandsversion: formuläret är inte kopplat än, så meddelandet skickades inte. Skriv till support@rumiq.se så länge.";
+      const v = (n) => f[n].value.trim(), out = $("#contactOut", root); st.textContent = "";
+      RQ.once(f, () => RQ.send("kontakt", { name: v("name"), email: v("email"), order: v("order"), topic: v("topic"), text: v("msg") }).then((r) => {
+        if (r.state === "sent") { sent(); out.innerHTML = `<div class="result"><h2 class="h3">Tack, vi har fått ditt meddelande</h2><p style="margin-top:.5rem">Svaret kommer till ${esc(v("email"))}.</p></div>`; f.reset(); f.hidden = true; }
+        else out.innerHTML = `<div class="result"><h2 class="h3">Ett steg kvar</h2>${r.state === "error" ? `<p style="margin-top:.5rem">Det gick inte att skicka härifrån just nu.</p>` : ""}${RQ.mailDraft(`${v("topic")}${v("order") ? `, order ${v("order")}` : ""}`, `${v("msg")}\n\n${v("name")}\n${v("email")}${v("order") ? `\nOrdernummer: ${v("order")}` : ""}`)}</div>`;
+        out.tabIndex = -1; out.focus({ preventScroll: true }); out.scrollIntoView({ block: "center", behavior: "auto" });
+      }));
     });
   }
 
@@ -874,7 +884,7 @@
     [/^upptack$/, () => V.upptack()], [/^svep(?:-rum-(.+))?$/, (m) => V.svep(m[1])], [/^svep-ihop(?:-(.+))?$/, (m) => (m[1] ? V.svepIhop(m[1]) : gated("svep-ihop", "group", () => V.svepIhop())())], [/^delad(?:-(.+))?$/, (m) => V.shared(m[1])], [/^presentkort$/, () => V.giftCard()], [/^for-dig$/, () => V.forDig()], [/^looks$/, () => V.looks()], [/^look-(.+)$/, (m) => V.look(m[1])], [/^(?:rosta|onska)$/, () => V.onska()],
     [/^skapa$/, () => V.skapa()], [/^mala-vaggen$/, () => V.paint()], [/^tavelvaggen$/, () => V.gallery()], [/^matthjalpen(?:-(matta|gardiner|tavla|duk))?$/, (m) => V.sizes(m[1])], [/^studio-plus$/, () => V.studioPlus(false)], [/^studio-plus-tack$/, () => V.studioPlus(true)],
     [/^presentguiden$/, () => V.findRight("present")], [/^mitt-hem$/, gated("mitt-hem", "mitt-hem", () => V.myHome())], [/^logga-in$/, () => V.login()],
-    [/^varukorg$/, () => V.cartLink()], [/^konto$/, () => V.account()], [/^skapa-konto$/, () => V.signup()], [/^kassa$/, () => V.checkout()], [/^order-(.+)$/, (m) => V.orderDone(m[1])], [/^spara-order$/, () => V.track()], [/^angra$/, () => V.withdraw()],
+    [/^varukorg$/, () => V.cartLink()], [/^konto$/, () => V.account()], [/^skapa-konto$/, () => V.signup()], [/^kassa$/, () => V.checkout()], [/^order-(.+)$/, (m) => V.orderDone(m[1])], [/^tack$/, () => V.thanks()], [/^spara-order$/, () => V.track()], [/^angra$/, () => V.withdraw()],
   ];
   let current = null, cleanup = null, firstRun = true, drawn = 0;
   let routing = null; // the route being drawn, until render() has run: popstate and hashchange both report one navigation
@@ -1253,8 +1263,8 @@
     const left = {}; lines.forEach((l) => { left[l.product.handle] = (left[l.product.handle] || 0) + l.quantity; });
     S.lookDiscounts().forEach((d) => d.look.items.forEach((h) => left[h]--));
     let best = null;
-    RQ.LOOKS.forEach((L) => { const miss = L.items.filter((h) => !(left[h] > 0)); if (miss.length !== 1 || L.items.length < 3) return; const p = RQ.byHandle(miss[0]); if (!p) return;
-      const save = Math.round(L.items.reduce((s, h) => s + (RQ.byHandle(h) || { price: 0 }).price, 0) * rate); if (!best || save > best.save) best = { look: L, p, save }; });
+    RQ.LOOKS.filter((L) => !S.deadOffers.has(L.id)).forEach((L) => { const miss = L.items.filter((h) => !(left[h] > 0)); if (miss.length !== 1 || L.items.length < 3) return; const p = RQ.byHandle(miss[0]); if (!p || S.isSoldOut(p)) return;
+      const save = Math.round(L.items.reduce((s, h) => s + S.unit(h), 0) * rate); if (!best || save > best.save) best = { look: L, p, save }; });
     return best;
   };
   // the same look twice is one row ("2 × ...")
@@ -1274,7 +1284,7 @@
     const sub = S.cartSubtotal(), disc = S.allDiscounts(), net = sub - S.cartDiscount(), free = !!(S.freeShipping && S.freeShipping()), ship = S.shippingCost ? S.shippingCost("ombud") : 0, nudge = lookNudge(lines);
     // the things that make up a whole look carry its name, so removing one is not a surprise
     const inLook = {}; disc.forEach((d) => d.look.items.forEach((h) => { if (!inLook[h]) inLook[h] = d.look.name; }));
-    const gapBlock = (nudge ? `<div class="gap look-nudge"><p class="eyebrow">Nästan hela looken ${esc(nudge.look.name)}</p><div class="gap-i"><img src="${RQ.cut(nudge.p)}" alt="" width="42" height="42" loading="lazy"><span><b>${esc(nudge.p.name)}</b><small>Lägg till och spara ${kr(nudge.save)}</small></span><button class="btn sm ghost" type="button" data-add="${nudge.p.handle}::0" aria-label="Lägg ${esc(nudge.p.name)} i varukorgen">Lägg till</button></div></div>` : RQ.fillGapHtml(lines, net)); /* your own things first, the suggestion after them (review 3 dec) */
+    const gapBlock = (nudge ? `<div class="gap look-nudge"><p class="eyebrow">Nästan hela looken ${esc(nudge.look.name)}</p><div class="gap-i"><img src="${RQ.cut(nudge.p)}" alt="" width="42" height="42" loading="lazy"><span><b>${esc(nudge.p.name)}</b><small>Lägg till och spara ${kr(nudge.save)}</small></span><button class="btn sm ghost" type="button" data-add="${S.vid(nudge.p.handle)}" aria-label="Lägg ${esc(nudge.p.name)} i varukorgen">Lägg till</button></div></div>` : RQ.fillGapHtml(lines, net)); /* your own things first, the suggestion after them (review 3 dec) */
     body.innerHTML = RQ.freeShipHtml(net) + lines.map((l) => `<div class="line"><a href="#produkt-${l.product.handle}" data-close tabindex="-1" aria-hidden="true"><img src="${RQ.img(l.product, 600)}" alt="" width="74" height="92" loading="lazy" decoding="async"></a><div><h3><a href="#produkt-${l.product.handle}" data-close>${esc(l.product.name)}</a></h3>${l.variant.title !== "Standard" ? `<div class="v">${esc(l.variant.title)}</div>` : ""}${inLook[l.product.handle] ? `<div class="v lk-tag"><span>Ingår i looken</span> <span>${esc(inLook[l.product.handle])}</span></div>` : ""}<div class="qty"><button type="button" data-line="${l.id}" data-d="-1" aria-label="Minska antalet ${esc(l.product.name)}"${l.quantity <= 1 ? " disabled" : ""}>−</button><input value="${l.quantity}" aria-label="Antal ${esc(l.product.name)}" readonly tabindex="-1"><button type="button" data-line="${l.id}" data-d="1" aria-label="Öka antalet ${esc(l.product.name)}"${l.quantity >= 99 ? " disabled" : ""}>+</button></div><button class="rm" type="button" data-rm="${l.id}" aria-label="Ta bort ${esc(l.product.name)}">Ta bort</button></div><span class="lp">${kr(l.lineTotal)}${l.quantity > 1 ? `<small>${kr(l.variant.price)}/st</small>` : ""}</span></div>`).join("") + gapBlock +
       window.RQ_WHEN(`<div class="example-note" style="margin-top:1.2rem"><span>●</span><span><b>Testläge.</b> Varukorgen innehåller exempelprodukter. Du kan prova kassan, men inget betalas och inget skickas.</span></div>`, "");
     // a step with + or −: say the new number and the total (the drawer is drawn again, so its own text is not read)
@@ -1288,6 +1298,14 @@
   /* a heart pressed in another tab */
   S.onChange((w) => { if (w === "wish" && S.remote) $$("[data-wish]").forEach((b) => { const on = S.isWished(b.dataset.wish), t = $("span", b); b.setAttribute("aria-pressed", String(on)); if (t && /^(Spara|Sparad)$/.test(t.textContent.trim())) t.textContent = on ? "Sparad" : "Spara"; }); });
   S.onChange((w) => { RQ.paintShell(); if (drawer.classList.contains("open")) renderCart(); });
+  /* today's price and stock from Shopify (shopify.js): the cards on the page and the product page follow, the page stays where it is */
+  S.onChange((w) => { if (w !== "range") return; const hit = S.changed || [];
+    $$("article.card").forEach((c) => { const f = $("[data-wish]", c), h = f && f.dataset.wish, p = hit.includes(h) && RQ.byHandle(h); if (!p) return;
+      const t = document.createElement("template"); t.innerHTML = RQ.card(p); const n = t.content.firstElementChild, now = $(".ct .price,.ct .pblock", c), nw = $(".ct .price,.ct .pblock", n); if (now && nw) now.replaceWith(nw);
+      const tag = $(".tag-sale", c), nt = $(".tag-sale", n), add = $(".qadd", c), na = $(".qadd", n);
+      if (tag) tag.hidden = !nt; if (nt && tag) { tag.className = nt.className; tag.textContent = nt.textContent; } else if (nt) $(".ph", c).appendChild(nt);
+      if (add) add.hidden = !na; else if (na) $(".ct", c).before(na); });
+    if (hit.some((h) => current === "produkt-" + h)) { const y = scrollY; RQ.stayPut = true; RQ.router(); scrollTo(0, y); } });
   // the browser's storage is full: say that this will not be kept, instead of a cart that is empty after a reload
   let fullAt = 0;
   S.onChange((w) => {
@@ -1318,10 +1336,10 @@
   RQ.fillGapHtml = (lines, net) => {
     const from = (window.RQ_CONFIG || {}).freeShippingFrom; if (!from || !lines.length || net >= from) return "";
     const gap = from - net, inCart = new Set(lines.map((l) => l.product.handle)), rooms = new Set(lines.flatMap((l) => l.product.rooms));
-    const picks = RQ.PRODUCTS.filter((p) => !inCart.has(p.handle) && p.price >= gap && p.price <= gap + 400)
+    const picks = RQ.PRODUCTS.filter((p) => !inCart.has(p.handle) && !S.isSoldOut(p) && p.price >= gap && p.price <= gap + 400)
       .sort((a, b) => (b.rooms.some((r) => rooms.has(r)) - a.rooms.some((r) => rooms.has(r))) || a.price - b.price).slice(0, 2);
     if (!picks.length) return "";
-    return `<div class="gap"><p class="eyebrow">Passar till det du valt</p>${picks.map((p) => `<div class="gap-i"><img src="${RQ.cut(p)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${S.priceText(p)}</small></span><button class="btn sm ghost" type="button" data-add="${p.handle}::0" aria-label="Lägg ${esc(p.name)} i varukorgen">Lägg till</button></div>`).join("")}</div>`;
+    return `<div class="gap"><p class="eyebrow">Passar till det du valt</p>${picks.map((p) => `<div class="gap-i"><img src="${RQ.cut(p)}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><small>${S.priceText(p)}</small></span><button class="btn sm ghost" type="button" data-add="${S.vid(p.handle)}" aria-label="Lägg ${esc(p.name)} i varukorgen">Lägg till</button></div>`).join("")}</div>`;
   };
   RQ.freeShipHtml = (net) => {
     const from = (window.RQ_CONFIG || {}).freeShippingFrom; if (!from) return "";
@@ -1797,7 +1815,7 @@
 
   window.addEventListener("hashchange", onNav);
   document.addEventListener("DOMContentLoaded", () => {
-    RQ.router(); navCheck(); early.shell();
+    RQ.router(); navCheck(); early.shell(); if (S.startLive) S.startLive();
     /* the first screen of the home page belongs to the offer: on the home page the cookie bar waits until the
        visitor has scrolled past it or gone to another page; everywhere else it shows after a moment */
     if (!document.body.classList.contains("on-home")) { setTimeout(() => RQ.showCookies(false), document.body.classList.contains("on-studio") ? 0 : 1200); return; } // Studio: at once, before you start, not in the middle of it

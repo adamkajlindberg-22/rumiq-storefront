@@ -40,7 +40,7 @@ JS = ROOT / "assets/js"
 EXAMPLES = "--exempel" in sys.argv  # build with the example products even when there is a real range (the tests know those)
 LAUNCH = bool(re.search(r"^  open: true,", (JS / "config.js").read_text(encoding="utf-8"), re.M))
 CATALOG = JS / "katalog.js"  # the real range, written by tools/hamta_produkter.py: it goes before data.js, whose examples are then left out
-SITE_FILES = ["data", "content", "commerce", "app", "room", "flow", "svep", "myhome", "auth", "account", "ai", "hem", "home", "duk", "djup", "seo", "ask"]
+SITE_FILES = ["data", "content", "commerce", "shopify", "app", "room", "flow", "svep", "myhome", "auth", "account", "ai", "hem", "home", "duk", "djup", "seo", "ask"]
 # pages drawn by the tools' own file for every visitor: it is fetched at once, beside the first one, not after it (29 dec)
 TOOL_ROUTES = re.compile(r"^(hitta-ratt(-.+)?|presentguiden|studio-(sok|hemurval|stil)|skapa|mala-vaggen|matthjalpen(-.+)?|tavelvaggen)$")
 TOOLS_FILES = ["kunskap", "inredning", "vagg", "syn", "mala", "matt", "tavla", "studio", "skapa", "hemsida"]
@@ -54,7 +54,7 @@ ALIAS = {"studio-analys": "mitt-rum", "studio-kombinera": "mitt-rum", "kollektio
          "varukorg": "butik"}
 ALIAS_PREFIX = {"mitt-rum-": "mitt-rum", "svep-rum-": "svep", "matthjalpen-": "matthjalpen"}  # one near-identical page per product or room
 # pages that stay hidden from search engines for good: personal, part of a purchase, or empty for now
-NOINDEX = {"kassa", "konto", "logga-in", "skapa-konto", "mitt-hem", "onskelista", "delad", "spara-order", "angra", "for-dig",
+NOINDEX = {"kassa", "tack", "konto", "logga-in", "skapa-konto", "mitt-hem", "onskelista", "delad", "spara-order", "angra", "for-dig",
            "nyheter", "erbjudanden", "favoriter"}
 # folders in the site root that are never route folders
 KEEP_DIRS = {"assets", "feed", "tools", "test", "node_modules", "docs"}

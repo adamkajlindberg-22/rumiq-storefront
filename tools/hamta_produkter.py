@@ -718,6 +718,8 @@ def main():
             files.update(ladder(framed(im.convert("RGB"), 2400, 1340), LADDER["look"], f"assets/img/look/{l['id']}"))
             l["pic"] = 1
         e = cols_en.get(c["handle"])
+        if e and e["title"].strip() and e["title"].strip() != l["name"]:
+            l["en"] = e["title"].strip()  # so that "Hela looken Mjukt hörn" is said in English too
         for x, y in ((l["name"], (e or {}).get("title")), (l["lead"], clean((e or {}).get("description") or ""))):
             if x and y and x != y:
                 eng[x] = y

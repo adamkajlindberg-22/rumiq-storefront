@@ -61,7 +61,7 @@ d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e
 ["wheel","touchmove","keydown"].forEach(function(t){addEventListener(t,function(){if(q.on)q.moved=true},{passive:true})});
 addEventListener("scroll",function(){if(!q.app&&d.body.classList.contains("on-home"))d.getElementById("nav").classList.toggle("solid",scrollY>innerHeight*.35)},{passive:true});
 q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=733e04a8">
+<link rel="stylesheet" href="assets/css/site.min.css?v=4ea5333c">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -134,9 +134,17 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
         <li><b>Mitt rum, Måla väggen och Tavelväggen:</b> foton av ditt rum och bilder du lägger in stannar i din webbläsare. Där läser vi också av var golv, väggar och bord är i bilden, utan att något skickas. Först när du själv väljer att skapa en AI-bild, och har godkänt det, skickas fotot för att skapa bilden. Se avsnittet om AI-bilder nedan.</li>
         <li><b>Kundservice:</b> det du skriver till oss, så länge ärendet pågår och därefter högst två år.</li>
         <li><b>Väntelista och nyhetsbrev:</b> e-post, språk och, om du har svept, din stil, med ditt samtycke, tills du avregistrerar dig. Utskicken skickas från vår e-handelsplattform. Du avslutar med länken i varje utskick eller under Min profil, Inställningar.</li></ul>
-      <h2>Mottagare</h2><p>E-handelsplattform, betal- och fraktpartner samt leverantörer som skickar din beställning. <span class="pending">Fullständig lista över personuppgiftsbiträden: fylls i innan försäljningen börjar</span></p>
+      <h2>Mottagare</h2><p>Vi säljer aldrig dina uppgifter. De här företagen behandlar dem för vår räkning, och bara det som behövs för varje del:</p><ul>
+        <li><b>Shopify:</b> beställningar, betalning, orderbekräftelser och utskick.</li>
+        <li><b>Leverantörer och fraktbolag:</b> namn, adress och telefon, för att skicka och lämna ut ditt paket.</li>
+        <li><b>Google (Firebase):</b> inloggningen och det du sparar i ditt konto. Det du sparar ligger i Belgien.</li>
+        <li><b>Supabase:</b> AI-bilderna i ditt konto, ditt saldo och väntelistan. Servern står inom EU.</li>
+        <li><b>fal:</b> skapar AI-bilden av det foto och den text du har godkänt att vi skickar.</li>
+        <li><b>Stripe:</b> betalningen av Studio Plus och Studio Pro.</li>
+        <li><b>GitHub:</b> visar sajten och ser då din IP-adress.</li></ul>
+        <p>Några av företagen finns i USA. När uppgifter förs över dit skyddas de av EU-kommissionens standardavtalsklausuler eller av att företaget är anslutet till EU–US Data Privacy Framework.</p>
       <h2>Dina rättigheter</h2><p>Du kan begära utdrag, rättelse och radering, invända mot behandling och få dina uppgifter flyttade. Skriv till <a href="mailto:support@rumiq.se">support@rumiq.se</a>. Du kan också klaga hos Integritetsskyddsmyndigheten (IMY).</p><h2>Mitt rum: AI-bilder</h2>
-    <p><b>Utkast, ska granskas före lansering.</b></p>
+    <p><b>Utkast, ska granskas av jurist före lansering.</b></p>
     <p>När du väljer att skapa en AI-bild, och först efter att du har godkänt det, skickar vi fotot av ditt rum och din uppställning till vår server i EU (Supabase) och till bildtjänsten som skapar bilden. Rumsfotot raderas automatiskt efter 30 dagar. AI-bilderna sparas i ditt konto tills du tar bort dem eller tar bort kontot. Vi använder inte bilderna för att träna AI och visar dem inte för någon annan. Rättslig grund: ditt samtycke och avtalet om tjänsten. Betalningar för Studio Plus och Studio Pro hanteras av Stripe.</p>
     <p>När du sparar en AI-bild sparar vi också en kopia av bilden före, vilka produkter som är med och vilket rum den hör till, så att du ser bilderna på alla dina enheter. Tar du bort bilden tas kopian bort samtidigt.</p>
     <p>I Skapa fritt skickas fotot du lägger in, texten du skriver och de produkter du väljer på samma sätt, och fotot raderas efter 30 dagar. Texten sparas inte på vår server. Samtalet finns bara på din enhet tills du tar bort det. Undvik foton där andra personer går att känna igen.</p></div><aside class="info-aside" aria-label="Kort och gott"><h2>Kort och gott</h2><ul><li><a href="frakt/"><span>Leverans</span><b>2–5 arbetsdagar</b></a></li><li><a href="frakt/"><span>Frakt</span><b>Från 49&nbsp;kr, fri till ombud från 799&nbsp;kr</b></a></li><li><a href="returer/"><span>Öppet köp</span><b>30 dagar</b></a></li><li><a href="kontakt/"><span>Hjälp</span><b>support@rumiq.se</b></a></li></ul><a class="lnk" href="kontakt/">Kontakta oss</a></aside></section></main>
@@ -179,9 +187,9 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/config.js?v=343678af"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=2134c2de"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=a979ba9b"; window.RQ_HEADS_SRC = "assets/heads.json?v=bae13e55";</script>
-<script src="assets/js/i18n.min.js?v=803f6850"></script>
-<script src="assets/js/site.min.js?v=79d1ffb0" onerror="RQ_EARLY.fail()"></script>
+<script src="assets/js/config.js?v=fc3164b7"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=1f24f924"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=60bfc587"; window.RQ_HEADS_SRC = "assets/heads.json?v=49276696";</script>
+<script src="assets/js/i18n.min.js?v=b4982da4"></script>
+<script src="assets/js/site.min.js?v=6ce1f5ff" onerror="RQ_EARLY.fail()"></script>
 </body>
 </html>

@@ -49,6 +49,22 @@
   RQ.newsConsent = (on, email) => (RQ.newsLive() ? toServer({ email, lista: "Konto" }, on ? "subscribe" : "unsubscribe") : Promise.resolve("preview"));
   const post = (body) => { if (RQ.newsLive() && /^(Nyhetsbrev|Väntelista|Konto)$/.test(body.lista || "")) return toServer(body, "subscribe"); const u = formEndpoint(); if (!u) return toSupabase(body); return fetch(u, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => (r.ok ? "sent" : "error"), () => "error"); };
   RQ.subscribe = (body) => post(body).then((res) => { if (res === "sent" && RQ.track) RQ.track("sign_up", { list: body.lista || "" }); return res; });
+  /* a message to RumIQ (Kontakt, Ångra avtalet, ideas, votes). With RQ_CONFIG.inbox.live the server keeps it and answers with a
+     receipt; before that, or when the server does not answer, the page writes the e-mail and the customer sends it.
+     resolves to { state: "sent", mailed } | { state: "mail" } | { state: "error" } */
+  const inbox = () => (window.RQ_CONFIG || {}).inbox || {};
+  RQ.inboxLive = () => !!(inbox().live && ((window.RQ_CONFIG || {}).auth || {}).supabaseUrl);
+  RQ.send = async (kind, data) => {
+    if (!RQ.inboxLive()) return { state: "mail" };
+    const a = window.RQ_CONFIG.auth, ctl = window.AbortController ? new AbortController() : null, t = setTimeout(() => ctl && ctl.abort(), 12000);
+    try { const r = await fetch(`${a.supabaseUrl}/functions/v1/${inbox().fn || "inkorg"}`, { method: "POST", signal: ctl ? ctl.signal : undefined, headers: { apikey: a.supabaseAnonKey, Authorization: "Bearer " + a.supabaseAnonKey, "Content-Type": "application/json" }, body: JSON.stringify({ kind, lang: window.RQ_LANG === "en" ? "en" : "sv", ...data }) });
+      const j = await r.json().catch(() => ({})); return r.ok && j.ok ? { state: "sent", mailed: !!j.mailed } : { state: "error" };
+    } catch (e) { return { state: "error" }; } finally { clearTimeout(t); }
+  };
+  RQ.mailDraft = (subject, body) => { const to = (RQ.COMPANY || {}).email || "support@rumiq.se";
+    return `<div class="maildraft"><p>Vi har skrivit mejlet åt dig. Öppna det och tryck på skicka.</p><div class="ctrl-row"><a class="btn sm" href="mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}">Öppna mejlet</a><button class="btn ghost sm" type="button" data-copy-text>Kopiera texten</button></div><p class="small"><span>Till:</span> <a href="mailto:${to}">${to}</a></p><pre class="md-text" translate="no">${esc(body)}</pre></div>`; };
+  document.addEventListener("click", async (e) => { const b = e.target.closest && e.target.closest("[data-copy-text]"); if (!b) return; const t = $(".md-text", b.closest(".maildraft"));
+    try { await navigator.clipboard.writeText(t.textContent); b.textContent = "Kopierat"; setTimeout(() => (b.textContent = "Kopiera texten"), 1800); } catch (er) { const s = getSelection(), r = document.createRange(); r.selectNodeContents(t); s.removeAllRanges(); s.addRange(r); RQ.toast("Texten är markerad. Kopiera den härifrån."); } });
   const PREVIEW_NOTE = "Förhandsversion: adressen sparas inte än. När butiken öppnar fungerar det här på riktigt.";
   const afterPost = (f, res, okText) => {
     const ok = $(".nt-ok", f), err = $(".nt-err", f);
@@ -99,7 +115,7 @@
     if (!todo.length) { RQ.toast('<span>Allt ligger redan i varukorgen.</span> <a href="#" data-open-cart>Visa</a>'); return 0; }
     const ask = todo.filter((e) => !e.includes("::") && (RQ.byHandle(e).variants || []).length > 1);
     if (ask.length && RQ.room && RQ.room.openVariants) { RQ.room.openVariants(ask, (pick) => putMany(todo.map((e) => (e.includes("::") ? e : e + "::" + (pick[e] || 0))), btn, label, said, skip), ask.length === 1 ? "Den finns i flera färger. Välj den du vill ha." : "De finns i flera färger. Välj den du vill ha på var och en."); return 0; }
-    return putMany(todo.map((e) => (e.includes("::") ? e : e + "::0")), btn, label, said, skip);
+    return putMany(todo.map((e) => (e.includes("::") ? e : S.vid(e))), btn, label, said, skip);
   };
   const putMany = (ids, btn, label, said, skip) => {
     ids.forEach((id) => S.addToCart(id, 1));
@@ -467,7 +483,7 @@
     // a ready-made look: the whole look is now in the cart, and what it saves (not "1 produkt", which reads as if only one thing were there)
     const off = look ? lookTotal(look) - lookNet(look) : 0;
     const said = look ? `<span><span>${esc(look.name)}</span> <span>ligger i varukorgen.</span>${off ? ` <span>Du sparar</span> ${kr(off)}.` : ""}</span>` : ""; // one outer span: the toast is a flex row
-    return addMany(miss.map((h) => h + "::0"), btn, label, said) ? miss : []; // a look is one tap: in the colours its picture shows
+    return addMany(miss.map((h) => S.vid(h)), btn, label, said) ? miss : []; // a look is one tap: in the colours its picture shows
   };
   // a ready-made look whose things these are (a saved look keeps its discount and its name)
   const lookOf = (handles) => RQ.LOOKS.find((l) => l.items.length === handles.length && l.items.every((h) => handles.includes(h)));
@@ -606,18 +622,20 @@
       <section class="wrap onska" style="padding-bottom:3rem"><h2 class="h3" id="rosta">Rösta fram nästa produkt</h2><p class="small" style="margin:.4rem 0 1.2rem">Välj upp till tre saker du vill att vi tar in.</p>
         <p class="vote-left" id="voteLeft" aria-live="polite"></p>
         <div class="vote-grid">${RQ.CANDIDATES.map((c) => `<button type="button" class="vote" data-vote="${c.id}" aria-pressed="false">${c.img ? `<img class="vote-img" src="${c.img}" alt="" loading="lazy" width="400" height="400">` : `<span class="sw" style="background:${c.tone}"></span>`}<b>${esc(c.name)}</b><span>${esc(c.line)}</span><i aria-hidden="true">${VOTE_ICO}<em class="v-off">Rösta</em><em class="v-on">Röstad</em></i></button>`).join("")}</div>
-        <p class="small" style="margin-top:1.4rem">Vi räknar rösterna när butiken öppnar. Din röst sparas i den här webbläsaren.</p>
+        <p class="small" style="margin-top:1.4rem">${RQ.inboxLive() ? "Rösten räknas direkt, och du kan ändra dig när du vill." : "Rösterna kommer in till oss när du skriver din e-post här under."}</p>
         <form class="vote-mail" id="voteMail" novalidate><label for="voteEmail">Vill du veta vad som vann?</label><div class="field"><input id="voteEmail" type="email" autocomplete="email" placeholder="Din e-post"><button class="btn sm" type="submit">Mejla mig</button></div><p class="nt-err" role="alert"></p><p class="nt-ok" role="status">Tack! Vi mejlar när resultatet är klart. Inget annat.</p></form>
       </section>
       <section class="wrap onska" id="ideer" style="padding-bottom:6rem">${ideasHtml()}</section>`,
     mount(root) {
       const left = $("#voteLeft", root);
+      /* one count per browser: the last three count, sent when the finger has rested */
+      let vt = 0; const sendVotes = () => { if (!RQ.inboxLive()) return; clearTimeout(vt); vt = setTimeout(() => { let id = ls.get("rumiq-voter", "", true); if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, "0")).join(""); ls.set("rumiq-voter", id); } RQ.send("rost", { voter: id, votes: votes() }); }, 1500); };
       const paint = () => { const v = votes(); $$("[data-vote]", root).forEach((b) => { const on = v.includes(b.dataset.vote); b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); }); const n = MAXV - v.length; left.textContent = n ? `Du har ${n} av ${MAXV} röster kvar.` : "Tack. Du har använt dina tre röster. Tryck igen för att ändra."; };
       $(".vote-grid", root).addEventListener("click", (e) => {
         const b = e.target.closest("[data-vote]"); if (!b) return;
         let v = votes(); const id = b.dataset.vote;
         if (v.includes(id)) v = v.filter((x) => x !== id); else if (v.length < MAXV) v = [...v, id]; else { RQ.toast("Du har redan tre röster. Ta bort en först."); return; }
-        ls.set("rumiq-votes", v); paint();
+        ls.set("rumiq-votes", v); paint(); sendVotes();
       });
       $("#voteMail", root).addEventListener("submit", (e) => {
         e.preventDefault(); const f = e.currentTarget, val = $("input", f).value.trim();
@@ -625,19 +643,20 @@
         $(".nt-err", f).textContent = ""; RQ.once(f, () => post({ email: val, lista: "Rösta", roster: votes().join(", ") }).then((res) => afterPost(f, res, "Tack! Vi mejlar när resultatet är klart. Inget annat.")));
       });
       paint();
-      root.addEventListener("click", (e) => { const b = e.target.closest("[data-idea-vote]"); if (b) { S.voteIdea(b.dataset.ideaVote); $("#ideer", root).innerHTML = ideasHtml(); } });
       root.addEventListener("submit", (e) => {
         const f = e.target.closest("#ideaForm"); if (!f) return; e.preventDefault();
         if (!f.title.value.trim()) return RQ.badField(f.title, $("#ideaStatus", root), "Skriv en kort rubrik.");
-        S.addIdea(f.title.value.trim(), f.text.value.trim()); RQ.toast("Tack för idén!"); $("#ideer", root).innerHTML = ideasHtml();
+        const title = f.title.value.trim(), text = f.text.value.trim();
+        RQ.once(f, () => RQ.send("ide", { title, text }).then((r) => { S.addIdea(title, text); $("#ideer", root).innerHTML = ideasHtml();
+          if (r.state === "sent") RQ.toast("Tack för idén! Vi har fått den."); else { const box = $("#ideaMail", root); box.innerHTML = RQ.mailDraft("En idé till RumIQ: " + title, `${title}\n\n${text}`.trim()); box.scrollIntoView({ block: "center", behavior: "auto" }); } }));
       });
     },
   });
   const ideasHtml = () => {
-    const ideas = S.ideas().sort((a, b) => b.votes - a.votes);
+    const ideas = S.ideas();
     return `<div class="idea-two"><div class="idea-l"><h2 class="h3">Föreslå något eget</h2><p class="small" style="margin:.4rem 0 1.2rem">En produkt du saknar eller något vi kan göra bättre.</p>
-      ${ideas.length ? `<div class="idea-list">${ideas.map((i) => `<div class="order idea"><button class="chip" type="button" data-idea-vote="${i.id}" aria-pressed="${!!i.voted}">▲ ${i.votes}</button><div><b>${esc(i.title)}</b><p class="small">${esc(i.text)}</p></div></div>`).join("")}</div>` : ""}
-      <p class="note">I förhandsversionen sparas idéerna bara i din webbläsare och syns inte för andra.</p></div>
+      ${ideas.length ? `<p class="small" style="margin-bottom:.6rem">Dina idéer</p><div class="idea-list">${ideas.map((i) => `<div class="order idea"><div><b>${esc(i.title)}</b><p class="small">${esc(i.text)}</p></div></div>`).join("")}</div>` : ""}
+      <div id="ideaMail"></div></div>
       <form id="ideaForm" class="form-grid" novalidate><label class="full">Rubrik<input name="title" maxlength="80" required placeholder="Till exempel: Fler mörka textilier"></label><label class="full">Beskriv gärna lite mer<textarea name="text" rows="3" maxlength="600"></textarea></label><button class="btn" type="submit">Skicka idén</button><p class="status full" id="ideaStatus"></p></form></div>`;
   };
   V.rosta = V.onska;

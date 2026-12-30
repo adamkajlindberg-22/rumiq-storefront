@@ -49,6 +49,7 @@ konto
 logga-in
 skapa-konto
 kassa
+tack
 spara-order
 angra
 onskelista

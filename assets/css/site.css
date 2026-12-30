@@ -5171,3 +5171,35 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 @media (min-width:1000px){.tv .ma-lay{grid-template-columns:minmax(0,1fr) 23rem}.tv-stage{max-width:calc((100vh - 15.5rem) * var(--ar,1.4));min-width:min(100%,30rem)}.tv .ma-r{position:static}}
 @media (max-width:760px){.tv-r .tv-add{order:-1}.tv-stage{max-width:none}.tv-stage.hanging .tv-n{width:1.3rem;height:1.3rem;margin:-.65rem 0 0 -.65rem;font-size:.75rem}.tv-er{gap:.4rem}}
 @media (prefers-reduced-motion:reduce){.tv-f{transition:none}.tv-stage.swapping .tv-f:not(.on),.tv-stage.busy::after{animation:none}}
+
+/* the way to Shopify's checkout, the withdrawal and a message written as an e-mail (29 dec) */
+.split.co-live{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:900px){.split.co-live{grid-template-columns:minmax(0,1fr)}}
+.co-live .co-sums{margin-top:1.1rem}
+#coLive{display:grid;gap:1rem;position:sticky;top:calc(var(--bar-h) + var(--nav-h) + 1rem)}
+#coLive .gift-box{margin-top:0}
+#coLive .payrow{margin:0}
+.co-said:empty{display:none}
+.co-said .example-note{margin-top:0}
+.co-said p{margin-top:.35rem}
+.co-terms{margin:0}
+.co-calm{list-style:none;margin:0;padding:.9rem 0 0;border-top:1px solid var(--line2);display:grid;gap:.45rem;font-size:.92rem;color:var(--ink2)}
+.co-calm li{padding-left:1.4rem;position:relative}
+.co-calm li::before{content:"";position:absolute;left:.15rem;top:.42em;width:.62rem;height:.34rem;border-left:1.6px solid var(--accent);border-bottom:1.6px solid var(--accent);transform:rotate(-45deg)}
+@media (max-width:900px){#coLive{position:static}}
+.wd-what{border:0;margin:0;padding:0;display:grid;gap:.5rem}
+.wd-what legend{padding:0;margin-bottom:.5rem;font-weight:500}
+#wdSome .wd-list{margin-top:0}
+#wdStep2:focus,#contactOut:focus{outline:none}
+.wd-ok .rc-facts{display:grid;gap:.7rem;margin:1.1rem 0 1.4rem}
+.wd-ok .rc-facts dt{font-size:.88rem;color:var(--muted)}
+.wd-ok .rc-facts dd{margin:0;overflow-wrap:anywhere}
+.prose a.btn:not(.ghost),.prose a.btn:not(.ghost):hover{color:var(--on-fill);text-decoration:none}
+#contactOut .result{margin-top:1.6rem}
+#contactOut .h3,.tr-live .h3{margin-top:0}
+.maildraft{margin-top:1rem;display:grid;gap:.8rem}
+.maildraft p{margin:0}
+.md-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.92rem;line-height:1.55;margin:0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:var(--r-s);background:var(--paper);color:var(--ink)}
+.tr-live{display:grid;gap:.8rem;justify-items:start}
+.tr-live p{margin:0}
+.tr-mine{display:grid;gap:1rem}

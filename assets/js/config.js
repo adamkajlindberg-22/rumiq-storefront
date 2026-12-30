@@ -58,7 +58,13 @@ window.RQ_CONFIG = {
     redirect: "",
   },
   formEndpoint: "",
-  shopify: { domain: "", token: "", version: "2026-10" }, /* domain: butiken.myshopify.com. token: the public Storefront key (Shopify: Headless), made to be seen in a browser. Never an Admin key. */
+  /* domain: butiken.myshopify.com. token: the public Storefront key (Shopify: Headless), made to be seen in a browser. Never an Admin key.
+     account: the address of the customers' own order pages in Shopify (Settings, Customer accounts), where they sign in with a code from their e-mail.
+     codes.svep: the discount code for a Svep-paket. Each look has its own code, LOOK-<name>. tools/kolla_kassan.py tries them all. */
+  shopify: { domain: "", token: "", version: "2026-10", account: "", codes: { svep: "SVEP" } },
+  /* messages from the forms (Kontakt, Ångra avtalet, ideas, votes) to RumIQ's inbox on the server. live: true once the edge function
+     "inkorg" is deployed (docs/overlamning/studio-server.md 25). false = the page writes the message as an e-mail that the customer sends. */
+  inbox: { live: false, fn: "inkorg" },
   delivery: { fromCountry: "Lager i EU", minDays: 2, maxDays: 5, cutoffHour: 14, openPurchaseDays: 30, withdrawalDays: 14, returnText: "Returen skickas till en adress i Sverige.", returnVia: ["hos ett ombud", "i ett paketskåp"] },
   company: { name: "", orgnr: "", vat: "", address: "", returnAddress: "", phone: "", email: "support@rumiq.se" }, /* the one place: the footer, Kontakt, the terms, Företagsinformation and the product feed read it */
   /* THE SWITCH FOR OPENING DAY (29 dec). false = the products are examples and nothing is charged: the pages say so. true = the shop

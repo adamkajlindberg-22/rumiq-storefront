@@ -153,7 +153,7 @@ def part_sidor(b, phone):
         go(g, r)
         v = g.evaluate(LOOK, OLD)
         gone = [x for x in g.gone if re.match(r"img/(p|cut|d|look)/", x)]
-        ok(not g.errs and not v["odd"] and not v["down"] and v["len"] > (190 if r in ("kassa", "delad") else 230) and not v["old"] and not v["dead"] and v["over"] <= 1 and not v["empty"] and not gone,
+        ok(not g.errs and not v["odd"] and not v["down"] and v["len"] > (190 if r in ("kassa", "delad", "tack") else 230) and not v["old"] and not v["dead"] and v["over"] <= 1 and not v["empty"] and not gone,
            f"{t} /{r}: {v['h'][:40]!r}, {v['len']} characters, errors {g.errs[:1]}, odd {v['odd']}, old names {v['old']}, dead links {v['dead']}, over {v['over']}, empty {v['empty']}, missing files {gone[:2]}")
     g.context.close()
 
