@@ -22,8 +22,8 @@ Varje del nedan tas för sig och bockas av först när **alla** krav är uppfyll
 | 4 | Varukorg, kassa, tack, spåra och ångra | klar | Riktig kassa via Shopify med rabattkoder, tacksida, spårning och lagens tvåstegsånger. Chatten och returssidan säger samma sak. `kassa_shopify.py` 96/96, `inkorg.py` 40/40. Väntar: driftsätta `inkorg` (ja från grundaren). |
 | 5 | Mitt rum (exempelrum, eget foto, Placera och skapa) | klar | Vald storlek och färg ritas rätt och följer med överallt. Mattan ligger under möblerna, även i eget foto. En slutsåld storlek kan provas men räknas inte i summan eller korgen, och nämns vid namn. Sett i fem former, sju lägen. `vagen_in.py storlek` grön, röd på gamla versionen. |
 | 6 | AI-bilden och Skapa fritt | klar | Vald storlek och färg följer med till bildtjänsten, resultatet, köpet och kontot. I Skapa fritt väljer man färg och storlek direkt på saken. Elva lägen sedda i fem former. Datum följer språket. `vagen_in.py ai` 29/29 och `ai_server.py` 43/43, båda röda på gamla versionen. Väntar: driftsätta `generate`, `skapa` och `ai-library` (ja från grundaren), påfyllning hos fal. |
-| 7 | Svep, Svep tillsammans och röstning | pågår | |
-| 8 | Hitta rätt, stylisten och chatten | | |
+| 7 | Svep, Svep tillsammans och röstning | klar | Inget slutsålt i rundan, rätt storlek i korgen och den nämns vid namn. Rundan slutar med din stil på skärmen. Grupplänkar lever vidare när en vara försvunnit. Paketpriset räknas bara på det som går att köpa. En röst i Svep kommer in till oss när inkorgen är på. Nytt: storlek och färg kan bytas i varukorgen. Rumsförslag och sparade rum behåller vald storlek. Engelskan klarar flera produktnamn i en mening och varor utan engelskt namn. Rundan och gruppen sedda i fem former. `vagen_in.py svep` 42/42, röd på gamla versionen. |
+| 8 | Hitta rätt, stylisten och chatten | pågår | |
 | 9 | Måla väggen, Måtthjälpen och Tavelväggen | | |
 | 10 | Looks, rum, Kliv in i rummet, Kombinera och moodboard | | |
 | 11 | Inloggning, Min profil och abonnemang | | |

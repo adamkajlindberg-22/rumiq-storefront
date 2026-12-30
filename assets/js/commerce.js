@@ -74,6 +74,9 @@
     isSoldOut: (p) => !!p && S.variantsOf(p).every((v) => v.soldOut),
     /* the variant a button without a choice adds: the first one that is not sold out */
     vid: (h) => { const p = RQ.byHandle(h), i = p ? S.variantsOf(p).findIndex((v) => !v.soldOut) : 0; return `${h}::${Math.max(0, i)}`; },
+    /* several things at once ("handle" or "handle::1"): one of each that can be bought now, and what those cost together */
+    buyable: (items) => { const seen = new Set(); return items.map((x) => (String(x).includes("::") ? String(x) : S.vid(x))).filter((id) => { const h = id.split("::")[0]; if (seen.has(h) || !RQ.byHandle(h) || S.isGone(id)) return false; seen.add(h); return true; }); },
+    sumOf: (items) => S.buyable(items).reduce((s, id) => s + S.variantById(id).variant.price, 0),
     /* the lowest price among the variants one can buy, and whether they differ ("från 1 490 kr") */
     /* a thing whose sizes cost different amounts says so wherever its price is shown */
     priceText(p) { const r = p.vinfo ? S.priceRange(p) : null; return r ? `${r.varies ? "Från " : ""}${S.kr(r.min)}` : S.kr(p.price); },
@@ -253,10 +256,10 @@
     _bundles: rows("rumiq-bundles", (x) => isObj(x) && Array.isArray(x.items) && typeof x.id === "string").slice(0, 12),
     bundleRule: () => { const b = (window.RQ_CONFIG || {}).svepBundle; return b && +b.rate > 0 ? { min: Math.max(2, +b.min || 3), rate: +b.rate } : null; },
     addBundle(items, label) {
-      const rule = S.bundleRule(), hs = [...new Set(items.map((x) => String(x).split("::")[0]))].filter((h) => RQ.byHandle(h)); if (!rule || hs.length < rule.min) return null;
+      const rule = S.bundleRule(), hs = S.buyable(items).map((id) => id.split("::")[0]); if (!rule || hs.length < rule.min) return null; /* a sold-out thing can never lie in the cart, so it is no part of the set */
       const id = hs.slice().sort().join(","); S._bundles = [{ id, items: hs, label: label || "Svep-paket" }, ...S._bundles.filter((b) => b.id !== id)].slice(0, 12);
       store.set("rumiq-bundles", S._bundles); emit("cart"); return id; },
-    bundleSave: (items) => { const rule = S.bundleRule(), hs = [...new Set(items.map((x) => String(x).split("::")[0]))].filter((h) => RQ.byHandle(h)); return rule && hs.length >= rule.min ? Math.round(hs.reduce((s, h) => s + RQ.byHandle(h).price, 0) * rule.rate) : 0; },
+    bundleSave: (items) => { const rule = S.bundleRule(); return rule && S.buyable(items).length >= rule.min ? Math.round(S.sumOf(items) * rule.rate) : 0; },
     /* looks and Svep sets share the cart's things: the largest discount is taken first, whichever kind it is (7 dec: a set that
        happened to hold a whole look lost its own, larger, discount to the look) */
     allDiscounts(extra = []) {
@@ -279,6 +282,10 @@
       if (it) it.q = Math.min(99, it.q + qty); else S._cart.push({ v: variantId, q: qty });
       const kept = store.set("rumiq-cart", S._cart); emit("cart"); return kept;
     },
+    setVariant(from, to) {
+      const row = S._cart.find((x) => x.v === from), hit = S.variantById(to); if (!row || from === to || !hit || !hit.variant || hit.variant.soldOut) return false;
+      const twin = S._cart.find((x) => x.v === to); if (twin) { twin.q = Math.min(99, twin.q + row.q); S._cart = S._cart.filter((x) => x !== row); } else row.v = to;
+      store.set("rumiq-cart", S._cart); emit("cart"); return true; },
     setQty(variantId, qty) {
       qty = Math.floor(+qty) || 0;
       S._cart = qty <= 0 ? S._cart.filter((x) => x.v !== variantId) : S._cart.map((x) => (x.v === variantId ? { ...x, q: Math.min(99, qty) } : x));

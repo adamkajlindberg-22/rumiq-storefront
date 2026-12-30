@@ -76,8 +76,8 @@
   H.price = vPrice;
   // Köpt: ticked by hand, or bought through the shop (the test orders today, real orders later)
   H.boughtSet = (r) => { const set = new Set(Object.keys((r && r.bought) || {})); S.orders().forEach((o) => (o.lines || []).forEach((l) => { if (H.items(r).some((it) => it.h === l.handle)) set.add(l.handle); })); return set; };
-  H.money = (r) => { const its = H.items(r), b = H.boughtSet(r), total = its.reduce((s, it) => s + vPrice(it), 0), spent = its.filter((it) => b.has(it.h)).reduce((s, it) => s + vPrice(it), 0);
-    return { total, spent, left: r && r.budget ? r.budget - total : null, toBuy: its.filter((it) => !b.has(it.h)) }; };
+  H.money = (r) => { const its = H.items(r), b = H.boughtSet(r), gone = its.filter((it) => !b.has(it.h) && S.isGone(it.h, it.v)), total = its.filter((it) => !gone.includes(it)).reduce((s, it) => s + vPrice(it), 0), spent = its.filter((it) => b.has(it.h)).reduce((s, it) => s + vPrice(it), 0);
+    return { total, spent, left: r && r.budget ? r.budget - total : null, toBuy: its.filter((it) => !b.has(it.h) && !gone.includes(it)), gone }; }; /* sold out: neither summed nor put in the cart */
   // what is done and the one next step
   // the room's style: its own, else the one you found in Svep (your style profile) (device2 A5)
   H.styleOf = (r) => (r && RQ.STYLES[r.style] ? r.style : ((S.style && S.style()) || {}).style || null);
@@ -85,7 +85,7 @@
     const its = H.items(r), m = H.money(r), st = H.styleOf(r);
     const parts = [[st ? `Stil: ${RQ.STYLES[st].name.toLowerCase()}` : "Stil", !!st], [pics ? `${pics} ${pics === 1 ? "bild" : "bilder"}` : "Bilder", pics > 0], [its.length ? `${its.length} ${its.length === 1 ? "produkt vald" : "produkter valda"}` : "Produkter", its.length > 0], [r.budget ? `Budget ${kr(r.budget)}` : "Budget", !!r.budget]];
     /* the one next step: what takes the room further. Style and budget are a help, never in the way of the things (founder 27 dec) */
-    const next = !its.length ? (!st ? { label: "Välj stil", act: "style" } : { label: "Se ett förslag", act: "propose" }) : !pics && m.toBuy.length ? { label: "Se det i ditt rum", act: "see" } : m.toBuy.length ? { label: m.toBuy.length < its.length ? "Köp det som är kvar" : its.length > 1 ? "Köp allt" : "Köp den", act: "buy" } : { label: "Allt är köpt", act: "open" };
+    const next = !its.length ? (!st ? { label: "Välj stil", act: "style" } : { label: "Se ett förslag", act: "propose" }) : !pics && m.toBuy.length ? { label: "Se det i ditt rum", act: "see" } : m.toBuy.length ? { label: m.toBuy.length < its.length ? "Köp det som är kvar" : its.length > 1 ? "Köp allt" : "Köp den", act: "buy" } : m.gone.length ? { label: "Byt det som är slut", act: "see" } : { label: "Allt är köpt", act: "open" };
     return { parts, next };
   };
 
@@ -96,7 +96,7 @@
     const ok = baseSaveProject(p); if (ok && S.projects()[0]) { p = { ...p, id: S.projects()[0].id }; S.store.set("rumiq-projects", S.projects().map((x) => (x.id === p.id ? { ...x, hem: true } : x))); } // device3 X3: a saved project is part of its room at once, never turned into a second room on the next visit
     if (!ok || !RQ.room || !RQ.room.has()) return ok;
     const key = RQ.ai ? RQ.ai.projectKey() : null, act = H.activeId() && H.room(H.activeId());
-    const scene = RQ.room.scene(), items = (p.handles || scene.map((it) => it.h)).filter((h) => RQ.byHandle(h)).map((h) => ({ h, v: 0 }));
+    const scene = RQ.room.scene(), chosen = Object.fromEntries(scene.map((it) => [it.h, it.v || 0])), items = (p.handles || scene.map((it) => it.h)).filter((h) => RQ.byHandle(h)).map((h) => ({ h, v: h in chosen ? chosen[h] : S.firstOf(h) })); /* the size and colour chosen in the room */
     const g = RQ.room.get(), sameSample = act && g.sample && (act.sceneMap || act.type) === g.map; // the same sample room, opened again: still that room
     const r = act && (!act.pkey || act.pkey === key || sameSample) ? act : H.rooms().find((x) => x.pkey && x.pkey === key) || H.create({ label: g.sample || g.type ? typeName(g.type || "vardagsrum") : "Mitt rum", type: RQ.room.get().type || "vardagsrum" });
     H.patch(r.id, { items, scene, pkey: key, saved: { project: p.id, at: now() } }); H.setActive(r.id); return ok;
@@ -112,7 +112,7 @@
   document.addEventListener("rq-room", (e) => {
     if (e.detail !== "scene") return; const id = H.activeId(), r = id && H.room(id); if (!r || !RQ.ai || !r.pkey || RQ.ai.projectKey() !== r.pkey) return;
     const scene = RQ.room.scene(), old = Object.fromEntries(H.items(r).map((it) => [it.h, it.v || 0]));
-    clearTimeout(H._t); H._t = setTimeout(() => H.patch(id, { items: scene.map((it) => ({ h: it.h, v: old[it.h] || 0 })), scene }), 400);
+    clearTimeout(H._t); H._t = setTimeout(() => H.patch(id, { items: scene.map((it) => ({ h: it.h, v: it.v == null ? old[it.h] || 0 : it.v })), scene }), 400);
   });
 
   /* ------------------------------------------------------------------ a ready room proposal from the range */
@@ -120,14 +120,15 @@
     const t = RQ.roomById(type) ? type : "vardagsrum", R0 = RQ.roomById(t), st = RQ.STYLES[style] ? style : null;
     const taste = RQ.taste && RQ.taste.get ? RQ.taste.get() : null;
     const score = (p) => (prefer.includes(p.handle) ? 6 : 0) + (st && p.styles.includes(st) ? 4 : 0) + (taste && taste.saved && taste.saved.includes && taste.saved.includes(p.handle) ? 1 : 0) - (avoid.includes(p.handle) ? 9 : 0) + (p.rooms[0] === t ? 1 : 0);
-    const pool = RQ.PRODUCTS.filter((p) => p.rooms.includes(t) && (!st || p.styles.includes(st) || !RQ.PRODUCTS.some((q) => q.rooms.includes(t) && q.cat === p.cat && q.styles.includes(st))));
+    const vp = (p) => vPrice({ h: p.handle, v: S.firstOf(p.handle) }), sells = RQ.PRODUCTS.filter((p) => !S.isSoldOut(p)); /* nothing sold out in a proposal */
+    const pool = sells.filter((p) => p.rooms.includes(t) && (!st || p.styles.includes(st) || !sells.some((q) => q.rooms.includes(t) && q.cat === p.cat && q.styles.includes(st))));
     const order = [...(R0.cats || []), ...new Set(pool.map((p) => p.cat))];
     const best = []; [...new Set(order)].forEach((c) => { const ps = pool.filter((p) => p.cat === c).sort((a, b) => score(b) - score(a) || a.price - b.price); ps.slice(0, c === order[0] ? 2 : 1).forEach((p) => best.push(p)); });
-    const full = best.slice(0, 6), fullTotal = full.reduce((s, p) => s + p.price, 0), min = full.length ? Math.min(...full.map((p) => p.price)) : 0;
+    const full = best.slice(0, 6), fullTotal = full.reduce((s, p) => s + vp(p), 0), min = full.length ? Math.min(...full.map(vp)) : 0;
     let picked = full, left = [];
-    if (budget && budget < fullTotal) { picked = []; let sum = 0; full.forEach((p) => { if (sum + p.price <= budget) { picked.push(p); sum += p.price; } else left.push(p); }); }
-    const total = picked.reduce((s, p) => s + p.price, 0), colours = [...new Set(picked.map((p) => p.tone[0]))].slice(0, 5);
-    return { type: t, style: st, budget: budget || null, items: picked.map((p) => ({ h: p.handle, v: 0 })), left: left.map((p) => p.handle), total, fullTotal, min, colours };
+    if (budget && budget < fullTotal) { picked = []; let sum = 0; full.forEach((p) => { if (sum + vp(p) <= budget) { picked.push(p); sum += vp(p); } else left.push(p); }); }
+    const total = picked.reduce((s, p) => s + vp(p), 0), colours = [...new Set(picked.map((p) => p.tone[0]))].slice(0, 5);
+    return { type: t, style: st, budget: budget || null, items: picked.map((p) => ({ h: p.handle, v: S.firstOf(p.handle) })), left: left.map((p) => p.handle), total, fullTotal, min, colours };
   };
   const roomWord = (t) => typeName(t).toLowerCase();
   /* only what fits the room (device2 A7): the editor says what has a place in a room of that type (RQ.room.fits, room.js);
@@ -154,7 +155,7 @@
     const budgetHtml = `<label class="hem-budget"><span>Budget <b>${kr(s.budget || pr.fullTotal)}</b></span><input type="range" data-hem-budget min="${Math.max(100, Math.floor(pr.min / 100) * 100)}" max="${Math.ceil(pr.fullTotal / 100) * 100}" step="100" value="${s.budget || Math.ceil(pr.fullTotal / 100) * 100}" aria-label="Budget i kronor" aria-valuetext="${esc(kr(s.budget || pr.fullTotal))}"></label>`;
     /* review N8: on the Svep result the card leads with what it offers; what is left out follows the buttons */
     /* a Svep-paket: the price you pay, the full price struck through beside it (evaluation 27 nov) */
-    const off = s.from === "svep" && S.bundleSave ? S.bundleSave(pr.items.map((it) => it.h)) : 0, price = `${off ? `<s class="hem-was"><span class="sr">Ordinarie pris </span>${kr(pr.total)}</s> ` : ""}<b>${kr(pr.total - off)}</b>`;
+    const off = s.from === "svep" && S.bundleSave ? S.bundleSave(pr.items.map((it) => it.h + "::" + (it.v || 0))) : 0, price = `${off ? `<s class="hem-was"><span class="sr">Ordinarie pris </span>${kr(pr.total)}</s> ` : ""}<b>${kr(pr.total - off)}</b>`;
     const outNote = pr.out.length ? `<p class="small hem-left">Borden är fulla, så ${pr.out.length === 1 ? "den här" : "de här"} står utanför: ${pr.out.map((h) => esc(RQ.byHandle(h).name)).join(", ")}.</p>` : "";
     return `<div class="hem-prop-h"><span class="eyebrow">${s.from === "room" ? "Förslag för rummet" : "Ett färdigt rumsförslag"}</span><h3 class="h3">${esc(H.title(pr))}</h3>
         <p class="small hem-promise">${PROMISE}</p></div>
@@ -193,7 +194,7 @@
     if (b.matches("[data-hem-type]")) { s.type = b.dataset.hemType; repaint(box, `[data-hem-type="${s.type}"]`); return; }
     if (b.matches("[data-hem-all]")) { s.all = !s.all; repaint(box, "[data-hem-all]"); return; }
     if (b.matches("[data-hem-reroll]")) { s.avoid = [...new Set([...(s.avoid || []), ...s.pr.items.map((it) => it.h)])].slice(-12); repaint(box, "[data-hem-reroll]"); return; }
-    if (b.matches("[data-hem-buy]")) { if (s.from === "svep") S.addBundle(s.pr.items.map((it) => it.h), "Svep-paket"); RQ.addMany(s.pr.items.map((it) => it.h + "::" + it.v), b, H.title(s.pr)); return; } /* from Svep: the set is a Svep-paket in the cart */
+    if (b.matches("[data-hem-buy]")) { if (s.from === "svep") S.addBundle(s.pr.items.map((it) => it.h + "::" + (it.v || 0)), "Svep-paket"); RQ.addMany(s.pr.items.map((it) => it.h + "::" + it.v), b, H.title(s.pr)); return; } /* from Svep: the set is a Svep-paket in the cart */
     if (b.matches("[data-hem-keep]") && !RQ.needLogin("room")) return;
     if (b.matches("[data-hem-keep]")) { const r = ensureRoom(s); if (s.room === r.id) H.patch(r.id, { items: s.pr.items, style: s.pr.style, budget: s.budget || r.budget }); repaint(box); RQ.toast(`${esc(H.name(r))} är sparat. <a href="#mitt-hem">Visa i din profil</a>`); return; }
     if (b.matches("[data-hem-see]")) { const r = ensureRoom(s), had = H.items(r), other = had.length && !H.sameSet(r.type, s.pr.items);

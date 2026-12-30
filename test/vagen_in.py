@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "test"), str(ROOT / "tools")]
 import _butik  # noqa: E402
 
-PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "storlek", "ai", "varianter", "produkt", "bygge"]
+PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "bygge"]
 fails, n = [], 0
 
 
@@ -586,17 +586,117 @@ def part_ai(b):
         g.context.close()
 
 
+TOP = "(() => { const c = [...document.querySelectorAll('.sv-card')].pop(); return c ? c.dataset.h : ''; })()"
+CARTL = "RQ.shop.cartLines().map((l) => l.id + '*' + l.quantity)"
+
+
+def part_svep(b):
+    """Svep, Svep tillsammans and the vote with things that are sold out, come in sizes or have left the range"""
+    for lang in ("sv", "en"):
+        t = f"[svep] {lang}"
+        g = page(b, lang == "sv", lang)
+        if lang == "sv":
+            g.set_viewport_size({"width": 360, "height": 640})
+        g.evaluate("RQ.byHandle('ullmatta-fjord').vinfo[0].soldOut = true; RQ.byHandle('golvlampa-nord').soldOut = true; window.VOTES = []; RQ.inboxLive = () => true; RQ.send = (k, d) => { VOTES.push([k, d.votes]); return Promise.resolve({ state: 'sent' }); }; 0")
+        go(g, "svep", 700)
+        seen, looks, said, rug = [], [], [], False
+        for _ in range(16):
+            h = g.evaluate(TOP)
+            if not h:
+                break
+            seen.append(h)
+            if h.startswith("look:"):
+                looks.append(h)
+            if h == "ullmatta-fjord":
+                rug = True
+                ok(re.search(r"\b3[\s,]990 kr", g.evaluate("[...document.querySelectorAll('.sv-card')].pop().querySelector('.sv-info span').innerText")), f"{t}: the card shows the price of the sizes that are left")
+                g.click(".sv-b.bag")
+                g.wait_for_timeout(500)
+                ok(g.evaluate(CARTL) == ["ullmatta-fjord::1*1"] and "200 × 300" in g.evaluate("document.querySelector('#toast').innerText"), f"{t}: the size that can be bought goes in the cart, and it is named: {g.evaluate(CARTL)} {g.evaluate('document.querySelector(`#toast`).innerText')!r}")
+                g.click(".sv-b.undo")
+                g.wait_for_timeout(500)
+                ok(g.evaluate(CARTL) == [] and g.evaluate(TOP) == "ullmatta-fjord", f"{t}: Ångra takes that very size out again: {g.evaluate(CARTL)}")
+                g.click(".sv-b.yes")
+            elif h.startswith("duel:"):
+                g.evaluate("[...document.querySelectorAll('.sv-card')].pop().querySelector('[data-duel-pick]').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }))")
+            else:
+                g.click(".sv-b.yes")
+            g.wait_for_timeout(450)
+            said.append(g.evaluate("(document.querySelector('#svSaid') || {}).innerText || ''"))
+        ok("golvlampa-nord" not in " ".join(seen) and looks and "look:mjukt-horn" not in looks, f"{t}: nothing sold out in the round, and no whole look with a sold-out thing in it: {seen}")
+        if lang == "en":
+            left = [x for x in said if re.search(r"Sparad|Nästa|Vilken|Kommer|Hoppade|Tack", x)]
+            ok(len([x for x in said if x]) >= 7 and not left, f"{t}: what is read out after each card is in English: {left[:2]}")
+        g.wait_for_timeout(1800)
+        ok(any(h.startswith("soon:") for h in seen) and g.evaluate("VOTES.length") == 1 and g.evaluate("VOTES[0][0] === 'rost' && VOTES[0][1].length === 1"), f"{t}: a vote in Svep is sent in, once: {g.evaluate('VOTES')}")
+        y = g.evaluate("[document.querySelector('.svep-result .h2').getBoundingClientRect().top, document.querySelector('.nav').getBoundingClientRect().bottom, innerHeight]")
+        ok(y[1] <= y[0] < y[2] * 0.7, f"{t}: the round ends with your style on the screen, not scrolled past: {[round(v) for v in y]}")
+        d = g.evaluate("""(() => { const S = RQ.shop, pr = RQ.hem.propose({ type: 'vardagsrum', style: 'skandinavisk', prefer: ['golvlampa-nord', 'ullmatta-fjord'] }), ids = pr.items.map((it) => it.h + '::' + it.v);
+          return [ids, pr.total === ids.reduce((s, id) => s + S.variantById(id).variant.price, 0), ids.some((id) => S.isGone(id))]; })()""")
+        ok("ullmatta-fjord::1" in d[0] and d[1] and not d[2], f"{t}: a room proposal holds only what can be bought, in the size that is left, at its price: {d}")
+        want = g.evaluate("(() => { const b = document.querySelector('.svep-result [data-hem-buy]'); return +b.textContent.replace(/[^0-9]/g, ''); })()")
+        g.evaluate("document.querySelector('.svep-result [data-hem-buy]').click()")
+        g.wait_for_timeout(300)
+        ok(want > 0 and want == g.evaluate("RQ.shop.cartTotalBeforeShipping()"), f"{t}: Köp allt costs in the cart what the button said: {want} {g.evaluate('RQ.shop.cartTotalBeforeShipping()')}")
+        ok(g.evaluate("RQ.shop.bundleSave(['golvlampa-nord', 'linnekudde-ask', 'mugg-sten'])") == 0, f"{t}: no package price is promised on a sold-out thing")
+        # the size in the cart can be changed there
+        g.evaluate("RQ.shop._cart.slice().forEach((x) => RQ.shop.setQty(x.v, 0)); RQ.shop.addToCart('linnekudde-ask::0', 2); RQ.shop.addToCart('ullmatta-fjord::1', 1); RQ.openCart()")
+        g.wait_for_timeout(500)
+        g.focus("[data-line-v^='linnekudde-ask']")
+        g.select_option("[data-line-v^='linnekudde-ask']", "linnekudde-ask::1")
+        g.wait_for_timeout(300)
+        v = g.evaluate("[document.activeElement.dataset.lineV || '', document.querySelector('#cart .line img').getAttribute('src').split('/').pop(), [...document.querySelectorAll('[data-line-v^=ullmatta] option')].map((o) => o.disabled), document.querySelector('#cartSaid').innerText || document.querySelector('#cartSaid').textContent]")
+        ok(g.evaluate(CARTL) == ["linnekudde-ask::1*2", "ullmatta-fjord::1*1"] and v[0] == "linnekudde-ask::1" and "-b2-" in v[1] and v[2] == [True, False, True] and re.search((r"Totalt" if lang == "sv" else r"Total") + r" 4[\s,]688 kr", v[3]), f"{t}: the colour is changed in the cart, sold-out sizes cannot be chosen: {g.evaluate(CARTL)} {v}")
+        g.evaluate("RQ.shop.addToCart('linnekudde-ask::0', 1); RQ.shop.setVariant('linnekudde-ask::0', 'linnekudde-ask::1')")
+        ok(g.evaluate(CARTL) == ["linnekudde-ask::1*3", "ullmatta-fjord::1*1"], f"{t}: the same colour twice becomes one row: {g.evaluate(CARTL)}")
+        g.evaluate("document.querySelector('#cart .close').click()")
+        # a group: one card sold out, one gone from the range
+        pl = g.evaluate("""(() => { const G = RQ.svepGroup, g = G.fresh(''); g.hs = ['mugg-sten', 'golvlampa-nord', 'linnekudde-ask', 'ullmatta-fjord', 'vas-ler']; g.ppl = [{ id: 'aa', b: '11110', n: 'Anna' }]; return G.payload(g); })()""")
+        gone = re.sub(r"^(g.{4}\.)(.{4})", r"\1zzzz", pl)
+        go(g, "svep-ihop-" + gone, 500)
+        ok(g.evaluate("!!document.querySelector('[data-gr-new]')"), f"{t}: a link still opens when one of its things has left the range")
+        g.evaluate("document.querySelector('[data-gr-new]').click()")
+        g.wait_for_timeout(400)
+        ok(g.evaluate(TOP) == "golvlampa-nord" and g.evaluate("document.querySelector('.sv-b.bag').disabled && /Slut just nu|Sold out/.test([...document.querySelectorAll('.sv-card')].pop().innerText)"), f"{t}: a sold-out card in a group says so and cannot be bought")
+        g.focus("#svDeck")
+        g.keyboard.press("ArrowRight")
+        g.wait_for_timeout(450)
+        for _ in range(3):
+            g.click(".sv-b.yes")
+            g.wait_for_timeout(450)
+        g.wait_for_timeout(400)
+        n1 = g.evaluate("+((document.querySelector('[data-gr-cart]') || {}).textContent || '').replace(/[^0-9]/g, '')")
+        ok(n1 == 349 + 3990, f"{t}: the group's button sums what can be bought: {n1}")
+        g.evaluate("document.querySelector('[data-gr-room]').click()")
+        g.wait_for_timeout(500)
+        r = g.evaluate("(() => { const H = RQ.hem, r = H.rooms().find((x) => x.group), m = H.money(r); return [H.items(r).map((it) => it.h + '::' + it.v), m.total, m.toBuy.map((x) => x.h), m.gone.map((x) => x.h)]; })()")
+        ok("ullmatta-fjord::1" in r[0] and r[1] == 349 + 3990 and "golvlampa-nord" not in r[2] and r[3] == ["golvlampa-nord"], f"{t}: the group's room keeps the size, and what is sold out is not summed: {r}")
+        g.evaluate("(() => { const l = JSON.parse(localStorage.getItem('rumiq-groups')); l.unshift({ id: 'zz9z', hs: ['borta-lampa', 'mugg-sten'], ppl: [{ id: 'aa', b: '11', n: 'Anna' }, { id: 'bb', b: '10', n: 'Bo' }], me: 'aa', at: new Date().toISOString() }, { id: 'zz8z', hs: ['borta-lampa'], ppl: [{ id: 'aa', b: '1' }], me: 'aa' }); localStorage.setItem('rumiq-groups', JSON.stringify(l)); })()")
+        a = g.evaluate("RQ.svepGroup.all().map((x) => [x.id, x.hs.length, x.ppl.map((p) => p.b)]).filter((x) => /^zz/.test(x[0]))")
+        ok(a == [["zz9z", 1, ["1", "0"]]], f"{t}: a kept group lives on without the thing that is gone, answers and all: {a}")
+        # a room saved with a chosen size keeps it
+        g.evaluate(ROOM, ["vardagsrum", "vardagsrum-tomt"])
+        k = g.evaluate("(async () => { const H = RQ.hem, r = H.create({ label: 'Prov', type: 'vardagsrum', items: [] }); H.patch(r.id, { pkey: RQ.ai.projectKey() }); H.setActive(r.id); RQ.room.add('ullmatta-fjord', true, 1); await new Promise((x) => setTimeout(x, 900)); return [RQ.room.scene().map((it) => [it.h, it.v]), H.items(H.room(r.id)).map((it) => [it.h, it.v])]; })()")
+        ok(["ullmatta-fjord", 1] in k[0] and k[0] == k[1], f"{t}: the room in the profile keeps the chosen size: {k}")
+        g.evaluate("RQ.LOOKS.length = 0")
+        go(g, "svep", 400)
+        ok(g.evaluate("(() => { const p = RQ.styleProfile(); return p.look === null && RQ.svepGroup.calc({ hs: ['mugg-sten'], ppl: [{ id: 'a', b: '1' }] }).look === null; })()"), f"{t}: a range without a single look works")
+        ok(rug or "ullmatta-fjord" in " ".join(seen), f"{t}: the rug came up in the round: {seen}")
+        ok(not g.errs, f"{t}: no errors: {g.errs[:2]}")
+        g.context.close()
+
+
 if "hamta" in PARTS:
     part_hamta()
 if "bygge" in PARTS:
     part_bygge()
-if {"sidor", "rum", "storlek", "ai", "varianter", "produkt"} & set(PARTS):
+if {"sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt"} & set(PARTS):
     def run(job):
         with sync_playwright() as p:
             b = p.chromium.launch()
             job(b)
             b.close()
-    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_storlek] if "storlek" in PARTS else []) + ([part_ai] if "ai" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
+    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_storlek] if "storlek" in PARTS else []) + ([part_ai] if "ai" in PARTS else []) + ([part_svep] if "svep" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         for f in [pool.submit(run, j) for j in jobs]:
             f.result()

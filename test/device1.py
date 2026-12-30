@@ -265,8 +265,9 @@ with sync_playwright() as p:
         for i in range(10):
             pg.evaluate("(document.querySelector('#svDeck .sv-card.duel[aria-hidden=\"false\"] [data-duel-pick]') || document.querySelector('.sv-b.yes')).click()"); pg.wait_for_timeout(620)  # v15.9: a duel picks the first
         pg.wait_for_timeout(900)
-        see = pg.evaluate(R, ".svep-result [data-hem-see]"); dt = pg.evaluate(DOCK_TOP)
-        ok(see and see[3] <= dt - 2 and see[1] >= 0, f"[D4 {W}x{Hh}] after ten cards Se det i ditt rum is above the dock: {see} dock {dt}")
+        # 30 Dec: the page used to scroll past "Din stilprofil" to the button; the style you got comes first now
+        see = pg.evaluate(R, ".svep-result > .h2"); dt = pg.evaluate(DOCK_TOP); bar = pg.evaluate("document.querySelector('.nav').getBoundingClientRect().bottom")
+        ok(see and see[3] <= dt - 2 and see[1] >= bar - 1 and pg.evaluate("!!document.querySelector('.svep-result [data-hem-see]')"), f"[D4 {W}x{Hh}] after ten cards your style is on the screen, between the header and the dock: {see} header {bar} dock {dt}")
         go(pg, BASE + "mitt-rum/"); pg.wait_for_timeout(800)
         acts = pg.evaluate("() => [...document.querySelectorAll('.rm-start:first-child .rm-empty-acts .btn')].map(e => e.getBoundingClientRect().bottom)"); dt = pg.evaluate(DOCK_TOP)
         ok(acts and acts[0] <= dt - 2 and (Hh < 600 or acts[-1] <= dt - 2), f"[D5 {W}x{Hh}] Mitt rum's way in is above the dock: {acts} dock {dt}")

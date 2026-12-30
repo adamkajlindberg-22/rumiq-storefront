@@ -627,6 +627,8 @@
   /* ------------------------------------------------------------------ Rösta */
   const MAXV = 3;
   const votes = () => ls.get("rumiq-votes", []).filter((id) => RQ.CANDIDATES.some((c) => c.id === id)); /* a vote for something no longer on the list is free again */
+  /* one count per browser: the last three count, sent when the finger has rested */
+  let voteT = 0; RQ.sendVotes = () => { if (!RQ.inboxLive()) return; clearTimeout(voteT); voteT = setTimeout(() => { let id = ls.get("rumiq-voter", "", true); if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, "0")).join(""); ls.set("rumiq-voter", id); } RQ.send("rost", { voter: id, votes: votes() }); }, 1500); };
   /* Önska: vote for the next product and share your own ideas, on one page (was Rösta and Dela en idé) */
   // a vote is its own thing, not "saved": a plus that turns into a tick and the word Röstad
   const VOTE_ICO = '<svg class="v-off" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg><svg class="v-on" viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5"/></svg>';
@@ -642,14 +644,12 @@
       <section class="wrap onska" id="ideer" style="padding-bottom:6rem">${ideasHtml()}</section>`,
     mount(root) {
       const left = $("#voteLeft", root);
-      /* one count per browser: the last three count, sent when the finger has rested */
-      let vt = 0; const sendVotes = () => { if (!RQ.inboxLive()) return; clearTimeout(vt); vt = setTimeout(() => { let id = ls.get("rumiq-voter", "", true); if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, "0")).join(""); ls.set("rumiq-voter", id); } RQ.send("rost", { voter: id, votes: votes() }); }, 1500); };
       const paint = () => { const v = votes(); $$("[data-vote]", root).forEach((b) => { const on = v.includes(b.dataset.vote); b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); }); const n = MAXV - v.length; left.textContent = n ? `Du har ${n} av ${MAXV} röster kvar.` : "Tack. Du har använt dina tre röster. Tryck igen för att ändra."; };
       $(".vote-grid", root).addEventListener("click", (e) => {
         const b = e.target.closest("[data-vote]"); if (!b) return;
         let v = votes(); const id = b.dataset.vote;
         if (v.includes(id)) v = v.filter((x) => x !== id); else if (v.length < MAXV) v = [...v, id]; else { RQ.toast("Du har redan tre röster. Ta bort en först."); return; }
-        ls.set("rumiq-votes", v); paint(); sendVotes();
+        ls.set("rumiq-votes", v); paint(); RQ.sendVotes();
       });
       $("#voteMail", root).addEventListener("submit", (e) => {
         e.preventDefault(); const f = e.currentTarget, val = $("input", f).value.trim();

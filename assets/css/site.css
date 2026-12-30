@@ -5273,3 +5273,12 @@ h1,h2,h3{text-wrap:balance}
 .ai-pick .chip small{color:var(--muted);font-size:.8em;margin-left:.25rem}
 .sk-a > span{flex:1 1 auto;min-width:5.6rem}
 .sk-a select{flex:0 1 auto}
+/* Svep, 30 dec: the look's picture fills the card down to its things, and the result starts under the header */
+.sv-card .sv-look .sv-look-bg{position:static;flex:1 1 0;min-height:0;height:auto;width:calc(100% + 1.8rem);max-width:none;margin:-.8rem -.9rem .45rem}
+.sv-look-row,.sv-look b,.sv-look p,.sv-look small{flex:none}
+.sv-soon{align-items:center;text-align:center}
+.svep-result{scroll-margin-top:calc(var(--nav-h) + 1rem)}
+/* the size or colour of a thing in the cart can be changed there */
+.line-v{appearance:none;-webkit-appearance:none;display:block;margin:.35rem 0 .15rem;max-width:100%;min-height:2.75rem;padding:.3rem 1.9rem .3rem .7rem;border:1px solid var(--line);border-radius:.6rem;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808380' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right .5rem center/1rem no-repeat;color:var(--ink);font:inherit;font-size:1rem;text-overflow:ellipsis;cursor:pointer}
+.line-v option{color:#22262A;background:#fff}
+@media (hover:hover) and (pointer:fine){.line-v{min-height:2.2rem;font-size:.88rem}}

@@ -19,7 +19,10 @@
     // product names: data.js says each product's English name (field en), so a name is written in one place;
     // the dictionary's own list is only for names data.js does not have
     const own = [...((window.RQ && window.RQ.PRODUCTS) || []), ...((window.RQ && window.RQ.LOOKS) || [])].filter((p) => p.en).map((p) => [p.name, p.en]);
-    const ALL = [...own, ...EN.prods.filter(([sv]) => !own.some((o) => o[0] === sv))];
+    const had = new Set(own.map((o) => o[0])), rest = EN.prods.filter(([sv]) => !had.has(sv)); rest.forEach(([sv]) => had.add(sv));
+    /* a thing from the shop without an English name keeps its own name, inside an English sentence */
+    const bare = [...((window.RQ && window.RQ.PRODUCTS) || []), ...((window.RQ && window.RQ.LOOKS) || [])].filter((p) => p.name && !had.has(p.name)).map((p) => [p.name, p.name]);
+    const ALL = [...own, ...rest, ...bare];
     const PRODS = ALL.slice().sort((a, b) => b[0].length - a[0].length);
     const PROD_EN = Object.fromEntries(ALL);
     own.forEach(([sv, en]) => (D[sv] = en)); // a name on its own (a card, a heading) is the same name
@@ -30,10 +33,16 @@
 
     const fmtNum = (n) => (/^\d{1,3}([  ]\d{3})+$/.test(n) ? n.replace(/[  ]/g, ",") : /^\d+,\d{1,2}$/.test(n) ? n.replace(",", ".") : n); /* 1 290 is 1,290 and 1,98 is 1.98 in English */
 
-    function viaTemplate(s, withEmail) {
-      const prods = [], nums = [], mails = [];
+    /* names first; a name that is also an ordinary word must not stop the sentence, so without names too */
+    const LETTER = /[\p{L}\d]/u;
+    const viaTemplate = (s, withEmail) => fill(s, withEmail, true) || fill(s, withEmail, false);
+    function fill(s, withEmail, names) {
+      const hits = [], prods = [], nums = [], mails = [];
       let t = s;
-      for (const [sv] of PRODS) { let i; while ((i = t.indexOf(sv)) > -1 && prods.length < 8) { t = t.slice(0, i) + "{P" + L[prods.length] + "}" + t.slice(i + sv.length); prods.push(sv); } }
+      /* the longest name first, whole words only; then they are numbered in the order they stand in the sentence */
+      if (names) for (const [sv] of PRODS) { let i = -1; while (hits.length < 8 && (i = t.indexOf(sv, i + 1)) > -1) { if (LETTER.test(t.charAt(i - 1)) || LETTER.test(t.charAt(i + sv.length))) continue; t = t.slice(0, i) + String.fromCharCode(0xE000 + hits.length) + t.slice(i + sv.length); hits.push(sv); } }
+      if (names && !hits.length) return null;
+      t = t.replace(/[\uE000-\uE007]/g, (m) => { prods.push(hits[m.charCodeAt(0) - 0xE000]); return "{P" + L[prods.length - 1] + "}"; });
       if (withEmail) t = t.replace(EMAIL, (m) => { mails.push(m); return "{E}"; });
       let k = 0; t = t.replace(NUM, (m) => { nums.push(m); return "{" + k++ + "}"; });
       if (t === s || !(t in D)) return null;

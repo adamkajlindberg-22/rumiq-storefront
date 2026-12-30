@@ -53,7 +53,7 @@
   const FTYPES = [["nytt", "Nyheter", null], ["lampa", "Lampor och ljus", ["lampa", "ljus"]], ["textil", "Textil", ["textil"]], ["forvaring", "Förvaring", ["forvaring"]], ["vagg", "På väggen", ["vagg"]], ["detalj", "Vaser och detaljer", ["detalj"]], ["kok", "Kök och bad", ["kok", "bad"]]];
   const FMAX = [300, 600, 1000, 2000];
   const filt = () => { const f = ls.get(FKEY, {}) || {}; return { type: FTYPES.some((x) => x[0] === f.type) ? f.type : "", style: RQ.STYLES[f.style] ? f.style : "", max: FMAX.includes(+f.max) ? +f.max : 0 }; };
-  const NEWEST = () => new Set(RQ.PRODUCTS.slice().sort((a, b) => (b.added || 0) - (a.added || 0)).slice(0, 8).map((p) => p.handle));
+  const NEWEST = () => new Set(RQ.PRODUCTS.filter((p) => !S.isSoldOut(p)).sort((a, b) => (b.added || 0) - (a.added || 0)).slice(0, 8).map((p) => p.handle));
   const fits = (p, f = filt()) => (!f.type || (f.type === "nytt" ? NEWEST().has(p.handle) : FTYPES.find((x) => x[0] === f.type)[2].includes(kindOf(p)))) && (!f.style || p.styles.includes(f.style)) && (!f.max || p.price <= f.max);
   const inDeck = (p, scope) => inScope(p, scope) && fits(p);
   const EXPLORED = new Set();
@@ -81,7 +81,7 @@
   const lookWrap = (l) => (l ? { look: l, handle: "look:" + l.id } : null);
   const duelWrap = (d) => (d && d.length === 2 && d.every(Boolean) ? { duel: d, handle: `duel:${d[0].handle}|${d[1].handle}` } : null);
   const nextLook = (t) => { const seen = ls.get(LKEY, []) || [];
-    const c = RQ.LOOKS.filter((l) => !seen.includes(l.id) && l.items.every((h) => RQ.byHandle(h)) && !l.items.every((h) => S.isWished(h))).map((l) => ({ l, s: l.items.reduce((a, h) => a + RQ.taste.score(RQ.byHandle(h), t), 0) / l.items.length })).sort((a, b) => b.s - a.s)[0];
+    const c = RQ.LOOKS.filter((l) => !seen.includes(l.id) && S.buyable(l.items).length === l.items.length && /* every thing in it can be bought */ !l.items.every((h) => S.isWished(h))).map((l) => ({ l, s: l.items.reduce((a, h) => a + RQ.taste.score(RQ.byHandle(h), t), 0) / l.items.length })).sort((a, b) => b.s - a.s)[0];
     return c ? lookWrap(c.l) : null; };
   const duelPair = (t, skip, scope) => { const by = {}; let best = null;
     RQ.PRODUCTS.filter((p) => inDeck(p, scope) && !(p.handle in t.seen) && !skip.has(p.handle)).forEach((p) => (by[kindOf(p)] = by[kindOf(p)] || []).push(p));
@@ -105,7 +105,7 @@
       <div class="sv-dots" aria-hidden="true"><i class="on"></i>${svImgs(p).length > 1 ? "<i></i>" : ""}${hasRoom() ? "<i></i>" : ""}</div>
       ${why ? `<span class="sv-why">${esc(why)}</span>` : ""}
       ${stamps("Spara", "I varukorgen")}
-      <div class="sv-info"><div><b>${esc(p.name)}</b><span>${S.priceText(p)}</span></div><small>${p.rooms.slice(0, 3).map((r) => `<span>${esc(RQ.roomById(r).name)}</span>`).join(" · ")}</small></div>
+      <div class="sv-info"><div><b>${esc(p.name)}</b><span>${S.isSoldOut(p) ? "Slut just nu" : S.priceText(p)}</span></div><small>${p.rooms.slice(0, 3).map((r) => `<span>${esc(RQ.roomById(r).name)}</span>`).join(" · ")}</small></div>
     </article>`;
   const svSoon = (c, i) => `<article class="sv-card soon" data-h="soon:${c.id}" style="--i:${i};--tone:${c.tone}" aria-hidden="${i ? "true" : "false"}">
       <div class="sv-soon"><span class="sv-soon-tag">Kommer snart?</span>${c.img ? `<img class="sv-soon-img" src="${c.img}" alt="${esc(c.name)}" draggable="false">` : `<span class="sv-soon-sw" aria-hidden="true"></span>`}<b>${esc(c.name)}</b><p>${esc(c.line)}</p>
@@ -113,16 +113,16 @@
       ${stamps("Ja tack", "Ja tack")}
     </article>`;
 
-  const svLook = (L, i) => { const ps = L.items.map((h) => RQ.byHandle(h)).filter(Boolean), sum = ps.reduce((a, x) => a + x.price, 0), rate = +((window.RQ_CONFIG || {}).lookDiscount || 0);
+  const svLook = (L, i) => { const ps = L.items.map((h) => RQ.byHandle(h)).filter(Boolean), sum = S.sumOf(L.items), rate = +((window.RQ_CONFIG || {}).lookDiscount || 0);
     return `<article class="sv-card look" data-h="look:${L.id}" style="--i:${i}" aria-hidden="${i ? "true" : "false"}">
       <div class="sv-look"><img class="sv-look-bg" src="${RQ.lookPic(L)}" alt="" draggable="false"${i > 1 ? ' loading="lazy"' : ""}><span class="sv-soon-tag">Hela looken</span>
         <div class="sv-look-row">${ps.map((x) => `<span><img src="${RQ.cut(x)}" alt="${esc(x.name)}" draggable="false"></span>`).join("")}</div>
-        <b>${esc(L.name)}</b><p>${esc(L.lead)}</p><small><span>${ps.length} saker · ${kr(sum)}</span>${rate ? ` <span>Hela looken: ${Math.round(rate * 100)} % lägre.</span>` : ""}</small></div>
+        <b>${esc(L.name)}</b><p>${esc(L.lead)}</p><small><span>${ps.length} saker · ${kr(sum)}</span>${rate ? ` · <span>Hela looken: ${Math.round(rate * 100)} % lägre.</span>` : ""}</small></div>
       ${stamps("Spara alla", "Köp looken")}
     </article>`; };
   const svDuel = (d, i) => `<article class="sv-card duel" data-h="duel:${d[0].handle}|${d[1].handle}" style="--i:${i}" aria-hidden="${i ? "true" : "false"}">
       <p class="sv-duel-q"><span class="sv-soon-tag">Duell</span><b>Vilken gillar du mest?</b></p>
-      <div class="sv-duel">${d.map((x, k) => `<button type="button" class="sv-duel-b" data-duel-pick="${x.handle}"${i ? ' tabindex="-1"' : ""} aria-label="Välj ${esc(x.name)}, ${kr(x.price)}"><img src="${RQ.cut(x)}" alt="" draggable="false"><b>${esc(x.name)}</b><span>${kr(x.price)}</span><kbd aria-hidden="true">${k + 1}</kbd></button>`).join("")}</div>
+      <div class="sv-duel">${d.map((x, k) => `<button type="button" class="sv-duel-b" data-duel-pick="${x.handle}"${i ? ' tabindex="-1"' : ""} aria-label="Välj ${esc(x.name)}, ${S.priceText(x)}"><img src="${RQ.cut(x)}" alt="" draggable="false"><b>${esc(x.name)}</b><span>${S.priceText(x)}</span><kbd aria-hidden="true">${k + 1}</kbd></button>`).join("")}</div>
       <small class="sv-duel-no">Ingen av dem? Tryck på Nej.</small>
       ${stamps("Spara", "I varukorgen")}
     </article>`;
@@ -136,7 +136,7 @@
     const likedH = Object.keys(t.seen).filter((h) => t.seen[h] > 0 && RQ.byHandle(h));
     const tones = []; likedH.forEach((h) => { const n = nearestTone(RQ.byHandle(h).tone[0]); if (!tones.some((x) => x.id === n.id)) tones.push(n); });
     const look = RQ.LOOKS.map((l) => ({ l, s: l.items.reduce((a, h) => a + RQ.taste.score(RQ.byHandle(h), t), 0) / l.items.length })).sort((a, b) => b.s - a.s)[0];
-    return { mix, tones: tones.slice(0, 6), look: sum ? look.l : null, liked: likedH };
+    return { mix, tones: tones.slice(0, 6), look: sum && look ? look.l : null, liked: likedH };
   };
   // "Din stil över tid": the style mix after each finished round, the newest first (rumiq-style-log, synced with the account)
   RQ.styleLog = {
@@ -272,13 +272,14 @@
       if (!stack.length || st.done.length >= total) return finish();
       deckEl.innerHTML = stack.map((it, k) => (it.soon ? svSoon(it.soon, k) : it.look ? svLook(it.look, k) : it.duel ? svDuel(it.duel, k) : svCard(it, k, k || !cfg.why ? "" : cfg.why(it, t)))).reverse().join("");
       const c = el("Count"); if (c) c.textContent = `${st.done.length + 1} av ${total}`;
-      const sm = el("Sum"); if (sm) { const sv = st.saved.map((x) => RQ.byHandle(x)).filter(Boolean), off = S.bundleSave ? S.bundleSave(st.saved) : 0; sm.hidden = !sv.length; sm.innerHTML = sv.length ? `<span>Sparat ${sv.length} · ${kr(sv.reduce((a, x) => a + x.price, 0))}</span>${off ? `<span class="sv-sum-off">paketpris −${kr(off)}</span>` : ""}` : ""; }
-      const said = el("Said"), nx = stack[0]; if (said && said.dataset.msg != null) { said.textContent = `${said.dataset.msg} Nästa: ${nx.soon ? `Kommer snart? ${nx.soon.name}.` : nx.look ? `Hela looken ${nx.look.name}.` : nx.duel ? `Vilken gillar du mest, ${nx.duel[0].name} eller ${nx.duel[1].name}?` : `${nx.name}, ${kr(nx.price)}.`}`.trim(); delete said.dataset.msg; }
+      const sm = el("Sum"); if (sm) { const sv = st.saved.map((x) => RQ.byHandle(x)).filter(Boolean), off = S.bundleSave ? S.bundleSave(st.saved) : 0; sm.hidden = !sv.length; sm.innerHTML = sv.length ? `<span>Sparat ${sv.length} · ${kr(S.sumOf(st.saved))}</span>${off ? `<span class="sv-sum-off">paketpris −${kr(off)}</span>` : ""}` : ""; }
+      const said = el("Said"), nx = stack[0]; if (said && said.dataset.msg != null) { /* what happened and what comes next, each in its own element so that both can be translated */
+        said.innerHTML = [said.dataset.msg, `Nästa: ${nx.soon ? `Kommer snart? ${nx.soon.name}.` : nx.look ? `Hela looken ${nx.look.name}.` : nx.duel ? `Vilken gillar du mest, ${nx.duel[0].name} eller ${nx.duel[1].name}?` : S.isSoldOut(nx) ? `${nx.name}. Slut just nu.` : `${nx.name}, ${S.priceText(nx)}.`}`].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join(" "); delete said.dataset.msg; }
       const b = el("Bar"); if (b) b.style.width = `${(st.done.length / total) * 100}%`;
       const room = el("Room"), first = stack[0];
       const odd = !!(first.soon || first.look || first.duel);
       if (room) { room.disabled = odd; if (odd) delete room.dataset.roomBtn; else { room.dataset.roomBtn = first.handle; room.setAttribute("aria-pressed", !!(RQ.room && RQ.room.inScene(first.handle))); } }
-      const bag = el("Bag"); if (bag) bag.disabled = !!(first.soon || first.duel); // a "Kommer snart" card cannot be bought; a duel is decided by a tap
+      const bag = el("Bag"); if (bag) bag.disabled = !!(first.soon || first.duel) || (!first.look && S.isSoldOut(first)); // a sold-out thing (a card in an older group link), a "Kommer snart" card cannot be bought; a duel is decided by a tap
       const lv = el("Love"); if (lv) lv.disabled = odd;
       /* a first round starts with three buttons, Nej, Köp and Spara; Ångra comes with the first answer, Älskar and Mitt rum after three (evaluation 27 nov) */
       if (cfg.love) { const learn = (t.n || 0) < 3, rv = el("Room"), uu = el("Undo"); [lv, rv].forEach((b) => { if (b && b.hidden !== learn) { b.hidden = learn; if (!learn && !reduced()) b.animate([{ transform: "scale(.6)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.3,1.4,.5,1)" }); } });
@@ -306,6 +307,7 @@
       if (dir === 2 && c.classList.contains("soon")) dir = 1;
       if (dir === 3 && (c.classList.contains("look") || c.classList.contains("duel") || c.classList.contains("soon"))) return; /* Älskar is for one thing: L does nothing on these cards (review) */
       if (c.classList.contains("duel") && dir !== -1 && !pick) { back(c); const sd = el("Said"); if (sd) sd.textContent = "Tryck på den du gillar mest, eller på Nej om ingen passar."; if (!reduced()) $$(".sv-duel-b", c).forEach((b) => b.animate([{ transform: "scale(1)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 360 })); return; }
+      if (dir === 2 && RQ.byHandle(c.dataset.h) && S.isSoldOut(RQ.byHandle(c.dataset.h))) { back(c); RQ.toast("Slut just nu. Spara den, så hittar du den i din profil."); return; } /* nothing is said to lie in the cart that does not */
       if (lastTap) { clearTimeout(lastTap.t); lastTap = null; } /* a tap that was about to open the card's sheet is dropped (review) */
       busy = true; const h = c.dataset.h, isSoon = h.startsWith("soon:"), isLook = h.startsWith("look:"), isDuel = h.startsWith("duel:"), odd = isLook || isDuel;
       const rec = { h, dir, before: JSON.stringify(RQ.taste.get()), wish: false, bag: false, src: isSoon || odd ? undefined : RQ.wishSrc.get(h), soon: isSoon ? JSON.stringify([ls.get("rumiq-soon", {}), ls.get("rumiq-votes", [])]) : null, wishes: [], srcs: {}, saves: [], bags: [], ans: [] };
@@ -316,23 +318,24 @@
         const L = RQ.LOOKS.find((l) => "look:" + l.id === h), items = L ? L.items.filter((x) => RQ.byHandle(x)) : [], seen = ls.get(LKEY, []) || [];
         rec.lookSeen = seen; if (L && !seen.includes(L.id)) ls.set(LKEY, [...seen, L.id]); st.lookDone = true; label = L ? L.name : "";
         if (dir === 1) items.forEach((x) => { keep(x); RQ.taste.add(x, 0.5); });
-        else if (dir === 2) { items.forEach((x) => { S.addToCart(S.vid(x), 1); rec.bags.push(x); st.bagged.push(x); RQ.taste.add(x, 0.75); }); RQ.fly && RQ.fly($(".sv-look-row img", c)); }
+        else if (dir === 2) { S.buyable(items).forEach((id) => { const x = id.split("::")[0]; if (!S.addToCart(id, 1)) return; rec.bags.push(id); st.bagged.push(x); RQ.taste.add(x, 0.75); }); RQ.fly && RQ.fly($(".sv-look-row img", c)); }
       } else if (isDuel) {
         const [a, b] = h.slice(5).split("|"); st.duelDone = true;
         if (pick) { const o = pick === a ? b : a; keep(pick); RQ.taste.add(pick, 1); RQ.taste.add(o, -0.25); st.answers[pick] = 1; st.answers[o] = 0; rec.ans = [a, b]; label = (RQ.byHandle(pick) || {}).name || ""; }
         else { RQ.taste.add(a, -0.25); RQ.taste.add(b, -0.25); }
       } else if (isSoon) {
         const id = h.slice(5), s = ls.get("rumiq-soon", {}); s[id] = dir === -1 ? 0 : 1; ls.set("rumiq-soon", s);
-        if (dir !== -1) { const v = ls.get("rumiq-votes", []); if (!v.includes(id) && v.length < MAXV) ls.set("rumiq-votes", [...v, id]); }
+        if (dir !== -1) { const v = ls.get("rumiq-votes", []); if (!v.includes(id) && v.length < MAXV) ls.set("rumiq-votes", [...v, id]); RQ.sendVotes && RQ.sendVotes(); }
         st.soonDone = true;
       } else if (dir === 1 || dir === 3) { if (!S.isWished(h)) { S.toggleWish(h); rec.wish = true; } RQ.taste.add(h, dir === 3 ? 2 : 1); st.saved.push(h); if (dir === 3) st.loved = [...(st.loved || []), h];
         if (dir === 3 || RQ.wishSrc.get(h) !== "love") RQ.wishSrc.set(h, dir === 3 ? "love" : "svep"); }
-      else if (dir === 2) { S.addToCart(S.vid(h), 1); rec.bag = true; RQ.taste.add(h, 1.5); st.bagged.push(h); RQ.fly && RQ.fly($(".sv-ims img.on", c)); }
+      else if (dir === 2) { rec.bag = S.vid(h); S.addToCart(rec.bag, 1); RQ.taste.add(h, 1.5); const bp = RQ.byHandle(h), bv = S.variantById(rec.bag);
+        if (S.several(bp)) RQ.toast(`<span>${esc(bp.name)}</span>, <span>${esc(bv.variant.title)}</span>, <span>ligger i varukorgen.</span> <a href="#" data-open-cart>Visa</a>`); /* several sizes or colours: say which one, it can be changed in the cart */ st.bagged.push(h); RQ.fly && RQ.fly($(".sv-ims img.on", c)); }
       else RQ.taste.add(h, -0.5);
       if (!odd) st.answers[h] = dir === -1 ? 0 : dir === 3 ? 1 : dir; /* a group link carries yes or no: Älskar counts as yes */
       const said = el("Said"), nm = isSoon || odd ? "" : (RQ.byHandle(h) || {}).name || ""; // read out by the next paint, with the next card
       if (said) said.dataset.msg = isLook ? (dir === -1 ? "Hoppade över looken." : dir === 2 ? `Hela looken ${label} ligger i varukorgen.` : `Sparade hela looken ${label}.`) : isDuel ? (pick ? `Sparad: ${label}.` : "Ingen av dem.")
-        : isSoon ? (dir === -1 ? "Nej tack." : "Tack, vi räknar din röst.") : dir === 1 ? `Sparad: ${nm}.` : dir === 3 ? `Älskar: ${nm}. Den ligger överst i din profil.` : dir === 2 ? `I varukorgen: ${nm}.` : `Hoppade över ${nm}.`;
+        : isSoon ? (dir === -1 ? "Nej tack." : "Tack för din röst.") : dir === 1 ? `Sparad: ${nm}.` : dir === 3 ? `Älskar: ${nm}. Den ligger överst i din profil.` : dir === 2 ? `I varukorgen: ${nm}.` : `Hoppade över ${nm}.`;
       const choice = dir === 1 ? "save" : dir === 3 ? "love" : dir === 2 ? "cart" : "skip";
       if (odd) RQ.track && RQ.track(isLook ? "swipe_look" : "swipe_duel", { item_id: pick || h, choice: isDuel ? (pick ? "pick" : "skip") : choice });
       else { RQ.track && RQ.track("swipe", { item_id: h, choice }); stat(h, choice, cfg.ctx); }
@@ -352,14 +355,14 @@
       queue = [];
       if (busy || st.over || !st.history.length) return;
       const r = st.history.pop(); vset("rumiq-taste", JSON.parse(r.before));
-      if (r.soon) { const [s, v] = JSON.parse(r.soon); ls.set("rumiq-soon", s); ls.set("rumiq-votes", v); st.soonDone = false; }
+      if (r.soon) { const [s, v] = JSON.parse(r.soon); ls.set("rumiq-soon", s); ls.set("rumiq-votes", v); st.soonDone = false; RQ.sendVotes && RQ.sendVotes(); }
       if (r.wish && S.isWished(r.h)) S.toggleWish(r.h);
       if (r.src !== undefined) RQ.wishSrc.set(r.h, r.src); st.loved = (st.loved || []).filter((x) => x !== r.h);
       (r.wishes || []).forEach((x) => S.isWished(x) && S.toggleWish(x)); Object.keys(r.srcs || {}).forEach((x) => RQ.wishSrc.set(x, r.srcs[x]));
-      (r.bags || []).forEach((x) => { const line = S.cartLines().find((l) => l.id === S.vid(x)); if (line) S.setQty(line.id, line.quantity - 1); });
-      if (r.saves && r.saves.length) st.saved = st.saved.filter((x) => !r.saves.includes(x)); if (r.bags && r.bags.length) st.bagged = st.bagged.filter((x) => !r.bags.includes(x)); (r.ans || []).forEach((x) => delete st.answers[x]);
+      (r.bags || []).forEach((id) => { const line = S.cartLines().find((l) => l.id === id); if (line) S.setQty(line.id, line.quantity - 1); });
+      if (r.saves && r.saves.length) st.saved = st.saved.filter((x) => !r.saves.includes(x)); if (r.bags && r.bags.length) st.bagged = st.bagged.filter((x) => !r.bags.some((id) => id.split("::")[0] === x)); (r.ans || []).forEach((x) => delete st.answers[x]);
       if (r.h.startsWith("look:")) { st.lookDone = false; if (r.lookSeen) ls.set(LKEY, r.lookSeen); } if (r.h.startsWith("duel:")) st.duelDone = false;
-      if (r.bag) { const line = S.cartLines().find((l) => l.id === S.vid(r.h)); if (line) S.setQty(line.id, line.quantity - 1); }
+      if (r.bag) { const line = S.cartLines().find((l) => l.id === r.bag); if (line) S.setQty(line.id, line.quantity - 1); }
       st.saved = st.saved.filter((x) => x !== r.h); st.bagged = st.bagged.filter((x) => x !== r.h); delete st.answers[r.h];
       st.done = st.done.filter((x) => x !== r.h); st.forced = [r.h, ...st.forced]; paint();
       const c = topCard(); if (c && !reduced()) c.animate([{ transform: "translate(0,-30px) scale(.96)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "ease-out" });
@@ -510,8 +513,11 @@
   const fromHex = (x, n) => [...x].map((c) => parseInt(c, 16).toString(2).padStart(4, "0")).join("").slice(0, n);
   const undec = (s) => { try { return /%[0-9a-f]{2}/i.test(s) ? decodeURIComponent(s) : s; } catch (e) { return s; } };
   const vset = (k, v) => (RQ.vault ? RQ.vault.set(k, v) : ls.set(k, v));
+  /* a thing that has left the range takes its card and everyone's answer to it with it; the rest of the group stays */
+  const trim = (g) => { const at = g.hs.map((h, i) => (RQ.byHandle(h) ? i : -1)).filter((i) => i >= 0); if (at.length === g.hs.length) return g;
+    return at.length ? { ...g, hs: at.map((i) => g.hs[i]), ppl: g.ppl.map((p) => ({ ...p, b: at.map((i) => p.b[i]).join("") })) } : null; };
   const G = (RQ.svepGroup = {
-    all: () => (ls.get(GKEY, []) || []).filter((g) => g && /^[0-9a-z]{4}$/.test(g.id) && Array.isArray(g.hs) && Array.isArray(g.ppl)),
+    all: () => (ls.get(GKEY, []) || []).filter((g) => g && /^[0-9a-z]{4}$/.test(g.id) && Array.isArray(g.hs) && Array.isArray(g.ppl) && g.ppl.every((p) => p && typeof p.b === "string")).map(trim).filter(Boolean),
     get: (id) => G.all().find((g) => g.id === id) || null,
     save(g) { const l = G.all().filter((x) => x.id !== g.id); g.at = new Date().toISOString(); vset(GKEY, [g, ...l].slice(0, 12)); return g; },
     payload: (g) => "g" + g.id + "." + g.hs.map(pid4).join("") + (g.ppl.length ? "." + g.ppl.map((p) => toHex(p.b) + p.id + encodeURIComponent(cleanName(p.n))).join("_") : ""),
@@ -522,20 +528,20 @@
         const [head, cards = "", people = ""] = raw.split("."), id = head.slice(1);
         if (!/^[0-9a-z]{4}$/.test(id) || !cards || cards.length % 4 || cards.length > 120) return null;
         const ids = Object.fromEntries(RQ.PRODUCTS.map((p) => [pid4(p.handle), p.handle]));
-        const hs = cards.match(/.{4}/g).map((x) => ids[x]); if (hs.some((h) => !h)) return null;
+        const hs = cards.match(/.{4}/g).map((x) => ids[x] || "");
         const L = Math.ceil(hs.length / 4), ppl = [];
         for (const s of people ? people.split("_") : []) {
           const hx = s.slice(0, L), pid = s.slice(L, L + 2);
           if (!/^[0-9a-f]+$/.test(hx) || hx.length !== L || !/^[0-9a-z]{2}$/.test(pid)) return null;
           if (!ppl.some((p) => p.id === pid) && ppl.length < MAXP) ppl.push({ id: pid, b: fromHex(hx, hs.length), n: cleanName(undec(s.slice(L + 2))) });
         }
-        return { id, hs, ppl };
+        return trim({ id, hs, ppl });
       }
       // an older two-person link: the cards by handle, one or two answer strings, the names after ~
       const [core, names = ""] = raw.split("~"), parts = core.split("."), ans = (parts[0] || "").split("_"), hs = parts.slice(1);
-      if (!hs.length || hs.length > 30 || ans.length > 2 || ans.some((a) => !/^[01]+$/.test(a) || a.length !== hs.length) || hs.some((h) => !RQ.byHandle(h))) return null;
+      if (!hs.length || hs.length > 30 || ans.length > 2 || ans.some((a) => !/^[01]+$/.test(a) || a.length !== hs.length)) return null;
       const nm = names.split("_").map((x) => cleanName(undec(x)));
-      return { id: "l" + (hash(hs.join(".") + ans[0]) % 46656).toString(36).padStart(3, "0"), hs, ppl: ans.map((b, i) => ({ id: i ? "b0" : "a0", b, n: nm[i] || "" })), old: true };
+      return trim({ id: "l" + (hash(hs.join(".") + ans[0]) % 46656).toString(36).padStart(3, "0"), hs, ppl: ans.map((b, i) => ({ id: i ? "b0" : "a0", b, n: nm[i] || "" })), old: true });
     },
     // what this browser knows of the group joins what the link says (two links sent on from the same group meet here)
     open(link) {
@@ -563,7 +569,7 @@
     const sum = STYLE_KEYS.reduce((a, x) => a + (t.styles[x] || 0), 0);
     const mix = sum ? STYLE_KEYS.map((x) => ({ id: x, name: RQ.STYLES[x].name, pct: Math.round(((t.styles[x] || 0) / sum) * 100) })).sort((a, b) => b.pct - a.pct) : [];
     const tones = []; (all.length + most.length ? [...all, ...most] : per.flat()).forEach((h) => { const x = nearestTone(RQ.byHandle(h).tone[0]); if (!tones.some((y) => y.id === x.id)) tones.push(x); });
-    const look = sum ? RQ.LOOKS.map((l) => ({ l, s: l.items.reduce((a, h) => a + RQ.taste.score(RQ.byHandle(h), t), 0) / l.items.length })).sort((a, b) => b.s - a.s)[0].l : null;
+    const look = sum && RQ.LOOKS.length ? RQ.LOOKS.map((l) => ({ l, s: l.items.reduce((a, h) => a + RQ.taste.score(RQ.byHandle(h), t), 0) / l.items.length })).sort((a, b) => b.s - a.s)[0].l : null;
     return { n, likes, all, most, per, pct: k ? Math.round((s / k) * 100) : 0, mix, top: mix.filter((m) => m.pct >= 25).slice(0, 2), tones: tones.slice(0, 5), look };
   };
   // "skandinavisk och klassisk", "skandinavisk, mjuk och ombonad": the group style in running text
@@ -622,12 +628,12 @@
 
   /* ---------------------------------------------------------------- Svep (the full page) */
   const voteLine = (st) => { const h = st.done.find((x) => x.startsWith("soon:")), c = h && RQ.CANDIDATES.find((x) => "soon:" + x.id === h); if (!c || (ls.get("rumiq-soon", {}) || {})[c.id] !== 1) return "";
-    return `<p class="small sv-vote"><span>Du röstade på</span> <b>${esc(c.name)}</b>. <span>Vi tar in det som flest vill ha.</span></p>`; }; /* no link: the result keeps few actions */
+    return `<p class="small sv-vote"><span>Du röstade på</span> <b>${esc(c.name)}</b>. ${RQ.inboxLive() ? "<span>Vi tar in det som flest vill ha.</span>" : `<a href="#onska">Skicka in din röst</a>`}</p>`; }; /* until the server's inbox is on, a vote is sent from the page Önska */
   const roundAnswers = (st) => { const hs = st.done.filter((h) => !h.startsWith("soon:") && RQ.byHandle(h)); return { hs, a: hs.map((h) => ((st.answers[h] || 0) > 0 ? 1 : 0)).join("") }; };
   // long Swedish compounds in narrow tiles break where the words meet ("Skrivbords-organisatör"), never mid-syllable
   RQ.shy = (s) => (window.RQ_LANG === "en" ? String(s) : String(s).replace(/(skrivbords|förvarings|terrakotta|uppladdnings|förråds|våffel|keramik|ull|jute|linne|bords)(?=[a-zåäö]{4,})/giu, "$1\u00AD"));
   // with more (true or a label) the list gets ONE way to more of the same kind under it (RQ.moreBtn, RQ.moreLikeMany)
-  const tile = (p) => `<button type="button" data-sheet="${p.handle}"><img src="${RQ.cut(p)}" alt=""><span>${esc(RQ.shy(p.name))}</span><small>${S.priceText(p)}</small></button>`;
+  const tile = (p) => `<button type="button" data-sheet="${p.handle}"><img src="${RQ.cut(p)}" alt=""><span>${esc(RQ.shy(p.name))}</span><small>${S.isSoldOut(p) ? "Slut just nu" : S.priceText(p)}</small></button>`;
   const savedTiles = (list, more) => `<div class="sv-liked">${list.map(tile).join("")}</div>${more ? RQ.moreBtn(list.map((p) => p.handle), typeof more === "string" ? more : "Mer som det här") : ""}`;
   // "Skandinavisk och klassisk", "Skandinavisk, mjuk och ombonad": one "och", a capital only first
   const styleTitle = (top) => {
@@ -671,7 +677,7 @@
   const dayNo = (d) => { d = d || new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
   const dayKey = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
   const asF = (x) => ({ type: x.f.type || "", style: x.f.style || "", max: x.f.max || 0 });
-  RQ.svepTheme = () => { const ok = THEMES.filter((x) => RQ.PRODUCTS.filter((p) => fits(p, asF(x))).length >= 5); return ok.length ? ok[dayNo() % ok.length] : null; };
+  RQ.svepTheme = () => { const ok = THEMES.filter((x) => RQ.PRODUCTS.filter((p) => inScope(p) && fits(p, asF(x))).length >= 5); return ok.length ? ok[dayNo() % ok.length] : null; };
   const themeOn = (x) => { const f = filt(), g = x && asF(x); return !!g && f.type === g.type && f.style === g.style && f.max === g.max; };
   const DAYS = "rumiq-svep-days", DAILY = "rumiq-svep-daily", ROUNDS = "rumiq-svep-rounds", BKEY = "rumiq-svep-badges";
   /* days in a row with a finished round, up to today (or yesterday, so the row is still alive in the morning) */
@@ -699,10 +705,10 @@
     { id: "dagar3", name: "Tre dagar i rad", of: (s) => [s.streak, 3] },
     { id: "kort100", name: "100 kort", of: (s) => [s.cards, 100] },
     { id: "ihop", name: "Svept tillsammans", of: (s) => [s.group, 1] },
-    { id: "alla", name: "Hela butiken", of: (s) => [s.cards, RQ.PRODUCTS.length] },
+    { id: "alla", name: "Hela butiken", of: (s) => [s.left ? Math.min(s.cards, s.cards0 - 1) : s.cards0, s.cards0] }, /* every card there is to swipe now */
   ];
   const stats = () => { const t = RQ.taste.get();
-    return { rounds: +ls.get(ROUNDS, 0) || 0, cards: Object.keys(t.seen).length, loves: Object.values(RQ.wishSrc.all()).filter((v) => v === "love").length,
+    return { rounds: +ls.get(ROUNDS, 0) || 0, cards: Object.keys(t.seen).length, cards0: RQ.PRODUCTS.filter((p) => !S.isSoldOut(p)).length, left: RQ.PRODUCTS.filter((p) => !S.isSoldOut(p) && !(p.handle in t.seen)).length, loves: Object.values(RQ.wishSrc.all()).filter((v) => v === "love").length,
       daily: +((ls.get(DAILY, {}) || {}).n || 0), streak: streak(), group: G.all().some((g) => g.ppl.length >= 2) ? 1 : 0 }; };
   const earned = (s) => BADGES.filter((b) => { const v = b.of(s); return v[0] >= v[1]; });
   /* a finished round: count it, mark the day, and say which marks are new */
@@ -828,7 +834,7 @@
             const nb = fresh && st.done.length ? noteRound(!scope && themeOn(x)) : [];
             const r = resultHtml(st, scope, nb); deckEl.outerHTML = r.html;
             const res = $(".svep-result", root); res.focus({ preventScroll: true });
-            { const see = $("[data-hem-see]", res); if (see && see.getBoundingClientRect().bottom > innerHeight - 90) see.scrollIntoView({ block: "nearest" }); } // a short phone: the room proposal's first button above the dock (D4)
+            if (fresh) { const y = res.getBoundingClientRect().top, bar = $(".nav") ? $(".nav").getBoundingClientRect().bottom : 0; if (y < bar || y > innerHeight * 0.4) res.scrollIntoView({ block: "start" }); } /* a phone: the style you got is the first thing you see, the room proposal follows right under it */
             const tl = $(".sv-two-link", root); if (tl) tl.hidden = true; // the result asks "Inreder ni tillsammans?" itself, once
             if (st.done.length) ss.set(KEEP, { scope: scope || "", done: st.done, answers: st.answers, saved: st.saved, bagged: st.bagged, soonDone: st.soonDone, lookDone: st.lookDone, duelDone: st.duelDone });
             if (fresh && r.top.length) RQ.styleLog.add(RQ.styleProfile(), scope);
@@ -881,7 +887,7 @@
     const types = ["vardagsrum", "sovrum", "kok", "hall", "badrum", "hemmakontor", "uteliv"];
     const fit = (t) => pool.reduce((s, h) => s + (RQ.byHandle(h).rooms.includes(t) ? (c.all.includes(h) ? 2 : 1) : 0), 0);
     const type = types.reduce((b, t) => (fit(t) > fit(b) ? t : b), "vardagsrum"), style = c.top[0] ? c.top[0].id : null;
-    let items = pool.filter((h) => RQ.byHandle(h).rooms.includes(type)).slice(0, 8).map((h) => ({ h, v: 0 }));
+    let items = pool.filter((h) => RQ.byHandle(h).rooms.includes(type)).slice(0, 8).map((h) => ({ h, v: S.firstOf(h) }));
     if (!items.length) items = H.propose({ type, style }).items;
     const r = H.create({ label: ourName(type), type, style, items });
     H.patch(r.id, { group: { id: g.id, link: G.payload(g), names: g.ppl.map((p, i) => (isMe(g, i) ? "" : p.n || "")).filter(Boolean), people: g.ppl.length, words: styleWords(c.top), liked: c.all, most: c.most } });
@@ -891,21 +897,21 @@
   };
   const roomPanel = (g) => {
     const H = RQ.hem, r = H && g.room && H.room(g.room); if (!r) return "";
-    const its = H.items(r), gr = r.group || {}, w = gr.words || "";
+    const its = H.items(r), gr = r.group || {}, w = gr.words || "", ids = its.map((it) => `${it.h}::${it.v || 0}`), full = S.sumOf(ids), off = S.bundleSave(ids);
     return `<div class="gr-room" data-gr-r="${esc(r.id)}"><span class="eyebrow">I Mitt rum</span><h3 class="h3" tabindex="-1">${esc(H.name(r))}</h3>
         ${w ? `<p class="small">${esc(w.charAt(0).toLocaleUpperCase("sv") + w.slice(1))}, er gemensamma stil.</p>` : ""}
         ${(RQ.room && RQ.room.shot && RQ.room.shot(r.type, its, its.length)) || `<span class="gr-room-ims" aria-hidden="true">${its.slice(0, 5).map((it) => `<img src="${RQ.cut(RQ.byHandle(it.h), it.v || 0)}" alt="">`).join("")}</span>`}
-        <div class="ai-row"><button class="btn" type="button" data-gr-see>${RQ.roomIco}<span>Se det i ditt rum</span></button><button class="btn ghost" type="button" data-gr-buy>Köp allt · ${kr(H.money(r).total - S.bundleSave(H.items(r).map((it) => it.h)))}</button></div>${S.bundleSave(H.items(r).map((it) => it.h)) ? `<p class="small hem-bundle">Gruppris: ${Math.round(S.bundleRule().rate * 100)} % lägre pris när ni köper allt ni gillar, ${kr(H.money(r).total)} utan gruppris.</p>` : ""}
+        <div class="ai-row"><button class="btn" type="button" data-gr-see>${RQ.roomIco}<span>Se det i ditt rum</span></button>${full ? `<button class="btn ghost" type="button" data-gr-buy>Köp allt · ${kr(full - off)}</button>` : ""}</div>${off ? `<p class="small hem-bundle">Gruppris: ${Math.round(S.bundleRule().rate * 100)} % lägre pris när ni köper allt ni gillar, ${kr(full)} utan gruppris.</p>` : ""}
         <div class="ai-row small-row"><button class="tlink" type="button" data-gr-ask>Vad tycker du?</button><a class="tlink" href="#mitt-hem" data-hem-open="${esc(r.id)}">Öppna din profil</a></div></div>`;
   };
   const groupResult = (g) => {
-    const c = G.calc(g), n = c.n, P = (l) => l.map(RQ.byHandle).filter(Boolean), sum = (l) => P(l).reduce((s, p) => s + p.price, 0);
+    const c = G.calc(g), n = c.n, P = (l) => l.map(RQ.byHandle).filter(Boolean);
     const meI = g.ppl.findIndex((p) => p.id === g.me), alone = n === 1 && meI === 0, full = n >= MAXP;
     const keep = c.all.length ? c.all : c.most, ot = others(g), named = ot.filter((p) => p.n);
     // the one list shown open (what you all, or most of you, like), with one way to more like it; the rest folds away
     const block = (label, list, cls = "", more = false) => (list.length ? `<div class="sp-saved ${cls}"><span class="eyebrow">${label} · ${list.length}</span>${savedTiles(P(list), more ? "Mer som det här" : false)}</div>` : "");
     const fold = (cls, summary, body) => `<details class="gr-fold ${cls}"><summary>${summary}</summary><div class="gr-fold-in">${body}</div></details>`;
-    const acts = !alone && c.mix.length ? `<div class="gr-acts">${g.room && RQ.hem && RQ.hem.room(g.room) ? roomPanel(g) : `<div class="ctrl-row sp-acts"><button class="btn" type="button" data-gr-room>${RQ.roomIco}<span>Gör ett rum av det</span></button>${keep.length ? `<button class="btn ghost" type="button" data-gr-cart>Lägg i varukorgen · ${kr(sum(keep))}</button>` : ""}</div><p class="small gr-note">Rummet hamnar i din profil, med er stil och det ni gillar.</p>`}</div>` : "";
+    const acts = !alone && c.mix.length ? `<div class="gr-acts">${g.room && RQ.hem && RQ.hem.room(g.room) ? roomPanel(g) : `<div class="ctrl-row sp-acts"><button class="btn" type="button" data-gr-room>${RQ.roomIco}<span>Gör ett rum av det</span></button>${S.sumOf(keep) ? `<button class="btn ghost" type="button" data-gr-cart>Lägg i varukorgen · ${kr(S.sumOf(keep))}</button>` : ""}</div><p class="small gr-note">Rummet hamnar i din profil, med er stil och det ni gillar.</p>`}</div>` : "";
     const title = alone ? "Dina svar är klara." : c.all.length ? (n === 2 ? `Ni gillar båda ${nSaker(c.all.length)}` : `Ni gillar alla ${nSaker(c.all.length)}`) : c.most.length ? `De flesta av er gillar ${nSaker(c.most.length)}` : "Ni gillade olika saker den här gången";
     // the result goes back to the others first: right under the meter, named ("Skicka tillbaka till Anna"), for a full group too
     const sendT = alone ? "Skicka korten" : full ? "Skicka resultatet till gruppen" : n === 2 ? (named.length ? `Skicka tillbaka till <b class="sv-name">${esc(named[0].n)}</b>` : "Skicka tillbaka") : "Skicka till gruppen";
@@ -955,7 +961,7 @@
       if (b.matches("[data-gr-cart]")) { RQ.addMany(keep, b, "Det ni gillar"); return; }
       const r = room();
       if (b.matches("[data-gr-see]") && r) { H.openInRoom({ room: r.type, items: H.items(r), style: r.style, budget: r.budget, project: r.id }); return; }
-      if (b.matches("[data-gr-buy]") && r) { S.addBundle(H.items(r).map((it) => it.h), "Gruppris"); RQ.addMany(H.items(r).map((it) => it.h + "::" + (it.v || 0)), b, H.name(r)); return; }
+      if (b.matches("[data-gr-buy]") && r) { S.addBundle(H.items(r).map((it) => it.h + "::" + (it.v || 0)), "Gruppris"); RQ.addMany(H.items(r).map((it) => it.h + "::" + (it.v || 0)), b, H.name(r)); return; }
       if (b.matches("[data-gr-ask]") && r) { H.askLink(r, b); return; }
       if (b.matches("[data-gr-join]")) { ss.set("rumiq-svep-join", g.id); RQ.router(); scrollTo(0, 0); return; }
       // tapped the wrong name: this browser is nobody in the group again, and swipes the cards itself

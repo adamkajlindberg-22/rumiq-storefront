@@ -186,5 +186,14 @@
  "Hemma före jul om du beställer senast": "Home before Christmas if you order by",
  "Förnyas": "Renews on",
  "Gäller till": "Valid until",
- "Nya bilder": "New pictures on"
+ "Nya bilder": "New pictures on",
+ "Slut just nu. Spara den, så hittar du den i din profil.": "Sold out right now. Save it and you will find it in your profile.",
+ "ligger i varukorgen.": "is in your cart.",
+ "Skicka in din röst": "Send in your vote",
+ "Tack för din röst.": "Thank you for your vote.",
+ "Byt det som är slut": "Swap what is sold out",
+ "Nästa: {PA}. Slut just nu.": "Next: {PA}. Sold out right now.",
+ "Nästa: {PA}, Från {0} kr.": "Next: {PA}, from {0} kr.",
+ "Välj {PA}, Från {0} kr": "Choose {PA}, from {0} kr",
+ "Totalt {0} kr.": "Total {0} kr."
 }
