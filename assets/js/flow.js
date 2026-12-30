@@ -114,7 +114,7 @@
     const todo = entries.map(String).filter((e) => { const h = e.split("::")[0]; if (seen.has(h) || !RQ.byHandle(h)) return false; seen.add(h); if (have.has(h)) { skip++; return false; } return true; });
     if (!todo.length) { RQ.toast('<span>Allt ligger redan i varukorgen.</span> <a href="#" data-open-cart>Visa</a>'); return 0; }
     const ask = todo.filter((e) => !e.includes("::") && (RQ.byHandle(e).variants || []).length > 1);
-    if (ask.length && RQ.room && RQ.room.openVariants) { RQ.room.openVariants(ask, (pick) => putMany(todo.map((e) => (e.includes("::") ? e : e + "::" + (pick[e] || 0))), btn, label, said, skip), ask.length === 1 ? "Den finns i flera färger. Välj den du vill ha." : "De finns i flera färger. Välj den du vill ha på var och en."); return 0; }
+    if (ask.length && RQ.room && RQ.room.openVariants) { RQ.room.openVariants(ask, (pick) => putMany(todo.map((e) => (e.includes("::") ? e : e + "::" + (pick[e] || 0))), btn, label, said, skip), S.ask(ask.map(RQ.byHandle))[ask.length === 1 ? "one" : "many"]); return 0; }
     return putMany(todo.map((e) => (e.includes("::") ? e : S.vid(e))), btn, label, said, skip);
   };
   const putMany = (ids, btn, label, said, skip) => {
@@ -222,22 +222,26 @@
   let sOpen = false, sReturn = null;
 
   /* ask: opened from a card's + on a product with several colours, so the colour is asked for (as Mitt rum does), not picked for you */
-  const sheetHtml = (p, ask) => {
-    const cat = RQ.catById(p.cat), vs = p.variants || [];
-    return `<figure class="sh-img"><img src="${RQ.img(p, 900)}" srcset="${RQ.img(p, 600)} 600w, ${RQ.img(p, 900)} 900w" sizes="(min-width:900px) 30rem, 100vw" alt="${esc(p.name)}"></figure>
+  const sheetPic = (p, i) => { const g = i == null ? null : RQ.varPic(p, i), sz = 'sizes="(min-width:900px) 30rem, 100vw"';
+    return g ? `<img class="${g.cut ? "cutph" : ""}" src="${g.thumb}"${g.set ? ` srcset="${g.set}" ${sz}` : ""} alt="${esc(p.name)}, ${esc(p.variants[i])}">` : `<img src="${RQ.img(p, 900)}" srcset="${RQ.img(p, 600)} 600w, ${RQ.img(p, 900)} 900w" ${sz} alt="${esc(p.name)}">`; };
+  /* one set of pictures and another colour chosen: say which colour the picture shows */
+  const sheetNote = (p, i) => (i > 0 && S.kind(p) === "farg" && !RQ.varPic(p, i) ? `<span>Bilden visar färgen</span> <b>${esc(p.variants[0])}</b>.` : "");
+  const sheetHtml = (p, ask, at) => {
+    const cat = RQ.catById(p.cat), vs = S.several(p) ? S.variantsOf(p) : [], A = S.ask(p), now = ask || !vs.length ? null : at != null && vs[at] ? +at : +S.vid(p.handle).split("::")[1];
+    return `<figure class="sh-img">${sheetPic(p, now > 0 ? now : null)}</figure>
       <div class="sh-tx">
         <span class="eyebrow"><span>${esc(cat ? cat.name : "")}</span></span>
         <h2 id="shTitle">${esc(p.name)}</h2>
-        <p class="sh-price">${S.priceText(p)}</p>
+        <p class="sh-price">${now != null && p.vinfo ? kr(vs[now].price) : S.priceText(p)}</p>
         <p class="sh-short">${esc(p.short)}</p>
-        ${vs.length ? `${ask ? '<p class="sh-ask" id="shAsk">Vilken färg vill du ha?</p>' : ""}<div class="sh-v" role="radiogroup" aria-label="${ask ? "Vilken färg vill du ha?" : "Variant"}">${vs.map((v, i) => `<button type="button" class="chip" role="radio" aria-checked="${!ask && i === 0}" data-shv="${i}">${esc(v)}</button>`).join("")}</div>` : ""}
+        ${vs.length ? `${ask ? `<p class="sh-ask" id="shAsk">${A.q}</p>` : ""}<div class="sh-v" role="radiogroup" aria-label="${ask ? A.q : A.label}">${vs.map((v, i) => `<button type="button" class="chip" role="radio" aria-checked="${i === now}" data-shv="${i}"${v.soldOut ? " disabled" : ""}>${S.dot(p, i) ? `<i style="background:${esc(S.dot(p, i))}"></i>` : ""}<span>${esc(v.title)}</span>${v.soldOut ? " <small>slut</small>" : ""}</button>`).join("")}</div><p class="small sh-note" id="shNote"${sheetNote(p, now) ? "" : " hidden"}>${sheetNote(p, now)}</p>` : ""}
         <div class="sh-act">
-          ${S.isSoldOut(p) ? '<button class="btn" type="button" disabled>Slut just nu</button>' : `<button class="btn" type="button" id="shAdd" data-add="${ask ? p.handle + "::" : S.vid(p.handle)}">Lägg i varukorgen</button>`}
+          ${S.isSoldOut(p) ? '<button class="btn" type="button" disabled>Slut just nu</button>' : `<button class="btn" type="button" id="shAdd" data-add="${ask ? p.handle + "::" : now != null ? vs[now].id : S.vid(p.handle)}">Lägg i varukorgen</button>`}
           <button class="iconbtn sh-fav" type="button" data-wish="${p.handle}" aria-pressed="${S.isWished(p.handle)}" aria-label="Spara ${esc(p.name)}">${ICO.heart}</button>
         </div>
         <a class="btn ghost block sh-room" href="#mitt-rum-${p.handle}">${RQ.roomIco}<span>Prova i Mitt rum</span></a>
         ${RQ.delivery.html(p)}
-        <a class="sh-more" href="#produkt-${p.handle}">Se hela produkten ${ICO.arrow}</a>
+        <a class="sh-more" id="shMore" href="${RQ.pHref(p, now > 0 ? now : null)}">Se hela produkten ${ICO.arrow}</a>
       </div>`;
   };
   const focusables = () => $$("a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex='-1'])", sIn).filter((el) => !el.closest("[hidden]") && el.offsetParent !== null);
@@ -247,7 +251,7 @@
     open(handle, opts = {}) {
       const p = RQ.byHandle(handle); if (!p) return;
       RQ.closeAll && RQ.closeAll();
-      sBody.innerHTML = sheetHtml(p, opts.ask && p.variants && p.variants.length > 1); sBody.scrollTop = 0; sIn.scrollTop = 0;
+      sBody.innerHTML = sheetHtml(p, opts.ask && S.several(p), opts.at); sBody.scrollTop = 0; sIn.scrollTop = 0;
       sReturn = opts.from || document.activeElement;
       if (!sOpen) { try { history.pushState({ rqSheet: 1 }, "", location.href); } catch (e) {} }
       sOpen = true;
@@ -265,7 +269,7 @@
     close(nav) {
       const had = history.state && history.state.rqSheet;
       this.hide();
-      if (nav) { if (had) { history.replaceState(null, "", nav); RQ.router(); } else location.hash = nav; }
+      if (nav) { if (had) { history.replaceState(null, "", nav); RQ.router(); } else if (nav[0] !== "#") { history.pushState(null, "", nav); RQ.router(); } else location.hash = nav; }
       else if (had) history.back();
     },
   };
@@ -274,11 +278,16 @@
   sheetEl.addEventListener("click", (e) => {
     if (e.target.closest("[data-sheet-close]")) { RQ.sheet.close(); return; }
     const v = e.target.closest("[data-shv]");
-    if (v) { $$("[data-shv]", sheetEl).forEach((x) => x.setAttribute("aria-checked", x === v)); const add = $("#shAdd", sheetEl); add.dataset.add = add.dataset.add.split("::")[0] + "::" + v.dataset.shv; const q = $("#shAsk", sheetEl); if (q) { q.classList.remove("need"); q.textContent = "Vilken färg vill du ha?"; } return; }
+    if (v) { $$("[data-shv]", sheetEl).forEach((x) => x.setAttribute("aria-checked", x === v)); const add = $("#shAdd", sheetEl), h = add.dataset.add.split("::")[0], p = RQ.byHandle(h), i = +v.dataset.shv; add.dataset.add = h + "::" + i;
+      const q = $("#shAsk", sheetEl); if (q) { q.classList.remove("need"); q.textContent = S.ask(p).q; }
+      /* the picture, the price and the way to the whole product follow the choice */
+      if (RQ.varPic(p, i) || $(".sh-img .cutph", sheetEl)) $(".sh-img", sheetEl).innerHTML = sheetPic(p, i);
+      if (p.vinfo) $(".sh-price", sheetEl).textContent = kr(S.variantsOf(p)[i].price);
+      const nt = $("#shNote", sheetEl); nt.innerHTML = sheetNote(p, i); nt.hidden = !nt.innerHTML; $("#shMore", sheetEl).setAttribute("href", RQ.pHref(p, i)); return; }
     const ad = e.target.closest("#shAdd");
-    if (ad && /::$/.test(ad.dataset.add)) { e.stopPropagation(); const q = $("#shAsk", sheetEl); if (q) { q.textContent = "Välj en färg först."; q.classList.add("need"); } const c = $("[data-shv]", sheetEl); if (c) c.focus(); return; }
-    const a = e.target.closest("a[href^='#']");
-    if (a && a.getAttribute("href").length > 1) { e.preventDefault(); RQ.sheet.close(a.getAttribute("href")); return; }
+    if (ad && /::$/.test(ad.dataset.add)) { e.stopPropagation(); const q = $("#shAsk", sheetEl); if (q) { q.textContent = S.ask(RQ.byHandle(ad.dataset.add.split("::")[0])).first; q.classList.add("need"); } const c = $("[data-shv]:not([disabled])", sheetEl); if (c) c.focus(); return; }
+    const a = e.target.closest("a[href^='#'],#shMore");
+    if (a && a.getAttribute("href").length > 1 && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); RQ.sheet.close(a.getAttribute("href")); return; }
     if (e.target.closest("[data-room-btn]") && !(RQ.room && RQ.room.has())) RQ.sheet.close();
   });
   document.addEventListener("keydown", (e) => {
@@ -815,7 +824,9 @@
     if (st.tone) list = list.map((p) => [p, toneDist(p, st.tone)]).sort((a, b) => a[1] - b[1]).filter((x, k) => x[1] < 95 || k < 4).map((x) => x[0]);
     const terms = [...rooms.map((r) => RQ.roomById(r).name.toLowerCase()), ...moods.map((m) => m.label)];
     if (st.tone) terms.push(st.toneName.toLowerCase());
-    return { list, note: terms.length ? `<span>Tolkat som:</span> ${terms.map((t) => `<span>${esc(t)}</span>`).join(" · ")}. <span>Färg och känsla tolkas med enkla regler.</span>` : "" };
+    /* a room colour is chosen: the card shows the variant that lies closest to it */
+    const vOf = (p) => { if (!st.tone || !S.several(p) || !S.dot(p, 0)) return null; const d = S.variantsOf(p).map((v, i) => (v.soldOut ? Infinity : dist(hex2rgb(S.dot(p, i)), st.tone))), i = d.indexOf(Math.min(...d)); return i > 0 ? i : null; };
+    return { list, vOf, note: terms.length ? `<span>Tolkat som:</span> ${terms.map((t) => `<span>${esc(t)}</span>`).join(" · ")}. <span>Färg och känsla tolkas med enkla regler.</span>` : "" };
   };
   RQ.toneChips = () => {
     const st = RQ.searchState, R = RQ.room, pal = R && R.has() && R.get().pal ? R.get().pal.slice(0, 5) : [];

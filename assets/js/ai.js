@@ -380,12 +380,12 @@
 
   const balanceLine = (st) => st.demo || st.error || (!st.unlimited && typeof st.balance !== "number") ? AI.promise() : /* no answer from the server: the offer, never a number we do not have */ st.unlimited ? "Ingen månadsgräns för bilder" : `${st.balance > 0 ? st.balance : "Inga"} ${st.balance === 1 ? "bild" : "bilder"} kvar${paid(st) ? " i Studio Plus" : " den här månaden"}`;
   // the picture shows a product's first colour; when the cart holds it in another, the row says both, so the cart is not doubted
-  const colourNote = (p, v = 0) => { const shown = p.variants[v] || p.variants[0], inC = [...new Set(S.cartLines().filter((l) => l.product.handle === p.handle).map((l) => l.variant && l.variant.title).filter(Boolean))];
+  const colourNote = (p, v = 0) => { if (!S.dot(p, 0)) return p.variants[v] || p.variants[0]; /* sizes: only which one */ const shown = p.variants[v] || p.variants[0], inC = [...new Set(S.cartLines().filter((l) => l.product.handle === p.handle).map((l) => l.variant && l.variant.title).filter(Boolean))];
     return inC.length && !inC.includes(shown) ? `I varukorgen: ${inC[0]} · bilden visar ${shown}` : `Bilden visar färgen ${shown}`; };
   // Byt and another colour without starting over: the editor's Byt at that thing (room.js R.openSwap), then Skapa igen makes a new version.
   // Shown only when the editor has it.
   const swapOk = () => !!(RQ.room && typeof RQ.room.openSwap === "function");
-  const swapBtns = (p, swap) => swap ? `<span class="ai-swap">${(p.variants || []).length > 1 ? `<button class="tlink" type="button" data-ai-swap="${p.handle}" data-colour="1">Prova en annan färg</button>` : ""}<button class="tlink" type="button" data-ai-swap="${p.handle}">Byt produkt</button></span>` : "";
+  const swapBtns = (p, swap) => swap ? `<span class="ai-swap">${S.several(p) && S.dot(p, 0) ? `<button class="tlink" type="button" data-ai-swap="${p.handle}" data-colour="1">Prova en annan färg</button>` : ""}<button class="tlink" type="button" data-ai-swap="${p.handle}">Byt produkt</button></span>` : "";
   const productsList = (items, swap) => `<ul class="ai-prods">${items.map((it) => { const p = RQ.byHandle(it.h), r = S.variantById(it.h + "::" + (it.v || 0)), price = r && r.variant ? r.variant.price : p.price; return `<li><button type="button" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt=""></button><div><b>${esc(p.name)}</b><span>${kr(price)}${p.variants ? ` · <em>${esc(colourNote(p, it.v || 0))}</em>` : ""}</span>${swapBtns(p, swap)}</div></li>`; }).join("")}</ul>
       <div class="ai-sum"><span>Det här finns i bilden</span><b>${kr(itemsTotal(items))}</b></div>`;
 

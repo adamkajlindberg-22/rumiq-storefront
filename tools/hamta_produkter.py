@@ -583,6 +583,7 @@ def product(n, en, site, history, today):
                 c = (ov.get("swatch") or {}).get("color") or next((COLORS[k] for k in sorted(COLORS, key=len, reverse=True) if re.search(rf"(^|[^a-z]){k}|{k}$", plain(ov["name"]).replace("-", ""))), None)
                 if c:
                     swatch[ov["name"]] = c
+        variant_sizes(p)
     p["_swatch"] = [next((swatch[o["value"]] for o in v["selectedOptions"] if o["value"] in swatch), None) for v in vs]
 
     eng = {}
@@ -595,6 +596,30 @@ def product(n, en, site, history, today):
             if a and b and a != b:
                 eng[a] = b
     return p, eng, warn
+
+
+def variant_sizes(p):
+    """Mattan i 160 x 230 och 200 x 300: varje storlek får egna mått, lästa ur namnet. De styr måttbilden på produktsidan och storleken i Mitt rum."""
+    if not re.search(r"storlek|mått|size", p.get("option", ""), re.I):
+        return
+    base, wall = p.get("size") or {}, p["cat"] == "tavlor-vaggar" or re.search(r"gardin|affisch|tavla|spegel", plain(p["name"]))
+    for name, x in zip(p["variants"], p["vinfo"]):
+        k = 0.1 if re.search(r"\d\s*mm\b", name) else 100 if re.search(r"\d\s*m\b", name) else 1
+        two, lone = re.search(r"(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)", name), re.search(r"(\d+(?:[.,]\d+)?)\s*(?:cm|mm|m)\b", name)
+        if two:
+            a, b = (tidy(float(v.replace(",", ".")) * k) for v in two.groups())
+            if p["_rug"] or (base.get("d") and not base.get("h")):
+                wide = base.get("w", 2) >= base.get("d", 1)
+                x["size"] = {"w": max(a, b) if wide else min(a, b), "d": min(a, b) if wide else max(a, b)}
+            elif base.get("h") or wall:
+                if base.get("h") and a != b and (base["w"] > base["h"]) != (a > b) and base["w"] != base["h"]:
+                    a, b = b, a
+                x["size"] = {"w": a, "h": b}
+        elif lone and base.get("h") and base["w"] == base["h"] and not base.get("d"):
+            n = tidy(float(lone.group(1).replace(",", ".")) * k)
+            x["size"] = {"w": n, "h": n}
+    if not base and p["vinfo"][0].get("size"):
+        p["size"] = dict(p["vinfo"][0]["size"])
 
 
 def lowest_before(log):

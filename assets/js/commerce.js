@@ -74,6 +74,25 @@
     /* a thing whose sizes cost different amounts says so wherever its price is shown */
     priceText(p) { const r = p.vinfo ? S.priceRange(p) : null; return r ? `${r.varies ? "Från " : ""}${S.kr(r.min)}` : S.kr(p.price); },
     priceRange(p) { const vs = S.variantsOf(p), ok = vs.filter((v) => !v.soldOut), ps = (ok.length ? ok : vs).map((v) => v.price); return { min: Math.min(...ps), max: Math.max(...ps), varies: new Set(vs.map((v) => v.price)).size > 1 }; },
+    /* what the variants of a thing are: colours, sizes or something else (p.option from Shopify; without a name they are colours), and the
+       words a question about them uses. Whole sentences, so that each one can be translated */
+    kind: (p) => { const o = String((p && p.option) || "Färg").trim().toLowerCase(); return /^(färg|kulör|colou?r)$/.test(o) ? "farg" : /^(storlek|mått|size)$/.test(o) ? "storlek" : "val"; },
+    ASK: {
+      farg: { label: "Färg", q: "Vilken färg vill du ha?", lead: "Välj den färg du vill köpa.", first: "Välj en färg först.", one: "Den finns i flera färger. Välj den du vill ha.", many: "De finns i flera färger. Välj den du vill ha på var och en.", info: "Den finns i flera färger, och du väljer färg på produktsidan." },
+      storlek: { label: "Storlek", q: "Vilken storlek vill du ha?", lead: "Välj den storlek du vill köpa.", first: "Välj en storlek först.", one: "Den finns i flera storlekar. Välj den du vill ha.", many: "De finns i flera storlekar. Välj den du vill ha på var och en.", info: "Den finns i flera storlekar, och du väljer storlek på produktsidan." },
+      val: { label: "Variant", q: "Vilken vill du ha?", lead: "Välj den du vill köpa.", first: "Välj en variant först.", one: "Den finns i flera varianter. Välj den du vill ha.", many: "De finns i flera varianter. Välj den du vill ha på var och en.", info: "Den finns i flera varianter, och du väljer på produktsidan." },
+    },
+    ask(ps) { const k = [...new Set([].concat(ps).map((p) => S.kind(p)))]; return S.ASK[k.length === 1 ? k[0] : "val"]; },
+    several: (p) => !!p && (p.variants || []).length > 1,
+    /* the colour of a variant's dot; "" when the variants are not colours */
+    dot: (p, i) => { const k = S.kind(p), t = (p && p.tone) || []; return p && p.variants && k !== "storlek" && (k === "farg" || t.length >= p.variants.length) ? t[i] || t[0] || "" : ""; },
+    /* a variant in the address: ?val=200-x-300 (the feed writes the same names, tools/build.py) */
+    slug: (s) => S.fold(s).replace(/×/g, "x").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""),
+    variantFrom(p, name) { const i = S.several(p) && name ? p.variants.findIndex((v) => S.slug(v) === name) : -1; return i < 0 ? null : i; },
+    /* a size with measurements of its own */
+    sizeOf: (p, i) => (((p && p.vinfo) || [])[+i || 0] || {}).size || (p && p.size) || null,
+    /* measurements in words: width × height, and for what lies flat (a rug, a cloth) the short side first, as in the names ("160 × 230") */
+    mt: (z) => (z.h || !z.d ? `${z.w} × ${z.h || z.w} cm` : `${Math.min(z.w, z.d)} × ${Math.max(z.w, z.d)} cm`),
     variantById(id) {
       const [h, i] = String(id).split("::");
       const p = RQ.byHandle(h);
@@ -115,7 +134,7 @@
       }
       return o;
     },
-    _words: (s) => S.fold(s).split(/[^a-z0-9]+/).filter(Boolean),
+    _words: (s) => S.fold(s).replace(/(\d)\s*[x×*]\s*(?=\d)/g, "$1 ").split(/[^a-z0-9]+/).filter(Boolean), /* 200x300 and 200 × 300 are the same two words */
     _index() {
       if (S._ix) return S._ix;
       const tr = window.RQ_t || (() => ""), tok = (s) => { const o = new Set(); S._words(s).forEach((w) => S._sing(w).forEach((x) => o.add(x))); return [...o]; };
@@ -124,7 +143,7 @@
       const rows = RQ.PRODUCTS.map((p) => {
         const cat = RQ.catById(p.cat), rooms = p.rooms.map((r) => (RQ.roomById(r) || {}).name || "").join(" ");
         const f = [[10, tok(p.name)], [6, tok(`${p.en || ""}`)], [5, tok(`${cat ? cat.name + " " + (cat.en || "") + " " + (tr(cat.name) || "") : ""} ${rooms}`)],
-          [4, tok(`${p.material} ${(p.variants || []).map(String).join(" ")} ${p.styles.map((s) => (RQ.STYLES && RQ.STYLES[s] ? RQ.STYLES[s].name : s)).join(" ")} ${tr(p.material) || ""}`)],
+          [4, tok(`${p.material} ${(p.variants || []).map(String).join(" ")} ${p.size ? [p.size.w, p.size.h, p.size.d].filter(Boolean).join(" ") : ""} ${p.styles.map((s) => (RQ.STYLES && RQ.STYLES[s] ? RQ.STYLES[s].name : s)).join(" ")} ${tr(p.material) || ""}`)],
           [3, tok(`${p.short} ${tr(p.short) || ""}`)], [1.2, tok(`${p.story} ${(p.use || []).join(" ")}`)]];
         f[0][1].concat(f[2][1]).forEach((w) => { if (w.length >= 4) vocab.add(w); });
         return { p, f };

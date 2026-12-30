@@ -425,7 +425,7 @@
     const tones0 = colorIn(q.words), asked0 = tones0.filter((c) => !c.base);
     if (solo && (has(COLOR_ASK) || asked0.length) && !tones0.some((c) => c.base)) {
       const fits = asked0.filter((c) => colorsOf(solo).includes(c.k));
-      if (!asked0.length || !solo.variants) return none([solo.variants ? "Den finns i flera färger, och du väljer färg på produktsidan." : "Den finns i en färg, den du ser på bilden.", solo.short], { picks: [solo] });
+      if (!asked0.length || !solo.variants) return none([S.several(solo) && S.dot(solo, 0) ? S.ask(solo).info : "Den finns i en färg, den du ser på bilden.", solo.short], { picks: [solo] });
       return none([fits.length ? COLOR_YES[fits[0].k] : "Den har vi inte i den färgen. Vilka färger den finns i ser du på produktsidan."], { picks: [solo] });
     }
     // a stuffy smell: air first, then a scented candle

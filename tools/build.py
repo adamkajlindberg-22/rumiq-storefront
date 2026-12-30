@@ -290,6 +290,7 @@ DATA = """() => {
     products: RQ.PRODUCTS.map((p) => ({ handle: p.handle, name: p.name, short: p.short, story: p.story || '', price: S.priceRange(p).min, cat: p.cat,
       out: S.isSoldOut(p), was: p.was || 0, maker: (p.maker || '').split(',')[0], real: !!RQ.CATALOG, off: !!p.off, pics: p.pics || 1, option: p.option || '',
       codes: (p.vinfo || []).map((v) => v.ean).filter(Boolean),
+      kind: S.kind(p), vs: S.several(p) ? S.variantsOf(p).map((v, i) => { const g = RQ.varPic(p, i); return { title: v.title, slug: S.slug(v.title), price: v.price, out: v.soldOut, sku: v.sku, ean: ((p.vinfo || [])[i] || {}).ean || '', pic: g ? g.src : '' }; }) : [],
       material: p.material || '', variants: p.variants || null, rooms: p.rooms || [] })),
     categories: RQ.CATEGORIES.map((c) => ({ id: c.id, name: c.name, lead: c.lead, items: handles({ cat: c.id }) })),
     rooms: RQ.ROOMS.map((r) => ({ id: r.id, name: r.name, lead: r.lead, tips: r.tips || [], items: handles({ room: r.id }) })),
@@ -402,7 +403,28 @@ def stock(p, before, out, there):
     return before if not LAUNCH else out if p["out"] else there
 
 
+def picks_of(p):
+    """A real product that comes in several colours or sizes is told to search engines and Google Shopping one by one: each with its own
+    price, picture and address (?val=...), held together by the product they belong to. The examples stay one row each."""
+    return [dict(p, vs=[], pick=v, price=v["price"], out=v["out"] or p["out"], codes=[v["ean"]] if v["ean"] else []) for v in p["vs"]] if p["real"] else []
+
+
 def ld_product(p, cat, f):
+    more = picks_of(p)
+    if more:
+        what = {"farg": ["https://schema.org/color"], "storlek": ["https://schema.org/size"]}.get(p["kind"], ["https://schema.org/color", "https://schema.org/size"])
+        whole = ld_product(dict(p, vs=[]), cat, f)
+        every = []
+        for q in more:
+            v, one = q["pick"], ld_product(q, cat, f)
+            adr = url("produkt-" + p["handle"]) + "?val=" + v["slug"]
+            one.update({"@id": adr + "#product", "name": f"{p['name']}, {v['title']}", "sku": v["sku"] or f"{p['handle']}-{v['slug']}", **({"color": v["title"]} if p["kind"] == "farg" else {"size": v["title"]} if p["kind"] == "storlek" else {})})
+            if v["pic"]:
+                one["image"] = [SITE + v["pic"]]
+            one["offers"]["url"] = adr
+            one.pop("@context")
+            every.append(one)
+        return {**{k: x for k, x in whole.items() if k not in ("offers", "sku", "gtin", "@type")}, "@type": "ProductGroup", "productGroupID": p["handle"], "variesBy": what, "url": url("produkt-" + p["handle"]), "hasVariant": every}
     offer = {"@type": "Offer", "url": url("produkt-" + p["handle"]), "priceCurrency": "SEK", "price": f"{p['price']:.2f}",
              # before the opening the products are examples that cannot be bought yet
              "availability": "https://schema.org/" + stock(p, "PreOrder", "OutOfStock", "InStock"), "itemCondition": "https://schema.org/NewCondition",
@@ -591,10 +613,11 @@ def write_feed(data):
     cats = {c["id"]: c for c in data["categories"]}
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">', "<channel>", "  <title>RumIQ</title>",
            f"  <link>{SITE}</link>", "  <description>Skandinavisk inredning från RumIQ</description>"]
-    for p in data["products"]:
-        h = p["handle"]
-        out += ["  <item>", f"    <g:id>{h}</g:id>", f"    <title>{x(p['name'])}</title>", f"    <description>{x((p['short'] + ' ' + p['story']).strip())}</description>",
-                f"    <link>{url('produkt-' + h)}</link>", f"    <g:image_link>{SITE}assets/img/p/{h}-1400.webp</g:image_link>"]
+    for p in [q for p in data["products"] for q in (picks_of(p) or [p])]:
+        h, v = p["handle"], p.get("pick")
+        own = f"{h}-{v['slug']}" if v else h
+        out += ["  <item>", f"    <g:id>{own}</g:id>", *([f"    <g:item_group_id>{h}</g:item_group_id>"] if v else []), f"    <title>{x(p['name'] + (', ' + v['title'] if v else ''))}</title>", f"    <description>{x((p['short'] + ' ' + p['story']).strip())}</description>",
+                f"    <link>{url('produkt-' + h)}{'?val=' + v['slug'] if v else ''}</link>", f"    <g:image_link>{SITE}{v['pic'] if v and v['pic'] else f'assets/img/p/{h}-1400.webp'}</g:image_link>"]
         if (ROOT / f"assets/img/d/{h}-1200.webp").exists():
             out.append(f"    <g:additional_image_link>{SITE}assets/img/d/{h}-1200.webp</g:additional_image_link>")
         out += [f"    <g:price>{p['price']:.2f} SEK</g:price>", f"    <g:availability>{stock(p, 'preorder', 'out_of_stock', 'in_stock')}</g:availability>", "    <g:condition>new</g:condition>",
@@ -605,7 +628,10 @@ def write_feed(data):
             out.append(f"    <g:google_product_category>{x(GOOGLE_CATEGORY[p['cat']])}</g:google_product_category>")
         if p["material"]:
             out.append(f"    <g:material>{x(p['material'])}</g:material>")
-        if p["variants"] and (not p["real"] or "färg" in p["option"].lower()):
+        if v and p["kind"] in ("farg", "storlek"):
+            tag = "color" if p["kind"] == "farg" else "size"
+            out.append(f"    <g:{tag}>{x(v['title'])}</g:{tag}>")
+        elif p["variants"] and not p["real"]:
             out.append(f"    <g:color>{x(p['variants'][0])}</g:color>")
         if f["pickup"]:
             out.append(f"    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>{ship_price(p['price'], f):.2f} SEK</g:price></g:shipping>")

@@ -5219,3 +5219,14 @@ html.ask-lock,html.ask-lock body{overflow:hidden}
 @media (min-width:740px) and (max-width:1099px){.hroom.all{white-space:nowrap}}
 /* 30 dec: on a phone the words stand on the light wall. The shade follows the words, whatever the phone's height, so the first line is as easy to read as the last (it was 1.9 in contrast, now over 3) */
 @media (max-width:480px){.band.settle{isolation:isolate}.band.settle::before{content:"";position:absolute;z-index:-1;top:-7rem;bottom:calc(-2rem - var(--dock-h));left:calc(var(--gutter) * -1);right:calc(var(--gutter) * -1);pointer-events:none;background:linear-gradient(180deg,rgba(30,25,20,0) 0,rgba(30,25,20,.2) 4rem,rgba(30,25,20,.44) 7.4rem,rgba(30,25,20,.4) 16rem,rgba(30,25,20,.1) 100%)}}
+/* variants (30 dec): the colour or size a card is about, its dot, and a variant's own cut-out in the small pictures */
+.card .sw-n{font-size:.85rem;color:var(--muted)}
+.card .swatches i.on{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ink)}
+.card .swatches:has(.on){padding:.2rem}
+.sh-img img.cutph{object-fit:contain;padding:8% 12%}
+.line img.cutph,.rc-lines img.cutph,.wd-it img.cutph{object-fit:contain;padding:5%}
+.sh-v .chip i{display:inline-block;width:.85rem;height:.85rem;border-radius:50%;margin-right:.45rem;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);vertical-align:-.08em}
+.sh-v .chip small,.varlist .chip small{font-size:.85em;color:var(--muted);margin-left:.3rem}
+.sh-v .chip:disabled,.varlist .chip:disabled{opacity:.5;cursor:not-allowed}
+.sh-note{margin-top:-.2rem}
+.card .swatches i.on{margin:0 .2rem}
