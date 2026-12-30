@@ -8,6 +8,9 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const kr = S.kr;
   RQ.$ = $; RQ.$$ = $$; RQ.esc = esc;
+  /* a date in the language of the page, in an element of its own: the words around it can then be translated whatever the date is */
+  RQ.day = (at, o) => { let t = ""; try { const d = new Date(at); if (!isNaN(d)) t = d.toLocaleString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", o || { day: "numeric", month: "long" }); } catch (e) {} return t ? `<span translate="no">${esc(t)}</span>` : ""; };
+  RQ.DAY_Y = { day: "numeric", month: "long", year: "numeric" };
 
   /* ---------------------------------------------------------------- icons */
   const I = {

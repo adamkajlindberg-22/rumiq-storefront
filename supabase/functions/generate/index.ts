@@ -26,8 +26,8 @@ const dataUrlBytes = (d: string) => {
 };
 
 function prompt(mode: string, scene: any[], edit: Record<string, string> | null, withRefs: boolean) {
-  // Names come from the handle (a-z, 0-9, hyphen only), never from free text the browser sends.
-  const products = scene.map((p, i) => `${i + 1}) ${String(p.h).replace(/-/g, " ")}`).join("; ");
+  /* names and colours are cleaned (clean): letters, digits and a few marks, never a sentence of the browser's own making */
+  const products = scene.map((p, i) => `${i + 1}) ${p.name}${p.colour ? ` in ${p.colour}` : ""}${p.size ? `, real size ${cmText(p.size)}` : ""}`).join("; ");
   const lines = [
     "Image 1 is a photo of a customer's room. Image 2 is the same room with the products pasted in as a rough layout guide.",
     withRefs ? "The following images are the exact products, one per image, in the same order as listed." : "",
@@ -55,13 +55,14 @@ const refUrl = (p: any) => {
   const own = [site(), PAGES].some((b) => c.startsWith(b + "/assets/img/cut/")) && /^[A-Za-z0-9:/._-]+\.webp$/.test(c) && !c.includes("..");
   return own ? c : `${site()}/assets/img/cut/${p.h}.webp`;
 };
+/* measurements in cm, or null */
+const cmOf = (z: any) => { const s = z && typeof z === "object" ? Object.fromEntries(["w", "h", "d"].map((k) => [k, num(z[k], 1, 1000)]).filter(([, v]) => v != null)) : {}; return Object.keys(s).length ? s : null; };
 function parsePins(raw: unknown) {
   if (!Array.isArray(raw) || !raw.length) return null;
   const pins = raw.slice(0, 5).map((p: any) => {
     if (!p || !HANDLE.test(String(p.h)) || !SURF.has(p.surface)) return null;
     const x = num(p.x, 0, 100), y = num(p.y, 0, 100); if (x == null || y == null) return null;
-    const size = p.size && typeof p.size === "object" ? Object.fromEntries(["w", "h", "d"].map((k) => [k, num(p.size[k], 1, 1000)]).filter(([, v]) => v != null)) : null;
-    return { h: String(p.h), v: num(p.v, 0, 20) ?? 0, x, y, surface: p.surface as string, size: size && Object.keys(size).length ? size : null,
+    return { h: String(p.h), v: num(p.v, 0, 250) ?? 0, x, y, surface: p.surface as string, size: cmOf(p.size),
       scale: { cmPerPct: num(p.scale?.cmPerPct, 0.1, 100), sure: p.scale?.sure === true }, w: num(p.w, 0.5, 100),
       name: clean(p.name, 60) || String(p.h).replace(/-/g, " "), tone: HEX.test(String(p.tone)) ? String(p.tone) : null, colour: clean(p.colour, 30),
       kind: KINDS.has(p.kind) ? p.kind as string : null, surfaceSure: p.surfaceSure !== false, over: p.over === true, cut: String(p.cut || "") };
@@ -143,7 +144,9 @@ Deno.serve(async (req) => {
   let b: any;
   try { b = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
   const idem = clean(b.idem, 80), mode = b.mode === "edit" ? "edit" : "place";
-  const scene = Array.isArray(b.scene) ? b.scene.filter((p: any) => /^[a-z0-9-]{2,80}$/.test(p?.h || "")).slice(0, 7) : [];
+  /* v: which size or colour; cut: the picture of exactly that one (refUrl takes it only from the shop's own folder) */
+  const scene = Array.isArray(b.scene) ? b.scene.filter((p: any) => /^[a-z0-9-]{2,80}$/.test(p?.h || "")).slice(0, 7).map((p: any) => ({ h: String(p.h), v: num(p.v, 0, 250) ?? 0, x: +p.x || 0, y: +p.y || 0, w: +p.w || 0, flip: !!p.flip,
+    name: clean(p.name, 60) || String(p.h).replace(/-/g, " "), colour: clean(p.colour, 30), size: cmOf(p.size), cut: String(p.cut || "") })) : [];
   const edit = mode === "edit" && b.edit && typeof b.edit === "object"
     ? Object.fromEntries(Object.entries(b.edit).filter(([k, v]) => EDITS[k]?.[String(v)]).map(([k, v]) => [k, String(v)])) : null;
   const room = dataUrlBytes(b.room), guide = dataUrlBytes(b.guide);
@@ -160,7 +163,7 @@ Deno.serve(async (req) => {
 
   // ai_reserve is atomic: a repeated or parallel request with the same key gets created=false
   // and never reaches the image service a second time.
-  const { data: res, error: rErr } = await db.rpc("ai_reserve", { p_user: user.id, p_idem: idem, p_mode: mode, p_scene: scene.map((p: any) => ({ h: p.h, x: +p.x || 0, y: +p.y || 0, w: +p.w || 0, flip: !!p.flip })), p_edit: edit, p_cost: est });
+  const { data: res, error: rErr } = await db.rpc("ai_reserve", { p_user: user.id, p_idem: idem, p_mode: mode, p_scene: scene.map((p: any) => ({ h: p.h, v: p.v, x: p.x, y: p.y, w: p.w, flip: p.flip })), p_edit: edit, p_cost: est });
   if (rErr) return dbError(rErr.message);
   const gen = res.id as string;
   if (!res.created) {
@@ -179,7 +182,7 @@ Deno.serve(async (req) => {
     const sign = async (p: string) => (await db.storage.from("rooms").createSignedUrl(p, 900)).data?.signedUrl;
     /* with pins: the room photo and one reference picture per point, in point order (the guide is not sent: the model
        follows the words and the true sizes better than a pasted layout). Without pins: as version 2. */
-    const s0 = siteUrl(), refs = !pins && s0 ? scene.map((p: any) => `${s0}/assets/img/cut/${p.h}.webp`) : [];
+    const refs = !pins && siteUrl() ? scene.map(refUrl) : [];
     const falBody = pins
       ? { prompt: placePrompt(pins, info), image_urls: [await sign(roomPath), ...pins.map(refUrl)], num_images: 1, output_format: "jpeg" }
       : { prompt: prompt(mode, scene, edit, refs.length > 0), image_urls: [await sign(roomPath), await sign(guidePath), ...refs], num_images: 1, output_format: "jpeg" };

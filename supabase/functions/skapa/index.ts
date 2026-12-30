@@ -1,6 +1,6 @@
 // RumIQ Studio: Skapa fritt (founder 23 dec). The customer writes what they want done with a photo of their room, house or
 // plot, and gets a picture. Deployed 24 dec. See docs/overlamning/studio-server.md 20.
-// POST { idem, text, place, photo?: dataURL, products?: [{ h, name?, colour?, size? }], point?: { x, y }, history?: string[] }
+// POST { idem, text, place, photo?: dataURL, products?: [{ h, v?, name?, colour?, size?, cut? }], point?: { x, y }, history?: string[] }
 // -> { id, url } | { error }. Same sign-in, consent, credits, limits and refunds as "generate" (ai_reserve / ai_fail), with
 // mode "create": free accounts have a part of their monthly pictures here (plans.create_images), the paid plans have all.
 // The customer's words are never stored: only the kind of place and the products are kept with the picture's record.
@@ -25,10 +25,12 @@ const num = (v: unknown, lo: number, hi: number) => { const n = Number(v); retur
 /* the plainest misuse is stopped before anything is charged; the image service's own safety filter does the rest */
 const NO = /(^|[^\p{L}])(naken|nakna|naket|nude|nudes|naked|porr|porn|sexig|sexual|sexuell\p{L}*|erotisk\p{L}*|erotic|blodig\p{L}*|lik i|dead body|hakkors|swastika|självmord|suicide)(?![\p{L}])/iu;
 
-type Prod = { h: string; name: string; colour: string; size: string };
+type Prod = { h: string; v: number; name: string; colour: string; size: string; cut: string };
+/* the picture of exactly the chosen size or colour, only ever from the shop's own folder; else the product's first */
+const refUrl = (p: Prod) => { const own = [siteUrl(), PAGES].some((b) => b && p.cut.startsWith(b + "/assets/img/cut/")) && /^[A-Za-z0-9:/._-]+\.webp$/.test(p.cut) && !p.cut.includes(".."); return own ? p.cut : `${siteUrl() || PAGES}/assets/img/cut/${p.h}.webp`; };
 function products(raw: unknown): Prod[] {
   return (Array.isArray(raw) ? raw : []).filter((p: any) => HANDLE.test(String(p?.h))).slice(0, MAXP).map((p: any) => ({
-    h: String(p.h), name: name(p.name) || String(p.h).replace(/-/g, " "), colour: name(p.colour),
+    h: String(p.h), v: num(p.v, 0, 250) ?? 0, cut: String(p.cut || ""), name: name(p.name) || String(p.h).replace(/-/g, " "), colour: name(p.colour),
     size: ["w", "h", "d"].map((k) => num(p.size?.[k], 1, 1000)).filter(Boolean).map((n) => Math.round(n as number)).join(" x "),
   }));
 }
@@ -81,7 +83,7 @@ Deno.serve(async (req) => {
   /* its own settings, so Mitt rum keeps its model until the founder changes that one too */
   const edit = String(S.create_model || "google/nano-banana-2.1/edit"), fresh = String(S.create_model_text || edit.replace(/\/edit$/, "")), est = Number(S.create_cost_usd || 0.05);
 
-  const { data: res, error: rErr } = await db.rpc("ai_reserve", { p_user: user.id, p_idem: idem, p_mode: "create", p_scene: prods.map((p) => ({ h: p.h })), p_edit: { place }, p_cost: est });
+  const { data: res, error: rErr } = await db.rpc("ai_reserve", { p_user: user.id, p_idem: idem, p_mode: "create", p_scene: prods.map((p) => ({ h: p.h, v: p.v })), p_edit: { place }, p_cost: est });
   if (rErr) return dbError(rErr.message);
   const gen = res.id as string;
   if (!res.created) {
@@ -102,7 +104,7 @@ Deno.serve(async (req) => {
       images.push(u);
     }
     /* product pictures only ever come from the shop's own address */
-    prods.forEach((p) => images.push(`${siteUrl() || PAGES}/assets/img/cut/${p.h}.webp`));
+    prods.forEach((p) => images.push(refUrl(p)));
     const body: Record<string, unknown> = { prompt: prompt({ text, place, photo: !!photo, prods, point, history }), num_images: 1, output_format: "jpeg", safety_tolerance: "3" };
     if (images.length) body.image_urls = images;
     if (!photo) body.aspect_ratio = "4:3";

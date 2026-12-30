@@ -5266,3 +5266,10 @@ h1,h2,h3{text-wrap:balance}
 /* ---- Placera och skapa: the four steps always on one line on a phone (30 dec) */
 .pl-steps li{white-space:nowrap}
 @media (max-width:460px){.pl-steps[data-now="2"] .pl-room{display:none}}
+/* ---- Skapa fritt: the colour or size of a chosen thing, on the thing itself (30 dec) */
+.sk-a select{appearance:none;-webkit-appearance:none;min-width:0;max-width:9.5rem;min-height:2.3rem;border:0;border-left:1px solid var(--line);border-radius:0;padding:0 1.3rem 0 .55rem;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808380' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right .2rem center/.95rem no-repeat;color:var(--ink);font:inherit;text-overflow:ellipsis;cursor:pointer}
+.sk-a select option{color:#22262A;background:#fff}
+@media (pointer:coarse){.sk-a select{font-size:1rem}} /* under 16 px an iPhone zooms in on the field */
+.ai-pick .chip small{color:var(--muted);font-size:.8em;margin-left:.25rem}
+.sk-a > span{flex:1 1 auto;min-width:5.6rem}
+.sk-a select{flex:0 1 auto}

@@ -384,7 +384,7 @@
 
   /* ---------------------------------------------------------------- public API */
   const R = (RQ.room = {
-    PLACE, placeFor, kindOf, cutIn: (p, v) => cutIn(asV(p, v)), mapOf, match, lightFilter, analyse,
+    PLACE, placeFor, kindOf, itemOf, cutIn: (p, v) => cutIn(asV(p, v)), mapOf, match, lightFilter, analyse,
     has: () => !!room,
     get: () => room,
     url() { if (!room) return null; if (!/^data:/.test(room.img)) return room.img; if (!blobUrl) blobUrl = toBlobUrl(room.img); return blobUrl; }, // a sample room is its own file

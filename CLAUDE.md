@@ -67,7 +67,7 @@ Playwright-tester i `test/*.py` (cirka 27 filer). De startar en egen lokal serve
   - Efter köpet (beställningar, köp igen, ångra en del), tomma lägen, moodboardens start och bordssaker i eget foto: `helhet.py`
   - Hela köpresan: `v15_dator-kopresa.py`, `v15_mobil-kopresa.py`
   - SEO: `v15_seo-fart.py`
-  - Öppen butik och Shopify: `oppen_butik.py` (brytaren `open`), `kassa_shopify.py` (kassa, tack, presentkort, ånger), `vagen_in.py` (hämta sortimentet, bygga, alla sidor med riktiga produkter, storlek och färg i Mitt rum, färger och storlekar, produktsidan), `inkorg.py` (serverns inkorg och mejlet när en vara är tillbaka)
+  - Öppen butik och Shopify: `oppen_butik.py` (brytaren `open`), `kassa_shopify.py` (kassa, tack, presentkort, ånger), `vagen_in.py` (hämta sortimentet, bygga, alla sidor med riktiga produkter, storlek och färg i Mitt rum, färger och storlekar, produktsidan), `inkorg.py` (serverns inkorg och mejlet när en vara är tillbaka), `ai_server.py` (serverns AI-bilder: rätt färg, vad som sparas och dras)
   - Kontolägen (nekat kort, slut på bilder, uppsagt, servern svarar inte): `kontolagen.py`
   - Följsamhet: scrollfilmerna, dragning i rummet, Kliv in i rummet och snabb skroll: `foljsam.py`
   - Eget foto i Mitt rum: `eget_foto.py`. Måla väggen: `mala.py`. Måtthjälpen och storleken på produktsidan: `matt.py`. Tavelväggen: `tavla.py`. Sök, chattens svar och bred skärm: `sok_chatt.py`. Det en länk skickar med till nästa sida: `skicka_med.py`

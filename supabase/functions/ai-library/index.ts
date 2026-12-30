@@ -15,7 +15,7 @@ const text = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f\
 
 function clean(m: any) {
   const items = (Array.isArray(m?.items) ? m.items : []).filter((p: any) => HANDLE.test(String(p?.h))).slice(0, 7).map((p: any) => {
-    const o: Record<string, unknown> = { h: String(p.h), v: num(p.v, 0, 20) ?? 0 };
+    const o: Record<string, unknown> = { h: String(p.h), v: num(p.v, 0, 250) ?? 0 };
     for (const k of ["x", "y", "w"]) { const n = num(p[k], -50, 200); if (n != null) o[k] = n; }
     if (p.flip === true) o.flip = true;
     return o;

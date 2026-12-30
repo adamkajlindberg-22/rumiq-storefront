@@ -4,7 +4,7 @@
 (function () {
   const RQ = window.RQ, S = RQ.shop, V = RQ.views, $ = RQ.$, $$ = RQ.$$, esc = RQ.esc, kr = S.kr;
   const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim());
-  const date = (iso) => new Date(iso).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" });
+  const date = (iso) => RQ.day(iso, RQ.DAY_Y);
 
   /* what is left of the order after a withdrawal decides its state: all of it, a part of it or nothing */
   const left = (o) => S.orderLeft(o), allGone = (o) => !left(o).length, placed = (o) => o.status === "placed", stateOf = (o) => (allGone(o) ? "ÅNGRAD" : o.withdrawnAt ? "DELVIS ÅNGRAD" : placed(o) ? "BESTÄLLD" : "TESTORDER");
@@ -521,7 +521,7 @@
         if (!emailOk(f.email.value)) return RQ.badField(f.email, st, "Skriv e-postadressen du använde vid köpet.");
         const o = S.findOrder(f.num.value, f.email.value);
         if (!o) { st.textContent = "Vi hittar ingen beställning med de uppgifterna. Kontrollera ordernumret, eller skriv till support@rumiq.se."; return; }
-        if (allGone(o)) { $("#wdStep2", root).innerHTML = ""; st.textContent = `Köpet ångrades redan ${date(o.withdrawnAt)}.`; return; }
+        if (allGone(o)) { $("#wdStep2", root).innerHTML = ""; st.innerHTML = `<span>Köpet ångrades redan</span> ${date(o.withdrawnAt)}.`; return; }
         st.textContent = "";
         const can = left(o);
         $("#wdStep2", root).innerHTML = `<div class="panel" style="margin-top:1.6rem"><h3 class="h3">Vilka varor vill du ångra?</h3>${can.length < o.lines.length ? `<p class="small" style="margin-top:.5rem">Det du redan ångrat visas inte.</p>` : ""}<form id="wd2" class="wd-list">${can.map((l) => { const p = RQ.byHandle(l.handle); return `<label class="wd-it"><input type="checkbox" name="l" value="${esc(S.lineKey(l))}" checked>${p ? `<img ${RQ.vImg(p, (p.variants || []).indexOf(l.variant))} alt="" width="48" height="60" loading="lazy" decoding="async">` : "<span></span>"}<span><b>${esc(l.title)}</b><small><span>${l.quantity} st</span>${l.variant !== "Standard" ? ` · <span>${esc(l.variant)}</span>` : ""}</small></span><span class="lp">${kr(l.price * l.quantity)}</span></label>`; }).join("")}<button class="btn" type="submit" style="justify-self:start;margin-top:.8rem">Ångra valda varor</button></form></div>`;

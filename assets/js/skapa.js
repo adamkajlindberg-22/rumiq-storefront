@@ -110,7 +110,7 @@
   };
   const priceOf = (it) => { const r = S.variantById(it.h + "::" + (it.v || 0)); return r && r.variant ? r.variant.price : (RQ.byHandle(it.h) || {}).price || 0; };
   const itemsOf = (l) => (l || []).filter((it) => it && RQ.byHandle(it.h));
-  const attach = (h) => { if (att.some((x) => x.h === h)) return; if (att.length >= MAXP) { RQ.toast(`Högst ${MAXP} saker från butiken i en bild.`); return; } att.push({ h, v: 0 }); composer(); };
+  const attach = (h) => { if (att.some((x) => x.h === h)) return; if (att.length >= MAXP) { RQ.toast(`Högst ${MAXP} saker från butiken i en bild.`); return; } att.push({ h, v: S.firstOf(h) }); composer(); };
 
   /* ------------------------------------------------------------------ saldot */
   const left = () => !st || !st.signed_in || st.demo || st.error ? null : st.unlimited || st.create_left == null ? st.balance : Math.min(st.balance, st.create_left);
@@ -139,10 +139,10 @@
       ${own || k === "fritt" ? "" : `<div class="sk-acts"><label class="btn sm sk-file">${I.foto}<span>Lägg in ett foto</span><input type="file" accept="image/*,.heic,.heif" data-sk-file></label></div>`}
       ${chips([...mine(k), ...PL[k].ideas].slice(0, 5), "Idéer")}<button class="tlink sk-surp" type="button" data-sk-surprise>Överraska mig</button></div>`; };
   const put = (p) => `<span class="sk-do"><button class="btn ghost sm" type="button" data-sk-put="${p.handle}">Lägg in i bilden</button>${S.isSoldOut(p) ? "" : `<button class="iconbtn sk-buy" type="button" data-add="${S.vid(p.handle)}" aria-label="Lägg till ${esc(p.name)} i varukorgen" title="Lägg i varukorgen">${I.butik}</button>`}</span>`;
-  const thing = (it) => { const p = RQ.byHandle(it.h); return `<li><button type="button" class="sk-ti" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p, it.v || 0)}" alt="" loading="lazy"></button><div><b>${esc(p.name)}</b><span>${kr(priceOf(it))}</span></div>`; };
+  const thing = (it) => { const p = RQ.byHandle(it.h); return `<li><button type="button" class="sk-ti" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p, it.v || 0)}" alt="" loading="lazy"></button><div><b>${esc(p.name)}</b><span>${S.several(p) && !it.any ? `${esc(p.variants[it.v || 0] || "")} · ` : ""}${it.any ? S.priceText(p) : S.isGone(it.h, it.v) ? "Slut just nu" : kr(priceOf(it))}</span></div>`; };
   const prodHtml = (x, m) => { const inn = itemsOf(x.items), fit = suits(x.text || "", P.place, inn.map((i) => i.h));
-    return `${inn.length ? `<div class="sk-prods"><h3>Från butiken i bilden</h3><ul>${inn.map((it) => `${thing(it)}<button class="btn sm" type="button" data-sk-buy="${it.h}::${it.v || 0}">Lägg i varukorgen</button></li>`).join("")}</ul></div>` : ""}
-      ${fit.length ? `<div class="sk-prods"><h3>Passar till din bild</h3><ul>${fit.map((p) => `${thing({ h: p.handle, v: 0 })}${put(p)}</li>`).join("")}</ul></div>` : ""}`; };
+    return `${inn.length ? `<div class="sk-prods"><h3>Från butiken i bilden</h3><ul>${inn.map((it) => `${thing(it)}${S.isGone(it.h, it.v) ? `<button class="btn ghost sm" type="button" data-sheet="${it.h}">Titta</button>` : `<button class="btn sm" type="button" data-sk-buy="${it.h}::${it.v || 0}">Lägg i varukorgen</button>`}</li>`).join("")}</ul></div>` : ""}
+      ${fit.length ? `<div class="sk-prods"><h3>Passar till din bild</h3><ul>${fit.map((p) => `${thing({ h: p.handle, v: S.firstOf(p.handle), any: true })}${put(p)}</li>`).join("")}</ul></div>` : ""}`; };
   const orig = (x) => chain(x.id)[0];
   const cmpOf = (x) => { const o = orig(x), f = P.pics[x.from]; return x._cmp === "prev" && f ? f : o && o !== x ? o : null; };
   const verOf = (x) => { const c = cmpOf(x); return { id: x.id, url: urlOf(x), before: c ? urlOf(c) : "", w: x.w, h: x.h, n: 1, demo: false }; };
@@ -159,7 +159,7 @@
       el.innerHTML = m.kind === "photo" ? `<img class="sk-ph" src="${esc(urlOf(P.pics[m.pic]))}" alt="Ditt foto" style="width:${(19 * P.pics[m.pic].w / P.pics[m.pic].h).toFixed(2)}rem" width="${P.pics[m.pic].w}" height="${P.pics[m.pic].h}">` : `${m.text ? `<p translate="no">${esc(m.text)}</p>` : ""}${its.length ? `<div class="sk-mine">${its.map((it) => `<img src="${RQ.cut(RQ.byHandle(it.h))}" alt="${esc(RQ.byHandle(it.h).name)}">`).join("")}</div>` : ""}${m.point ? `<small>På platsen du pekade ut</small>` : ""}`;
       if (m.kind === "photo") el.classList.add("photo"); return el; }
     const picks = (m.picks || []).map((h) => RQ.byHandle(h)).filter(Boolean);
-    el.innerHTML = `${m.text.map((t) => `<p>${esc(t)}</p>`).join("")}${m.go ? `<p><a class="msg-help" href="#${esc(m.go[0])}">${esc(m.go[1])}</a></p>` : ""}${picks.length ? `<div class="sk-prods"><ul>${picks.map((p) => `${thing({ h: p.handle, v: 0 })}${put(p)}</li>`).join("")}</ul></div>` : ""}${m.q ? `<div class="sk-acts"><button class="btn ghost sm" type="button" data-sk-make="${esc(m.q)}">Gör en bild av det</button></div>` : ""}`;
+    el.innerHTML = `${m.text.map((t) => `<p>${esc(t)}</p>`).join("")}${m.go ? `<p><a class="msg-help" href="#${esc(m.go[0])}">${esc(m.go[1])}</a></p>` : ""}${picks.length ? `<div class="sk-prods"><ul>${picks.map((p) => `${thing({ h: p.handle, v: S.firstOf(p.handle), any: true })}${put(p)}</li>`).join("")}</ul></div>` : ""}${m.q ? `<div class="sk-acts"><button class="btn ghost sm" type="button" data-sk-make="${esc(m.q)}">Gör en bild av det</button></div>` : ""}`;
     return el; };
   const node = (m, moment) => { const el = m.kind === "pic" ? picMsg(m, moment) : textMsg(m); el.dataset.m = m.id; return el; };
   const log = () => $("#skLog", ROOT);
@@ -181,7 +181,7 @@
   const composer = () => { if (!ROOT) return; const x = P.pics[P.cur], pics = Object.values(P.pics).sort((a, b) => (a.at < b.at ? -1 : 1)), f = $("#skFrom", ROOT), ta = $("#skText", ROOT);
     f.hidden = !x; f.innerHTML = x ? `<div class="sk-strip" role="group" aria-label="Bilden du utgår från">${pics.map((q, i) => `<button type="button" data-sk-cur="${q.id}" aria-pressed="${q.id === P.cur}" aria-label="${q.kind === "photo" ? "Ditt foto" : `Bild ${i + 1}`}"><img src="${esc(urlOf(q))}" alt=""></button>`).join("")}</div>
       <button class="sk-peka${point ? " on" : ""}" type="button" data-sk-point>${I.peka}<span>${point ? "Plats utpekad" : "Peka i bilden"}</span></button>${point ? `<button class="iconbtn sk-unp" type="button" data-sk-unpoint aria-label="Ta bort platsen">${I.x}</button>` : ""}` : "";
-    const a = $("#skAtt", ROOT); a.hidden = !att.length; a.innerHTML = att.map((it) => { const p = RQ.byHandle(it.h); return `<span class="sk-a"><img src="${RQ.cut(p, it.v || 0)}" alt=""><span>${esc(p.name)}</span><button type="button" data-sk-off="${it.h}" aria-label="Ta bort ${esc(p.name)}">${I.x}</button></span>`; }).join("");
+    const a = $("#skAtt", ROOT); a.hidden = !att.length; a.innerHTML = att.map((it) => { const p = RQ.byHandle(it.h); return `<span class="sk-a"><img src="${RQ.cut(p, it.v || 0)}" alt=""><span>${esc(p.name)}</span>${S.several(p) ? `<select data-sk-v="${it.h}" aria-label="${S.ask(p).label}: ${esc(p.name)}">${p.variants.map((n, i) => `<option value="${i}"${i === (it.v || 0) ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>` : ""}<button type="button" data-sk-off="${it.h}" aria-label="Ta bort ${esc(p.name)}">${I.x}</button></span>`; }).join("");
     $("#skCost", ROOT).textContent = costLine();
     ta.placeholder = x ? "Vad vill du ändra?" : P.place === "fritt" || !P.place ? "Skriv din idé" : "Vad vill du göra?";
     $("[data-sk-new]", ROOT).hidden = !P.msgs.length && !P.place; $(".sk-side", ROOT).classList.toggle("bare", !cards.length && !P.msgs.length && !P.place);
@@ -231,15 +231,15 @@
     if (!st.consent || !S.store.get(OK, "")) { consent(m, again); return; }
     if (left() === 0) { out(); return; }
     run(m, again); };
-  const sugg = (m) => { const l = suits(m.text || "", P.place, []); return l.length ? `<div class="sk-prods"><h3>Passar till din idé</h3><ul>${l.map((p) => `${thing({ h: p.handle, v: 0 })}<button class="btn ghost sm" type="button" data-sheet="${p.handle}">Titta</button></li>`).join("")}</ul></div>` : ""; };
+  const sugg = (m) => { const l = suits(m.text || "", P.place, []); return l.length ? `<div class="sk-prods"><h3>Passar till din idé</h3><ul>${l.map((p) => `${thing({ h: p.handle, v: S.firstOf(p.handle), any: true })}<button class="btn ghost sm" type="button" data-sheet="${p.handle}">Titta</button></li>`).join("")}</ul></div>` : ""; };
   const consent = (m, again) => { const el = card(`<p><b>Så används din bild.</b></p><ul class="ai-list"><li><b>Det här skickas:</b> <span>ditt foto, det du skriver och sakerna du väljer från butiken.</span></li><li><b>Hit:</b> <span>RumIQs server i EU och bildtjänsten som skapar bilden.</span></li><li><b>Så länge:</b> <span>fotot raderas efter 30 dagar. ${C.on() ? "Bilderna du sparar, med bilden före, finns privat i ditt konto tills du tar bort dem." : "Bilderna finns kvar i ditt konto och i din profil på den här enheten tills du tar bort dem."}</span></li><li><b>Tänk på:</b> <span>använd egna foton, och undvik bilder där andra personer syns.</span></li></ul>
       <label class="check ai-check"><input type="checkbox"> <span>Jag godkänner att bilden och texten skickas för att skapa AI-bilder.</span></label><div class="sk-acts"><button class="btn sm" type="button" data-go disabled>Skapa bilden</button><a class="tlink" href="#juridik-integritet">Läs integritetspolicyn</a></div>`, "wide");
     const b = $("[data-go]", el); $("input", el).addEventListener("change", (e) => (b.disabled = !e.target.checked));
     b.addEventListener("click", async () => { b.disabled = true; try { if (!st.consent) await AI.consent(); S.store.set(OK, new Date().toISOString()); make(m, again); } catch (e) { RQ.toast(esc(K.errText(e.message))); b.disabled = false; } }); };
-  const out = () => { const free = !K.paid(st), d = st.period_end ? new Date(st.period_end).toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { day: "numeric", month: "long" }) : "";
+  const out = () => { const free = !K.paid(st), d = st.period_end ? RQ.day(st.period_end) : "";
     if (st.unlimited) { card(`<p><b>Du har nått dagens tak.</b> <span>Studio Pro har ingen månadsgräns, men ett tak på ${st.daily_cap || LIM.dailyPro} bilder per dygn. Prova igen i morgon.</span></p>`); return; }
-    card(free ? `<div class="sk-up"><b>Fortsätt skapa med Studio Plus.</b><p>Du har använt månadens gratisbilder i Skapa fritt. Med Studio Plus får du ${LIM.plusImages} bilder i månaden, ${K.perPic(LIM.plusPrice, LIM.plusImages)} per bild.</p><div class="sk-acts"><a class="btn sm" href="#studio-plus">Se Studio Plus · ${LIM.plusPrice} kr/mån</a></div><small>Ingen bindningstid. Säg upp med ett klick.</small>${d ? `<small>Nya gratisbilder kommer ${esc(d)}.</small>` : ""}${st.balance > 0 ? `<small>Du har ${st.balance} ${st.balance === 1 ? "bild" : "bilder"} kvar i <a href="#mitt-rum">Mitt rum</a>.</small>` : ""}</div>`
-      : `<div class="sk-up"><b>Du har använt periodens bilder.</b><p>Med Studio Pro finns ingen månadsgräns.${d ? ` Nya bilder kommer ${esc(d)}.` : ""}</p><div class="sk-acts"><a class="btn sm" href="#studio-plus">Se Studio Pro · ${LIM.proPrice} kr/mån</a></div></div>`); };
+    card(free ? `<div class="sk-up"><b>Fortsätt skapa med Studio Plus.</b><p>Du har använt månadens gratisbilder i Skapa fritt. Med Studio Plus får du ${LIM.plusImages} bilder i månaden, ${K.perPic(LIM.plusPrice, LIM.plusImages)} per bild.</p><div class="sk-acts"><a class="btn sm" href="#studio-plus">Se Studio Plus · ${LIM.plusPrice} kr/mån</a></div><small>Ingen bindningstid. Säg upp med ett klick.</small>${d ? `<small><span>Nya gratisbilder kommer</span> ${d}.</small>` : ""}${st.balance > 0 ? `<small>Du har ${st.balance} ${st.balance === 1 ? "bild" : "bilder"} kvar i <a href="#mitt-rum">Mitt rum</a>.</small>` : ""}</div>`
+      : `<div class="sk-up"><b>Du har använt periodens bilder.</b><p><span>Med Studio Pro finns ingen månadsgräns.</span>${d ? ` <span>Nya bilder kommer</span> ${d}.` : ""}</p><div class="sk-acts"><a class="btn sm" href="#studio-plus">Se Studio Pro · ${LIM.proPrice} kr/mån</a></div></div>`); };
 
   /* one tip at a time while the picture is made, for the place it is about */
   const TIPS = {
@@ -258,7 +258,7 @@
     const back = (html, retry) => { if (mine !== P || !ROOT) return; const c = card(html); const g = $("[data-go]", c); if (g) g.addEventListener("click", () => make(m, retry ? m.idem : "")); };
     try {
       const photo = base ? await K.dataUrl(urlOf(base), 1280) : null, past = base ? chain(base.id).filter((x) => x.kind === "ai" && x.text).map((x) => x.text).slice(-4) : [];
-      const res = await AI.create({ idem: m.idem, text: m.text, place: mine.place || "fritt", photo, history: past, point: m.point || null, products: items.map((it) => { const p = RQ.byHandle(it.h); return { h: it.h, name: p.en || p.name, colour: (p.variants || [])[it.v || 0] || "", size: p.size || null }; }) });
+      const res = await AI.create({ idem: m.idem, text: m.text, place: mine.place || "fritt", photo, history: past, point: m.point || null, products: items.map((it) => AI.thing(it.h, it.v)) });
       let w = base && base.w, h = base && base.h; if (!base) { const im = await K.load(res.url); w = im.naturalWidth; h = im.naturalHeight; }
       const r = await K.fitTo(res.url, w, h), x = { id: "g" + res.id, gid: res.id, kind: "ai", blob: r.blob, w: r.w, h: r.h, from: base ? base.id : "", text: m.text, items, at: new Date().toISOString(), m: m.id };
       busy = false; m.idem = ""; mine.pics[x.id] = x; mine.cur = x.id; const msg = { id: uid("m"), who: "ai", kind: "pic", pic: x.id };
@@ -359,7 +359,8 @@
       form.addEventListener("submit", (e) => { e.preventDefault(); send(ta.value); });
       ta.addEventListener("input", () => { size(); clearTimeout(ht); ht = setTimeout(hint, 220); });
       ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(hover: hover)").matches) { e.preventDefault(); send(ta.value); } });
-      root.addEventListener("change", (e) => { const i = e.target.closest("[data-sk-file]"); if (!i) return; const f = i.files[0]; i.value = ""; takeFile(f); });
+      root.addEventListener("change", (e) => { const w = e.target.closest("[data-sk-v]"); if (w) { const it = att.find((x) => x.h === w.dataset.skV); if (it) { it.v = +w.value || 0; const im = $("img", w.parentElement); if (im) im.src = RQ.cut(RQ.byHandle(it.h), it.v); } return; }
+        const i = e.target.closest("[data-sk-file]"); if (!i) return; const f = i.files[0]; i.value = ""; takeFile(f); });
       const paste = (e) => { const f = e.clipboardData && [...e.clipboardData.files].find((x) => /^image\//.test(x.type)); if (f) { e.preventDefault(); takeFile(f); } }; document.addEventListener("paste", paste);
       root.addEventListener("dragover", (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { e.preventDefault(); root.classList.add("sk-drop"); } }); root.addEventListener("dragleave", (e) => { if (!root.contains(e.relatedTarget)) root.classList.remove("sk-drop"); }); root.addEventListener("drop", (e) => { root.classList.remove("sk-drop"); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) { e.preventDefault(); takeFile(f); } });
       root.addEventListener("click", async (e) => {

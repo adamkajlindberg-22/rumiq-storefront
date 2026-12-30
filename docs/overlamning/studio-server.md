@@ -1104,3 +1104,18 @@ kunden läste sajten på, och tar sedan bort adressen. Kommer saken inte tillbak
 
 Så slås den på, efter grundarens ja: `SHOPIFY_STORE`, `SHOPIFY_STOREFRONT_TOKEN`, samma Resend-hemligheter som avsnitt 25, `SITE_URL`; driftsätt med `verify_jwt` **av** (jobbet visar sin egen nyckel ur
 valvet, som `ai-cleanup`), och kör migrationen. Provad i `test/inkorg.py`, och frågan till Shopify är kontrollerad mot deras schema. Ångra: `select cron.unschedule('lager-mejl');`.
+
+## 27. Rätt storlek och färg i AI-bilden (förslag 30 dec, inget är deployat)
+
+Sajten skickar nu vilken storlek eller färg kunden valde (`v`), dess namn, färg och mått, och adressen till bilden av just den (`cut`).
+Servern som är igång bryr sig bara om det i Placera och skapa (`pins`). I Justera själv och Skapa fritt hämtar den alltid produktens första
+bild, så en grön kudde kan bli beige. Med exempelprodukterna märks det inte, men det gör det med riktiga produkter i flera färger.
+
+- `generate/index.ts`: `scene` tar emot `v`, `name`, `colour`, `size` och `cut`. Referensbilden är den valda. `v` sparas med bilden.
+- `skapa/index.ts`: samma sak för `products`.
+- `ai-library/index.ts`: `v` får gå till 250 (förut 20), eftersom en produkt i Shopify kan ha många varianter.
+- Bilder hämtas fortfarande bara från butikens egen mapp (`refUrl`). En äldre sida som bara skickar namnet fungerar som förut.
+- Databasen ändras inte.
+
+Provat: `python3 test/ai_server.py` (43 av 43, med låtsad databas och bildtjänst). Driftsätt alla tre före de riktiga produkterna.
+Ångra: driftsätt den förra versionen (`generate` 7, `skapa` 2, `ai-library` 1).

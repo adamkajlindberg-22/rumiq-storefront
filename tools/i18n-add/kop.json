@@ -171,5 +171,20 @@
  "1 produkt, 1 slut · {0} kr": "1 item, sold out · {0} kr",
  "Slut just nu · {0} cm": "Sold out for now · {0} cm",
  "Slut just nu · {0} × {1} cm": "Sold out for now · {0} × {1} cm",
- "{0} × {1} · Slut just nu": "{0} × {1} · Sold out for now"
+ "{0} × {1} · Slut just nu": "{0} × {1} · Sold out for now",
+ "Prova en annan storlek": "Try another size",
+ "Prova en annan variant": "Try another version",
+ "Välj en storlek.": "Choose a size.",
+ "Välj en variant.": "Choose a version.",
+ "Färg: {PA}": "Colour: {PA}",
+ "Storlek: {PA}": "Size: {PA}",
+ "Variant: {PA}": "Version: {PA}",
+ "Nya bilder kommer": "New pictures arrive on",
+ "Nya gratisbilder kommer": "New free pictures arrive on",
+ "Köpet ångrades redan": "The purchase was already withdrawn on",
+ "Med Studio Plus får du {0} bilder i månaden och kan prova väggfärg, golv, ljus och stil.": "With Studio Plus you get {0} pictures a month and can try wall colour, floor, light and style.",
+ "Hemma före jul om du beställer senast": "Home before Christmas if you order by",
+ "Förnyas": "Renews on",
+ "Gäller till": "Valid until",
+ "Nya bilder": "New pictures on"
 }

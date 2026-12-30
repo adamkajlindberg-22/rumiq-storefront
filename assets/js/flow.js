@@ -180,7 +180,7 @@
       const c = this.cfg(p), r = this.range(c);
       return `<div class="lk${plain ? " lk-plain" : ""}" role="group" aria-label="Leveranskoll"><p class="lk-h">Leveranskoll</p>
         <ol><li class="on"><i></i><b>Beställ</b><span>I dag</span></li><li class="${c.fromCountry ? "on" : ""}"><i></i><b>Skickas från</b><span>${c.fromCountry ? esc(c.fromCountry) : PENDING}</span></li><li class="${r ? "on" : ""}"><i></i><b>Målet: framme hos dig</b><span>${r || PENDING}</span></li></ol>
-        ${(() => { const d = this.xmas(c); return d ? `<p class="lk-x">Hemma före jul om du beställer senast ${d.toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { weekday: "long", day: "numeric", month: "long" })}.</p>` : ""; })()}
+        ${(() => { const d = this.xmas(c); return d ? `<p class="lk-x"><span>Hemma före jul om du beställer senast</span> ${RQ.day(d, { weekday: "long", day: "numeric", month: "long" })}.</p>` : ""; })()}
         <p class="lk-note">${window.RQ_WHEN("Tiderna är vårt mål och bekräftas med leverantören innan vi öppnar.", "Tiderna är vårt mål. Du får ett mejl när paketet är på väg.")}</p>
         <p class="lk-g">Som present: inga priser på följesedeln och en hälsning på ett kort. Du väljer det i kassan.</p>
         ${plain ? "" : `<p class="lk-f">${c.openPurchaseDays ? `${c.openPurchaseDays} dagars öppet köp.` : "14 dagars ångerrätt."} ${c.returnText ? esc(c.returnText) : "Hur returen går till står här när den är bekräftad."}${(window.RQ_CONFIG || {}).freeShippingFrom ? ` Fri frakt till ombud och paketskåp från ${kr(window.RQ_CONFIG.freeShippingFrom)}.` : ""}</p>`}</div>`;

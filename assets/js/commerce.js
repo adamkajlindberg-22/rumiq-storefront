@@ -69,6 +69,8 @@
     },
     /* this very size or colour is out ("handle::1", or the handle and the number apart) */
     isGone: (h, v) => { const r = S.variantById(String(h).includes("::") ? h : `${h}::${v || 0}`); return !r || !r.variant || !!r.variant.soldOut; },
+    /* which one a tool starts with when nobody has chosen: the first that can be bought */
+    firstOf: (h) => +S.vid(h).split("::")[1] || 0,
     isSoldOut: (p) => !!p && S.variantsOf(p).every((v) => v.soldOut),
     /* the variant a button without a choice adds: the first one that is not sold out */
     vid: (h) => { const p = RQ.byHandle(h), i = p ? S.variantsOf(p).findIndex((v) => !v.soldOut) : 0; return `${h}::${Math.max(0, i)}`; },
@@ -80,9 +82,9 @@
        words a question about them uses. Whole sentences, so that each one can be translated */
     kind: (p) => { const o = String((p && p.option) || "Färg").trim().toLowerCase(); return /^(färg|kulör|colou?r)$/.test(o) ? "farg" : /^(storlek|mått|size)$/.test(o) ? "storlek" : "val"; },
     ASK: {
-      farg: { label: "Färg", q: "Vilken färg vill du ha?", lead: "Välj den färg du vill köpa.", first: "Välj en färg först.", one: "Den finns i flera färger. Välj den du vill ha.", many: "De finns i flera färger. Välj den du vill ha på var och en.", info: "Den finns i flera färger, och du väljer färg på produktsidan." },
-      storlek: { label: "Storlek", q: "Vilken storlek vill du ha?", lead: "Välj den storlek du vill köpa.", first: "Välj en storlek först.", one: "Den finns i flera storlekar. Välj den du vill ha.", many: "De finns i flera storlekar. Välj den du vill ha på var och en.", info: "Den finns i flera storlekar, och du väljer storlek på produktsidan." },
-      val: { label: "Variant", q: "Vilken vill du ha?", lead: "Välj den du vill köpa.", first: "Välj en variant först.", one: "Den finns i flera varianter. Välj den du vill ha.", many: "De finns i flera varianter. Välj den du vill ha på var och en.", info: "Den finns i flera varianter, och du väljer på produktsidan." },
+      farg: { label: "Färg", q: "Vilken färg vill du ha?", lead: "Välj den färg du vill köpa.", first: "Välj en färg först.", one: "Den finns i flera färger. Välj den du vill ha.", many: "De finns i flera färger. Välj den du vill ha på var och en.", info: "Den finns i flera färger, och du väljer färg på produktsidan.", other: "Prova en annan färg", pick: "Välj en färg." },
+      storlek: { label: "Storlek", q: "Vilken storlek vill du ha?", lead: "Välj den storlek du vill köpa.", first: "Välj en storlek först.", one: "Den finns i flera storlekar. Välj den du vill ha.", many: "De finns i flera storlekar. Välj den du vill ha på var och en.", info: "Den finns i flera storlekar, och du väljer storlek på produktsidan.", other: "Prova en annan storlek", pick: "Välj en storlek." },
+      val: { label: "Variant", q: "Vilken vill du ha?", lead: "Välj den du vill köpa.", first: "Välj en variant först.", one: "Den finns i flera varianter. Välj den du vill ha.", many: "De finns i flera varianter. Välj den du vill ha på var och en.", info: "Den finns i flera varianter, och du väljer på produktsidan.", other: "Prova en annan variant", pick: "Välj en variant." },
     },
     ask(ps) { const k = [...new Set([].concat(ps).map((p) => S.kind(p)))]; return S.ASK[k.length === 1 ? k[0] : "val"]; },
     several: (p) => !!p && (p.variants || []).length > 1,

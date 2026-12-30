@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "test"), str(ROOT / "tools")]
 import _butik  # noqa: E402
 
-PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "storlek", "varianter", "produkt", "bygge"]
+PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "storlek", "ai", "varianter", "produkt", "bygge"]
 fails, n = [], 0
 
 
@@ -497,17 +497,106 @@ def part_bygge():
     ok("kategori-uteliv" not in build.routes() and "kategori-uteliv" not in m and "kategori-badrum-valmaende" in m and m.count("<li>") == shell.count("<li>") - 1 and m.count("<a ") == shell.count("<a ") - 2, f"{t} an empty category leaves the menus: {build.EMPTY}")
 
 
+# the picture service, made up in the page: it keeps what it was asked and answers with a picture of the shop's own
+AI_LIVE = r"""(o) => { const A = RQ.auth, C = RQ_CONFIG.studio; C.aiLive = true; C.createLive = true; RQ_CONFIG.auth.preview = false; A.mode = 'supabase'; A.start = async () => {}; A.token = async () => 'tok';
+  window.__st = Object.assign({ signed_in: true, consent: true, plan: 'free', plan_name: 'Gratis', free_play: false, unlimited: false, balance: 9, create_left: 3, daily_used: 0, daily_cap: 10, quality_left: 3, period_end: '2027-01-01T00:00:00Z' }, o || {});
+  A.client = () => ({ rpc: async (n) => n === 'ai_status' ? { data: { ...__st } } : { data: 2 } });
+  A.server = async () => ({ ...A.client(), auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) } });
+  if (!RQ.shop.customer()) RQ.shop.signIn('kund@example.se', 'Kund', 'email'); RQ.shop.store.set('rumiq-skapa-ok', 'x');
+  window.__calls = []; const real = window.__real || (window.__real = window.fetch);
+  window.fetch = async (u, i) => { u = String(u); if (!u.includes('/functions/v1/')) return real(u, i); const b = JSON.parse(i.body); __calls.push({ u: u.split('/').pop(), b });
+    const J = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
+    if (u.endsWith('/ai-library')) return J(b.action === 'list' ? { items: [], ids: null } : { ok: true });
+    __st.balance--; return J({ id: 'x' + __calls.length, url: document.baseURI.replace(/[^/]*$/, '') + 'assets/img/rum/vardagsrum-900.webp' }); }; }"""
+AI_SENT = """(f) => { const c = __calls.filter((x) => x.u === f).pop(), s = (p) => [p.h, p.v, p.name, p.colour, p.size && [p.size.w, p.size.d || p.size.h].join('x'), (p.cut || '').split('/assets/img/cut/').pop()].join('|'); return c ? { scene: (c.b.scene || c.b.products || []).map(s), pins: (c.b.pins || []).map(s) } : null; }"""
+AI_ADD = "(way) => { RQ.room.saveScene([]); RQ.room.add('ullmatta-fjord', true, 1); RQ.room.add('linnekudde-ask', true, 1); RQ.room.add('golvlampa-nord', true); RQ.room.setWay(way); RQ.go('mitt-rum', false); RQ.router(); }"
+
+
+def part_ai(b):
+    """the chosen size and colour all the way through the picture tools"""
+    t = "[ai]"
+    for lang in ("sv", "en"):
+        g = page(b, lang == "sv", lang)
+        go(g, "butik", 400)
+        g.evaluate(ROOM, ["vardagsrum", "vardagsrum-tomt"])
+        g.evaluate(AI_LIVE)
+        for way, start in (("place", "#plCreate:not([disabled])"), ("edit", "#rmStage")):
+            g.evaluate(AI_ADD, way)
+            g.wait_for_selector(start, timeout=15000)
+            g.wait_for_timeout(400)
+            if way == "place":
+                g.evaluate("document.querySelector('#plCreate').click()")
+            else:
+                g.evaluate("RQ.openAI()")
+                g.wait_for_selector("#aiGo")
+                g.evaluate("document.querySelector('#aiGo').click()")
+            g.wait_for_selector(".ai-result .ai-prods li", timeout=20000)
+            g.wait_for_timeout(300)
+            d = g.evaluate(AI_SENT, "generate")
+            for k in ("scene", "pins") if way == "place" else ("scene",):
+                x = d[k]
+                ok(len(x) == 3 and x[0].startswith("ullmatta-fjord|1|Fjord wool rug||300x200|ullmatta-fjord") and re.match(r"linnekudde-ask\|1\|Ask linen cushion\|Salvia\|50x50\|linnekudde-ask-v1\.webp$", x[1]) and x[2] == "golvlampa-nord|0|Nord floor lamp||32x148|golvlampa-nord.webp",
+                   f"{t} {lang} {way} {k}: the right size, colour and picture are sent, and a size is not called a colour: {x}")
+            rows = g.evaluate("[...document.querySelectorAll('.ai-prods li')].map((l) => l.textContent.replace(/\\u00a0/g, ' ') + '|' + l.querySelector('img').getAttribute('src').split('/').pop())")
+            ok(re.search(r"3[ ,]990 kr · 200 × 300", rows[0]) and rows[1].endswith("linnekudde-ask-v1.webp") and ("Prova en annan storlek" in rows[0] and "Prova en annan färg" in rows[1] if lang == "sv" else "Try another size" in rows[0] and "Try another colour" in rows[1]), f"{t} {lang} {way}: the finished picture says which one, and lets one try another: {rows}")
+            kept = g.evaluate("(__calls.filter((x) => x.b.action === 'keep').pop() || { b: { meta: { items: [] } } }).b.meta.items.map((x) => x.h + x.v).join()")
+            ok(kept == "ullmatta-fjord1,linnekudde-ask1,golvlampa-nord0", f"{t} {lang} {way}: the account remembers which one: {kept}")
+            if way == "place":
+                g.evaluate("document.querySelector('.ai-prods [data-colour]').click()")
+                c = g.evaluate("[...document.querySelectorAll('.ai-pick [data-place-to]')].map((x) => x.textContent.trim() + '|' + x.dataset.placeTo)")
+                ok(len(c) == 2 and c[0].startswith("160 × 230") and c[1].startswith("250 × 350") and ("slut" in c[1] if lang == "sv" else "sold out" in c[1]), f"{t} {lang}: the other sizes, and which is sold out: {c}")
+                g.evaluate("document.querySelector('.ai-pick [data-place-to$=\"|0\"]').click()")
+                g.wait_for_function("__calls.filter((x) => x.u === 'generate').length === 2", timeout=15000)
+                x = g.evaluate(AI_SENT, "generate")["pins"]
+                ok("ullmatta-fjord|0|Fjord wool rug||230x160|" in "".join(sorted(x)) and any("linnekudde-ask|1|" in y for y in x), f"{t} {lang}: another size makes a new picture, the rest stays: {x}")
+                g.wait_for_selector(".ai-result .ai-prods li", timeout=20000)
+            g.keyboard.press("Escape")
+            g.wait_for_timeout(400)
+        # out of pictures: every word in the page's own language, whatever the date is
+        g.evaluate("__st.balance = 0")
+        g.evaluate("RQ.openAI()")
+        g.wait_for_function("document.querySelector('#aiTitle') && !document.querySelector('#aiGo')", timeout=8000)
+        g.wait_for_timeout(300)
+        said = g.evaluate("document.querySelector('#aiTitle').parentElement.innerText")
+        ok(("Nya bilder kommer 1 januari." in said) if lang == "sv" else ("on 1 January." in said and not re.search("[åäöÅÄÖ]", said)), f"{t} {lang}: out of pictures: {said!r}")
+        g.keyboard.press("Escape")
+        # Skapa fritt: the size and the colour are chosen on the thing itself
+        g.evaluate("RQ.go('skapa', false)")
+        g.wait_for_selector("[data-sk-place=rum]", timeout=15000)
+        g.evaluate("__st.balance = 9; RQ.ai.status(true)")
+        g.evaluate("document.querySelector('[data-sk-place=rum]').click()")
+        g.evaluate("document.querySelector('[data-sk-shop]').click()")
+        g.wait_for_selector(".sk-grid2 [data-h=ullmatta-fjord]")
+        g.evaluate("['ullmatta-fjord', 'linnekudde-ask', 'golvlampa-nord'].forEach((h) => document.querySelector('.sk-grid2 [data-h=\"' + h + '\"]').click()); document.querySelector('[data-sk-close].btn').click()")
+        g.wait_for_timeout(400)
+        g.select_option("[data-sk-v=ullmatta-fjord]", "1")
+        g.select_option("[data-sk-v=linnekudde-ask]", "1")
+        d = g.evaluate("[...document.querySelectorAll('.sk-a')].map((a) => { const s = a.querySelector('span'); return [a.querySelector('img').getAttribute('src').split('/').pop(), s.clientWidth, !!a.querySelector('select'), a.getBoundingClientRect().right <= innerWidth]; })")
+        ok(d[1][0] == "linnekudde-ask-v1.webp" and all(x[1] >= 80 and x[3] for x in d) and [x[2] for x in d] == [True, True, False], f"{t} {lang} Skapa fritt: a choice on what has one, room for the name: {d}")
+        g.fill("#skText", "Gör rummet ljust och varmt" if lang == "sv" else "Make the room light and warm")
+        g.click("#skSend")
+        g.wait_for_timeout(500)
+        g.evaluate("[...document.querySelectorAll('.sk-msg [data-go], [data-go]')].pop().click()")
+        g.wait_for_selector(".sk-msg.pic[data-pic] .sk-prods li", timeout=15000)
+        x = g.evaluate(AI_SENT, "skapa")["scene"]
+        ok(len(x) == 3 and x[0].startswith("ullmatta-fjord|1|Fjord wool rug||300x200|") and x[1] == "linnekudde-ask|1|Ask linen cushion|Salvia|50x50|linnekudde-ask-v1.webp", f"{t} {lang} Skapa fritt sends the chosen ones: {x}")
+        rows = g.evaluate("[...document.querySelectorAll('.sk-msg.pic .sk-prods')][0].innerText.replace(/\\u00a0/g, ' ')")
+        ok(re.search(r"200 × 300 · 3[ ,]990 kr", rows), f"{t} {lang} Skapa fritt: the thing under the picture says its size and price: {rows!r}")
+        ok(not g.errs, f"{t} {lang}: no errors: {g.errs[:2]}")
+        g.context.close()
+
+
 if "hamta" in PARTS:
     part_hamta()
 if "bygge" in PARTS:
     part_bygge()
-if {"sidor", "rum", "storlek", "varianter", "produkt"} & set(PARTS):
+if {"sidor", "rum", "storlek", "ai", "varianter", "produkt"} & set(PARTS):
     def run(job):
         with sync_playwright() as p:
             b = p.chromium.launch()
             job(b)
             b.close()
-    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_storlek] if "storlek" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
+    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_storlek] if "storlek" in PARTS else []) + ([part_ai] if "ai" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         for f in [pool.submit(run, j) for j in jobs]:
             f.result()

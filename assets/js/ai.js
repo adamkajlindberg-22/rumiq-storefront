@@ -98,6 +98,10 @@
       return cache;
     },
     peek: () => cache,
+    /* one chosen thing for the picture service: its name, its colour (a size is not a colour), its real measurements and the picture
+       of exactly that one. The server fetches the picture only when it lies in the shop's own folder */
+    thing(h, v) { const p = RQ.byHandle(h), q = RQ.room.itemOf({ h, v: v || 0 }), t = S.several(p) ? p.variants[v || 0] || "" : "", k = S.kind(p), z = q.size;
+      return { h, v: v || 0, name: (p.en || p.name) + (t && k === "val" ? `, ${t}` : ""), colour: (t && k === "farg" && t) || null, tone: (t && k !== "storlek" && ((p.tone || [])[v || 0] || (p.tone || [])[0])) || null, size: z ? { ...z } : null, cut: new URL(RQ.room.cutIn(p, v || 0), document.baseURI).href }; },
     async consent() { if (live()) await rpc("ai_give_consent"); else ls.set("rumiq-ai-consent", new Date().toISOString()); cache = null; },
     async generate({ mode = "place", edit = null, idem, only = null, onStage = null, parent = null, pins = null }) {
       const R = RQ.room, scene = R.scene().filter((it) => !only || only.includes(it.h));
@@ -107,8 +111,8 @@
       if (!live() && pins && R.preview) { const u = await R.preview(1280).catch(() => null); if (u) { const mine = (gen = { stopped: false, abort() { this.stopped = true; } }); await new Promise((ok) => setTimeout(ok, 900)); if (gen === mine) gen = null; if (mine.stopped) throw new Error("cancelled"); return { demo: true, url: u }; } } // Placera och skapa while the AI is off: the pins drawn at true scale, nothing sent
       if (!live()) { if (!preview() && aiOn()) throw new Error("network"); const mine = (gen = { stopped: false, abort() { this.stopped = true; } }); await new Promise((ok) => setTimeout(ok, 1200)); if (gen === mine) gen = null; if (mine.stopped) throw new Error("cancelled"); return { demo: true, url: guide }; }
       const room = await AI.roomImage(1280);
-      // v: the colour the picture shows (the cut-out is the first colour); the server answers at the room photo's size and shape
-      const rm = RQ.room.get(), res = await fn("generate", { idem, mode, edit, scene: scene.map((it) => ({ h: it.h, v: 0, x: it.x, y: it.y, w: it.w, flip: !!it.flip })), room, guide, size: { w: rm.w, h: rm.h }, ...(parent ? { parent } : {}), ...(pins ? { pins: pins.map((x) => { const q = RQ.byHandle(x.h); return { ...x, name: q.en || q.name, tone: (q.tone || [])[x.v || 0] || (q.tone || [])[0] || null, colour: ((q.variants || [])[x.v || 0]) || null }; }), room_info: { type: rm.type || null, sample: !!rm.sample, map: rm.map || null, known: rm.known || null } } : {}) }, onStage); // parent: the room's first picture, so the account keeps the versions together
+      /* v: the colour or size that was chosen; the server answers at the room photo's size and shape */
+      const rm = RQ.room.get(), res = await fn("generate", { idem, mode, edit, scene: scene.map((it) => ({ ...AI.thing(it.h, it.v), x: it.x, y: it.y, w: it.w, flip: !!it.flip })), room, guide, size: { w: rm.w, h: rm.h }, ...(parent ? { parent } : {}), ...(pins ? { pins: pins.map((x) => { const t = AI.thing(x.h, x.v); return { ...x, name: t.name, tone: t.tone, colour: t.colour }; }), room_info: { type: rm.type || null, sample: !!rm.sample, map: rm.map || null, known: rm.known || null } } : {}) }, onStage); // parent: the room's first picture, so the account keeps the versions together
       cache = null; return res;
     },
     /* Skapa fritt (skapa.js): the customer's own words and photo. On only when the edge function "skapa" is deployed */
@@ -258,7 +262,7 @@
   const verOf = (pic, room) => ({ ...pic, url: pic.url || blobUrl(pic.after), before: pic.beforeUrl || blobUrl(room && room.photo) || "" });
   const roomName = (room) => { const m = (room && room.meta) || {}; const t = m.type && RQ.roomById && RQ.roomById(m.type); return t ? t.name : m.sample ? "Exempelrum" : "Mitt rum"; };
   const dateText = (iso) => { try { return new Date(iso).toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { day: "numeric", month: "long" }); } catch (e) { return ""; } };
-  const itemsTotal = (items) => items.reduce((s, it) => { const r = S.variantById(it.h + "::" + (it.v || 0)); return s + (r && r.variant ? r.variant.price : (RQ.byHandle(it.h) || {}).price || 0); }, 0);
+  const itemsTotal = (items) => items.reduce((s, it) => { if (S.isGone(it.h, it.v)) return s; const r = S.variantById(it.h + "::" + (it.v || 0)); return s + (r && r.variant ? r.variant.price : (RQ.byHandle(it.h) || {}).price || 0); }, 0);
   const liveItems = (items) => (items || []).filter((it) => it && RQ.byHandle(it.h));
 
   /* ------------------------------------------------------------------ before/after viewer (the sheet and Sparat) */
@@ -377,8 +381,8 @@
   // Byt and another colour without starting over: the editor's Byt at that thing (room.js R.openSwap), then Skapa igen makes a new version.
   // Shown only when the editor has it.
   const swapOk = () => !!(RQ.room && typeof RQ.room.openSwap === "function");
-  const swapBtns = (p, swap) => swap ? `<span class="ai-swap">${S.several(p) && S.dot(p, 0) ? `<button class="tlink" type="button" data-ai-swap="${p.handle}" data-colour="1">Prova en annan färg</button>` : ""}<button class="tlink" type="button" data-ai-swap="${p.handle}">Byt produkt</button></span>` : "";
-  const productsList = (items, swap) => `<ul class="ai-prods">${items.map((it) => { const p = RQ.byHandle(it.h), r = S.variantById(it.h + "::" + (it.v || 0)), price = r && r.variant ? r.variant.price : p.price; return `<li><button type="button" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p, it.v || 0)}" alt=""></button><div><b>${esc(p.name)}</b><span>${kr(price)}${p.variants ? ` · <em>${esc(colourNote(p, it.v || 0))}</em>` : ""}</span>${swapBtns(p, swap)}</div></li>`; }).join("")}</ul>
+  const swapBtns = (p, swap) => swap ? `<span class="ai-swap">${S.several(p) ? `<button class="tlink" type="button" data-ai-swap="${p.handle}" data-colour="1">${S.ask(p).other}</button>` : ""}<button class="tlink" type="button" data-ai-swap="${p.handle}">Byt produkt</button></span>` : "";
+  const productsList = (items, swap) => `<ul class="ai-prods">${items.map((it) => { const p = RQ.byHandle(it.h), r = S.variantById(it.h + "::" + (it.v || 0)), price = r && r.variant ? r.variant.price : p.price; return `<li><button type="button" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p, it.v || 0)}" alt=""></button><div><b>${esc(p.name)}</b><span>${S.isGone(it.h, it.v) ? "Slut just nu" : kr(price)}${p.variants ? ` · <em>${esc(colourNote(p, it.v || 0))}</em>` : ""}</span>${swapBtns(p, swap)}</div></li>`; }).join("")}</ul>
       <div class="ai-sum"><span>Det här finns i bilden</span><b>${kr(itemsTotal(items))}</b></div>`;
 
   // how long pictures are kept: with the account library on (RQ_CONFIG.studio.serverLibrary) the before picture is kept beside the AI picture
@@ -449,8 +453,8 @@
     const idem = again || (pending && pending.sig === sig ? pending.key : "g-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8));
     pending = { sig, key: idem };
     const before = await AI.composite(1100, only).catch(() => RQ.room.url());
-    // what the picture shows, remembered with it: each product and the colour drawn (the cut-out is the first colour)
-    const items = scene.map((it) => ({ ...it, v: placing ? it.v || 0 : 0 })), pins = placing && RQ.room.pins ? RQ.room.pins().filter((x) => !only || only.includes(x.h)) : null;
+    /* what the picture shows, remembered with it: each product, in the size or colour that was chosen */
+    const items = scene.map((it) => ({ ...it, v: it.v || 0 })), pins = placing && RQ.room.pins ? RQ.room.pins().filter((x) => !only || only.includes(x.h)) : null;
     const key = AI.projectKey(), rm = RQ.room.get();
     busy = true;
     show(`<div class="ai-pad ai-wait"><div class="ai-spin" aria-hidden="true"></div><h2 id="aiTitle" class="ai-h">${st.demo ? "Gör i ordning förhandsvisningen…" : "Skapar din bild…"}</h2><p class="ai-lead" role="status">${st.demo ? "Här visar vi din uppställning som den är. När AI-bilderna är igång tar bilden 15–40 sekunder." : "Det brukar ta 15–40 sekunder. Ha sidan öppen så länge."}</p><figure class="ai-fig shimmer"><img src="${before}" alt=""></figure><button class="btn ghost sm" type="button" id="aiStop">Avbryt</button></div>`, false, true);
@@ -576,12 +580,12 @@
     const li = b.closest("li"), h = b.dataset.aiSwap, colour = !!b.dataset.colour, p = RQ.byHandle(h), v = view.list[view.cur], it = (v.items || []).find((x) => x.h === h) || { v: 0 };
     const old = $(".ai-pick", li); if (old) { const same = old.dataset.kind === (colour ? "c" : "p"); old.remove(); if (same) { b.setAttribute("aria-expanded", "false"); return; } }
     $$("[data-ai-swap]", li).forEach((x) => x.setAttribute("aria-expanded", x === b));
-    const opts = colour ? (p.variants || []).map((n, i) => ({ h, v: i, n, tone: p.tone[i] || p.tone[0] })).filter((o) => o.v !== (it.v || 0))
-      : (RQ.room.alternatives ? RQ.room.alternatives(h) : []).slice(0, 6).map((q) => ({ h: q.handle, v: 0, n: q.name, img: RQ.cut(q), price: q.price }));
+    const opts = colour ? (p.variants || []).map((n, i) => ({ h, v: i, n, tone: S.dot(p, i), off: S.isGone(h, i) })).filter((o) => o.v !== (it.v || 0))
+      : (RQ.room.alternatives ? RQ.room.alternatives(h) : []).slice(0, 6).map((q) => { const f = S.firstOf(q.handle); return { h: q.handle, v: f, n: q.name, img: RQ.cut(q, f), price: S.priceText(q) }; });
     const box = document.createElement("div"); box.className = "ai-pick"; box.dataset.kind = colour ? "c" : "p";
-    box.innerHTML = opts.length ? `<p class="small">${colour ? "Välj en färg." : "Välj något annat av samma slag."} ${live() ? "Det blir en ny version, 1 bild." : "Det blir en ny förhandsvisning."} De andra sakerna står kvar.</p>
-      <div class="ai-pick-l" role="group" aria-label="${colour ? `Färger för ${esc(p.name)}` : `I stället för ${esc(p.name)}`}">${opts.map((o) => colour ? `<button type="button" class="chip" data-place-to="${h}|${o.h}|${o.v}"><i style="background:${esc(o.tone)}"></i>${esc(o.n)}</button>`
-        : `<button type="button" class="ai-pick-p" data-place-to="${h}|${o.h}|0"><img src="${o.img}" alt=""><span>${esc(o.n)}</span><b>${kr(o.price)}</b></button>`).join("")}</div>`
+    box.innerHTML = opts.length ? `<p class="small">${colour ? S.ask(p).pick : "Välj något annat av samma slag."} ${live() ? "Det blir en ny version, 1 bild." : "Det blir en ny förhandsvisning."} De andra sakerna står kvar.</p>
+      <div class="ai-pick-l" role="group" aria-label="${colour ? `${S.ask(p).label}: ${esc(p.name)}` : `I stället för ${esc(p.name)}`}">${opts.map((o) => colour ? `<button type="button" class="chip" data-place-to="${h}|${o.h}|${o.v}">${o.tone ? `<i style="background:${esc(o.tone)}"></i>` : ""}${esc(o.n)}${o.off ? " <small>slut</small>" : ""}</button>`
+        : `<button type="button" class="ai-pick-p" data-place-to="${h}|${o.h}|${o.v}"><img src="${o.img}" alt=""><span>${esc(o.n)}</span><b>${o.price}</b></button>`).join("")}</div>`
       : `<p class="small">Inget annat av samma slag passar här.</p>`;
     b.closest("div").appendChild(box); box.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" }); const f = $("[data-place-to]", box); if (f) f.focus({ preventScroll: true });
   };
@@ -592,13 +596,13 @@
   const focusBack = (sel) => { const b = $(sel, body); if (b) b.focus({ preventScroll: true }); };
 
   function viewOut(st) {
-    const next = st.period_end ? new Date(st.period_end).toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { day: "numeric", month: "long" }) : "";
+    const next = st.period_end ? RQ.day(st.period_end) : "";
     /* Studio Pro has no count to run out of: what stops it is the day's ceiling */
     if (st.unlimited) return show(`<div class="ai-pad"><span class="eyebrow">Dagens tak</span><h2 id="aiTitle" class="ai-h">Du har nått dagens tak.</h2>
       <p class="ai-lead">Studio Pro har ingen månadsgräns, men ett tak på ${st.daily_cap || PRO_DAILY} bilder per dygn. Prova igen i morgon.</p>
       <div class="ai-row"><button class="btn" type="button" data-ai-close>Stäng</button></div></div>`);
     show(`<div class="ai-pad"><span class="eyebrow">Slut på bilder</span><h2 id="aiTitle" class="ai-h">${paid(st) ? "Du har använt periodens bilder." : "Du har använt månadens gratisbilder."}</h2>
-      <p class="ai-lead">${next ? `Nya bilder kommer ${esc(next)}.` : ""}${paid(st) ? " Med Studio Pro finns ingen månadsgräns." : ` Med Studio Plus får du ${PLUS_IMAGES} bilder i månaden och kan prova väggfärg, golv, ljus och stil.`}</p>
+      <p class="ai-lead">${next ? `<span>Nya bilder kommer</span> ${next}. ` : ""}<span>${paid(st) ? "Med Studio Pro finns ingen månadsgräns." : `Med Studio Plus får du ${PLUS_IMAGES} bilder i månaden och kan prova väggfärg, golv, ljus och stil.`}</span></p>
       <div class="ai-row">${paid(st) ? `<a class="btn" href="#studio-plus" data-ai-close>Se Studio Pro · ${PRO_PRICE} kr/mån</a><button class="btn ghost" type="button" data-ai-close>Stäng</button>` : `<a class="btn" href="#studio-plus" data-ai-close>Se Studio Plus · ${PRICE} kr/mån</a>`}</div></div>`);
   }
 
@@ -799,12 +803,12 @@
       node.innerHTML = `<div class="panel ai-acct"><div class="ai-acct-h"><div><b>Vi når inte ditt abonnemang just nu.</b></div></div><p class="small" role="status">Det du har betalat för finns kvar. Försök igen om en stund.</p><div class="ctrl-row"><button class="btn ghost sm" type="button" id="aiRetry">Försök igen</button></div></div>`;
       $("#aiRetry", node).addEventListener("click", async (e) => { e.currentTarget.disabled = true; const next = await AI.status(true); if (node.isConnected) { renderAccount(node, next); const b = $("#aiRetry", node); if (b) b.focus(); } });
       return; }
-    const d = (x) => (x ? new Date(x).toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", { day: "numeric", month: "long", year: "numeric" }) : "");
+    const d = (x) => (x ? RQ.day(x, RQ.DAY_Y) : "");
     const finishing = st.sub_status === "withdrawing";
     /* the card was refused (Stripe's own words for it): said here, with the way to put it right, not found out when the pictures stop */
     const unpaid = /^(past_due|unpaid|incomplete)$/.test(st.sub_status || "");
     const canWithdraw = finishing || (paid(st) && st.withdraw_until && new Date(st.withdraw_until) > new Date());
-    node.innerHTML = `<div class="panel ai-acct"><div class="ai-acct-h"><div><span class="eyebrow">${paid(st) ? planName(st) : "Gratis"}</span><b>${esc(balanceLine(st))}</b></div>${st.period_end && !st.demo && !unpaid ? `<span class="small">${paid(st) ? (st.sub_status === "canceled" ? "Gäller till" : "Förnyas") : "Nya bilder"} ${esc(d(st.period_end))}</span>` : ""}</div>
+    node.innerHTML = `<div class="panel ai-acct"><div class="ai-acct-h"><div><span class="eyebrow">${paid(st) ? planName(st) : "Gratis"}</span><b>${esc(balanceLine(st))}</b></div>${st.period_end && !st.demo && !unpaid ? `<span class="small">${paid(st) ? (st.sub_status === "canceled" ? "Gäller till" : "Förnyas") : "Nya bilder"} ${d(st.period_end)}</span>` : ""}</div>
       ${unpaid ? `<div class="ai-due" role="status"><b>Betalningen gick inte igenom.</b><span>Uppdatera ditt kort, så fortsätter abonnemanget som vanligt.</span><button class="btn sm" type="button" id="aiPortal">Uppdatera kortet</button></div>` : ""}
       <div class="ctrl-row">${paid(st) ? `${unpaid ? "" : `<button class="btn ghost sm" type="button" id="aiPortal">Hantera abonnemang</button>`}${st.plan === "plus" ? `<a class="btn ghost sm" href="#studio-plus">Se Studio Pro</a>` : ""}${canWithdraw && !finishing ? `<button class="btn ghost sm" type="button" id="aiWithdraw">Ångra inom 14 dagar</button>` : ""}` : finishing ? `<button class="btn sm" type="button" id="aiWithdraw" data-q="1">Slutför ångern</button>` : ""}<button class="btn ghost sm" type="button" data-ai-create>Skapa AI-bild</button></div>
       ${!paid(st) && !finishing && !unpaid ? `<div class="ai-up"><a class="ai-up-c plus" href="#studio-plus"><span class="sp-tip">Vårt tips</span><b>Studio Plus · ${PRICE} kr/mån</b><span>${PLUS_IMAGES} AI-bilder i månaden, ${perPic(PRICE, PLUS_IMAGES)} per bild. Prova väggfärg, golv, ljus och stil.</span><span class="btn sm">Välj Studio Plus</span></a><a class="ai-up-c" href="#studio-plus"><b>Studio Pro · ${PRO_PRICE} kr/mån</b><span>Ingen månadsgräns, upp till ${PRO_DAILY} bilder per dygn.</span><span class="btn ghost sm">Välj Studio Pro</span></a><p class="small ai-up-t">Ingen bindningstid. Säg upp med ett klick. 14 dagars ångerrätt.</p></div>` : ""}
