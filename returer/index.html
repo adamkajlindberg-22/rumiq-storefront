@@ -61,7 +61,7 @@ d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e
 ["wheel","touchmove","keydown"].forEach(function(t){addEventListener(t,function(){if(q.on)q.moved=true},{passive:true})});
 addEventListener("scroll",function(){if(!q.app&&d.body.classList.contains("on-home"))d.getElementById("nav").classList.toggle("solid",scrollY>innerHeight*.35)},{passive:true});
 q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=80ae7116">
+<link rel="stylesheet" href="assets/css/site.min.css?v=c08c5b82">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -128,14 +128,14 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <main id="view" class="view first" tabindex="-1"><header class="page-head wrap"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><span aria-current="page">Returer &amp; återbetalning</span></li></ol></nav><h1 class="h1">Returer &amp; återbetalning</h1><p class="lead">Har du ångrat dig, eller är något fel på varan? Så här gör du.</p></header><section class="wrap layout-side" style="padding-bottom:6rem"><ul class="sidenav"><li><h2>Kundservice</h2></li><li><a class="" href="kontakt/">Kontakt</a></li><li><a class="" href="onska/">Önska en produkt</a></li><li><a class="" href="faq/">Vanliga frågor</a></li><li><a class="" href="spara-order/">Spåra min beställning</a></li><li><a class="" href="frakt/">Frakt &amp; leverans</a></li><li><a class="on" href="returer/" aria-current="page">Returer &amp; återbetalning</a></li><li><a class="" href="angra/">Ångra avtalet här</a></li><li><a class="" href="betalning/">Betalning</a></li><li><a class="" href="sa-fungerar-det/">Så fungerar RumIQ</a></li><li><a class="" href="om/">Om RumIQ</a></li><li><a class="" href="app/">RumIQ som app</a></li>
     <li><h2 style="margin-top:1rem">Juridisk information</h2></li><li><a class="" href="juridik-villkor/">Köpvillkor</a></li><li><a class="" href="juridik-integritet/">Integritetspolicy</a></li><li><a class="" href="juridik-cookies/">Cookiepolicy</a></li><li><a class="" href="juridik-angerratt/">Ångerrätt</a></li><li><a class="" href="juridik-garanti/">Reklamation &amp; garanti</a></li><li><a class="" href="juridik-produktsakerhet/">Produktsäkerhet</a></li><li><a class="" href="juridik-sakerhet/">Säkerhet</a></li><li><a class="" href="juridik-foretag/">Företagsinformation</a></li></ul><div class="prose"><p class="draft">Utkast. Texten kontrolleras och kompletteras med bolags- och leverantörsuppgifter innan butiken öppnar.</p>
         <h2>30 dagars öppet köp</h2>
-        <p>30 dagars öppet köp från att du tog emot varan. Lagen ger alltid 14 dagars ångerrätt. Du behöver inte ange något skäl. Det enklaste sättet att ångra är <a href="angra/">Ångra avtalet här</a>, som finns i sidfoten och under varje beställning i ditt konto.</p>
+        <p>30 dagars öppet köp från att du tog emot varan. Lagen ger alltid 14 dagars ångerrätt. Du behöver inte ange något skäl. Det enklaste sättet att ångra är <a href="angra/">Ångra avtalet här</a>, som finns i sidfoten på alla sidor.</p>
         <h2>Så skickar du tillbaka</h2>
-        <ol><li>Ångra köpet via knappen. Du får en bekräftelse direkt.</li><li>Packa varan väl, gärna i originalförpackningen.</li><li>Skicka varan inom 14 dagar från att du ångrade köpet. Returadressen står i bekräftelsen.</li></ol>
+        <ol><li>Ångra köpet via knappen. Du får ett kvitto på det direkt.</li><li>Packa varan väl, gärna i originalförpackningen.</li><li>Skicka varan inom 14 dagar från att du ångrade köpet. Returadressen får du via e-post.</li></ol>
         <h2>Återbetalning</h2>
         <p>Vi betalar tillbaka utan onödigt dröjsmål och senast 14 dagar från ditt meddelande om att du ångrar köpet, inklusive den ursprungliga fraktkostnaden för standardleverans. Vi får vänta tills vi fått tillbaka varan eller bevis på att den skickats. Pengarna kommer tillbaka på samma sätt som du betalade, om vi inte kommer överens om något annat utan kostnad för dig.</p>
         <h2>Returfrakt</h2>
-        <p>Returen skickas till en adress i Sverige, inte till leverantören utomlands. <span class="pending">Vem som betalar returfrakten: fylls i innan försäljningen börjar</span></p>
-        <p>Du lämnar returen hos ett ombud eller i ett paketskåp. Du får en returetikett i bekräftelsen när du har ångrat köpet.</p>
+        <p><span>Returen skickas till en adress i Sverige, inte till leverantören utomlands.</span> <span class="pending">Vem som betalar returfrakten: fylls i innan försäljningen börjar</span></p>
+        <p>Du lämnar returen hos ett ombud eller i ett paketskåp. Hur du gör står i mejlet med returadressen.</p>
         <h2>Varans skick</h2>
         <p>Du får undersöka varan på samma sätt som i en butik. Om varan har hanterats mer än så kan vi göra avdrag för värdeminskningen.</p>
         <h2>Fel på varan</h2>
@@ -180,8 +180,8 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=68e9dbd7"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=c8cea8d0"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=2a2218e8"; window.RQ_HEADS_SRC = "assets/heads.json?v=49276696";</script>
-<script src="assets/js/i18n.min.js?v=7e521736"></script>
-<script src="assets/js/site.min.js?v=f9b67cd2" onerror="RQ_EARLY.fail()"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=a14a57c5"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=a923bb99"; window.RQ_HEADS_SRC = "assets/heads.json?v=49276696";</script>
+<script src="assets/js/i18n.min.js?v=55259e37"></script>
+<script src="assets/js/site.min.js?v=c31e95bc" onerror="RQ_EARLY.fail()"></script>
 </body>
 </html>

@@ -23,7 +23,8 @@ Den här sidan säger vad varje produkt behöver, hur looks, rabatter och presen
 | Kategori | Tagg `kategori:` | `hem-inredning`, `kok-matplats`, `badrum-valmaende`, `forvaring-organisering`, `belysning-atmosfar`, `tavlor-vaggar`, `sovrum-komfort`, `uteliv` |
 | Rum | Tagg `rum:` (gärna flera) | `vardagsrum`, `sovrum`, `kok`, `badrum`, `hall`, `hemmakontor`, `uteliv` |
 | Stil | Tagg `stil:` | `skandinavisk`, `minimalistisk`, `klassisk`, `mjuk` (Svep, Hitta rätt, "Passar ihop") |
-| Skötsel | Tagg `skotsel:` | `ek`, `glas`, `keramik`, `lin`, `ull`, `bomull`, `filt`, `korg`, `stengods`, `plast`, `massing`, `ljus`, `jute`, `papper`, `stengodsduk`, `stal`, `terrakotta` |
+| Leverantörens skötselråd | Metafält `rumiq.care` (text på flera rader), ett råd per rad: `Tvättas i 30 °C` | Visas på produktsidan och i chatten. Går alltid före våra allmänna råd. **Viktigast för textil.** |
+| Allmänna skötselråd | Tagg `skotsel:` (när leverantören inte skrivit några) | `ek`, `glas`, `keramik`, `lin`, `ull`, `bomull`, `filt`, `korg`, `stengods`, `plast`, `massing`, `ljus`, `jute`, `papper`, `stengodsduk`, `stal`, `terrakotta` |
 | Material | Metafält `rumiq.material` | Produktsidan och sök |
 | Mått i cm | Metafält `rumiq.width_cm`, `rumiq.height_cm`, `rumiq.depth_cm` | Rätt storlek i Mitt rum och Måtthjälpen. Utan mått säger sajten att storleken är ungefärlig. |
 | Fler fakta | Metafält `rumiq.facts` (text på flera rader), en uppgift per rad: `Sockel: E27` | Raderna visas bland måtten. **Lampor:** sockel, om ljuskälla ingår, högsta watt och kabelns längd. Ingår en ljuskälla: skriv energiklassen. Säljs en ljuskälla för sig ska EU:s energimärkning synas vid priset, så fråga leverantören. Annars till exempel `Montering: ingen` eller `Tål diskmaskin: ja`. |
@@ -31,7 +32,7 @@ Den här sidan säger vad varje produkt behöver, hur looks, rabatter och presen
 
 **Bara när det behövs**
 - `utvald`: visas bland favoriterna på startsidan.
-- `present:…`, `behov:…` och `tillfalle:…`: presentguiden, Hitta rätt och dukningen. Skriver du ett värde som inte finns säger hämtningen vilka som gäller.
+- `present:…`, `behov:…` och `tillfalle:…`: presentguiden, Hitta rätt och dukningen. Utan `behov:` läses behovet ur kategorin (belysning ger varmare ljus, förvaring ger mer förvaring). Skriver du ett värde som inte finns säger hämtningen vilka som gäller.
 - `plats:bord`, `golv`, `vagg`, `tak`, `matta`, `fonster`, `soffa`, `kudde` eller `sang`: var saken ska hamna i Mitt rum, om den hamnar fel av sig själv.
 - `kuvert`: tallrikar, bestick, glas och servetter. Kunden får välja hur många hen dukar för.
 

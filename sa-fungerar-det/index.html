@@ -61,7 +61,7 @@ d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e
 ["wheel","touchmove","keydown"].forEach(function(t){addEventListener(t,function(){if(q.on)q.moved=true},{passive:true})});
 addEventListener("scroll",function(){if(!q.app&&d.body.classList.contains("on-home"))d.getElementById("nav").classList.toggle("solid",scrollY>innerHeight*.35)},{passive:true});
 q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=80ae7116">
+<link rel="stylesheet" href="assets/css/site.min.css?v=c08c5b82">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -127,7 +127,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <noscript><p class="noscript">Butiken behöver JavaScript för varukorg, sök och Mitt rum. Slå på det i webbläsaren, så fungerar allt.</p></noscript>
 <main id="view" class="view first" tabindex="-1"><header class="page-head wrap"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><span aria-current="page">Så fungerar RumIQ</span></li></ol></nav><h1 class="h1">Så fungerar RumIQ</h1><p class="lead">Fem steg från att du hittar något du gillar till att det står hemma hos dig.</p></header><section class="wrap layout-side" style="padding-bottom:6rem"><ul class="sidenav"><li><h2>Kundservice</h2></li><li><a class="" href="kontakt/">Kontakt</a></li><li><a class="" href="onska/">Önska en produkt</a></li><li><a class="" href="faq/">Vanliga frågor</a></li><li><a class="" href="spara-order/">Spåra min beställning</a></li><li><a class="" href="frakt/">Frakt &amp; leverans</a></li><li><a class="" href="returer/">Returer &amp; återbetalning</a></li><li><a class="" href="angra/">Ångra avtalet här</a></li><li><a class="" href="betalning/">Betalning</a></li><li><a class="on" href="sa-fungerar-det/" aria-current="page">Så fungerar RumIQ</a></li><li><a class="" href="om/">Om RumIQ</a></li><li><a class="" href="app/">RumIQ som app</a></li>
     <li><h2 style="margin-top:1rem">Juridisk information</h2></li><li><a class="" href="juridik-villkor/">Köpvillkor</a></li><li><a class="" href="juridik-integritet/">Integritetspolicy</a></li><li><a class="" href="juridik-cookies/">Cookiepolicy</a></li><li><a class="" href="juridik-angerratt/">Ångerrätt</a></li><li><a class="" href="juridik-garanti/">Reklamation &amp; garanti</a></li><li><a class="" href="juridik-produktsakerhet/">Produktsäkerhet</a></li><li><a class="" href="juridik-sakerhet/">Säkerhet</a></li><li><a class="" href="juridik-foretag/">Företagsinformation</a></li></ul><div class="prose">
-        <ol class="steps-list">
+        <h2 class="sr">Fem steg</h2><ol class="steps-list">
           <li><h3>Upptäck</h3><p>Bläddra i butiken efter kategori eller rum, läs magasinet eller beskriv med egna ord vad du behöver. Svep, Hitta rätt och stylisten föreslår produkter, och ingen av dem behöver en bild.</p></li>
           <li><h3>Se det i ditt rum</h3><p>Lägg till ett foto av ditt rum eller välj ett exempelrum. Välj produkter och placera dem där du vill ha dem. Resultatet är en bild att inspireras av, så storlek och färg kan skilja sig från verkligheten. Kontrollera alltid produktsidan.</p></li>
           <li><h3>Spara det du gillar</h3><p>I din profil samlar du produkter, dina rumsprojekt och din stil, så att du kan fortsätta där du slutade.</p></li>
@@ -183,8 +183,8 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=68e9dbd7"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=c8cea8d0"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=2a2218e8"; window.RQ_HEADS_SRC = "assets/heads.json?v=49276696";</script>
-<script src="assets/js/i18n.min.js?v=7e521736"></script>
-<script src="assets/js/site.min.js?v=f9b67cd2" onerror="RQ_EARLY.fail()"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=a14a57c5"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=a923bb99"; window.RQ_HEADS_SRC = "assets/heads.json?v=49276696";</script>
+<script src="assets/js/i18n.min.js?v=55259e37"></script>
+<script src="assets/js/site.min.js?v=c31e95bc" onerror="RQ_EARLY.fail()"></script>
 </body>
 </html>

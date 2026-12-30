@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The way in for the real range: from the shop in Shopify to every page.   python3 test/vagen_in.py [hamta|sidor|rum|storlek|varianter|produkt|bygge]
+"""The way in for the real range: from the shop in Shopify to every page.   python3 test/vagen_in.py [hamta|sidor|rum|storlek|ai|svep|varianter|produkt|chatt|bygge]
 A made-up Shopify shop (test/_butik.py) with sixteen products that have nothing in common with the examples is fetched with
 tools/hamta_produkter.py into a folder of its own. Then the whole site is used with that range and none of the examples:
   hamta   the data: names, texts, variants, measurements, sales, English, the pictures, the looks, what is said to be missing
@@ -11,6 +11,8 @@ tools/hamta_produkter.py into a folder of its own. Then the whole site is used w
           search to the cart, and one row for each in the feed and the structured data
   produkt the product page: a size that is sold out can be looked at and asked for, measurements that say what they are, the thing
           itself to scale, facts from Shopify, and reviews only when they are known to come from buyers
+  chatt   the chat and Hitta rätt: what is true of the real things (size, price, stock, material, the maker's own care advice), a plain no
+          to what is not there, sold-out things said and never summed, and an earlier conversation opened again on a product page
   bygge   the built file without the examples, and the addresses the pages get
 Nothing is written in the project. A part given on the line runs alone."""
 import concurrent.futures, http.server, json, os, re, shutil, socketserver, subprocess, sys, tempfile, threading
@@ -21,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "test"), str(ROOT / "tools")]
 import _butik  # noqa: E402
 
-PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "bygge"]
+PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt", "bygge"]
 fails, n = [], 0
 
 
@@ -686,17 +688,89 @@ def part_svep(b):
         g.context.close()
 
 
+
+def part_chatt(b):
+    T = "x => { const a = RQ.stylistAnswer(x); return [a.text.join(' | ').replace(/\\u2063/g, '').replace(/[\\u00a0\\u202f]/g, ' '), a.picks.map((p) => p.handle + (a.vs && a.vs[p.handle] != null ? '::' + a.vs[p.handle] : ''))]; }"
+    OUT = """(sel) => { const o = document.querySelector(sel), x = (e) => (e ? e.innerText : '').replace(/\\s+/g, ' ').trim(), a = [...o.querySelectorAll('article')];
+      return { say: x(o.querySelector('.ss-say')), chips: [...o.querySelectorAll('.ss-got .chip')].map(x), text: x(o), cards: a.map((c) => (c.querySelector('a[href*="produkt-"]') || c).getAttribute('href').replace(/^.*produkt-/, '').replace(/[/]?([?].*)?$/, '')),
+        first: x(a[0]), shot: x(o.querySelector('.hr-shot-t p')), room: (o.querySelector('[data-room-all]') || { dataset: {} }).dataset.roomAll || '' }; }"""
+    for phone in (True, False):
+        t = "phone" if phone else "computer"
+        g = page(b, phone)
+        go(g, "hitta-ratt-ord", 600)
+        g.wait_for_selector("#ssIn", timeout=20000)
+        g.evaluate("RQ.byHandle('golvlampa-nord').soldOut = true; 0")
+        # the chat: what is true of the thing itself
+        for q, must, never, picks in (
+            ("har ni mattan i 200x300?", ["200 × 300 cm", "3 990 kr"], ["Hallmatta"], ["ullmatta-fjord::1"]),
+            ("har ni mattan i 250x350?", ["250 × 350", "slut just nu"], [], ["ullmatta-fjord::2"]),
+            ("är golvlampan i lager?", ["Golvlampa Nord är slut just nu", "mejl"], ["finns i lager"], ["golvlampa-nord"]),
+            ("vad är kudden gjord av?", ["Lin"], [], ["linnekudde-ask"]),
+            ("har ni kudden i rosa?", ["Havre", "Salvia"], ["Ja,"], ["linnekudde-ask"]),
+            ("hur tvättar jag gardinerna?", ["Tvättas i 30 °C, fintvätt", "Stryk på baksidan"], [], ["gardin-sol-2-pack"]),
+            ("hur sköter jag vasen?", ["Skötselråden för den har jag inte"], ["diskmaskin"], ["vas-ler"]),
+            ("är handduken ekologisk?", [], ["Ja"], ["handduk-vag"]),
+            ("en stol", ["Stolar och fåtöljer har vi inte"], ["stolsbenen"], []),
+            ("golvlampa", ["Golvlampa Nord är slut just nu"], [], ["golvlampa-nord"]),
+            ("hur tvättar jag gardiner av lin?", [], ["undefined"], []),
+        ):
+            a, ps = g.evaluate(T, q)
+            ok(all(m.lower() in a.lower() for m in must) and not any(re.search(r"(^|[ |])" + re.escape(x), a) for x in never) and ps[:len(picks)] == picks, f"{t}: the chat, {q!r}: {a[:200]} {ps}")
+        # in your own words
+        def ask(q):
+            g.fill("#ssIn", q); g.press("#ssIn", "Enter"); g.wait_for_timeout(300)
+            return g.evaluate(OUT, "#ssOut")
+        r = ask("matta 200 x 300")
+        ok(r["cards"][0] == "ullmatta-fjord" and "3 990 kr" in r["say"].replace("\u00a0", " ") and "200 × 300 cm" in " ".join(r["chips"]) and r["room"] == "ullmatta-fjord::1", f"{t}: own words, a rug in a size: that size, its price, and that one in the room: {r}")
+        r = ask("golvlampa")
+        ok(r["cards"][0] == "golvlampa-nord" and "slut just nu" in r["say"] and "golvlampa-nord" not in r["room"] and "0 kr" not in r["shot"].replace("90 kr", ""), f"{t}: own words, sold out: said first, never in the room's sum: {r}")
+        r = ask("korg till hallen")
+        ok("Korg Sjögräs är slut just nu" in r["say"] and r["shot"] == "", f"{t}: own words, only a sold-out thing: no room with nothing in it: {r}")
+        r = ask("en stol")
+        ok("Stolar och fåtöljer har vi inte" in r["say"] and "stolsbenen" not in r["text"], f"{t}: own words, a thing we do not sell: a plain no: {r['say']}")
+        r = ask("något i glas")
+        ok("burkar-ros-3-pack" in r["cards"] and "linnekudde-ask" not in r["cards"], f"{t}: own words, a material: {r['cards']}")
+        # to my home
+        go(g, "hitta-ratt", 500)
+        g.wait_for_selector("#gQ1")
+        g.evaluate("(() => { for (const [q, v] of [['#gQ1', 'badrum'], ['#gQ2', 'forvaring']]) { const b = document.querySelector(`${q} [data-v='${v}']`); if (b.getAttribute('aria-pressed') !== 'true') b.click(); } })()")
+        g.wait_for_timeout(400)
+        r = g.evaluate(OUT, "#gOut")
+        ok("Korg Sjögräs är slut just nu" in r["text"] and r["cards"][:1] == ["korg-sjogras"] and len(r["cards"]) >= 3, f"{t}: a room and a need whose only thing is sold out: said, and what else suits the room: {r['text'][:200]}")
+        # as a gift: four ideas within the price
+        go(g, "hitta-ratt-present", 500)
+        g.wait_for_selector("#gfQ1")
+        g.evaluate("(() => { const b = document.querySelector('#gfQ1 [data-v]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); })()")
+        g.fill("#gfMax", "300"); g.press("#gfMax", "Enter"); g.wait_for_timeout(400)
+        c = g.evaluate("[...document.querySelectorAll('#gfOut article a[href*=\"produkt-\"]')].map((a) => a.getAttribute('href').replace(/^.*produkt-/, '').replace(/[/]?([?].*)?$/, '')).filter((h, i, l) => l.indexOf(h) === i).map((h) => { const p = RQ.byHandle(h); return [h, p.price, RQ.shop.isSoldOut(p)]; })")
+        ok(len(c) >= 4 and all(x[1] <= 300 and not x[2] for x in c), f"{t}: gifts for no more than 300 kr: four of them, in stock: {c}")
+        # the chat opened again on a product: the last answer, then what can be asked about this thing
+        go(g, "produkt-vas-ler", 700)
+        g.evaluate("RQ.ask.open('Vilket ljus passar i sovrummet?')"); g.wait_for_selector("#askLog .msg.me", timeout=15000); g.wait_for_timeout(1500)
+        g.evaluate("RQ.ask.close()"); g.wait_for_timeout(300)
+        go(g, "produkt-gardin-sol-2-pack", 700)
+        g.evaluate("RQ.ask.open()"); g.wait_for_selector("#askLog .msg.me", timeout=15000); g.wait_for_timeout(600)
+        s = g.evaluate("(() => { const l = document.querySelector('#askLog'), s = l.querySelector('.starters'); return [s ? s.innerText.replace(/\\s+/g, ' ') : null, Math.round(l.scrollHeight - l.clientHeight - l.scrollTop)]; })()")
+        ok(s[0] and "Fråga om Gardin Sol 2-pack" in s[0] and "Hur sköter jag den?" in s[0] and s[1] <= 2, f"{t}: the chat opened again on a product: its own questions, in view: {s}")
+        if s[0]:
+            g.click("#askLog .starters [data-try='Hur sköter jag den?']"); g.wait_for_timeout(1500)
+            a = g.evaluate("[...document.querySelectorAll('#askLog .msg.ai')].pop().innerText")
+            ok("Tvättas i 30 °C" in a and g.evaluate("!document.querySelector('#askLog .starters')"), f"{t}: and it is answered about that product: {a[:120]}")
+        ok(not g.errs, f"{t}: no errors: {g.errs[:2]}")
+        g.context.close()
+
+
 if "hamta" in PARTS:
     part_hamta()
 if "bygge" in PARTS:
     part_bygge()
-if {"sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt"} & set(PARTS):
+if {"sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt"} & set(PARTS):
     def run(job):
         with sync_playwright() as p:
             b = p.chromium.launch()
             job(b)
             b.close()
-    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_storlek] if "storlek" in PARTS else []) + ([part_ai] if "ai" in PARTS else []) + ([part_svep] if "svep" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
+    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_storlek] if "storlek" in PARTS else []) + ([part_ai] if "ai" in PARTS else []) + ([part_chatt] if "chatt" in PARTS else []) + ([part_svep] if "svep" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         for f in [pool.submit(run, j) for j in jobs]:
             f.result()

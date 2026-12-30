@@ -85,7 +85,7 @@ def room(pg, items, r="vardagsrum"):
 # what the chat shows (English too): the last answer's text and its product cards
 def chat(pg, q):
     pg.locator("#chatIn").fill(q); pg.locator("#chatIn").press("Enter"); pg.wait_for_timeout(1150)
-    return pg.evaluate("(() => { const m = [...document.querySelectorAll('#log .msg.ai')].pop(); return [m.innerText.replace(/\\n+/g, ' | ').replace(/[\\u00a0\\u202f]/g, ' '), [...m.querySelectorAll('.mini a')].map((a) => a.getAttribute('href').replace(/^.*produkt-/, '').replace(/[/]$/, '')).filter((h, i, l) => l.indexOf(h) === i), [...m.querySelectorAll('a.msg-help')].map((a) => a.getAttribute('href'))]; })()")
+    return pg.evaluate("(() => { const m = [...document.querySelectorAll('#log .msg.ai')].pop(); return [m.innerText.replace(/\\n+/g, ' | ').replace(/[\\u00a0\\u202f]/g, ' '), [...m.querySelectorAll('.mini a')].map((a) => a.getAttribute('href').replace(/^.*produkt-/, '').replace(/[/]?([?].*)?$/, '')).filter((h, i, l) => l.indexOf(h) === i), [...m.querySelectorAll('a.msg-help')].map((a) => a.getAttribute('href'))]; })()")
 
 
 YES = ("Ja, det här har vi", "Yes, we have this", "Ja, den finns", "Yes, it comes")
@@ -94,17 +94,17 @@ Q30 = [
     ("Har ni en matta som är 200x300?", ["160 × 230 cm, inte 200 × 300"], ["strand-jutematta"], False),
     ("Har ni en rund matta?", ["bara rektangulär", "160 × 230"], ["strand-jutematta"], False),
     ("Har ni mattor i ull?", ["inte i ull", "jute"], ["strand-jutematta"], False),
-    ("Har ni mattan i 160x230?", ["Ja, det här har vi"], ["strand-jutematta"], True),
+    ("Har ni mattan i 160x230?", ["Ja, Strand jutematta 160 × 230 kostar 1 490 kr."], ["strand-jutematta"], True),
     ("Har ni gardiner som är 280 cm långa?", ["bara i 140 × 250 cm"], ["dagsljus-linnegardin-2-pack"], False),
-    ("Har ni linnegardiner i 140 x 250?", ["Ja, det här har vi"], ["dagsljus-linnegardin-2-pack"], True),
+    ("Har ni linnegardiner i 140 x 250?", ["Ja, ", "140 × 250 cm", "899 kr"], ["dagsljus-linnegardin-2-pack"], True),
     ("Har ni påslakan till dubbelsäng?", ["Till dubbelsäng har vi inget", "150 × 210"], ["vila-paslakanset-linne"], False),
-    ("Har ni kuddfodral i sammet?", ["inte i sammet", "lin"], ["lin-kuddfodral"], False),
+    ("Har ni kuddfodral i sammet?", ["inte i sammet", "Material: Lin"], ["lin-kuddfodral"], False),
     ("Har ni kuddfodral i salvia?", ["salvia"], ["lin-kuddfodral"], True),
     ("Har ni rosa kuddfodral?", ["inte i den färgen"], ["lin-kuddfodral"], False),
     ("Finns handdukarna i svart?", ["inte i den färgen"], ["vaffelhandduk-bomull"], False),
     ("Har ni vita handdukar?", ["vitt"], ["vaffelhandduk-bomull"], True),
-    ("Har ni handdukar i linne?", ["inte i lin", "bomull"], ["vaffelhandduk-bomull"], False),
-    ("Har ni en vas i glas?", ["inte i glas", "Keramikvas"], ["sand-keramikvas"], False),
+    ("Har ni handdukar i linne?", ["inte i lin", "Bomull"], ["vaffelhandduk-bomull"], False),
+    ("Har ni en vas i glas?", ["inte i glas", "Material: Keramik"], ["sand-keramikvas"], False),
     ("Har ni en lampa i mässing?", ["inte i mässing"], [], False),
     ("Har ni ljusstakar i mässing?", ["Ja, det här har vi"], ["stilla-ljusstake-massing-2-pack"], True),
     ("Har ni ljusstakar i 4-pack?", ["bara som 2‑pack"], ["stilla-ljusstake-massing-2-pack"], False),

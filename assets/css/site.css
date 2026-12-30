@@ -5282,3 +5282,15 @@ h1,h2,h3{text-wrap:balance}
 .line-v{appearance:none;-webkit-appearance:none;display:block;margin:.35rem 0 .15rem;max-width:100%;min-height:2.75rem;padding:.3rem 1.9rem .3rem .7rem;border:1px solid var(--line);border-radius:.6rem;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808380' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right .5rem center/1rem no-repeat;color:var(--ink);font:inherit;font-size:1rem;text-overflow:ellipsis;cursor:pointer}
 .line-v option{color:#22262A;background:#fff}
 @media (hover:hover) and (pointer:fine){.line-v{min-height:2.2rem;font-size:.88rem}}
+/* svarets kort för en viss storlek eller färg */
+.msg.ai .mini a i{font-style:normal;font-size:.92em;color:var(--muted)}
+.ask .ask-chat .msg.ai .mini a.of img{grid-row:1/4}
+@media (max-width:640px){.msg.ai .mini a.of img{grid-row:1/4}}
+/* Med egna ord: ett rakt svar överst, i samma ton som stylisten */
+.ss-say{display:grid;gap:.5rem;justify-items:start;max-width:44rem;margin-bottom:1.8rem}
+.ss-say p:first-child{font-size:1.15rem;font-weight:560;letter-spacing:-.01em}
+.ss-say .btn{margin-top:.4rem}
+/* Hitta rätt: the three ways side by side on a phone, never two lines */
+@media (max-width:640px){.fr-tabs{gap:.35rem}.fr-tabs .chip{flex:1 1 auto;justify-content:center;text-align:center;padding-left:.45rem;padding-right:.45rem;white-space:nowrap;font-size:.82rem}}
+/* the chat opened again on a product page: what can be asked about this very product */
+.starters .st-h{flex-basis:100%;margin:0 0 .1rem;color:var(--ink2)}

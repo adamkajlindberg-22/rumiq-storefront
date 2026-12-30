@@ -61,7 +61,7 @@ d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e
 ["wheel","touchmove","keydown"].forEach(function(t){addEventListener(t,function(){if(q.on)q.moved=true},{passive:true})});
 addEventListener("scroll",function(){if(!q.app&&d.body.classList.contains("on-home"))d.getElementById("nav").classList.toggle("solid",scrollY>innerHeight*.35)},{passive:true});
 q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=80ae7116">
+<link rel="stylesheet" href="assets/css/site.min.css?v=c08c5b82">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -127,7 +127,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <noscript><p class="noscript">Butiken behöver JavaScript för varukorg, sök och Mitt rum. Slå på det i webbläsaren, så fungerar allt.</p></noscript>
 <main id="view" class="view first" tabindex="-1"><header class="page-head wrap"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><span aria-current="page">Kontakt</span></li></ol></nav><h1 class="h1">Kontakt</h1><p class="lead">Vi läser varje meddelande och svarar så snart vi kan.</p></header><section class="wrap layout-side two" style="padding-bottom:6rem"><ul class="sidenav"><li><h2>Kundservice</h2></li><li><a class="on" href="kontakt/" aria-current="page">Kontakt</a></li><li><a class="" href="onska/">Önska en produkt</a></li><li><a class="" href="faq/">Vanliga frågor</a></li><li><a class="" href="spara-order/">Spåra min beställning</a></li><li><a class="" href="frakt/">Frakt &amp; leverans</a></li><li><a class="" href="returer/">Returer &amp; återbetalning</a></li><li><a class="" href="angra/">Ångra avtalet här</a></li><li><a class="" href="betalning/">Betalning</a></li><li><a class="" href="sa-fungerar-det/">Så fungerar RumIQ</a></li><li><a class="" href="om/">Om RumIQ</a></li><li><a class="" href="app/">RumIQ som app</a></li>
     <li><h2 style="margin-top:1rem">Juridisk information</h2></li><li><a class="" href="juridik-villkor/">Köpvillkor</a></li><li><a class="" href="juridik-integritet/">Integritetspolicy</a></li><li><a class="" href="juridik-cookies/">Cookiepolicy</a></li><li><a class="" href="juridik-angerratt/">Ångerrätt</a></li><li><a class="" href="juridik-garanti/">Reklamation &amp; garanti</a></li><li><a class="" href="juridik-produktsakerhet/">Produktsäkerhet</a></li><li><a class="" href="juridik-sakerhet/">Säkerhet</a></li><li><a class="" href="juridik-foretag/">Företagsinformation</a></li></ul><div class="prose"><div class="contact">
-        <form id="contactForm" class="form-grid" novalidate="">
+        <div><form id="contactForm" class="form-grid" novalidate="">
           <label>Namn<input name="name" autocomplete="name" required=""></label>
           <label>E-post<input name="email" type="email" autocomplete="email" required=""></label>
           <label>Ordernummer, om du har ett<input name="order" placeholder="Till exempel TEST-1001"></label>
@@ -136,12 +136,12 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
           <p class="note full">Skicka aldrig lösenord eller fullständiga kortuppgifter.</p>
           <button class="btn" type="submit">Skicka meddelandet</button>
           <p class="status full" role="status" id="contactStatus"></p>
-        </form><div id="contactOut"></div>
+        </form><div id="contactOut"></div></div>
         <aside class="contact-side">
-          <h3>Snabbast hjälp</h3>
+          <h2>Snabbast hjälp</h2>
           <p><a href="faq/">Vanliga frågor</a><br><a href="spara-order/">Spåra min beställning</a><br><a href="angra/">Ångra avtalet här</a><br><a href="returer/">Returer &amp; återbetalning</a></p>
-          <h3>E-post</h3><p><a href="mailto:support@rumiq.se">support@rumiq.se</a></p>
-          <h3>Företaget</h3><p class="small"><span class="pending">Företagsnamn, organisationsnummer och adress: fylls i innan försäljningen börjar</span></p>
+          <h2>E-post</h2><p><a href="mailto:support@rumiq.se">support@rumiq.se</a></p>
+          <h2>Företaget</h2><p class="small"><span class="pending">Företagsnamn, organisationsnummer och adress: fylls i innan försäljningen börjar</span></p>
         </aside></div></div></section></main>
 
 <footer class="site">
@@ -183,8 +183,8 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=68e9dbd7"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=c8cea8d0"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=2a2218e8"; window.RQ_HEADS_SRC = "assets/heads.json?v=49276696";</script>
-<script src="assets/js/i18n.min.js?v=7e521736"></script>
-<script src="assets/js/site.min.js?v=f9b67cd2" onerror="RQ_EARLY.fail()"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=a14a57c5"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=a923bb99"; window.RQ_HEADS_SRC = "assets/heads.json?v=49276696";</script>
+<script src="assets/js/i18n.min.js?v=55259e37"></script>
+<script src="assets/js/site.min.js?v=c31e95bc" onerror="RQ_EARLY.fail()"></script>
 </body>
 </html>

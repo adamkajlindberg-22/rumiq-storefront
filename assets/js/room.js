@@ -935,7 +935,7 @@
   /* what goes in the picture: at most one lamp, and a curtain only when it is all there is (a flat cut-out over the room's own curtain looks wrong) */
   const skItems = (type, items) => { const h = (it) => it.h || it, isWin = (it) => { const p = RQ.byHandle(h(it)); return !!p && kindOf(p) === "window"; }, fit = (l) => { const f = R.fits(l, type); return Array.isArray(f) ? f : f.fit; };
     /* chosen before the room is filled, so what is left out takes no one's place */
-    let lamp = false; const one = items.filter((it) => { if (!/lampa/.test(h(it))) return true; const first = !lamp; lamp = true; return first; }), calm = fit(one.filter((it) => !isWin(it)));
+    let lamp = false; const one = items.filter((it) => { if (RQ.sortOf(h(it), true) !== "lampa") return true; const first = !lamp; lamp = true; return first; }), calm = fit(one.filter((it) => !isWin(it)));
     return (calm.length ? calm : fit(one)).slice(0, PLACE_MAX); };
   R.shotItems = (type, items) => (skRoom(type) ? skItems(type, items) : []);
   R.sketch = (type, items, W = 900) => { const sm = skRoom(type), its = sm ? skItems(type, items) : []; if (!its.length) return Promise.resolve(null);
@@ -2033,8 +2033,8 @@
     /* Få ett förslag: a room first (the free sample room or your own photo), then the suggestion opens by itself */
     if (b.matches("[data-room-suggestgo]")) { if (RQ.ss) RQ.ss.set("rumiq-room-suggest", "1"); R.setWay("place"); R.openSetup(() => { if (RQ.currentRoute && RQ.currentRoute() === "mitt-rum") RQ.router(); else location.hash = "#mitt-rum"; }); mode("main", ["Välj rummet du vill ha förslag till", "Ett exempelrum eller ett foto av ditt eget. Sedan föreslår vi saker som passar rummets färger."]); return; }
     if (b.matches("[data-room-all]")) { // several things at once (a saved look, a wish list): into the room, then open it
-      const hs = b.dataset.roomAll.split(",").filter((h) => RQ.byHandle(h)); if (!hs.length) return;
-      const put = () => { hs.forEach((h) => R.add(h, true)); if (RQ.currentRoute && /^mitt-rum/.test(RQ.currentRoute())) RQ.router(); else location.hash = "#mitt-rum"; };
+      const hs = b.dataset.roomAll.split(",").map((x) => x.split("::")).filter(([h]) => RQ.byHandle(h)); if (!hs.length) return; /* "ullmatta-fjord::1" is that size of it */
+      const put = () => { hs.forEach(([h, v]) => R.add(h, true, v == null ? null : +v)); if (RQ.currentRoute && /^mitt-rum/.test(RQ.currentRoute())) RQ.router(); else location.hash = "#mitt-rum"; };
       if (room) put(); else R.openSetup(put); return;
     }
     if (b.matches("[data-room-setup]")) { const to = b.dataset.roomSetup; R.openSetup(to ? () => (location.hash = to) : null); return; }

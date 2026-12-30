@@ -135,7 +135,7 @@
     { id: "foretag", re: [/ (er|eran) adress /, / (organisationsnummer|orgnummer|org nr|företagsnamn|vilket företag)/], k: ["organisationsnummer"],
       a: () => ["Företagsnamn, organisationsnummer, adress och telefon står under Företagsinformation. Mejla gärna oss om du undrar något."],
       go: ["juridik-foretag", "Företagsinformation"] },
-    { id: "inslaget", re: [/ (inslag|slå in|slår ni in|presentinslag|presentpapper)/], k: ["inslagen", "presentinslagning"],
+    { id: "inslaget", re: [/ (inslag|slå in|slår ni in|presentinslag|presentpapper|presentförpack|paketinslag)/], k: ["inslagen", "presentinslagning"],
       a: () => ["Presentinslagning har vi inte just nu. Vill du ge bort något utan att välja själv kan du ge ett presentkort med en egen hälsning."],
       go: ["presentkort", "Se presentkortet"] },
     { id: "hjalp", re: [/ vad heter du /, /^ (hej )?hej hej $/, /^ (hjälp|help|hjälp mig|support) $/], k: [],
@@ -177,8 +177,11 @@
       a: () => [signUp(), "En hel look ger 10 %, och det gör minst tre saker från Svep som du köper tillsammans."].filter(Boolean),
       go: ["looks", "Se våra looks"] },
     { id: "mobler", re: [/ (har|säljer|finns) (ni |det )?(några )?möbler /, / vad säljer ni /, / vad har ni (för|i) (sortiment|butiken)/], k: [],
-      a: () => ["Vi säljer inredning: belysning, textil, förvaring, dukning, väggkonst och detaljer. Möbler som soffor, bord och sängar har vi inte.", "Vill du ändå se hur en ny soffa eller ett nytt kök skulle se ut hemma kan du prova det i en bild i Skapa fritt."],
+      a: () => [RQ.furniture && RQ.furniture().length ? "Vi säljer inredning: belysning, textil, förvaring, dukning, väggkonst och detaljer, och några mindre möbler." : "Vi säljer inredning: belysning, textil, förvaring, dukning, väggkonst och detaljer. Möbler som soffor, bord och sängar har vi inte.", "Vill du ändå se hur en ny soffa eller ett nytt kök skulle se ut hemma kan du prova det i en bild i Skapa fritt."],
       go: ["butik", "Se allt i butiken"] },
+    { id: "var-stil", re: [/ (vad|vilken|vilka) .*(ni|er|rumiq\S*) .*stil(ar|en)?( |$)/, / (vad|vilken) .*stil(ar)? .*(har|säljer) (ni|rumiq)/], k: [],
+      a: () => ["Lugnt, naturligt och gjort för att hålla. Allt vi väljer hör till en av fyra stilar: skandinavisk, minimalistisk, klassisk eller mjuk.", "Vet du inte vilken som är din? Svep hittar den på en minut."],
+      go: ["svep", "Hitta min stil"] },
     { id: "komma-hem", re: [/ (komma|kommer|kom) hem .*(inreda|hjälp|hos|till)/, / (hembesök|inredningsarkitekt|inredare|boka en stylist|personlig hjälp) /], k: [],
       a: () => ["Vi gör inte hembesök. Men du kan få hjälp direkt här: fråga mig om rummet, låt Svep hitta din stil och se sakerna på ett foto av ditt eget rum i Mitt rum."],
       go: ["studio", "Se alla verktyg"] },
@@ -393,6 +396,10 @@
     ws.forEach((q) => { if (q.length >= 5 && !inv.has(q) && RQ.shop._near && ![...inv.keys()].some((x) => x.length >= 4 && (x.startsWith(q) || q.startsWith(x) || x.endsWith(q) || q.endsWith(x)))) { const v = RQ.shop._near(q, [...inv.keys()].filter((x) => x.length >= 4)); if (v) q = v; } const best = new Map(); inv.forEach((l, x) => { const m = x === q ? 1 : q.length >= 4 && x.length >= 4 ? (x.startsWith(q) || q.startsWith(x) ? 0.8 : x.endsWith(q) || q.endsWith(x) ? 0.7 : 0) : 0; if (m) l.forEach(([i, v]) => { if (m * v > (best.get(i) || 0)) best.set(i, m * v); }); });
       let df = 0; best.forEach((v) => { df += v > 0.5 ? 1 : 0.3; }); const wt = Math.log(1 + n / (df || 0.4)); all += wt; best.forEach((v, i) => { const s = sc.get(i) || [0, 0]; s[0] += v * wt; if (v > 0.5) s[1]++; sc.set(i, s); }); });
     return [...sc].map(([i, s]) => ({ e: docs[i], id: docs[i].id, q: docs[i].q || SITE_Q[docs[i].id] || "", share: s[0] / all, strong: s[1] })).filter((x) => x.strong).sort((a, b) => b.share - a.share).slice(0, 8); };
+  /* one of the bank's own questions, word for word (the ones the chat offers to press): always its own answer */
+  const same = (s) => norm(s).trim();
+  RQ.kbOwn = (text) => { const t = same(text), en = RQ.KB_EN && RQ.isEnglish && RQ.isEnglish(text) ? RQ.KB_EN : null, id = en && Object.keys(en).find((x) => en[x].q && same(en[x].q) === t), e = id ? RQ.KB.find((x) => x.id === id) : RQ.KB.find((x) => x.q && same(x.q) === t);
+    return e ? { e, score: 100, strong: true, sure: true, text: id ? en[id].a : typeof e.a === "function" ? e.a() : e.a, go: e.go ? { route: e.go[0], label: e.go[1] } : null, cats: e.cats || [], en: !!id, more: [] } : null; };
   RQ.kbAnswer = (text) => {
     const t = norm(text), words = t.trim().split(" "), en = RQ.KB_EN && RQ.isEnglish && RQ.isEnglish(text) ? RQ.KB_EN : null;
     let best = null;
@@ -402,6 +409,26 @@
     const e = best.e, a = best.en ? en[e.id].a : typeof e.a === "function" ? e.a() : e.a;
     return { e, score: best.score, strong: best.score >= 3, sure: best.score >= 20, text: a, go: e.go ? { route: e.go[0], label: e.go[1] } : null, cats: e.cats || [], en: !!best.en, more: best.more || [] };
   };
+  /* The same answers about RumIQ, asked in English: a whole question is recognised, the most particular first. The words themselves are translated
+     like everything else on the site (the entries above are the only source) */
+  const EN_SITE = [
+    ["avbestalla", / (cancel|change) (my|an|the) order /], ["saga-upp", / (cancel|end|stop) .*(plan|subscription|membership|plus|pro) /], ["byta-plan", / (switch|change|upgrade|downgrade) .*(plan|plus|pro|subscription) /], ["plus-vart", / (worth|which plan) /],
+    ["presentkort-in", / (use|redeem|enter) .*gift ?card/], ["presentkort", / gift ?cards? /], ["inslaget", / (gift ?wrap\S*|wrapped|wrapping) /], ["halsning", / (gift message|greeting|straight to|directly to) /],
+    ["bilder-slut", / (more|extra|out of) (ai )?(pictures|images) /], ["bilder-antal", / how many (free |ai )*(pictures|images) /], ["bild-fel", / (picture|image)s? .*(wrong|bad|strange|weird|blurry|failed)/], ["bild-tid", / how long .*(picture|image) /], ["bild-ladda-ner", / (download|save|share|print) .*(picture|image)s? /],
+    ["foto-integritet", / (my|the) (photo|photos) .*(safe|stored|private|saved|deleted|shared|kept) /], ["foto-integritet", / (see|store|share|keep) my (photo|photos|room|pictures) /], ["foto-integritet", / privacy /],
+    ["ta-bort-konto", / (delete|remove|close) my (account|data|profile) /], ["losenord", / password /], ["konto-kravs", / (need|require|without) .*account /], ["uppgifter", / (change|update) my (address|name|email|phone|details) /], ["dela-konto", / (share|same) .*account /], ["profil", / (log|sign) ?in | (create|make|open) an? (free )?account | my profile /],
+    ["svep-ihop", / swipe .*(together|with)| (together|partner) .*swipe /], ["svep", / swipe | (find|what is|which is) my style /], ["var-stil", / (what|which) styles? (do you|does rumiq) /],
+    ["skapa", / create freely /], ["mala", / paint the wall (work|tool|do) | (what is|how does|about|use) (the )?paint the wall /], ["tavelvaggen", / (plan|planner|tool) .*gallery wall | gallery wall (planner|tool|work) | the gallery wall /], ["matthjalpen", / size (guide|helper|help) /], ["looks", / what (is|are) (a |an |the )?looks? /],
+    ["lagga-in-foto", / (upload|add|take) (a |my )?(good )?(photo|picture)( of my room)? /], ["mitt-rum", / (what is|how does|how do i use|about) my room /], ["se-hemma", / (see|try|test|look) .*(in my (own )?(room|home|house)|at home) /],
+    ["ai-bild", / (what is|how does|make|create|get) an? ai (picture|image) /], ["abonnemang", / studio (plus|pro) | (plus|pro) (and|or) (plus|pro) | subscriptions? | memberships? /],
+    ["app", / (an|the|your) app | (install|download) .*(app|rumiq) /], ["forsenad", / (parcel|package|order|delivery) .*(late|delayed|missing|not arrived|hasn t|never came)/], ["spara-paket", / (where is|track|follow|where s) my (parcel|package|order|delivery) | tracking /], ["mina-ordrar", / (my orders|order history|receipt) /],
+    ["fel-vara", / (arrived|is|was|came|a) (broken|damaged|cracked|faulty) | wrong (item|product|size|colour|color) /], ["garanti", / (warranty|guarantee|complaint|complain) /], ["byta-vara", / (exchange|swap) /], ["returfrakt", / (return|returning|returns) .*(cost|free|pay|price)| (cost|free|pay) .*return/], ["fri-frakt", / free (shipping|delivery) /],
+    ["oppettider", / (opening hours|are you open|when are you open) /], ["foretag", / (registration number|company details|vat number) /], ["om", / (who (owns|runs|is behind|are you)|who is rumiq|about rumiq) /], ["kontakt", / (contact|talk to|speak to|speak with|email|call|phone|reach) .*(you|person|human|someone|somebody|support|service) | customer service /],
+    ["nyhetsbrev", / newsletter /], ["dela-med", / share .*(my |the )?(room|list|cart|look|moodboard) /], ["spara-vara", / (save|favourite|favorite) (a|an|the|my|some)? ?(product|products|item|items|thing|things) | wish ?list | (my|see) favou?rites /], ["mobler", / (sell|have) (any )?furniture | what do you sell /], ["mork-lage", / (dark|light|night) (mode|theme) /], ["sprak", / (language|in swedish|to swedish) /],
+    ["faktura", / (invoice|instal?ments?|pay later) /], ["foretagskop", / (wholesale|bulk|for (my|our) (company|business|office|restaurant|hotel)) /], ["exempel", / (can i buy|is the shop open|when do you open|are the products real) /], ["stylisten", / (what can (you|i) (do|ask|help)|how does (this|the) chat work) /], ["olika", / (different|better) .*(ikea|other (shops|stores)) | why (should i )?(buy|shop) .*(here|from you) /], ["komma-hem", / (come to (my|our) home|home visit|interior designer) /], ["3d", / 3d /], ["kvalitet", / (is|are) .*good quality | where .*(made|manufactured|produced) /], ["utanfor", / (weather|football|stock market|bitcoin|tell me a joke) /],
+  ];
+  RQ.kbSiteEn = (text) => { const t = norm(text), x = EN_SITE.find(([, r]) => r.test(t)), e = x && SITE.find((s) => s.id === x[0]); if (!e) return null;
+    return { e, text: typeof e.a === "function" ? e.a() : e.a, go: e.go ? { route: e.go[0], label: e.go[1] } : null }; };
   /* what the chat may say about itself and the shop, for a future AI chat's system prompt (studio-server.md) */
   RQ.kbFacts = () => SITE.map((e) => (typeof e.a === "function" ? e.a() : e.a).join(" ")).join("\n");
   /* what the real AI chat knows (stylist-chat, when it is switched on): written to assets/chat-kb.json by the full build,

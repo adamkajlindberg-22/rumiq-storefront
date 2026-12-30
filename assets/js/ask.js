@@ -18,17 +18,23 @@
   const body = $(".ask-body", panel), inn = $(".ask-in", panel);
   let open = false, back = null, un = null, here = "";
 
-  /* the questions to start with: about the product you are looking at, then the most asked */
-  const starters = () => {
-    const m = /^produkt-(.+)$/.exec(here), p = m && RQ.byHandle(m[1]), en = window.RQ_LANG === "en", first = p ? ((en && p.en) || p.name).split(/[ ,]/)[0] : "";
-    if (en) return [...(p ? [`What is ${first} made of?`, `How do I care for ${first}?`] : []), "What light suits a bedroom?", "How big a rug do I need?", "What does Studio Plus cost?", "How does My room work?"].slice(0, 4); /* questions written in English are answered in English */
-    return [...(p ? [`Vad är ${first} gjord av?`, `Hur sköter jag ${first}?`] : []), "Vilket ljus passar i sovrummet?", "Hur stor matta behöver jag?", "Vad kostar Studio Plus?", "Hur fungerar Mitt rum?"].slice(0, 4);
+  /* the questions to start with: what this very product can answer, then the most asked */
+  const ownQ = () => {
+    const m = /^produkt-(.+)$/.exec(here), p = m && RQ.byHandle(m[1]), en = window.RQ_LANG === "en", S = RQ.shop, z = p && S.sizeOf(p, 0), sizes = p && S.several(p) && S.kind(p) === "storlek", own = [];
+    if (p && sizes) own.push(en ? "What sizes does it come in?" : "Vilka storlekar finns den i?"); else if (p && S.several(p) && S.kind(p) === "farg") own.push(en ? "Which colours does it come in?" : "Vilka färger finns den i?"); else if (z && z.w) own.push(en ? "How big is it?" : "Hur stor är den?");
+    if (p && ((p.care || []).length || (p.careSay || []).length)) own.push(en ? "How do I care for it?" : "Hur sköter jag den?"); if (p && p.material && own.length < 2) own.push(en ? "What is it made of?" : "Vad är den gjord av?");
+    return own; };
+  const starters = () => { const en = window.RQ_LANG === "en", own = ownQ();
+    if (en) return [...own, "What light suits a bedroom?", "How big a rug do I need?", "What does Studio Plus cost?", "How does My room work?"].slice(0, 4); /* questions written in English are answered in English */
+    return [...own, "Vilket ljus passar i sovrummet?", "Hur stor matta behöver jag?", "Vad kostar Studio Plus?", "Hur fungerar Mitt rum?"].slice(0, 4);
   };
-  /* on a product page, "den", "lampan" or "hur sköter jag den?" means that product: the question is asked about it by name */
-  const about = (t) => { const m = /^produkt-(.+)$/.exec(here), p = m && RQ.byHandle(m[1]); if (!p || window.RQ_LANG === "en") return t;
-    const n = " " + String(t).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, " ") + " ", first = p.name.split(/[ ,]/)[0];
-    if (n.includes(" " + first.toLowerCase() + " ")) return t;
-    return /( den | det | denna | detta | dess | den här | det här | produkten )/.test(n) ? t.replace(/[?.!]*\s*$/, "") + " – " + p.name + "?" : t; };
+  /* on a product page, "den", "it" or "mattan" means that product: the question is asked about it by its whole name */
+  const about = (t) => { const m = /^produkt-(.+)$/.exec(here), p = m && RQ.byHandle(m[1]); if (!p) return t;
+    const n = " " + String(t).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ") + " ", ws = n.trim().split(" ");
+    if (n.includes(" " + p.name.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim() + " ")) return t;
+    const by = (w) => RQ.namesIt && RQ.namesIt(p, w), the = ws.some((w, i) => w.length >= 4 && ((/(en|an|et|n)$/.test(w) && by(w)) || (/^(the|this|that)$/.test(ws[i - 1] || "") && by(w)))); /* "mattan", "the rug" */
+    const pron = / (den|denna|detta|dess|den här|det här|produkten|varan|it|this|its|the product) /.test(n) || / (är|har|finns|kostar|tål|väger|passar|sköter jag|tvättar jag|rengör jag) det /.test(n);
+    return the || pron ? t.replace(/[?.!]*\s*$/, "") + " – " + p.name + "?" : t; };
   const draw = () => {
     if (un) { try { un(); } catch (e) {} un = null; }
     const list = starters();
@@ -36,7 +42,7 @@
         <div class="starters" role="group" aria-label="Frågor att börja med">${list.map((q) => `<button class="chip" type="button" data-try="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>
       <form class="ask-form"><label class="sr" for="askIn">Din fråga</label><input id="askIn" type="text" placeholder="Skriv din fråga" autocomplete="off" enterkeyhint="send" maxlength="400"><button class="btn" type="submit">Fråga</button></form></div>
       <p class="small ask-note"><span data-ask-note></span> <button class="tlink" type="button" data-ask-clear>Rensa samtalet</button></p>`;
-    un = RQ.chatMount({ log: $(".log", body), inp: $("#askIn", body), form: $(".ask-form", body), starters: $(".starters", body), list, note: $("[data-ask-note]", body), clear: $("[data-ask-clear]", body), chat: $(".chat", body), fit: false, about: about, reset: () => { draw(); $("#askIn", body).focus(); } });
+    un = RQ.chatMount({ log: $(".log", body), inp: $("#askIn", body), form: $(".ask-form", body), starters: $(".starters", body), list, note: $("[data-ask-note]", body), clear: $("[data-ask-clear]", body), chat: $(".chat", body), fit: false, about: about, here: ownQ(), hereName: ((/^produkt-(.+)$/.exec(here) && RQ.byHandle(here.slice(8))) || {}).name, reset: () => { draw(); $("#askIn", body).focus(); } });
   };
   const send = (q) => { const i = $("#askIn", body), f = $(".ask-form", body); if (!q || !i || !f) return; i.value = q; if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true })); };
   const show = (q) => {

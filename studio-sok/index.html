@@ -60,8 +60,8 @@ d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e
 ["wheel","touchmove","keydown"].forEach(function(t){addEventListener(t,function(){if(q.on)q.moved=true},{passive:true})});
 addEventListener("scroll",function(){if(!q.app&&d.body.classList.contains("on-home"))d.getElementById("nav").classList.toggle("solid",scrollY>innerHeight*.35)},{passive:true});
 q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
-<link rel="preload" as="script" href="assets/js/site-tools.min.js?v=c8cea8d0">
-<link rel="stylesheet" href="assets/css/site.min.css?v=80ae7116">
+<link rel="preload" as="script" href="assets/js/site-tools.min.js?v=a14a57c5">
+<link rel="stylesheet" href="assets/css/site.min.css?v=c08c5b82">
 </head>
 <body class="on-studio">
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -128,7 +128,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <main id="view" class="view first" tabindex="-1"><header class="page-head wrap"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><a href="studio/">Studio</a></li><li><span aria-current="page">Hitta rätt</span></li></ol></nav><h1 class="h1">Hitta rätt.</h1><p class="lead">Svara på några frågor eller beskriv med egna ord, så visar vi det som passar.</p>
         <nav class="fr-tabs" aria-label="Hur vill du hitta?"><a class="chip" href="hitta-ratt/">Till mitt hem</a><a class="chip" href="hitta-ratt-present/">Som present</a><a class="chip" href="hitta-ratt-ord/" aria-current="true">Med egna ord</a><a class="fr-ai" href="studio-stylist/"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"></path></svg><span>Hellre prata? <b>Fråga stylisten</b></span></a></nav></header>
         
-      <section class="wrap" style="padding-bottom:5rem"><form id="ssForm" class="ss-form" novalidate=""><label for="ssIn">Vad letar du efter?</label><div class="field"><input id="ssIn" autocomplete="off" enterkeyhint="search" placeholder="Till exempel: något grönt och mjukt till soffan under 300 kr"><button class="btn" type="submit">Sök</button></div></form>
+      <section class="wrap" style="padding-bottom:5rem"><form id="ssForm" class="ss-form" novalidate=""><label for="ssIn">Vad letar du efter?</label><div class="field"><input id="ssIn" autocomplete="off" enterkeyhint="search" placeholder="T.ex. grön kudde under 300 kr"><button class="btn" type="submit">Sök</button></div></form>
         <div class="chips" style="margin-top:1rem"><button class="chip" type="button" data-ss="Mjukt ljus till sovrummet">Mjukt ljus till sovrummet</button><button class="chip" type="button" data-ss="Ordning i hallen under 400 kr">Ordning i hallen under 400 kr</button><button class="chip" type="button" data-ss="Något i ek till köket">Något i ek till köket</button><button class="chip" type="button" data-ss="Present till en värd">Present till en värd</button></div>
         <p class="note ss-note">Sökningen läser meningen med våra egna regler och letar bara i vårt sortiment. Ingen AI används.</p>
         <div id="ssOut" style="margin-top:2.4rem"></div></section></main>
@@ -172,8 +172,8 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=68e9dbd7"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=c8cea8d0"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=2a2218e8"; window.RQ_HEADS_SRC = "assets/heads.json?v=49276696";</script>
-<script src="assets/js/i18n.min.js?v=7e521736"></script>
-<script src="assets/js/site.min.js?v=f9b67cd2" onerror="RQ_EARLY.fail()"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=a14a57c5"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=a923bb99"; window.RQ_HEADS_SRC = "assets/heads.json?v=49276696";</script>
+<script src="assets/js/i18n.min.js?v=55259e37"></script>
+<script src="assets/js/site.min.js?v=c31e95bc" onerror="RQ_EARLY.fail()"></script>
 </body>
 </html>

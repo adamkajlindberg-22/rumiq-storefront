@@ -18,25 +18,25 @@
   ];
 
   RQ.ROOMS = [
-    { id: "vardagsrum", name: "Vardagsrum", en: "Living room", lead: "Stillsamma former, varmt ljus och plats att umgås.",
+    { id: "vardagsrum", the: "vardagsrummet", name: "Vardagsrum", en: "Living room", lead: "Stillsamma former, varmt ljus och plats att umgås.",
       tips: ["Arbeta med tre ljuskällor på olika höjd: tak, bord och golv.", "Låt en mjuk textil, en pläd eller ett par kuddar, binda ihop soffan med resten av rummet.", "Ge blicken en vilopunkt: en spegel eller en tom vägg gör mer än en full hylla."],
       cats: ["belysning-atmosfar", "hem-inredning", "sovrum-komfort", "tavlor-vaggar"] },
-    { id: "sovrum", name: "Sovrum", en: "Bedroom", lead: "Mjuka material, dämpat ljus och ingenting som stör.",
+    { id: "sovrum", the: "sovrummet", name: "Sovrum", en: "Bedroom", lead: "Mjuka material, dämpat ljus och ingenting som stör.",
       tips: ["Välj ett varmt, lågt ljus vid sängen och släck taklampan på kvällen.", "Förvaring med lock gör att rummet ser lugnt ut även när det inte är städat.", "Lin och ull andas och blir bara finare med tiden."],
       cats: ["sovrum-komfort", "belysning-atmosfar", "forvaring-organisering"] },
-    { id: "kok", name: "Kök", en: "Kitchen", lead: "Det du använder varje dag, nära till hands och fint att ha framme.",
+    { id: "kok", the: "köket", name: "Kök", en: "Kitchen", lead: "Det du använder varje dag, nära till hands och fint att ha framme.",
       tips: ["Ställ fram det du använder dagligen och ställ undan resten.", "Samma material på lock och brädor, till exempel ek, gör bänken lugnare.", "Genomskinliga burkar visar när något håller på att ta slut."],
       cats: ["kok-matplats", "forvaring-organisering", "badrum-valmaende"] },
-    { id: "badrum", name: "Badrum", en: "Bathroom", lead: "Lugna ytor och mjuka handdukar för morgon och kväll.",
+    { id: "badrum", the: "badrummet", name: "Badrum", en: "Bathroom", lead: "Lugna ytor och mjuka handdukar för morgon och kväll.",
       tips: ["Häll över tvål och schampo i likadana behållare så ser hyllan genast lugnare ut.", "Rulla handdukarna i en korg om du saknar hyllplats.", "Två handdukstoner räcker, till exempel vit och sand."],
       cats: ["badrum-valmaende", "forvaring-organisering"] },
-    { id: "hall", name: "Hall", en: "Hallway", lead: "Ett första intryck som gör det lätt att komma hem.",
+    { id: "hall", the: "hallen", name: "Hall", en: "Hallway", lead: "Ett första intryck som gör det lätt att komma hem.",
       tips: ["En tavla eller affisch i ögonhöjd ger hallen ett lugnt första intryck.", "Ge varje familjemedlem en egen korg eller låda för vantar och mössor.", "En liten lampa som alltid är tänd gör hallen välkomnande även en mörk vinterkväll."],
       cats: ["hem-inredning", "forvaring-organisering", "belysning-atmosfar", "tavlor-vaggar"] },
-    { id: "hemmakontor", name: "Hemmakontor", en: "Home office", lead: "Färre sladdar, bättre ljus och plats att tänka.",
+    { id: "hemmakontor", the: "hemmakontoret", name: "Hemmakontor", en: "Home office", lead: "Färre sladdar, bättre ljus och plats att tänka.",
       tips: ["Samla sladdar och laddare i en låda med lock så försvinner hälften av röran.", "Ge telefonen en fast plats som inte är bredvid tangentbordet.", "En lampa med varmt ljus gör kvällsjobbet mindre ansträngande för ögonen."],
       cats: ["forvaring-organisering", "belysning-atmosfar", "tavlor-vaggar"] },
-    { id: "uteliv", name: "Uteliv", en: "Outdoor", lead: "Balkongen, trappan och de ljusa kvällarna.",
+    { id: "uteliv", the: "uteplatsen", name: "Uteliv", en: "Outdoor", lead: "Balkongen, trappan och de ljusa kvällarna.",
       tips: ["En sladdlös lampa kan följa med ut när solen går ner.", "Terrakotta andas och passar växter som inte vill stå för blött.", "Ta in textilierna när det regnar så håller de längre."],
       cats: ["uteliv", "belysning-atmosfar"] },
   ];
@@ -47,10 +47,10 @@
     keramik: "Torka av med en lätt fuktad trasa. Undvik slipande medel.",
     lin: "Tvätta på 40 °C, gärna med liknande färger. Skaka ut efter tvätt och låt lufttorka, så slipper du stryka.",
     ull: "Vädra hellre än tvätta. Vid behov: handtvätt eller ullprogram med ullmedel. Torka plant.",
-    bomull: "Tvätta på 60 °C. Undvik sköljmedel så behåller våffelvävningen sin sugförmåga.",
+    bomull: "Tvätta på 40–60 °C och följ tvättrådet på varan. Hoppa över sköljmedlet på handdukar, så suger de bättre.",
     filt: "Borsta av damm och torka fläckar med en lätt fuktad trasa. Tål inte maskintvätt.",
     korg: "Dammsug eller borsta av. Håll borta från väta och stark värme.",
-    stengods: "Diska för hand. Skölj ur pumpen med varmt vatten när du byter tvål.",
+    stengods: "Diska för hand med en mjuk svamp. Har den en pump, skölj ur den med varmt vatten när du fyller på.",
     plast: "Torka av med en torr eller lätt fuktad trasa. Koppla ur sladdar innan du rengör.",
     massing: "Torka av med en torr, mjuk trasa. Borstad mässing får med tiden en varm patina, det hör till.",
     ljus: "Låt ljuset brinna tills hela ytan smält första gången. Klipp veken till 5 mm och lämna aldrig ett tänt ljus utan uppsikt.",
@@ -289,7 +289,7 @@
   /* A handle written in the code (an article's things, the chat's tips, the picture on an answer) stands for a sort of thing. When that
      product is not in the range, one of the same sort takes its place, else one of the same category. `taken`: already used in the row */
   RQ.like = (h, taken) => { const free = (p) => !(taken || []).includes(p.handle), own = RQ.PRODUCTS.find((p) => p.handle === h); if (own) return own; if (!RQ.CATALOG) return null;
-    const f = sortRow(h, true); if (!f) return null; const can = RQ.PRODUCTS.filter((p) => free(p) && !p.soldOut); return can.find((p) => p.sort === f[1]) || can.find((p) => p.cat === f[2]) || null; };
+    const f = sortRow(h, true); if (!f) return null; const can = RQ.PRODUCTS.filter((p) => free(p) && !(RQ.shop ? RQ.shop.isSoldOut(p) : p.soldOut)); return can.find((p) => p.sort === f[1]) || can.find((p) => p.cat === f[2]) || null; };
   RQ.likes = (hs) => { const out = []; (hs || []).forEach((h) => { const p = RQ.like(h, out); if (p && !out.includes(p.handle)) out.push(p.handle); }); return out; };
 
   RQ.COLLECTIONS = [
