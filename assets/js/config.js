@@ -77,6 +77,9 @@ window.RQ_CONFIG = {
   /* founder 19 dec: sign-ups go to Shopify with the customer's yes. live: true once the edge function "newsletter" is deployed
      and SHOPIFY_STORE and SHOPIFY_ADMIN_TOKEN are in Supabase (docs/overlamning/studio-server.md 19). false = the waitlist table only. */
   newsletter: { live: false, fn: "newsletter" },
+  /* reviews: the numbers come with the products from the review app in Shopify. true only when the app is set to take reviews from
+     buyers alone: the page then says so, and the law asks for it (docs/overlamning/produkter.md). false = no stars are shown. */
+  reviewsVerified: false,
   showNews: false, // true once there are real new arrivals; until then Nyheter is hidden from the menus
   lookDiscount: 0.1,
   svepBundle: { min: 3, rate: 0.1 }, // founder 27 nov: 10 % from three things; adjusted in Shopify when it is connected

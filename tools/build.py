@@ -290,7 +290,7 @@ DATA = """() => {
     products: RQ.PRODUCTS.map((p) => ({ handle: p.handle, name: p.name, short: p.short, story: p.story || '', price: S.priceRange(p).min, cat: p.cat,
       out: S.isSoldOut(p), was: p.was || 0, maker: (p.maker || '').split(',')[0], real: !!RQ.CATALOG, off: !!p.off, pics: p.pics || 1, option: p.option || '',
       codes: (p.vinfo || []).map((v) => v.ean).filter(Boolean),
-      kind: S.kind(p), vs: S.several(p) ? S.variantsOf(p).map((v, i) => { const g = RQ.varPic(p, i); return { title: v.title, slug: S.slug(v.title), price: v.price, out: v.soldOut, sku: v.sku, ean: ((p.vinfo || [])[i] || {}).ean || '', pic: g ? g.src : '' }; }) : [],
+      rating: RQ.rating && RQ.rating(p), kind: S.kind(p), vs: S.several(p) ? S.variantsOf(p).map((v, i) => { const g = RQ.varPic(p, i); return { title: v.title, slug: S.slug(v.title), price: v.price, out: v.soldOut, sku: v.sku, ean: ((p.vinfo || [])[i] || {}).ean || '', pic: g ? g.src : '' }; }) : [],
       material: p.material || '', variants: p.variants || null, rooms: p.rooms || [] })),
     categories: RQ.CATEGORIES.map((c) => ({ id: c.id, name: c.name, lead: c.lead, items: handles({ cat: c.id }) })),
     rooms: RQ.ROOMS.map((r) => ({ id: r.id, name: r.name, lead: r.lead, tips: r.tips || [], items: handles({ room: r.id }) })),
@@ -441,7 +441,8 @@ def ld_product(p, cat, f):
     images = [f"assets/img/p/{p['handle']}-1400.webp", f"assets/img/d/{p['handle']}-1200.webp", f"assets/img/cut/{p['handle']}.webp"] + [f"assets/img/p/{p['handle']}-b{i}-1400.webp" for i in range(2, p["pics"] + 1)]
     ld = {"@context": "https://schema.org", "@type": "Product", "@id": url("produkt-" + p["handle"]) + "#product", "name": p["name"],
           "description": p["short"], "sku": p["handle"], "image": [SITE + i for i in images if (ROOT / i).exists()],
-          "brand": {"@type": "Brand", "name": p["maker"] or "RumIQ"}, "offers": offer}
+          "brand": {"@type": "Brand", "name": p["maker"] or "RumIQ"}, "offers": offer,
+          **({"aggregateRating": {"@type": "AggregateRating", "ratingValue": p["rating"]["v"], "reviewCount": p["rating"]["n"], "bestRating": 5}} if p.get("rating") else {})}
     if len(p["codes"]) == 1:
         ld["gtin"] = p["codes"][0]
     if cat:

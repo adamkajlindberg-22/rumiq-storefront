@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The way in for the real range: from the shop in Shopify to every page.   python3 test/vagen_in.py [hamta|sidor|rum|varianter|bygge]
+"""The way in for the real range: from the shop in Shopify to every page.   python3 test/vagen_in.py [hamta|sidor|rum|varianter|produkt|bygge]
 A made-up Shopify shop (test/_butik.py) with sixteen products that have nothing in common with the examples is fetched with
 tools/hamta_produkter.py into a folder of its own. Then the whole site is used with that range and none of the examples:
   hamta   the data: names, texts, variants, measurements, sales, English, the pictures, the looks, what is said to be missing
@@ -7,6 +7,8 @@ tools/hamta_produkter.py into a folder of its own. Then the whole site is used w
   rum     every product in every sample room in Mitt rum, the product page's own pictures, the chat, Svep, search
   varianter  a thing in several colours or sizes: the right words, picture, price, measurements and address, from the filter and the
           search to the cart, and one row for each in the feed and the structured data
+  produkt the product page: a size that is sold out can be looked at and asked for, measurements that say what they are, the thing
+          itself to scale, facts from Shopify, and reviews only when they are known to come from buyers
   bygge   the built file without the examples, and the addresses the pages get
 Nothing is written in the project. A part given on the line runs alone."""
 import concurrent.futures, http.server, json, os, re, shutil, socketserver, subprocess, sys, tempfile, threading
@@ -17,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "test"), str(ROOT / "tools")]
 import _butik  # noqa: E402
 
-PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "varianter", "bygge"]
+PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "varianter", "produkt", "bygge"]
 fails, n = [], 0
 
 
@@ -62,6 +64,9 @@ def part_hamta():
     ok(P["korg-sjogras"].get("soldOut") and P["korg-sjogras"].get("detail"), f"{t} sold out, and a picture named detalj")
     ok(l.get("off") and (tmp / "assets/img/p/golvlampa-nord-off-1400.webp").exists(), f"{t} the lamp switched off")
     ok(l["en"] == "Nord floor lamp" and json.loads((tmp / "tools/i18n-add/katalog.json").read_text())["Havre"] == "Oat", f"{t} English from Shopify")
+    ok(l.get("facts") == [["Sockel", "E27"], ["Ljuskälla", "Ingår inte"], ["Kabel", "180 cm, svart"]] and json.loads((tmp / "tools/i18n-add/katalog.json").read_text())["Ingår inte"] == "Not included" and "facts" not in m, f"{t} more facts, one on each line, also in English: {l.get('facts')}")
+    ok(l.get("rating") == {"v": 4.6, "n": 23} and "rating" not in m, f"{t} the review app's average and number: {l.get('rating')}")
+    ok("taklampa-mane: är en lampa utan uppgift om sockel" in said and "golvlampa-nord: är en lampa" not in said, f"{t} a lamp without its socket is pointed out")
     ok("was" not in m["vinfo"][1] and "lägsta pris" in said, f"{t} a sale without a known lowest price is not shown, and is pointed out")
     ok(P["serveringsbricka-lon"].get("noCut") and "serveringsbricka-lon: saknar en bild på vit" in said and "kruka-gard: saknar taggen kategori" in said, f"{t} what is missing is said")
     ok([x["price"] for x in K.get("giftCard") or []] == [250, 500, 1000] and not any("presentkort" in p["handle"] for p in K["products"]), f"{t} the gift card has its own place and is not among the things: {K.get('giftCard')}")
@@ -280,6 +285,59 @@ def part_varianter(b):
     g.context.close()
 
 
+def part_produkt(b):
+    t = "[produkt]"
+    for phone in (True, False):
+        w = f"{t} {'phone' if phone else 'computer'}:"
+        g = page(b, phone)
+        sent = []
+        g.route(re.compile(r"/rest/v1/"), lambda r: (sent.append(json.loads(r.request.post_data or "{}")), r.fulfill(status=201, body="", headers={"Access-Control-Allow-Origin": "*"})) if r.request.method == "POST" else r.fulfill(status=200, body="", headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}))
+        # a size that is sold out: shown with its own price, cannot be bought, can be asked for
+        g.evaluate("RQ.go('produkt-ullmatta-fjord', false, '?val=250-x-350')")
+        g.wait_for_timeout(600)
+        SEE = "(() => { const v = (s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, x = (s) => document.querySelector(s).textContent.replace(/\\u00a0/g, ' ').trim(); return { on: x('.swatch-row [aria-checked=true]'), price: x('.pprice'), add: x('#add'), off: document.querySelector('#add').disabled, bar: x('#add2'), qty: v('.qty'), buy: v('#buyNow'), ask: v('#outNote input') }; })()"
+        d = g.evaluate(SEE)
+        ok(d == {"on": "250 × 350 slut", "price": "5 490 kr", "add": "Slut just nu", "off": True, "bar": "Säg till mig", "qty": False, "buy": False, "ask": True}, f"{w} a sold-out size is shown, not sold, and can be asked for: {d}")
+        g.evaluate("document.querySelector('#add2').click()")
+        ok(g.evaluate("!!document.activeElement.closest('#outNote')") and g.evaluate("RQ.shop._cart.length") == 0, f"{w} the bar's button leads to the form and puts nothing in the cart")
+        ok(g.evaluate("[document.querySelector('[data-look=ullmatta-fjord]')].every((x) => !x || (x.disabled && !x.checked))"), f"{w} nor does it count in the matching set")
+        g.fill("#outNote input", "kim@exempel.se")
+        g.evaluate("document.querySelector('#outNote button[type=submit]').click()")
+        g.wait_for_timeout(500)
+        ok([x.get("list") for x in sent] == ["Produkt: ullmatta-fjord/250-x-350"] and g.evaluate("document.querySelector('#outNote form').classList.contains('sent') && document.querySelector('#add2').disabled"), f"{w} the wish is kept for that very size: {sent}")
+        g.evaluate("document.querySelectorAll('.swatch-row [data-v]')[1].click()")
+        g.wait_for_timeout(150)
+        d = g.evaluate(SEE)
+        ok(d == {"on": "200 × 300", "price": "3 990 kr", "add": "Lägg i varukorgen", "off": False, "bar": "Lägg i varukorgen", "qty": True, "buy": True, "ask": False}, f"{w} a size there is: everything is back: {d}")
+        # a thing that is sold out altogether: no matching set with it, and nothing sold out in the others' sets
+        go(g, "produkt-korg-sjogras", 500)
+        ok(g.evaluate("!document.querySelector('[data-look]') && !!document.querySelector('#outNote input')"), f"{w} sold out: no set to buy")
+        sets = g.evaluate("RQ.PRODUCTS.filter((p) => !RQ.shop.isSoldOut(p)).map((p) => [p.handle, RQ.views.produkt(p.handle).html]).filter((x) => x[1].includes('data-look=\"korg-sjogras\"')).map((x) => x[0])")
+        ok(sets == [], f"{w} a sold-out thing is not in anybody's set: {sets}")
+        # measurements that say what they are, and the thing itself to scale
+        for h, mt, of, cut in (("vas-ler", "18 × 24 cm", "(bredd × höjd)", True), ("handduk-vag", "70 × 140 cm", "(bredd × längd)", False), ("vaggspegel-rund-60-cm", "60 cm", "(diameter)", False), ("golvlampa-nord", "32 × 148 cm", "(bredd × höjd)", False)):
+            go(g, "produkt-" + h, 300)
+            g.evaluate("document.querySelector('#ptb-matt').click()")
+            g.wait_for_timeout(500)
+            d = g.evaluate("({ mt: [...document.querySelectorAll('[data-mt]')].map((x) => x.textContent), of: [...document.querySelectorAll('[data-mtof]')].map((x) => x.textContent), cut: document.querySelector('.szf').classList.contains('cut'), bad: /NaN|undefined/.test(document.querySelector('.szf').outerHTML), r: (() => { const s = document.querySelector('.szf svg').getBoundingClientRect(), f = document.querySelector('.szf').getBoundingClientRect(); return s.width <= f.width && s.height < 330; })() })")
+            ok(d == {"mt": [mt, mt], "of": [of, of], "cut": cut, "bad": False, "r": True}, f"{w} {h}: measurements in words and a drawing of a sensible size: {d}")
+        facts = g.evaluate("[...document.querySelectorAll('#pt-matt li')].map((l) => l.textContent.trim())")
+        ok("SockelE27" in facts and "LjuskällaIngår inte" in facts, f"{w} the lamp's socket is among the facts: {facts}")
+        go(g, "produkt-kruka-gard", 300)
+        ok(g.evaluate("!document.querySelector('.szf') && !document.querySelector('[data-mt]')"), f"{w} no measurements: no drawing and no guess")
+        # reviews: nothing at all until they are known to come from buyers; and no promise about them
+        go(g, "produkt-golvlampa-nord", 300)
+        ok(g.evaluate("!document.querySelector('.stars') && !/omdöme/i.test(document.querySelector('.pinfo').textContent) && !/aggregateRating/.test(document.querySelector('#view').innerHTML)"), f"{w} no stars before the reviews are checked")
+        g.evaluate("RQ_CONFIG.reviewsVerified = true; RQ.go('produkt-vas-ler'); setTimeout(() => RQ.go('produkt-golvlampa-nord'), 50)")
+        g.wait_for_timeout(600)
+        d = g.evaluate("({ top: document.querySelector('#toRev').textContent.replace(/★/g, ''), box: /4,6 av 5/.test(document.querySelector('#pRev').textContent) && /köpt produkten/.test(document.querySelector('#pRev').textContent), ld: JSON.parse(document.querySelector('#view script[type=\"application/ld+json\"]:last-of-type').textContent).aggregateRating || null })")
+        ok(d["top"] == "4,623 omdömen" and d["box"] and d["ld"] and d["ld"]["ratingValue"] == 4.6 and d["ld"]["reviewCount"] == 23, f"{w} then the average, the number and where they come from: {d}")
+        go(g, "produkt-mugg-sten", 300)
+        ok(g.evaluate("!document.querySelector('.stars')"), f"{w} a thing without reviews shows none")
+        ok(not g.errs and not g.evaluate("RQ.partErrors.length"), f"{w} no errors: {g.errs[:2]} {g.evaluate('RQ.partErrors.slice(0, 2)')}")
+        g.context.close()
+
+
 def part_bygge():
     t = "[bygge]"
     import build
@@ -318,13 +376,13 @@ if "hamta" in PARTS:
     part_hamta()
 if "bygge" in PARTS:
     part_bygge()
-if {"sidor", "rum", "varianter"} & set(PARTS):
+if {"sidor", "rum", "varianter", "produkt"} & set(PARTS):
     def run(job):
         with sync_playwright() as p:
             b = p.chromium.launch()
             job(b)
             b.close()
-    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else [])
+    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         for f in [pool.submit(run, j) for j in jobs]:
             f.result()

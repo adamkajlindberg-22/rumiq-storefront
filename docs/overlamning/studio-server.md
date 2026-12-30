@@ -1099,7 +1099,7 @@ Provad här med låtsad databas och låtsad e-post: `test/inkorg.py`. Ångra: `i
 ## 26. Tillbaka i lager: `lager` (förslag 30 dec, inget är deployat)
 
 Kod: `supabase/functions/lager/`. Databas: `supabase/migrations/20261230_lager.sql` (ett schemalagt jobb klockan 06.12 UTC, inga nya tabeller).
-"Mejla mig när den är tillbaka" sparas redan i `waitlist` som `Produkt: <adress>`. Jobbet frågar Shopify vilka av sakerna som går att köpa igen, mejlar var och en en gång på det språk
+"Få ett mejl när den är tillbaka" sparas redan i `waitlist` som `Produkt: <adress>`, eller `Produkt: <adress>/<färg eller storlek>` när saken finns i flera. Jobbet frågar Shopify vilka av sakerna som går att köpa igen, mejlar var och en en gång på det språk
 kunden läste sajten på, och tar sedan bort adressen. Kommer saken inte tillbaka på ett halvår tas adressen bort ändå. Högst 80 mejl per morgon.
 
 Så slås den på, efter grundarens ja: `SHOPIFY_STORE`, `SHOPIFY_STOREFRONT_TOKEN`, samma Resend-hemligheter som avsnitt 25, `SITE_URL`; driftsätt med `verify_jwt` **av** (jobbet visar sin egen nyckel ur

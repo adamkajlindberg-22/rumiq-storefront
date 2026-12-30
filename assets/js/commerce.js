@@ -92,7 +92,10 @@
     /* a size with measurements of its own */
     sizeOf: (p, i) => (((p && p.vinfo) || [])[+i || 0] || {}).size || (p && p.size) || null,
     /* measurements in words: width × height, and for what lies flat (a rug, a cloth) the short side first, as in the names ("160 × 230") */
-    mt: (z) => (z.h || !z.d ? `${z.w} × ${z.h || z.w} cm` : `${Math.min(z.w, z.d)} × ${Math.max(z.w, z.d)} cm`),
+    mt: (z) => (z.h ? `${z.w} × ${z.d ? z.d + " × " : ""}${z.h} cm` : z.d ? `${Math.min(z.w, z.d)} × ${Math.max(z.w, z.d)} cm` : `${z.w} cm`),
+    /* the same, and what the numbers are: { t: "38 × 40 cm", of: "bredd × höjd" }. A round thing has a diameter */
+    round: (p, z) => !!(z && z.w && (z.h || z.d) === z.w && !(z.h && z.d) && /rund|tallrik|assiett|tablett|klocka/i.test((p && p.name) || "")),
+    measure(p, z) { return S.round(p, z) ? { t: `${z.w} cm`, of: "diameter" } : { t: S.mt(z), of: z.h && z.d ? "bredd × djup × höjd" : z.h ? "bredd × höjd" : z.d ? "bredd × längd" : "bredd" }; },
     variantById(id) {
       const [h, i] = String(id).split("::");
       const p = RQ.byHandle(h);

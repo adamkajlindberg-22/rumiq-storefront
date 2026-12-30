@@ -14,7 +14,7 @@ global.document = { addEventListener() {}, documentElement: { classList: { add()
 const fs = require("fs"); for (const f of ["config.js", "katalog.js", "data.js"].filter((f) => fs.existsSync(process.argv[1] + "/" + f))) (0, eval)(fs.readFileSync(process.argv[1] + "/" + f, "utf8"));
 const C = window.RQ_CONFIG, P = (window.RQ && window.RQ.PRODUCTS) || [];
 console.log(JSON.stringify({ C, source: (window.RQ || {}).CATALOG_SOURCE || "", n: P.length, noid: P.filter((p) => !(p.vinfo && p.vinfo.length && p.vinfo.every((v) => v && v.id))).map((p) => p.name),
-  nosafe: P.filter((p) => !(p.maker || (p.safety && p.safety.maker))).map((p) => p.name), looks: ((window.RQ || {}).LOOKS || []).length, card: !!((window.RQ || {}).CATALOG || {}).giftCard,
+  nosafe: P.filter((p) => !(p.maker || (p.safety && p.safety.maker))).map((p) => p.name), lamps: P.filter((p) => p.cat === "belysning-atmosfar" && /lampa|lykta|pendel|plafond/i.test(p.name) && !(p.facts || []).some((f) => /sockel|ljuskälla|\\bled\\b/i.test(f.join(" ")))).map((p) => p.name), rated: P.filter((p) => p.rating).length, looks: ((window.RQ || {}).LOOKS || []).length, card: !!((window.RQ || {}).CATALOG || {}).giftCard,
   empty: ((window.RQ || {}).CATEGORIES || []).filter((c) => !P.some((p) => p.cat === c.id)).map((c) => c.name) }));
 """
 
@@ -65,6 +65,10 @@ def check(d=None):
             soft.append(f"Bara {d['looks']} looks. Sidan Looks och startsidan blir tunna: gör minst fyra samlingar som heter look-… i Shopify.")
         if d["empty"]:
             soft.append(f"Tomma kategorier (döljs på sajten): {few(d['empty'])}.")
+        if d.get("lamps"):
+            soft.append(f"{len(d['lamps'])} lampor saknar uppgift om sockel och ljuskälla (rumiq.facts): {few(d['lamps'])}.")
+        if d.get("rated") and not c.get("reviewsVerified"):
+            soft.append(f"{d['rated']} produkter har omdömen som inte visas än: sätt reviewsVerified till true när bara köpare kan lämna dem.")
         if not d["card"]:
             soft.append("Inget presentkort i Shopify: sidan Presentkort samlar bara e-post.")
         soft.append("Startsidans film, bilderna i Studio och artiklarna visar exempelsakerna. Titta igenom dem mot det riktiga sortimentet.")

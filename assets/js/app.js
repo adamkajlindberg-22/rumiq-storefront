@@ -180,16 +180,31 @@
   RQ.sizeKind = (p) => { const k = Object.keys(RQ.sizeKinds).find((x) => RQ.sizeKinds[x](p)); return k === "lopare" ? "duk" : k || null; };
   /* evaluation 27 nov, "Mått som man ser": the product drawn to scale beside something everyone knows. Small things beside an
      A4 sheet, tall things beside a person (170 cm), a rug from above beside a three-seat sofa (200 × 90 cm). */
-  RQ.sizeFig = (p) => {
-    const z = p.size; if (!z || !z.w) return "";
-    const flat = !z.h && z.d, W = z.w, H = z.h || z.d, big = Math.max(W, H) > 90;
-    const ref = flat ? { w: 200, h: 90, name: "en soffa, 200 × 90 cm", sofa: true } : big ? { w: 45, h: 170, name: "en person, 170 cm", person: true } : { w: 21, h: 29.7, name: "ett A4-papper" };
-    const k = 190 / Math.max(H, ref.h), gap = 22, pw = W * k, ph = H * k, rw = ref.w * k, rh = ref.h * k, vw = Math.ceil(pw + gap + rw + 4), vh = Math.ceil(Math.max(ph, rh) + 4), base = vh - 2;
-    const refShape = ref.person ? `<g transform="translate(${(pw + gap + rw / 2).toFixed(1)},${base})"><circle cx="0" cy="${(-rh + rw * 0.22).toFixed(1)}" r="${(rw * 0.22).toFixed(1)}"/><path d="M${(-rw * 0.38).toFixed(1)},0 L${(-rw * 0.3).toFixed(1)},${(-rh * 0.78).toFixed(1)} Q0,${(-rh * 0.86).toFixed(1)} ${(rw * 0.3).toFixed(1)},${(-rh * 0.78).toFixed(1)} L${(rw * 0.38).toFixed(1)},0 Z"/></g>`
-      : `<rect x="${(pw + gap).toFixed(1)}" y="${(base - rh).toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" rx="${ref.sofa ? 6 : 1}"/>`;
-    return `<figure class="szf"><svg viewBox="0 0 ${vw} ${vh}" width="${vw}" height="${vh}" role="img" aria-label="${esc(p.name)}, ${W} × ${H} cm, i samma skala som ${ref.name}"><rect class="szf-p" x="1" y="${(base - ph).toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="3"/><g class="szf-r">${refShape}</g></svg>
-      <figcaption><span><i class="szf-k p"></i>${esc(p.name)}</span><span><i class="szf-k r"></i>${flat ? "Sett ovanifrån, bredvid" : "Bredvid"} ${ref.name}</span></figcaption></figure>`;
+  /* Lanseringskoll 3: the thing itself (its cut-out) when it stands or hangs, otherwise its shape in its own colour, with the
+     measurements written on it. RQ.sizeDress puts the cut-out in once it is loaded and has the same proportions as the measurements */
+  const FIG = {
+    person: '<path d="M22.5 0c5 0 8.6 4.6 8.6 11 0 5-2 9.300-4.700 11.200v3.300c0 2 1.400 2.900 6.600 4.700 6 2 8 5.800 8.400 12.800l1.800 35.500c.2 4-4 4.400-4.500.6L35.900 52l-1.300 36-.5 75c0 5.600-9 6.200-9.100.4L23.400 100h-1.800L20 163.400c-.1 5.800-9.100 5.200-9.100-.4l-.5-75L9.100 52 6.300 79.100c-.5 3.800-4.700 3.400-4.500-.6L3.600 43c.4-7 2.400-10.800 8.400-12.800 5.200-1.800 6.600-2.700 6.600-4.700v-3.300C15.900 20.300 13.900 16 13.900 11c0-6.400 3.600-11 8.600-11z"/>',
+    sofa: '<rect width="200" height="90" rx="9"/><path class="szf-l" d="M22 88V24h156v64M22 24L6 4M178 24l16-20M74 24v64M126 24v64"/>',
+    a4: '<rect width="21" height="29.7" rx=".5"/><path class="szf-l" d="M4 7h13M4 11h13M4 15h13M4 19h8"/>',
   };
+  RQ.sizeFig = (p, vi) => {
+    const z = p.size, H = z && (z.h || z.d); if (!z || !z.w || !H) return "";
+    const flat = !z.h, W = flat ? Math.max(z.w, z.d) : z.w, h = flat ? Math.min(z.w, z.d) : z.h, big = Math.max(W, h) > 90, round = S.round(p, z), tone = (p.tone || [])[vi || 0] || (p.tone || [])[0] || "#D8C6A8";
+    const ref = flat && big ? { w: 200, h: 90, name: "en soffa, 200 × 90 cm", k: "sofa" } : big ? { w: 45, h: 170, name: "en person, 170 cm", k: "person" } : { w: 21, h: 29.7, name: "ett A4-papper", k: "a4" };
+    const k = Math.min(170 / Math.max(h, ref.h), 224 / (W + ref.w)), n = (x) => +x.toFixed(1), x0 = 22, top = 4, pw = n(W * k), ph = n(h * k), rw = n(ref.w * k), rh = n(ref.h * k), base = n(top + Math.max(ph, rh)), rx = n(x0 + pw + 24), vw = Math.ceil(rx + rw + 2), vh = Math.ceil(base + 24), y = n(base - ph), cut = !flat && !(p.variants && vi > 0) ? RQ.cut(p) : "";
+    const shape = round ? `<ellipse class="szf-p" cx="${n(x0 + pw / 2)}" cy="${n(y + ph / 2)}" rx="${n(pw / 2)}" ry="${n(ph / 2)}" fill="${esc(tone)}"/>` : `<rect class="szf-p" x="${x0}" y="${y}" width="${pw}" height="${ph}" rx="2.5" fill="${esc(tone)}"/>`;
+    const says = round ? `${W} cm i diameter` : S.mt(z);
+    return `<figure class="szf"${cut ? ` data-cut="${cut}" data-asp="${n(W / h * 100)}"` : ""}><svg viewBox="0 0 ${vw} ${vh}" width="${Math.round(vw * 1.2)}" height="${Math.round(vh * 1.2)}" role="img" aria-label="${esc(p.name)}, ${says}, i samma skala som ${ref.name}">
+      ${shape}<image class="szf-i" x="${x0}" y="${y}" width="${pw}" height="${ph}" preserveAspectRatio="xMidYMax meet"/><g class="szf-r" transform="translate(${rx},${n(base - rh)}) scale(${+k.toFixed(4)})">${FIG[ref.k]}</g>
+      <path class="szf-m" d="M${x0} ${n(base + 7)}h${pw}M${x0} ${n(base + 4)}v6M${n(x0 + pw)} ${n(base + 4)}v6${round ? "" : `M${x0 - 7} ${y}v${ph}M${x0 - 10} ${y}h6M${x0 - 10} ${base}h6`}"/><text x="${n(x0 + pw / 2)}" y="${n(base + 21)}" text-anchor="middle">${W} cm</text>${round ? "" : `<text transform="translate(${x0 - 12},${n(y + ph / 2)}) rotate(-90)" text-anchor="middle">${h} cm</text>`}</svg>
+      <figcaption><span><i class="szf-k" style="background:${esc(tone)}"></i>${esc(p.name)}</span><span><i class="szf-k r"></i>${flat ? "Sett ovanifrån, bredvid" : "Bredvid"} ${ref.name}</span></figcaption></figure>`;
+  };
+  RQ.sizeDress = (root) => { const f = $(".szf[data-cut]", root); if (!f) return; const im = new Image(); im.onload = () => { const a = im.naturalWidth / im.naturalHeight / (+f.dataset.asp / 100); if (a < 0.72 || a > 1.4) return; $(".szf-i", f).setAttribute("href", f.dataset.cut); f.classList.add("cut"); }; im.src = f.dataset.cut; };
+
+  /* what customers think: only with real numbers from the shop's review app (rumiq/produkter.md), and only once RQ_CONFIG.reviewsVerified says that they come from people who bought it */
+  RQ.rating = (p) => { const r = p.rating; return (window.RQ_CONFIG || {}).reviewsVerified && r && r.n > 0 && r.v > 0 && r.v <= 5 ? r : null; };
+  const tal = (v) => (+v).toFixed(1).replace(".", window.RQ_LANG === "en" ? "." : ",");
+  const stars = (v) => `<span class="stars" style="--v:${Math.round(v / 5 * 1000) / 10}%" aria-hidden="true"><i>★★★★★</i><i>★★★★★</i></span>`;
 
   /* ---------------------------------------------------------------- views */
   const V = (RQ.views = {});
@@ -453,21 +468,21 @@
     const c = RQ.catById(p.cat);
     /* ?val=salvia: the colour or size someone chose on the way here (a card, the cart, a shared link, an advert) */
     let asked = null; try { asked = S.variantFrom(p, new URLSearchParams(location.search).get("val")); } catch (e) {}
-    const vs = S.variantsOf(p), v0 = (asked != null && !vs[asked].soldOut && vs[asked]) || vs.find((v) => !v.soldOut) || vs[0], i0 = vs.indexOf(v0), out = S.isSoldOut(p), opt = p.option || "Färg", isCol = S.kind(p) === "farg";
-    const mt = S.mt, z0 = S.sizeOf(p, i0);
+    const vs = S.variantsOf(p), v0 = (asked != null && vs[asked]) || vs.find((v) => !v.soldOut) || vs[0], i0 = vs.indexOf(v0), out = S.isSoldOut(p), gone0 = out || !!v0.soldOut, rate = RQ.rating(p), opt = p.option || "Färg", isCol = S.kind(p) === "farg";
+    const z0 = S.sizeOf(p, i0), m0 = z0 && z0.w ? S.measure(p, z0) : null;
     const care = p.care.map((k) => RQ.CARE[k]).join(" ");
-    const fits = RQ.PRODUCTS.filter((x) => x.handle !== p.handle && x.cat !== p.cat && x.rooms.some((r) => p.rooms.includes(r)) && x.styles.some((s) => p.styles.includes(s)));
+    const fits = RQ.PRODUCTS.filter((x) => x.handle !== p.handle && x.cat !== p.cat && !S.isSoldOut(x) && x.rooms.some((r) => p.rooms.includes(r)) && x.styles.some((s) => p.styles.includes(s)));
     const pairs = fits.filter((x, i) => fits.findIndex((y) => y.cat === x.cat) === i).concat(fits.filter((x, i) => fits.findIndex((y) => y.cat === x.cat) !== i)).slice(0, 4); /* one thing from each category first */
     let related = S.list({ cat: p.cat }).filter((x) => x.handle !== p.handle);
     if (related.length < 4) related = related.concat(fits.filter((x) => pairs.indexOf(x) < 0 && related.indexOf(x) < 0)).slice(0, 4); /* a short category is topped up with things for the same room and style */
-    if (related.length < 3) related = [];
+    if (related.length < (out ? 1 : 3)) related = []; /* sold out: whatever there is that is like it */
     const seen = S.recentlySeen(handle).slice(0, 4);
     const gal = RQ.gallery(p);
     /* came for a colour with a picture of its own: that picture first */
     { const g = asked != null && v0.pic ? gal.findIndex((x) => x.k === v0.pic) : -1; if (g > 0) gal.unshift(gal.splice(g, 1)[0]); }
     const isLamp = LAMPS.includes(p.handle);
     const ld = { "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.short, image: new URL(RQ.img(p, 900), document.baseURI).href, category: c.name, brand: { "@type": "Brand", name: "RumIQ" },
-      offers: { "@type": "Offer", priceCurrency: "SEK", price: S.priceRange(p).min, availability: "https://schema.org/" + (out ? "OutOfStock" : window.RQ_WHEN("PreOrder", "InStock")) } };
+      offers: { "@type": "Offer", priceCurrency: "SEK", price: S.priceRange(p).min, availability: "https://schema.org/" + (out ? "OutOfStock" : window.RQ_WHEN("PreOrder", "InStock")) }, ...(rate ? { aggregateRating: { "@type": "AggregateRating", ratingValue: rate.v, reviewCount: rate.n, bestRating: 5 } } : {}) };
     const look = [p, ...pairs.slice(0, 3)], pairUsed = new Set();
     const shown = gal.filter((g) => g.k !== "off");
     /* the way into Studio, on the first screen next to the price: Mitt rum opens with the product in it (in your room, or
@@ -483,16 +498,16 @@
             ${isLamp ? `<button type="button" class="lightswitch" id="lightSw" aria-pressed="true" hidden><i></i><span>Lampan är tänd</span></button>` : ""}
             <div class="pg-dots" id="pgDots" aria-hidden="true"></div>
           </div>
-          <div class="pinfo">
+          <div class="pinfo${gone0 ? " gone" : ""}">
             <a class="eyebrow" href="#kategori-${c.id}">${esc(c.name)}</a>
-            <h1>${esc(p.name)}</h1>
+            <h1>${esc(p.name)}</h1>${rate ? `<button type="button" class="p-rate" id="toRev">${stars(rate.v)}<b>${tal(rate.v)}</b><span>${rate.n} ${rate.n === 1 ? "omdöme" : "omdömen"}</span></button>` : ""}
             <div class="priceline">${RQ.priceHtml(p, "pdp", p.vinfo ? v0 : null)}<span class="vat">inkl. moms</span>${pinroom}</div>${part("ship", () => RQ.shipNote(p, v0.price))}
             <p class="short">${esc(p.short)}</p>
-            ${p.variants ? `<div class="opt"><span class="lbl">${esc(opt)}: <b id="vname">${esc(v0.title)}</b></span><div class="swatch-row" role="radiogroup" aria-label="${esc(opt)}">${vs.map((v, i) => `<button type="button" role="radio" aria-checked="${v === v0}" data-v="${v.id}"${v.soldOut ? " disabled" : ""}>${S.dot(p, i) ? `<i class="dotc" style="background:${esc(S.dot(p, i))}"></i>` : ""}${esc(v.title)}${v.soldOut ? " <small>slut</small>" : ""}</button>`).join("")}</div><p class="small vnote" id="vnote"${isCol && i0 > 0 && !v0.pic && asked != null ? "" : " hidden"}><span>Bilderna visar färgen</span> <b>${esc(vs[0].title)}</b>.</p></div>` : ""}
+            ${p.variants ? `<div class="opt"><span class="lbl">${esc(opt)}: <b id="vname">${esc(v0.title)}</b></span><div class="swatch-row" role="radiogroup" aria-label="${esc(opt)}">${vs.map((v, i) => `<button type="button" role="radio" aria-checked="${v === v0}" data-v="${v.id}"${v.soldOut ? ' class="slut"' : ""}>${S.dot(p, i) ? `<i class="dotc" style="background:${esc(S.dot(p, i))}"></i>` : ""}${esc(v.title)}${v.soldOut ? " <small>slut</small>" : ""}</button>`).join("")}</div><p class="small vnote" id="vnote"${isCol && i0 > 0 && !v0.pic && asked != null ? "" : " hidden"}><span>Bilderna visar färgen</span> <b>${esc(vs[0].title)}</b>.</p></div>` : ""}
             ${p.cover ? `<div class="opt kuv"><span class="lbl">Duka för: <b id="kuvN">välj antal</b></span><div class="ctrl-row" role="group" aria-label="Antal kuvert">${[2, 4, 6, 8].map((n) => `<button class="chip" type="button" aria-pressed="false" data-kuv="${n}">${n} kuvert</button>`).join("")}</div><p class="small" id="kuvSum" role="status"></p></div>` : ""}
-            <div class="buy"><div class="qty"><button type="button" data-q="-1" aria-label="Minska">−</button><input id="qty" type="number" value="1" min="1" max="99" aria-label="Antal" inputmode="numeric"><button type="button" data-q="1" aria-label="Öka">+</button></div><button class="btn" type="button" id="add"${out ? " disabled" : ""}>${out ? "Slut just nu" : "Lägg i varukorgen"}</button></div>
-            ${out && RQ.notify ? `<div class="out-note">${part("notify", () => RQ.notify.html(p))}</div>` : ""}<p class="small qty-note" id="qtyNote" role="status"></p><p class="sr" id="qtySaid" role="status"></p>
-            <p class="buy-alt"${out ? " hidden" : ""}>Vill du handla direkt? <button type="button" class="tlink" id="buyNow">Gå till kassan</button></p>${part("pay", () => RQ.payRow())}
+            <div class="buy"><div class="qty"><button type="button" data-q="-1" aria-label="Minska">−</button><input id="qty" type="number" value="1" min="1" max="99" aria-label="Antal" inputmode="numeric"><button type="button" data-q="1" aria-label="Öka">+</button></div><button class="btn" type="button" id="add"${gone0 ? " disabled" : ""}>${gone0 ? "Slut just nu" : "Lägg i varukorgen"}</button></div>
+            ${(out || vs.some((v) => v.soldOut)) && RQ.notify ? `<div class="out-note" id="outNote"${gone0 ? "" : " hidden"}><b>Få ett mejl när den är tillbaka</b><div data-nt>${gone0 ? part("notify", () => RQ.notify.html(p, i0, true)) : ""}</div>${related.length ? `<button type="button" class="tlink" id="seeLike">Se liknande</button>` : ""}</div>` : ""}<p class="small qty-note" id="qtyNote" role="status"></p><p class="sr" id="qtySaid" role="status"></p>
+            <p class="buy-alt">Vill du handla direkt? <button type="button" class="tlink" id="buyNow">Gå till kassan</button></p>${part("pay", () => RQ.payRow())}
             <a class="roomcta" href="#mitt-rum-${p.handle}"><span class="rc-img">${hasRoom ? part("room", () => RQ.room.thumb(), RQ.roomIco) : RQ.roomIco}</span><span><b>Prova i Mitt rum</b><small>${hasRoom ? "Se den hemma hos dig och handla hela rummet på en gång." : "I ett exempelrum eller i en bild av ditt eget rum."}</small></span><svg class="rc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
             <div class="pactions">
               <button type="button" data-wish="${p.handle}" aria-pressed="${S.isWished(p.handle)}" aria-label="Spara ${esc(p.name)}">${I.heart}<span aria-hidden="true">${S.isWished(p.handle) ? "Sparad" : "Spara"}</span></button>
@@ -505,12 +520,13 @@
             ${window.RQ_WHEN(`<div class="example-note"><span>●</span><div><p><b>Exempelprodukt.</b> Den går inte att köpa än. Du kan prova varukorgen och kassan, men inget betalas. Bilderna är skapade med AI, så färg och detaljer kan skilja sig.</p>${RQ.notify && !out ? part("notify", () => RQ.notify.html(p)) : ""}</div></div>`, "")}
             <div class="ptabs" data-ptabs>
               <div class="ptab-bar" role="tablist" aria-label="Mer om produkten"><button type="button" role="tab" id="ptb-om" aria-controls="pt-om" aria-selected="true">Om</button><button type="button" role="tab" id="ptb-matt" aria-controls="pt-matt" aria-selected="false" tabindex="-1">Mått och skötsel</button><button type="button" role="tab" id="ptb-frakt" aria-controls="pt-frakt" aria-selected="false" tabindex="-1">Frakt och retur</button></div>
-              <div class="ptab" role="tabpanel" id="pt-om" aria-labelledby="ptb-om"><p>${esc(p.story)}</p><h2>Så använder du den</h2><ul>${p.use.map((u) => `<li>${esc(u)}</li>`).join("")}</ul>${RQ.LOOKS && RQ.LOOKS.some((l) => l.items.includes(p.handle)) ? `<div class="p-looks"><span class="eyebrow">Ingår i looks</span><div class="chips">${RQ.LOOKS.filter((l) => l.items.includes(p.handle)).map((l) => `<a class="chip" href="#look-${l.id}">${esc(l.name)}</a>`).join("")}</div></div>` : ""}<div class="p-reviews"><span class="eyebrow">Omdömen</span><p>Inga omdömen ännu. Kunder som köpt får en fråga om produkten när de haft den i tio dagar, och svaren visas här, även de kritiska.</p></div></div>
-              <div class="ptab" role="tabpanel" id="pt-matt" aria-labelledby="ptb-matt" hidden><h2>Passar den hemma?</h2>${z0 && z0.w ? `<p><b>Mått:</b> <span data-mt>${mt(z0)}</span>${z0.d && !z0.h ? " <span>(bredd × längd).</span>" : "."}</p>${RQ.sizeFig({ ...p, size: z0 })}<p>Så kan du göra:</p>` : `<p>${window.RQ_WHEN("Exakta mått visas här när produkten är verifierad. Till dess kan du:", "Vi har inte de exakta måtten på den här. Skriv till oss, så tar vi reda på dem. Så kan du göra under tiden:")}</p>`}<ul>${RQ.sizeKind(p) ? `<li>Se rätt storlek för dina mått i <a href="#matthjalpen-${RQ.sizeKind(p)}">Måtthjälpen</a>.</li>` : "<li>Mäta platsen där den ska stå: bredd, djup och höjd.</li>"}<li>Prova produkten i ett foto av ditt rum i <a href="#mitt-rum-${p.handle}">Mitt rum</a>.</li><li>Fråga <a href="#studio-stylist">stylisten</a> om vad som passar ihop.</li></ul><h2>Material och skötsel</h2><p><b>Material:</b> ${esc(p.material)}</p><p style="margin-top:.6rem">${esc(care)}</p><p class="small" style="margin-top:.6rem">Allmänna råd för materialet. Följ alltid tillverkarens skötselråd när produkten levereras.</p><h2>Mått och fakta</h2><ul class="facts" style="margin-top:0;border-top:0">
+              <div class="ptab" role="tabpanel" id="pt-om" aria-labelledby="ptb-om"><p>${esc(p.story)}</p>${p.use.length ? `<h2>Tips</h2><ul>${p.use.map((u) => `<li>${esc(u)}</li>`).join("")}</ul>` : ""}${RQ.LOOKS && RQ.LOOKS.some((l) => l.items.includes(p.handle)) ? `<div class="p-looks"><span class="eyebrow">Ingår i looks</span><div class="chips">${RQ.LOOKS.filter((l) => l.items.includes(p.handle)).map((l) => `<a class="chip" href="#look-${l.id}">${esc(l.name)}</a>`).join("")}</div></div>` : ""}${rate ? `<div class="p-reviews" id="pRev"><h2>Omdömen</h2><p class="p-rv">${stars(rate.v)}<b>${tal(rate.v)} av 5</b><span>${rate.n} ${rate.n === 1 ? "omdöme" : "omdömen"}</span></p><p class="small">Bara kunder som har köpt produkten kan lämna omdöme.</p></div>` : ""}</div>
+              <div class="ptab" role="tabpanel" id="pt-matt" aria-labelledby="ptb-matt" hidden><h2>Passar det hemma?</h2>${m0 ? `<p><b>Mått:</b> <span data-mt>${m0.t}</span> <span data-mtof>(${m0.of})</span></p>${RQ.sizeFig({ ...p, size: z0 }, i0)}<p>Så kan du göra:</p>` : `<p>${window.RQ_WHEN("Exakta mått visas här när produkten är verifierad. Till dess kan du:", "Vi har inte de exakta måtten på den här. Skriv till oss, så tar vi reda på dem. Så kan du göra under tiden:")}</p>`}<ul>${RQ.sizeKind(p) ? `<li>Se rätt storlek för dina mått i <a href="#matthjalpen-${RQ.sizeKind(p)}">Måtthjälpen</a>.</li>` : "<li>Mät platsen hemma: bredd, djup och höjd.</li>"}<li>Prova produkten i ett foto av ditt rum i <a href="#mitt-rum-${p.handle}">Mitt rum</a>.</li><li>Fråga <a href="#studio-stylist">stylisten</a> om vad som passar ihop.</li></ul><h2>Material och skötsel</h2><p><b>Material:</b> ${esc(p.material)}</p><p style="margin-top:.6rem">${esc(care)}</p><p class="small" style="margin-top:.6rem">Allmänna råd för materialet. Följ alltid tillverkarens skötselråd när produkten levereras.</p><h2>Mått och fakta</h2><ul class="facts" style="margin-top:0;border-top:0">
                 <li><span>Artikel</span><span>${esc(p.sku || "RQ-" + (1001 + RQ.PRODUCTS.indexOf(p)))}</span></li>
-                ${pfact("Mått", z0 && z0.w ? mt(z0) : "", "Bekräftas när produkten är verifierad")}
+                ${m0 ? `<li><span>Mått</span><span><span data-mt>${m0.t}</span> <small data-mtof>(${m0.of})</small></span></li>` : pfact("Mått", "", "Bekräftas när produkten är verifierad")}
                 ${pfact("Vikt", p.weight, "Bekräftas")}
-                <li><span>Material</span><span>${esc(p.material)}</span></li>
+                ${pfact("Material", p.material, "Bekräftas")}
+                ${(p.facts || []).map(([k, v]) => `<li><span>${esc(k)}</span><span>${esc(v)}</span></li>`).join("")}
                 ${p.variants ? `<li><span>${isCol ? "Färger" : esc(opt)}</span><span>${esc(p.variants.join(", "))}</span></li>` : ""}
                 <li><span>Passar i</span><span>${p.rooms.filter((r) => RQ.roomById(r)).map((r) => `<a href="#rum-${r}">${esc(RQ.roomById(r).name)}</a>`).join(", ")}</span></li>
                 <li><span>Stil</span><span>${p.styles.filter((s) => RQ.STYLES[s]).map((s) => RQ.STYLES[s].name).join(", ")}</span></li>
@@ -530,15 +546,17 @@
           </div>
         </section>
 
-        ${pairs.length ? `<section class="sec tight kalk"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Passar ihop</h2><p>Bocka ur det du inte vill ha. Du kan ändra antal i varukorgen.</p></div><a class="link" href="#mitt-rum-${p.handle}">Bygg en look i ditt rum</a></div>
+        ${pairs.length && !out ? `<section class="sec tight kalk"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Passar ihop</h2><p>Bocka ur det du inte vill ha. Du kan ändra antal i varukorgen.</p></div><a class="link" href="#mitt-rum-${p.handle}">Bygg en look i ditt rum</a></div>
           <div class="look"><div class="look-items">${look.map((x, i) => `<label class="look-item"><input type="checkbox" data-look="${x.handle}" checked><img${RQ.isPrint(x) ? ' class="cutph"' : ""} src="${RQ.thumb(x)}" alt="" loading="lazy" decoding="async" width="600" height="750"><span class="nm">${i === 0 ? "Den här: " : ""}${esc(x.name)}</span><span class="pr">${kr(x.price)}</span>${i && RQ.why && !RQ.why.rejected(x.handle) ? `<span class="why">${esc(RQ.why.of(x, { mine: false, used: pairUsed }) || `Samma stil: ${RQ.STYLES[x.styles.find((st) => p.styles.includes(st))].name}`)}</span>` : ""}</label>`).join("")}</div>
           <div class="look-sum"><div class="sum total"><span>Totalt</span><span id="lookTotal">${kr(look.reduce((s, x) => s + x.price, 0))}</span></div><button class="btn block" type="button" id="lookAdd">Lägg ${look.length} produkter i varukorgen</button></div></div></div></section>` : ""}
-        ${related.length ? `<section class="sec tight"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Liknande produkter</h2></div><a class="link" href="#kategori-${c.id}">Visa alla</a></div>${RQ.grid(related.slice(0, 4), "", false, RQ.why ? RQ.why.shop() : null)}</div></section>` : ""}
+        ${related.length ? `<section class="sec tight" id="related"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Liknande produkter</h2></div><a class="link" href="#kategori-${c.id}">Visa alla</a></div>${RQ.grid(related.slice(0, 4), "", false, RQ.why ? RQ.why.shop() : null)}</div></section>` : ""}
         ${seen.length ? `<section class="sec tight" style="padding-top:0"><div class="wrap"><div class="sec-head"><h2 class="h3">Du har tittat på</h2></div>${RQ.grid(seen)}</div></section>` : ""}
-        <div class="buybar" id="buybar"><div class="bb-p"><img ${asked != null && v0.pic ? RQ.vImg(p, i0) : `${PRINT(p) ? 'class="cutph" ' : ""}src="${RQ.thumb(p)}"`} alt="" width="600" height="750" decoding="async"><div class="bb-t"><b>${esc(p.name)}</b><span><span id="bbPrice">${kr(v0.price)}</span><span id="bbVar">${asked != null ? ` · ${esc(v0.title)}` : ""}</span></span></div></div><button class="btn sm" type="button" id="add2"${out ? " disabled" : ""}>${out ? "Slut just nu" : "Lägg i varukorgen"}</button></div>
+        <div class="buybar" id="buybar"><div class="bb-p"><img ${asked != null && v0.pic ? RQ.vImg(p, i0) : `${PRINT(p) ? 'class="cutph" ' : ""}src="${RQ.thumb(p)}"`} alt="" width="600" height="750" decoding="async"><div class="bb-t"><b>${esc(p.name)}</b><span><span id="bbPrice">${kr(v0.price)}</span><span id="bbVar">${asked != null ? ` · ${esc(v0.title)}` : ""}</span></span></div></div><button class="btn sm" type="button" id="add2">Lägg i varukorgen</button></div>
         <script type="application/ld+json">${JSON.stringify(ld)}</script>`,
       mount(root) {
-        let variant = v0.id;
+        let variant = v0.id, lookUpd = () => {};
+        const now = () => S.variantById(variant).variant, isGone = () => out || !!now().soldOut;
+        part("size", () => RQ.sizeDress(root));
         /* each part starts on its own: one that fails leaves the rest of the page working (RQ.part) */
         let io2 = null, offCart = null, lookOff = null, offScroll = null;
         part("gallery", () => {
@@ -588,9 +606,9 @@
           /* the address follows the choice, so that a shared link opens the same colour */
           const vi = +variant.split("::")[1]; if (!location.hash) { try { const q = new URLSearchParams(location.search); q.set("val", S.slug(vt)); history.replaceState(history.state, "", location.pathname + "?" + q); } catch (e) {} }
           /* a size has measurements of its own */
-          { const z = S.sizeOf(p, vi), f = $(".szf", root); if (z && z.w && p.vinfo) { $$("[data-mt]", root).forEach((x) => (x.textContent = mt(z))); if (f) f.outerHTML = RQ.sizeFig({ ...p, size: z }); } }
+          { const z = S.sizeOf(p, vi), f = $(".szf", root); if (z && z.w && p.vinfo) { const m = S.measure(p, z); $$("[data-mt]", root).forEach((x) => (x.textContent = m.t)); $$("[data-mtof]", root).forEach((x) => (x.textContent = `(${m.of})`)); if (f) { f.outerHTML = RQ.sizeFig({ ...p, size: z }, vi); RQ.sizeDress(root); } } }
           /* there is one set of photos: say which colour they show, and carry the choice to the buy bar */
-          $("#vnote", root).hidden = !isCol || variant === vs[0].id; $("#bbVar", root).textContent = " · " + vt; paintBar();
+          $("#vnote", root).hidden = !isCol || variant === vs[0].id; $("#bbVar", root).textContent = " · " + vt; paintGone(); lookUpd();
           /* a variant with its own price (a bigger size): the price, the sale line and the buy bar follow the choice */
           if (p.vinfo) { const vv = S.variantById(variant).variant, pl = $(".priceline", root), tmp = document.createElement("span"); tmp.innerHTML = RQ.priceHtml(p, "pdp", vv);
             $$(".low30", pl).forEach((x) => x.parentNode.removeChild(x)); $(".pprice", pl).replaceWith(...tmp.childNodes); $("#bbPrice", root).textContent = kr(vv.price);
@@ -606,7 +624,7 @@
         /* tableware (founder 7 dec): choose how many you lay the table for and the number and the sum follow, so a whole table
            is one choice. Changing the number by hand lets go of the choice */
         if (p.cover) { const kuvSay = () => { const n = qty(), k = n / p.cover, hit = [2, 4, 6, 8].includes(k); $$("[data-kuv]", root).forEach((c) => c.setAttribute("aria-pressed", String(hit && +c.dataset.kuv === k)));
-            $("#kuvN", root).textContent = hit ? `${k} kuvert` : "välj antal"; $("#kuvSum", root).textContent = n > 1 ? `${n} st, ${kr(n * p.price)}` : ""; };
+            $("#kuvN", root).textContent = hit ? `${k} kuvert` : "välj antal"; $("#kuvSum", root).textContent = n > 1 ? `${n} st, ${kr(n * now().price)}` : ""; };
           $$("[data-kuv]", root).forEach((c) => c.addEventListener("click", () => { q.value = +c.dataset.kuv * p.cover; kuvSay(); }));
           q.addEventListener("change", kuvSay); $$("[data-q]", root).forEach((b2) => b2.addEventListener("click", kuvSay)); }
         let putDone = false; // set once this page has put the thing in the cart (Gå till kassan must not add it twice)
@@ -615,11 +633,18 @@
           S.addToCart(variant, n); q.value = 1; qNote.textContent = n < want ? `Max ${MAXQ} per produkt. Vi lade till ${n}.` : ""; return n; };
         /* the buy bar follows the cart: once this colour lies there, it shows the way to the cart instead of adding a second one unasked */
         const bar2 = $("#add2", root);
-        const paintBar = () => { if (out || bar2.classList.contains("done")) return; const inC = S.cartLines().some((l) => l.id === variant);
+        const paintBar = () => { if (bar2.classList.contains("done")) return; const g = isGone(), inC = !g && S.cartLines().some((l) => l.id === variant);
+          bar2.disabled = g && (!RQ.notify || RQ.notify.has(RQ.notify.key(p, vs.findIndex((v) => v.id === variant)))); if (g) { bar2.removeAttribute("data-open-cart"); bar2.classList.add("ghost"); bar2.textContent = bar2.disabled ? "Slut just nu" : "Säg till mig"; return; }
           bar2.toggleAttribute("data-open-cart", inC); bar2.classList.toggle("ghost", inC); bar2.textContent = inC ? "I varukorgen · Visa" : "Lägg i varukorgen"; };
-        const add = (btn) => { if (btn.classList.contains("done") || btn.hasAttribute("data-open-cart")) return; if (put()) { RQ.confirmAdd(btn, p.name); clearTimeout(bar2._pb); bar2._pb = setTimeout(paintBar, 1850); } };
+        /* a colour or a size that is sold out can still be looked at: no number, no buy button, but a mail when it is back */
+        const paintGone = () => { const g = isGone(), b = $("#add", root), nt = $("#outNote", root), vi = vs.findIndex((v) => v.id === variant);
+          $(".pinfo", root).classList.toggle("gone", g); b.disabled = g; b.classList.remove("done"); b.textContent = g ? "Slut just nu" : "Lägg i varukorgen"; if (b.dataset.label) b.dataset.label = b.textContent;
+          if (nt) { nt.hidden = !g; if (g && nt.dataset.vi !== String(vi)) { nt.dataset.vi = vi; $("[data-nt]", nt).innerHTML = RQ.notify.html(p, vi, true); } } paintBar(); };
+        { const l = $("#seeLike", root), r = $("#toRev", root), go = (el) => el && el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          if (l) l.addEventListener("click", () => go($("#related", root))); if (r) r.addEventListener("click", () => { $("#ptb-om", root).click(); go($("#pRev", root)); }); }
+        const add = (btn) => { if (isGone()) { const f = $("#outNote input", root); if (f) { f.scrollIntoView({ block: "center", behavior: "auto" }); f.focus({ preventScroll: true }); } return; } if (btn.classList.contains("done") || btn.hasAttribute("data-open-cart")) return; if (put()) { RQ.confirmAdd(btn, p.name); clearTimeout(bar2._pb); bar2._pb = setTimeout(paintBar, 1850); } };
         $("#add", root).addEventListener("click", (e) => add(e.currentTarget)); $("#add2", root).addEventListener("click", (e) => add(e.currentTarget));
-        $("#buyNow", root).addEventListener("click", () => { if (!putDone && !S.cartLines().some((l) => l.id === variant)) put(); location.hash = "#kassa"; }); // already added on this page: go, do not add it again
+        $("#buyNow", root).addEventListener("click", () => { if (isGone()) return; if (!putDone && !S.cartLines().some((l) => l.id === variant)) put(); location.hash = "#kassa"; }); // already added on this page: go, do not add it again
         part("share", () => {
         /* share: the phone's own share sheet where there is one, otherwise the address is copied */
         $("#shareBtn", root).addEventListener("click", async () => {
@@ -642,12 +667,14 @@
         if (lt) {
           // the button counts only what is not in the cart yet; once all of the chosen lies there, it shows the cart
           // what already lies in the cart is marked as the look rows do, has no box to tick and is not in the sum, which then says what is added
-          const upd = () => { const b = $("#lookAdd", root); if (!b || !b.isConnected) return; // the page may have gone meanwhile
+          const prc = (h) => (h === p.handle ? now().price : RQ.byHandle(h).price);
+          const upd = lookUpd = () => { const b = $("#lookAdd", root); if (!b || !b.isConnected) return; // the page may have gone meanwhile
+            { const me = $(`[data-look="${p.handle}"]`, root), g = isGone(), inC = S.cartLines().some((l) => l.product.handle === p.handle); if (me && !inC) { if (g !== me.disabled) { me.disabled = g; me.checked = !g; } $(".pr", me.closest(".look-item")).textContent = g ? "Slut just nu" : kr(prc(p.handle)); } }
             const have = new Set(S.cartLines().map((l) => l.product.handle)), boxes = $$("[data-look]", root);
             boxes.forEach((x) => { const c = have.has(x.dataset.look), it = x.closest(".look-item"); if (it.classList.contains("in") === c) return; it.classList.toggle("in", c); x.hidden = x.disabled = c; if (c) x.checked = true;
-              $(".pr", it).innerHTML = c ? `<span class="lp-have"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>I varukorgen</span>` : kr(RQ.byHandle(x.dataset.look).price); });
+              $(".pr", it).innerHTML = c ? `<span class="lp-have"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>I varukorgen</span>` : kr(prc(x.dataset.look)); });
             const sel = boxes.filter((x) => x.checked && !have.has(x.dataset.look)).map((x) => RQ.byHandle(x.dataset.look)), anyIn = boxes.some((x) => have.has(x.dataset.look)), allIn = boxes.every((x) => have.has(x.dataset.look));
-            lt.textContent = kr(sel.reduce((s, x) => s + x.price, 0)); lt.previousElementSibling.textContent = anyIn ? "Att lägga till" : "Totalt";
+            lt.textContent = kr(sel.reduce((s, x) => s + prc(x.handle), 0)); lt.previousElementSibling.textContent = anyIn ? "Att lägga till" : "Totalt";
             if (b.classList.contains("done")) return;
             const n = sel.length; b.toggleAttribute("data-open-cart", allIn); b.classList.toggle("ghost", allIn);
             b.textContent = allIn ? "Visa varukorgen" : !n ? "Välj minst en produkt" : `Lägg ${n} ${n === 1 ? "produkt" : "produkter"} i varukorgen`; b.disabled = !allIn && !n; };
@@ -664,7 +691,7 @@
         io2 = new IntersectionObserver(([e]) => { lastE = e; showBar(); }, { threshold: [0, 0.9] });
         const onSc = () => { if (scrollY > 40) { removeEventListener("scroll", onSc); showBar(); } }; addEventListener("scroll", onSc, { passive: true }); offScroll = () => removeEventListener("scroll", onSc);
         io2.observe($("#add", root));
-        paintBar(); offCart = S.onChange((w) => { if (w === "cart") setTimeout(paintBar); }); // after the tap that added it has run its course
+        paintBar(); { const nt = $("#outNote", root); if (nt && gone0) nt.dataset.vi = i0; } offCart = S.onChange((w) => { if (w === "cart") setTimeout(paintBar); }); // after the tap that added it has run its course
         });
         return () => { if (io2) io2.disconnect(); if (offCart) offCart(); if (offScroll) offScroll(); clearTimeout(bar2._pb); if (lookOff) lookOff(); };
       },

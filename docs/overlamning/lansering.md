@@ -60,6 +60,6 @@ Gör hela steget på en gång, samma dag.
 
 ## 7. Första veckorna
 - [ ] **Du:** Välj en tjänst för statistik med samtycke, så kopplar Claude in den bakom cookievalet. Du ser då vilka verktyg som leder till köp.
-- [ ] **Du:** Samla omdömen från de första köpen (till exempel Trustpilot) och lägg ett ansikte på Om oss.
+- [ ] **Du:** Slå på omdömen när de första köpen är levererade (produkter.md, "Omdömen") och lägg ett ansikte på Om oss.
 - [ ] **Du:** Pinterest-konto, och dela rumsbilder med RumIQ-namnet.
 - [ ] **Vänta med:** app i App Store, mer på engelska och nya verktyg tills butiken säljer.

@@ -3,18 +3,28 @@
 // Needs SHOPIFY_STORE, SHOPIFY_STOREFRONT_TOKEN, RESEND_API_KEY, INBOX_FROM, INBOX_TO and SITE_URL.
 import { admin, env, json, safeEqual, siteUrl } from "./shared.ts";
 import { send } from "./brev.ts";
-import { run, type Thing, type Wish } from "./lager.ts";
+import { run, slug, type Thing, type Wish } from "./lager.ts";
 
-const Q = `query Lager($q: String!, $sprak: LanguageCode) @inContext(country: SE, language: $sprak) { products(first: 50, query: $q) { nodes { handle title availableForSale priceRange { minVariantPrice { amount } } } } }`;
+const Q = `query Lager($q: String!, $sprak: LanguageCode) @inContext(country: SE, language: $sprak) { products(first: 25, query: $q) { nodes { handle title availableForSale priceRange { minVariantPrice { amount } } variants(first: 100) { nodes { id title availableForSale price { amount } } } } } }`;
+type Node = { handle: string; title: string; availableForSale: boolean; priceRange: { minVariantPrice: { amount: string } }; variants: { nodes: { id: string; title: string; availableForSale: boolean; price: { amount: string } }[] } };
 
 async function things(handles: string[], lang: string) {
   const store = env("SHOPIFY_STORE").replace(/^https?:\/\//, "").replace(/\/.*$/, ""), out: Record<string, Thing | null> = {};
-  for (let i = 0; i < handles.length; i += 50) {
-    const part = handles.slice(i, i + 50);
+  const kr = (x: string) => `${Math.round(+x).toLocaleString(lang === "en" ? "en-GB" : "sv-SE")} kr`;
+  const ask = async (part: string[], sprak: string): Promise<Node[]> => {
     const r = await fetch(`https://${store}/api/${env("SHOPIFY_API_VERSION") || "2026-10"}/graphql.json`, { method: "POST", headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": env("SHOPIFY_STOREFRONT_TOKEN") },
-      body: JSON.stringify({ query: Q, variables: { q: part.map((h) => `handle:${h}`).join(" OR "), sprak: lang === "en" ? "EN" : "SV" } }), signal: AbortSignal.timeout(15000) });
+      body: JSON.stringify({ query: Q, variables: { q: part.map((h) => `handle:${h}`).join(" OR "), sprak } }), signal: AbortSignal.timeout(15000) });
     const j = await r.json(); if (!r.ok || j.errors) throw new Error("shopify " + r.status);
-    for (const n of j.data.products.nodes) if (part.includes(n.handle)) out[n.handle] = { title: n.title, open: n.availableForSale, price: `${Math.round(+n.priceRange.minVariantPrice.amount).toLocaleString(lang === "en" ? "en-GB" : "sv-SE")} kr` };
+    return (j.data.products.nodes as Node[]).filter((n) => part.includes(n.handle));
+  };
+  for (let i = 0; i < handles.length; i += 25) {
+    /* the site names the variants after their Swedish titles; the mail is written with the customer's */
+    const part = handles.slice(i, i + 25), sv = await ask(part, "SV"), own = lang === "en" ? await ask(part, "EN") : sv;
+    for (const n of sv) {
+      const mine = own.find((x) => x.handle === n.handle) || n, named = new Map(mine.variants.nodes.map((v) => [v.id, v.title]));
+      out[n.handle] = { title: mine.title, open: n.availableForSale, price: kr(n.priceRange.minVariantPrice.amount),
+        variants: n.variants.nodes.length > 1 ? Object.fromEntries(n.variants.nodes.map((v) => [slug(v.title), { title: named.get(v.id) || v.title, open: v.availableForSale, price: kr(v.price.amount) }])) : {} };
+    }
   }
   return out;
 }

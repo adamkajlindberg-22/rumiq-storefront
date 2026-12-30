@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CODE = r"""
-const { handle } = await import(process.argv[2] + "/inkorg/inkorg.ts"), { run, handleOf } = await import(process.argv[2] + "/lager/lager.ts");
+const { handle } = await import(process.argv[2] + "/inkorg/inkorg.ts"), { run, handleOf, slug } = await import(process.argv[2] + "/lager/lager.ts");
 let n = 0, bad = 0; const ok = (c, t) => { n++; if (!c) { bad++; console.log("  FAIL " + t); } };
 const make = (o = {}) => { const L = { rows: [], votes: {}, mails: [], marks: [] };
   return [L, { keep: async (r) => { if (o.broken) throw new Error("store"); L.rows.push(r); return String(L.rows.length); }, vote: async (v, x) => { L.votes[v] = x; }, today: async () => o.today || 0,
@@ -44,7 +44,7 @@ for (const b of [{}, null, [], { kind: "annat" }, { kind: "__proto__" }]) { cons
 /* back in stock */
 const day = (n) => new Date(Date.parse("2027-02-01T06:00:00Z") - n * 864e5).toISOString();
 const shop = (o = {}) => { const L = { mails: [], gone: [], asked: [] }; const W = o.w || [];
-  return [L, { wishes: async () => W, things: async (hs, l) => { if (o.down) throw new Error("shopify 500"); L.asked.push([l, hs]); return Object.fromEntries(hs.map((h) => [h, h === "borta" ? null : { title: l === "en" ? "Clay vase" : "Vas Ler", price: "449 kr", open: h !== "slut" }])); },
+  return [L, { wishes: async () => W, things: async (hs, l) => { if (o.down) throw new Error("shopify 500"); L.asked.push([l, hs]); return Object.fromEntries(hs.map((h) => [h, h === "borta" ? null : { title: l === "en" ? "Clay vase" : "Vas Ler", price: "449 kr", open: h !== "slut", variants: h === "matta" ? { "160-x-230": { title: "160 × 230", price: "2 490 kr", open: true }, "200-x-300": { title: "200 × 300", price: "3 990 kr", open: !!o.big } } : {} }])); },
     mail: async (m) => { L.mails.push(m); return !(o.no || []).includes(m.to); }, done: async (x) => { L.gone.push(...x); }, site: "https://rumiq.se", inbox: "support@rumiq.se", now: () => new Date("2027-02-01T06:00:00Z") }]; };
 const w = (id, email, h, lang = "sv", d = 5) => ({ id, email, list: "Produkt: " + h, lang, created_at: day(d) });
 { const [L, d] = shop({ w: [w("1", "a@e.se", "vas-ler"), w("2", "b@e.se", "slut"), w("3", "A@e.se", "vas-ler"), w("4", "c@e.se", "borta"), w("5", "d@e.com", "vas-ler", "en"), w("6", "f@e.se", "slut", "sv", 200)] }), r = await run(d);
@@ -55,6 +55,10 @@ const w = (id, email, h, lang = "sv", d = 5) => ({ id, email, list: "Produkt: " 
 { const [L, d] = shop({ w: [w("1", "a@e.se", "vas-ler")], no: ["a@e.se"] }), r = await run(d); ok(r.failed === 1 && !L.gone.length, "the mail did not go out: the wish stays for next time"); }
 { const [L, d] = shop({ w: [w("1", "a@e.se", "vas-ler")], down: true }); let threw = false; try { await run(d); } catch (e) { threw = true; } ok(threw && !L.gone.length && !L.mails.length, "Shopify does not answer: nothing is sent and nothing is lost"); }
 { const [L, d] = shop({ w: Array.from({ length: 200 }, (_, i) => w(String(i), `k${i}@e.se`, "vas-ler")) }), r = await run(d); ok(L.mails.length === 80 && r.waiting === 120, "at most eighty at a time, the rest tomorrow: " + JSON.stringify(r)); }
+for (const big of [false, true]) { const [L, d] = shop({ big, w: [w("1", "a@e.se", "matta/200-x-300"), w("2", "b@e.se", "matta/90-x-90")] }), r = await run(d), m = L.mails.find((x) => x.to === "a@e.se");
+  ok(big ? !!m && /Vas Ler, 200 × 300 är tillbaka/.test(m.subject) && m.text.includes("3 990 kr") && m.html.includes('href="https://rumiq.se/produkt-matta/?val=200-x-300"') : !m && r.waiting === 1, "a wish for one size waits for that size, not for the thing (" + big + "): " + (m && m.subject));
+  const b = L.mails.find((x) => x.to === "b@e.se"); ok(b && b.html.includes('href="https://rumiq.se/produkt-matta/"'), "a size that is no longer sold: told about the thing"); }
+ok(slug("250 × 350") === "250-x-350" && slug("Mörkgrön") === "morkgron" && handleOf("Produkt: a/b/c") === "" && handleOf("Produkt: a/b:*") === "", "the variant's name is the same as in the address");
 ok(handleOf("Produkt: vas-ler") === "vas-ler" && handleOf("Produkt: x OR title:*") === "" && handleOf("Nyhetsbrev") === "", "only real addresses of things reach the question to Shopify");
 console.log(`inkorg: ${n - bad}/${n} ok`); process.exit(bad ? 1 : 0);
 """

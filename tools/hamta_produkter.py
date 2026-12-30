@@ -35,7 +35,7 @@ Q_PRODUCTS = """query Sortiment($after: String, $land: CountryCode, $sprak: Lang
       options { name optionValues { name swatch { color } } }
       images(first: 10) { nodes { id url altText width height } }
       variants(first: 100) { nodes { id title sku barcode availableForSale weight weightUnit price { amount currencyCode } compareAtPrice { amount } selectedOptions { name value } image { id } } }
-      metafields(identifiers: [{namespace: "rumiq", key: "material"}, {namespace: "rumiq", key: "width_cm"}, {namespace: "rumiq", key: "height_cm"}, {namespace: "rumiq", key: "depth_cm"}, {namespace: "rumiq", key: "maker"}, {namespace: "rumiq", key: "eu_responsible"}, {namespace: "rumiq", key: "safety"}, {namespace: "rumiq", key: "low30"}]) { key value }
+      metafields(identifiers: [{namespace: "rumiq", key: "material"}, {namespace: "rumiq", key: "width_cm"}, {namespace: "rumiq", key: "height_cm"}, {namespace: "rumiq", key: "depth_cm"}, {namespace: "rumiq", key: "maker"}, {namespace: "rumiq", key: "eu_responsible"}, {namespace: "rumiq", key: "safety"}, {namespace: "rumiq", key: "low30"}, {namespace: "rumiq", key: "facts"}, {namespace: "reviews", key: "rating"}, {namespace: "reviews", key: "rating_count"}]) { key value }
     }
   }
 }"""
@@ -504,6 +504,22 @@ def pictures(p, raw, raw_variants, take):
 
 
 # ---------------------------------------------------------------------------------------------- one product
+def rows_of(text):
+    """rumiq.facts: one fact on each line, "Sockel: E27"."""
+    out = [re.sub(r"\s+", " ", x).strip().split(":", 1) for x in str(text or "").splitlines()]
+    return [[x.strip()[:1].upper() + x.strip()[1:] for x in a] for a in out if len(a) == 2 and a[0].strip() and a[1].strip()][:12]
+
+
+def rating_of(mf):
+    """The average and the number of reviews, as the review app writes them (Shopify's own fields reviews.rating and reviews.rating_count), out of five."""
+    try:
+        r, n = json.loads(mf.get("rating") or "{}"), int(float(mf.get("rating_count") or 0))
+        top, v = float(r.get("scale_max") or 5), float(r["value"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return {"v": tidy(round(v / top * 5, 1)), "n": n} if n > 0 and 0 < v <= top else None
+
+
 def product(n, en, site, history, today):
     t, mf, warn = tags_of(n["tags"]), {m["key"]: m["value"] for m in n["metafields"] if m}, []
     short, story, use = split_text(n["descriptionHtml"])
@@ -541,6 +557,18 @@ def product(n, en, site, history, today):
     for key, field in (("maker", "maker"), ("eu_responsible", "euRep"), ("safety", "safety")):
         if (mf.get(key) or "").strip():
             p[field] = re.sub(r"\s+", " ", mf[key]).strip()
+    if not w and (h or d):
+        warn.append("har höjd eller djup men ingen bredd, så måtten visas inte (fyll i metafältet rumiq.width_cm)")
+    if w and not h and not d:
+        warn.append("har bara en bredd, så storleken i Mitt rum och måttbilden blir en gissning (fyll i rumiq.height_cm, eller rumiq.depth_cm för något som ligger)")
+    facts = rows_of(mf.get("facts"))
+    if facts:
+        p["facts"] = facts
+    if p["cat"] == "belysning-atmosfar" and re.search(r"lamp|lykta|plafond|pendel", plain(n["title"])) and not any(re.search(r"sockel|ljuskalla|\bled\b", plain(k + " " + v)) for k, v in facts):
+        warn.append("är en lampa utan uppgift om sockel och ljuskälla (fyll i metafältet rumiq.facts, till exempel \"Sockel: E27\")")
+    rate = rating_of(mf)
+    if rate:
+        p["rating"] = rate
     p["_rug"] = bool(re.search(r"matta\b|mattan\b", plain(n["title"]))) and p["cat"] != "badrum-valmaende"
 
     vs = n["variants"]["nodes"]
@@ -592,7 +620,9 @@ def product(n, en, site, history, today):
     if en:
         s2, st2, u2 = split_text(en["descriptionHtml"])
         m2 = next((m["value"] for m in en["metafields"] if m and m["key"] == "material"), "")
-        for a, b in [(short, s2), (story, st2), (p["material"], m2)] + list(zip(use, u2)) + ([] if one else list(zip(p["variants"], [v["title"] for v in en["variants"]["nodes"]])) + [(o["name"], q["name"]) for o, q in zip(n["options"], en["options"])]):
+        f2 = rows_of(next((m["value"] for m in en["metafields"] if m and m["key"] == "facts"), ""))
+        pairs = [(a, b) for x, y in zip(facts, f2) for a, b in zip(x, y)] if len(facts) == len(f2) else []
+        for a, b in [(short, s2), (story, st2), (p["material"], m2)] + pairs + list(zip(use, u2)) + ([] if one else list(zip(p["variants"], [v["title"] for v in en["variants"]["nodes"]])) + [(o["name"], q["name"]) for o, q in zip(n["options"], en["options"])]):
             if a and b and a != b:
                 eng[a] = b
     return p, eng, warn

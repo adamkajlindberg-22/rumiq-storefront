@@ -200,7 +200,7 @@ with sync_playwright() as p:
     # ------------------------------------------------------------ Upptäck at 430 without empty bands, Hitta rätt's stylist line aligned (P11, P12)
     ctx, pg, errs = new(b, True, w=430, h=932)
     go(pg, "upptack", 1200)
-    r = pg.evaluate("""(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); const c = R('.svt-cards'), h = R('.svt-tx h3'), card = R('.svt');
+    r = pg.evaluate("""(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); const c = R('.svt-cards'), h = R('.svt-tx h2'), card = R('.svt');
       const cap = R('.jr-cap-after'), looks = document.querySelector('.jr-cap-after + .sec .sec-head').getBoundingClientRect(), last = [...document.querySelectorAll('.jr-room')].pop().querySelector('.jr-row').getBoundingClientRect();
       const vote = document.querySelector('.jr-cap-after + .sec + section').getBoundingClientRect(), mag = document.querySelector('.jr-cap-after + .sec + section + .sec .sec-head').getBoundingClientRect();
       return { beside: h.left > c.right - 2 && h.top < c.bottom, empty: card.right - Math.max(h.right, c.right), capGap: cap.top - (document.querySelector('.journey').getBoundingClientRect().bottom), toLooks: looks.top - cap.bottom, toMag: mag.top - vote.bottom }; })()""")

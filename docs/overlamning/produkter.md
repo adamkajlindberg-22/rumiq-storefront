@@ -16,23 +16,30 @@ Den här sidan säger vad varje produkt behöver, hur looks, rabatter och presen
 
 | Uppgift | Var i Shopify | Behövs för |
 |---|---|---|
-| Namn, beskrivning | Titel och beskrivning | Första stycket blir den korta texten, resten berättelsen, och en punktlista blir "Så använder du den". |
+| Namn, beskrivning | Titel och beskrivning | Första stycket blir den korta texten, resten berättelsen, och en punktlista blir "Tips". |
 | Pris och tidigare pris | Pris och "Jämförpris" | Rea visas bara när lägsta priset de senaste 30 dagarna är känt, som lagen kräver. Det räknas ut av sig självt efter några veckor, eller fylls i som `rumiq.low30`. |
-| Varianter | Alternativ (Storlek, Färg) | Egna priser, bilder och lager per variant. Färgprickar kommer från alternativets färgprov. |
-| Lager | Lagerstatus | "Slut just nu" och "Mejla mig när den är tillbaka" |
+| Varianter | Alternativ (Storlek, Färg) | Egna priser, bilder och lager per variant. Kalla alternativet just **Färg** eller **Storlek**, så säger sajten rätt ord. Skriv storlekar som `160 × 230`: måtten läses ur namnet. Färgprickar kommer från alternativets färgprov. Ge varje färg en egen bild. |
+| Lager | Lagerstatus | "Slut just nu" och "Få ett mejl när den är tillbaka", också för en enskild färg eller storlek |
 | Kategori | Tagg `kategori:` | `hem-inredning`, `kok-matplats`, `badrum-valmaende`, `forvaring-organisering`, `belysning-atmosfar`, `tavlor-vaggar`, `sovrum-komfort`, `uteliv` |
 | Rum | Tagg `rum:` (gärna flera) | `vardagsrum`, `sovrum`, `kok`, `badrum`, `hall`, `hemmakontor`, `uteliv` |
 | Stil | Tagg `stil:` | `skandinavisk`, `minimalistisk`, `klassisk`, `mjuk` (Svep, Hitta rätt, "Passar ihop") |
 | Skötsel | Tagg `skotsel:` | `ek`, `glas`, `keramik`, `lin`, `ull`, `bomull`, `filt`, `korg`, `stengods`, `plast`, `massing`, `ljus`, `jute`, `papper`, `stengodsduk`, `stal`, `terrakotta` |
 | Material | Metafält `rumiq.material` | Produktsidan och sök |
 | Mått i cm | Metafält `rumiq.width_cm`, `rumiq.height_cm`, `rumiq.depth_cm` | Rätt storlek i Mitt rum och Måtthjälpen. Utan mått säger sajten att storleken är ungefärlig. |
+| Fler fakta | Metafält `rumiq.facts` (text på flera rader), en uppgift per rad: `Sockel: E27` | Raderna visas bland måtten. **Lampor:** sockel, om ljuskälla ingår, högsta watt och kabelns längd. Ingår en ljuskälla: skriv energiklassen. Säljs en ljuskälla för sig ska EU:s energimärkning synas vid priset, så fråga leverantören. Annars till exempel `Montering: ingen` eller `Tål diskmaskin: ja`. |
 | Säkerhet | Metafält `rumiq.maker`, `rumiq.eu_responsible`, `rumiq.safety` | Krav enligt EU:s regler (GPSR). Butiken går inte att öppna utan tillverkare. |
 
 **Bara när det behövs**
 - `utvald`: visas bland favoriterna på startsidan.
 - `present:…`, `behov:…` och `tillfalle:…`: presentguiden, Hitta rätt och dukningen. Skriver du ett värde som inte finns säger hämtningen vilka som gäller.
 - `plats:bord`, `golv`, `vagg`, `tak`, `matta`, `fonster`, `soffa`, `kudde` eller `sang`: var saken ska hamna i Mitt rum, om den hamnar fel av sig själv.
-- `kuvert`: ett kuddfodral som visas utan innerkudde.
+- `kuvert`: tallrikar, bestick, glas och servetter. Kunden får välja hur många hen dukar för.
+
+**Omdömen**
+Sajten hittar aldrig på omdömen och visar inga stjärnor förrän de är riktiga. Så här slås de på:
+1. Välj en app för omdömen i Shopify som skriver Shopifys egna fält `reviews.rating` och `reviews.rating_count`, och ge dem Storefront-åtkomst.
+2. Ställ in appen så att **bara den som har köpt varan** kan lämna omdöme. Lagen kräver att ni kan säga hur det kontrolleras.
+3. Sätt `reviewsVerified: true` i `assets/js/config.js`. Då visas snittet och antalet på produktsidan och för Google.
 
 ## 3. Bilder
 Lägg in leverantörens bilder i så hög upplösning som möjligt, minst 1 200 px. Resten görs vid hämtningen: storlekar, frilagd bild och färgton.

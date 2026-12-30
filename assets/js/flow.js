@@ -186,18 +186,20 @@
 
   /* ------------------------------------------------------------------ Säg till när den finns */
   RQ.notify = {
-    has(h) { return ls.get("rumiq-notify", []).includes(h); },
-    html(p) {
-      const done = this.has(p.handle);
-      return `<form class="notify${done ? " sent" : ""}" data-notify="${p.handle}" novalidate>
-        <button type="button" class="tlink nt-open">Säg till när den finns</button>
-        <div class="nt-f" hidden><label class="sr" for="nt-${p.handle}">Din e-post</label><input id="nt-${p.handle}" type="email" autocomplete="email" placeholder="Din e-post"><button class="btn sm" type="submit">Säg till</button></div>
+    has(k) { return ls.get("rumiq-notify", []).includes(k); },
+    /* what is kept with the address: the thing, and which colour or size ("ullmatta-fjord/200-x-300") when it has several */
+    key(p, vi) { const v = vi != null && S.several(p) ? S.variantsOf(p)[vi] : null; return p.handle + (v ? "/" + S.slug(v.title) : ""); },
+    html(p, vi, open) {
+      const k = this.key(p, vi), done = this.has(k), id = "nt-" + k.replace(/[^a-z0-9-]/g, "-") + (open ? "-o" : ""), c = S.customer && S.customer();
+      return `<form class="notify${done ? " sent" : ""}" data-notify="${k}" novalidate>
+        ${open ? "" : `<button type="button" class="tlink nt-open">Säg till när den finns</button>`}
+        <div class="nt-f"${open ? "" : " hidden"}><label class="sr" for="${id}">Din e-post</label><input id="${id}" type="email" autocomplete="email" placeholder="Din e-post" value="${esc((c && c.email) || "")}"><button class="btn sm" type="submit">Säg till</button></div>
         <p class="nt-err" role="alert"></p><p class="nt-ok" role="status">Klart. Vi mejlar när den går att köpa. Inget annat.</p></form>`;
     },
   };
   document.addEventListener("click", (e) => {
     const o = e.target.closest(".nt-open"); if (!o) return;
-    const f = o.closest("form"); $(".nt-f", f).hidden = false; o.hidden = true; $("input", f).focus();
+    const f = o.closest("form"); if (!f) return; $(".nt-f", f).hidden = false; o.hidden = true; $("input", f).focus();
   });
   document.addEventListener("submit", (e) => {
     const f = e.target.closest("form[data-notify]"); if (!f) return;
@@ -208,7 +210,7 @@
     const h = f.dataset.notify;
     RQ.once(f, () => post({ email: v, lista: "Produkt: " + h }).then((res) => {
       if (!afterPost(f, res, "Klart. Vi mejlar när den går att köpa. Inget annat.")) return;
-      const list = ls.get("rumiq-notify", []); if (res === "sent" && !list.includes(h)) ls.set("rumiq-notify", [...list, h]);
+      const list = ls.get("rumiq-notify", []); if (res === "sent" && !list.includes(h)) ls.set("rumiq-notify", [...list, h]); const b2 = $("#add2"); if (res === "sent" && b2 && f.closest("#outNote")) { b2.disabled = true; b2.textContent = "Slut just nu"; }
     }));
   });
 

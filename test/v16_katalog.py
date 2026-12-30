@@ -173,10 +173,12 @@ with sync_playwright() as p:
         # 4. variants with their own prices, one sold out; a sold-out product
         go(pg, "produkt-" + hs[11])
         v = pg.evaluate("""() => { const p = document.querySelector('#view .priceline').textContent, lbl = (document.querySelector('#view .opt .lbl') || {}).textContent || '',
-          bs = [...document.querySelectorAll('#view .swatch-row [data-v]')]; return { p, lbl, n: bs.length, dis: bs.map((b) => b.disabled || b.getAttribute('aria-disabled') === 'true') }; }""")
+          bs = [...document.querySelectorAll('#view .swatch-row [data-v]')]; return { p, lbl, n: bs.length, dis: bs.map((b) => b.classList.contains('slut') && /slut/.test(b.textContent)) }; }""")
         ok(v["lbl"].startswith("Storlek"), f"{tag} size variants are called Storlek, not Färg: {v['lbl']!r}")
         ok("1 490 kr" in v["p"].replace("\u00a0", " "), f"{tag} the first size's price is shown: {v['p'][:40]!r}")
-        ok(v["n"] == 3 and v["dis"] == [False, False, True], f"{tag} the sold-out size cannot be picked: {v['dis']}")
+        ok(v["n"] == 3 and v["dis"] == [False, False, True], f"{tag} the sold-out size is marked: {v['dis']}")
+        pg.click("#view .swatch-row [data-v$='::2']"); pg.wait_for_timeout(150)
+        ok(pg.evaluate("document.querySelector('#add').disabled && !!document.querySelector('#outNote:not([hidden]) form[data-notify$=\"/250-x-350\"], #outNote:not([hidden]) form[data-notify*=\"/\"]')"), f"{tag} it can be looked at and asked for, not bought")
         pg.click("#view .swatch-row [data-v$='::1']"); pg.wait_for_timeout(200)
         p2 = pg.evaluate("document.querySelector('#view .priceline').textContent").replace("\u00a0", " ")
         ok("2 490 kr" in p2 and "Tidigare lägsta pris" in p2, f"{tag} picking 200 × 300 shows its own price and sale: {p2[:60]!r}")
