@@ -96,6 +96,8 @@
     /* a variant in the address: ?val=200-x-300 (the feed writes the same names, tools/build.py) */
     slug: (s) => S.fold(s).replace(/×/g, "x").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""),
     variantFrom(p, name) { const i = S.several(p) && name ? p.variants.findIndex((v) => S.slug(v) === name) : -1; return i < 0 ? null : i; },
+    /* every size a thing comes in, with its own measurements: [{ v, z, out }]. v is null when there is no size to choose */
+    sizesOf(p) { const own = S.several(p) && S.kind(p) === "storlek" && (p.vinfo || []).some((x) => x.size); return (own ? S.variantsOf(p).map((x, i) => ({ v: i, z: (p.vinfo[i] || {}).size, out: x.soldOut })) : [{ v: null, z: p.size, out: S.isSoldOut(p) }]).filter((x) => x.z && x.z.w > 0); },
     /* a size with measurements of its own */
     sizeOf: (p, i) => (((p && p.vinfo) || [])[+i || 0] || {}).size || (p && p.size) || null,
     /* measurements in words: width × height, and for what lies flat (a rug, a cloth) the short side first, as in the names ("160 × 230") */
@@ -138,6 +140,8 @@
         if (/or$/.test(w)) add(w.slice(0, -2) + "a");
         if (/ar$/.test(w)) { add(w.slice(0, -2)); add(w.slice(0, -2) + "e"); }
         if (/er$/.test(w)) add(w.slice(0, -2));
+        { const m = w.match(/^(.*[^aeiouyåäö])l(?:ar|er|arna|erna|n)$/); if (m) add(m[1] + "el"); } /* speglar, möbler, nycklarna: the e comes back */
+        if (/eln$/.test(w)) add(w.slice(0, -1));
         if (/(en|et)$/.test(w)) add(w.slice(0, -2));
         if (/[aeiouy]n$/.test(w)) add(w.slice(0, -1));
         if (/[^s]s$/.test(w)) add(w.slice(0, -1));

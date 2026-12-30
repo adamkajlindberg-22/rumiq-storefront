@@ -5294,3 +5294,5 @@ h1,h2,h3{text-wrap:balance}
 @media (max-width:640px){.fr-tabs{gap:.35rem}.fr-tabs .chip{flex:1 1 auto;justify-content:center;text-align:center;padding-left:.45rem;padding-right:.45rem;white-space:nowrap;font-size:.82rem}}
 /* the chat opened again on a product page: what can be asked about this very product */
 .starters .st-h{flex-basis:100%;margin:0 0 .1rem;color:var(--ink2)}
+.tv-buyn{margin:.6rem 0 0;color:var(--ink2)}
+.tv-er .chip.slut{color:var(--ink2)}.tv-er .chip small{font-size:.78em;opacity:.8}

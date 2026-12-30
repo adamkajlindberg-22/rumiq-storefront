@@ -602,6 +602,9 @@ def product(n, en, site, history, today):
         warn.append("är en textil utan skötselråd (skriv leverantörens tvättråd i metafältet rumiq.care, eller sätt taggen skotsel:…)")
     if p["cat"] == "belysning-atmosfar" and re.search(r"lamp|lykta|plafond|pendel", plain(n["title"])) and not any(re.search(r"sockel|ljuskalla|\bled\b", plain(k + " " + v)) for k, v in facts):
         warn.append("är en lampa utan uppgift om sockel och ljuskälla (fyll i metafältet rumiq.facts, till exempel \"Sockel: E27\")")
+    words = " ".join([p["name"], short, story, p["material"]] + [f"{k}: {v}" for k, v in facts]).lower()
+    if re.search(r"affisch|tavla|poster|canvas", plain(n["title"])) and not re.search(r"\bram|ram\b|ramad|\w+ram\b|kilram|canvas", words):
+        warn.append("är en affisch eller tavla utan uppgift om ram (skriv \"Ram: ingår inte\" eller \"Ram: ek, ingår\" i metafältet rumiq.facts)")
     rate = rating_of(mf)
     if rate:
         p["rating"] = rate

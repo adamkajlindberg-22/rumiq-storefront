@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The way in for the real range: from the shop in Shopify to every page.   python3 test/vagen_in.py [hamta|sidor|rum|storlek|ai|svep|varianter|produkt|chatt|bygge]
+"""The way in for the real range: from the shop in Shopify to every page.   python3 test/vagen_in.py [hamta|sidor|rum|storlek|ai|svep|varianter|produkt|chatt|matt|bygge]
 A made-up Shopify shop (test/_butik.py) with sixteen products that have nothing in common with the examples is fetched with
 tools/hamta_produkter.py into a folder of its own. Then the whole site is used with that range and none of the examples:
   hamta   the data: names, texts, variants, measurements, sales, English, the pictures, the looks, what is said to be missing
@@ -13,6 +13,8 @@ tools/hamta_produkter.py into a folder of its own. Then the whole site is used w
           itself to scale, facts from Shopify, and reviews only when they are known to come from buyers
   chatt   the chat and Hitta rätt: what is true of the real things (size, price, stock, material, the maker's own care advice), a plain no
           to what is not there, sold-out things said and never summed, and an earlier conversation opened again on a product page
+  matt    the size guide, the gallery wall and Måla väggen: every size of a thing is judged, the one that fits is shown and priced, round
+          tables, a print in several sizes sold without a frame, and only what is in stock beside a wall colour
   bygge   the built file without the examples, and the addresses the pages get
 Nothing is written in the project. A part given on the line runs alone."""
 import concurrent.futures, http.server, json, os, re, shutil, socketserver, subprocess, sys, tempfile, threading
@@ -23,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "test"), str(ROOT / "tools")]
 import _butik  # noqa: E402
 
-PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt", "bygge"]
+PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt", "matt", "bygge"]
 fails, n = [], 0
 
 
@@ -71,6 +73,7 @@ def part_hamta():
     ok(l["en"] == "Nord floor lamp" and json.loads((tmp / "tools/i18n-add/katalog.json").read_text())["Havre"] == "Oat", f"{t} English from Shopify")
     ok(l.get("facts") == [["Sockel", "E27"], ["Ljuskälla", "Ingår inte"], ["Kabel", "180 cm, svart"]] and json.loads((tmp / "tools/i18n-add/katalog.json").read_text())["Ingår inte"] == "Not included" and "facts" not in m, f"{t} more facts, one on each line, also in English: {l.get('facts')}")
     ok(l.get("rating") == {"v": 4.6, "n": 23} and "rating" not in m, f"{t} the review app's average and number: {l.get('rating')}")
+    ok("affisch-skog-50x70: är en affisch eller tavla utan uppgift om ram" in said, f"{t} a print that does not say whether the frame is included is pointed out")
     ok("taklampa-mane: är en lampa utan uppgift om sockel" in said and "golvlampa-nord: är en lampa" not in said, f"{t} a lamp without its socket is pointed out")
     ok("was" not in m["vinfo"][1] and "lägsta pris" in said, f"{t} a sale without a known lowest price is not shown, and is pointed out")
     ok(P["serveringsbricka-lon"].get("noCut") and "serveringsbricka-lon: saknar en bild på vit" in said and "kruka-gard: saknar taggen kategori" in said, f"{t} what is missing is said")
@@ -151,7 +154,7 @@ def go(g, r, ms=300):
 
 
 LOOK = """(old) => { const m = document.querySelector('main'), t = m.innerText; return { h: ((m.querySelector('h1') || {}).textContent || '').trim(), odd: (t.match(/undefined|NaN|\\[object|\\bnull\\b/g) || []).length, down: /Något gick snett|kunde inte visas/.test(t), len: t.length,
-  old: old.filter((x) => t.includes(x)).slice(0, 3), dead: [...m.querySelectorAll('a[href*="produkt-"], a[href*="look-"]')].map((a) => a.getAttribute('href').replace(/^#|\\/$/g, '')).filter((r) => /^produkt-/.test(r) ? !RQ.byHandle(r.slice(8)) : /^look-/.test(r) ? !RQ.LOOKS.some((l) => 'look-' + l.id === r) : false).slice(0, 3),
+  old: old.filter((x) => t.includes(x)).slice(0, 3), dead: [...m.querySelectorAll('a[href*="produkt-"], a[href*="look-"]')].map((a) => a.getAttribute('href').replace(/[/]?[?].*$/, '').replace(/^#|\\/$/g, '')).filter((r) => /^produkt-/.test(r) ? !RQ.byHandle(r.slice(8)) : /^look-/.test(r) ? !RQ.LOOKS.some((l) => 'look-' + l.id === r) : false).slice(0, 3),
   over: document.documentElement.scrollWidth - document.documentElement.clientWidth, empty: [...m.querySelectorAll('section')].filter((s) => s.offsetParent && s.querySelector('h2') && s.innerText.trim().length < 60 && !s.querySelector('img,svg,button,a,canvas')).length }; }"""
 
 
@@ -378,7 +381,7 @@ def part_varianter(b):
         # the cart shows what was chosen, and leads back to it
         g.evaluate("document.querySelector('[data-open-cart]').click()")
         g.wait_for_timeout(300)
-        l = g.evaluate("[...document.querySelectorAll('#cart .line')].map((l) => [l.querySelector('img').getAttribute('src').split('/').pop(), l.querySelector('h3 a').getAttribute('href').split('/').pop(), l.querySelector('.v').textContent])")
+        l = g.evaluate("[...document.querySelectorAll('#cart .line')].map((l) => [l.querySelector('img').getAttribute('src').split('/').pop(), l.querySelector('h3 a').getAttribute('href').split('/').pop(), (l.querySelector('.line-v option:checked') || l.querySelector('.v')).textContent])")
         ok(l == [["linnekudde-ask-b2-600.webp", "?val=salvia", "Salvia"], ["ullmatta-fjord-600.webp", "?val=200-x-300", "200 × 300"]], f"{w} the cart shows the colour and the size that were chosen: {l}")
         # the search
         g.evaluate("RQ.closeAll(); RQ.openSearch()")
@@ -710,6 +713,8 @@ def part_chatt(b):
             ("hur tvättar jag gardinerna?", ["Tvättas i 30 °C, fintvätt", "Stryk på baksidan"], [], ["gardin-sol-2-pack"]),
             ("hur sköter jag vasen?", ["Skötselråden för den har jag inte"], ["diskmaskin"], ["vas-ler"]),
             ("är handduken ekologisk?", [], ["Ja"], ["handduk-vag"]),
+            ("har ni speglar?", ["Ja, det här har vi"], ["Nej"], ["vaggspegel-rund-60-cm"]),
+            ("har ni brickor?", ["Ja, det här har vi"], ["Just", "Nej"], ["serveringsbricka-lon"]),
             ("en stol", ["Stolar och fåtöljer har vi inte"], ["stolsbenen"], []),
             ("golvlampa", ["Golvlampa Nord är slut just nu"], [], ["golvlampa-nord"]),
             ("hur tvättar jag gardiner av lin?", [], ["undefined"], []),
@@ -760,17 +765,97 @@ def part_chatt(b):
         g.context.close()
 
 
+# the forest print as many shops sell it: three sizes, one sold out, no frame
+PRINT = "(() => { Object.assign(RQ.byHandle('affisch-skog-50x70'), { option: 'Storlek', variants: ['30 × 40', '50 × 70', '70 × 100'], facts: [['Ram', 'ingår inte']], vinfo: [{ id: 'a', price: 249, size: { w: 30, h: 40 } }, { id: 'b', price: 399, size: { w: 50, h: 70 } }, { id: 'c', price: 599, size: { w: 70, h: 100 }, soldOut: true }] }); })()"
+GOODS = "(() => ({ h: document.querySelector('#mtH').innerText, none: (document.querySelector('.mt-none') || {}).innerText || '', big: document.querySelector('#mtAns b').innerText, cards: [...document.querySelectorAll('#mtGoods .card')].map((c) => c.innerText.replace(/\\s+/g, ' ')), to: [...document.querySelectorAll('#mtGoods .card a[href*=\"produkt-\"]')].map((a) => a.getAttribute('href')) }))()"
+
+
+def part_matt(b):
+    for phone in (True, False):
+        t = "phone" if phone else "computer"
+        g = page(b, phone)
+
+        def put(k, v):
+            g.fill(f"#mt-{k}", str(v)); g.dispatch_event(f"#mt-{k}", "change"); g.wait_for_timeout(350)
+            r = g.evaluate(GOODS); r["cards"] = [re.sub("[\u00a0\u202f]", " ", x) for x in r["cards"]]
+            return r
+        go(g, "matthjalpen-matta", 500)
+        g.wait_for_selector("#mtPic svg", timeout=20000)
+        g.evaluate(PRINT)
+        # the rug comes in 160 × 230, 200 × 300 and 250 × 350 (sold out)
+        r = put("s", 220)
+        ok(r["h"] == "Passar hos dig" and len(r["cards"]) == 1 and "3 990 kr" in r["cards"][0] and "200 × 300" in r["cards"][0] and "Passar." in r["cards"][0] and any("val=200-x-300" in x or "val=200" in x for x in r["to"]), f"{t}: a sofa of 220 cm: the rug in the size that fits, with its price, and the link opens it: {r}")
+        r = put("s", 150)
+        ok("2 490 kr" in r["cards"][0] and "160 × 230" in r["cards"][0] and "Passar." in r["cards"][0], f"{t}: a smaller sofa: the smaller size: {r['cards']}")
+        r = put("s", 340)
+        ok("För liten här. Du behöver ungefär 300 × 400 cm." in r["cards"][0] and "Vi har ingen i den storleken just nu." in r["none"], f"{t}: too big for every size: said, and nothing is chosen: {r}")
+        r = put("s", 220)
+        g.evaluate("(() => { RQ.byHandle('ullmatta-fjord').vinfo[1].soldOut = true; RQ.byHandle('ullmatta-fjord').vinfo[0].soldOut = true; })()")
+        r = put("s", 221)
+        ok("Slut just nu." in r["cards"][0] and "Rätt storlek är slut just nu." in r["none"] and r["h"] != "Passar hos dig", f"{t}: the right size sold out: said on the card and above it: {r}")
+        g.evaluate("(() => { RQ.byHandle('ullmatta-fjord').vinfo[1].soldOut = false; RQ.byHandle('ullmatta-fjord').vinfo[0].soldOut = false; })()")
+        put("s", 220)
+        # the product page speaks of the size that is chosen
+        go(g, "produkt-ullmatta-fjord", 700)
+        g.wait_for_selector(".pinfo .hf", timeout=15000)
+        a = g.inner_text(".pinfo .hf").replace("\u00a0", " ")
+        g.click(".pinfo [data-v='ullmatta-fjord::1']"); g.wait_for_timeout(250)
+        c = g.inner_text(".pinfo .hf")
+        ok("För liten här. 200 × 300 cm passar bättre." in a and "Passar." in c and "För liten" not in c, f"{t}: the product page: the smallest is too small, the one chosen next fits: {a!r} {c!r}")
+        # round tables
+        go(g, "matthjalpen-matta", 500)
+        g.wait_for_selector("[data-mt-sub=runt]", timeout=15000)
+        g.click("[data-mt-sub=runt]"); g.wait_for_timeout(300)
+        r = put("o", 110)
+        ok(r["big"] == "Rund, 240 cm", f"{t}: a round table of 110 cm: a round rug of 240 cm: {r['big']}")
+        r = put("o", 170)
+        ok(r["big"] == "Rund, 300 cm" and "För liten här. Du behöver en rund på ungefär 300 cm." in r["cards"][0], f"{t}: a round table of 170 cm: every rug is too small, and it says what is needed: {r}")
+        g.click("[data-mt=duk]"); g.click("[data-mt-sub=runt]"); g.wait_for_timeout(300)
+        g.fill("#mt-o", "120"); g.dispatch_event("#mt-o", "change"); g.wait_for_timeout(300)
+        ok(g.inner_text("#mtAns b") == "Rund, 170 cm" and g.evaluate("RQ.sizes.fit('duk', { name: 'Duk rund', size: { w: 170, d: 170 } }, 'runt', { o: 120 })[1]") == "Hänger 25 cm runt om.", f"{t}: a round table of 120 cm: a round cloth of 170 cm")
+        g.click("[data-mt=tavla]"); g.wait_for_timeout(400)
+        r = g.evaluate(GOODS)
+        ok("50 × 70" in r["cards"][0] and "Ta 3 bredvid varandra." in r["cards"][0], f"{t}: a print in three sizes over the sofa: the size that needs the fewest and is in stock: {r['cards']}")
+        # the gallery wall
+        go(g, "tavelvaggen", 500)
+        g.wait_for_selector("#tvScene .tv-f", timeout=20000); g.wait_for_timeout(500)
+        BUY = "(() => { const b = document.querySelector('#tvBuy'), n = document.querySelector('#tvBuyN'); return [b.hidden ? null : b.innerText.replace(/[\\u00a0\\u202f]/g, ' '), n && !n.hidden ? n.innerText : '']; })()"
+        ok(g.evaluate(BUY) == ["Köp affischen på väggen · 399 kr", "Ramen du valt ingår inte i priset."], f"{t}: the print on the wall costs what its size costs, and the frame is not in it: {g.evaluate(BUY)}")
+        g.evaluate("[...document.querySelectorAll('#tvScene .tv-f')].find((f) => /Affisch Skog/.test(f.getAttribute('aria-label'))).click()"); g.wait_for_timeout(400)
+        chips = g.evaluate("[...document.querySelectorAll('[data-tv-psize]')].map((x) => x.innerText.replace(/\\s+/g, ' ').trim())")
+        ok(chips == ["30 × 40", "50 × 70", "70 × 100 slut"], f"{t}: the frame offers the sizes the print is sold in: {chips}")
+        if chips:
+            g.evaluate("document.querySelector('[data-tv-psize=\"0\"]').click()"); g.wait_for_timeout(300)
+            ok(g.evaluate(BUY)[0] == "Köp affischen på väggen · 249 kr" and g.evaluate("[...document.querySelectorAll('#tvScene .tv-f')].some((f) => /30 × 40 cm, Affisch Skog/.test(f.getAttribute('aria-label')))"), f"{t}: the smaller size: hung and priced: {g.evaluate(BUY)}")
+            g.evaluate("document.querySelector('[data-tv-psize=\"2\"]').click()"); g.wait_for_timeout(300)
+            r = g.evaluate(BUY)
+            ok(r[0] is None and "Slut just nu" in r[1], f"{t}: the sold-out size can hang there but not be bought: {r}")
+            g.evaluate("document.querySelector('[data-tv-psize=\"1\"]').click()"); g.wait_for_timeout(300)
+            g.evaluate("document.querySelector('#tvBuy').click()"); g.wait_for_timeout(600)
+            ok(g.evaluate("RQ.shop.cartLines().map((l) => l.id)") == ["affisch-skog-50x70::1"], f"{t}: the size on the wall is the one in the cart: {g.evaluate('RQ.shop.cartLines().map((l) => l.id)')}")
+            g.evaluate("RQ.shop.cartLines().slice().forEach((l) => RQ.shop.setQty ? RQ.shop.setQty(l.id, 0) : 0)")
+        # Måla väggen: what goes with the colour can be bought, in the colour that goes with it
+        go(g, "mala-vaggen", 500)
+        g.wait_for_selector("#maGoes .card", timeout=20000); g.wait_for_timeout(400)
+        g.evaluate("RQ.PRODUCTS.forEach((p) => { if (!['linnekudde-ask', 'vas-ler', 'korg-sjogras'].includes(p.handle)) p.soldOut = true; })")
+        g.evaluate("(() => { const l = [...document.querySelectorAll('#maSw [data-ma-c]')]; (l[3] || l[0]).click(); })()"); g.wait_for_timeout(500)
+        r = g.evaluate("[...document.querySelectorAll('#maGoes .card a[href*=\"produkt-\"]')].map((a) => a.getAttribute('href')).filter((x, i, l) => l.indexOf(x) === i)")
+        ok(r and all(re.search("linnekudde-ask|vas-ler", x) for x in r), f"{t}: Måla väggen shows nothing that is sold out: {r}")
+        ok(not g.errs, f"{t}: no errors: {g.errs[:2]}")
+        g.context.close()
+
+
 if "hamta" in PARTS:
     part_hamta()
 if "bygge" in PARTS:
     part_bygge()
-if {"sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt"} & set(PARTS):
+if {"sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt", "matt"} & set(PARTS):
     def run(job):
         with sync_playwright() as p:
             b = p.chromium.launch()
             job(b)
             b.close()
-    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_storlek] if "storlek" in PARTS else []) + ([part_ai] if "ai" in PARTS else []) + ([part_chatt] if "chatt" in PARTS else []) + ([part_svep] if "svep" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
+    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_storlek] if "storlek" in PARTS else []) + ([part_ai] if "ai" in PARTS else []) + ([part_chatt] if "chatt" in PARTS else []) + ([part_matt] if "matt" in PARTS else []) + ([part_svep] if "svep" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         for f in [pool.submit(run, j) for j in jobs]:
             f.result()

@@ -111,7 +111,7 @@
     if (btn && btn.classList && btn.classList.contains("done")) return 0; // the same button again within a moment: a double tap, not a second order
     if (btn && btn.hasAttribute && btn.hasAttribute("data-open-cart")) return 0; // everything lies there already: the button opens the cart (addAllBtn)
     const have = new Set(S.cartLines().map((l) => l.product.handle)), seen = new Set(); let skip = 0;
-    const todo = entries.map(String).filter((e) => { const h = e.split("::")[0]; if (seen.has(h) || !RQ.byHandle(h)) return false; seen.add(h); if (have.has(h)) { skip++; return false; } return true; });
+    const todo = entries.map(String).filter((e) => { const h = e.split("::")[0]; if (seen.has(e) || (!e.includes("::") && seen.has(h)) || !RQ.byHandle(h)) return false; seen.add(e); seen.add(h); if (have.has(h)) { skip++; return false; } return true; });
     if (!todo.length) { RQ.toast('<span>Allt ligger redan i varukorgen.</span> <a href="#" data-open-cart>Visa</a>'); return 0; }
     const ask = todo.filter((e) => !e.includes("::") && (RQ.byHandle(e).variants || []).length > 1);
     if (ask.length && RQ.room && RQ.room.openVariants) { RQ.room.openVariants(ask, (pick) => putMany(todo.map((e) => (e.includes("::") ? e : e + "::" + (pick[e] || 0))), btn, label, said, skip), S.ask(ask.map(RQ.byHandle))[ask.length === 1 ? "one" : "many"]); return 0; }

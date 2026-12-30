@@ -142,7 +142,7 @@
   // why (svep2): a short true reason under the name, from RQ.why (svep.js), on lists made for you
   /* v: the variant the card is about (the colour someone filtered or searched for): its own picture, price and address */
   RQ.card = (p, first, why, v) => {
-    const at = v > 0 && S.several(p) && p.variants[v] ? +v : null, vv = at != null ? S.variantsOf(p)[at] : null, vg = vv ? RQ.varPic(p, at) : null, to = RQ.pHref(p, at);
+    const at = v != null && v !== "" && S.several(p) && p.variants[+v] && (+v > 0 || S.kind(p) === "storlek") ? +v : null, vv = at != null ? S.variantsOf(p)[at] : null, vg = vv ? RQ.varPic(p, at) : null, to = RQ.pHref(p, at);
     const print = !vg && RQ.isPrint && RQ.isPrint(p);
     const load = first === "high" ? 'fetchpriority="high"' : first === "eager" ? 'loading="eager"' : 'loading="lazy"';
     const photo = vg ? `<img class="fade${vg.cut ? " cutph" : ""}" src="${vg.thumb}"${vg.set ? ` srcset="${vg.set}" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw"` : ""} alt="${esc(p.name)}, ${esc(vv.title)}" ${load} decoding="async" width="600" height="750">` : print ? `<img class="fade cutph" src="${RQ.cut(p)}" alt="${esc(p.name)}" ${first ? 'loading="eager"' : 'loading="lazy"'} decoding="async" width="461" height="600">`
@@ -519,7 +519,7 @@
             </div>
             <div class="panel" id="listPanel" hidden style="margin-top:1rem">${part("lists", () => listPanel(p))}</div>
             ${RQ.delivery && !out ? part("delivery", () => RQ.delivery.html(p, true)) : ""}
-            ${RQ.homeFit ? part("homefit", () => RQ.homeFit.html(p)) : ""}
+            <div class="hfbox" id="hfBox">${RQ.homeFit ? part("homefit", () => RQ.homeFit.html(p, S.several(p) ? vs.indexOf(v0) : null)) : ""}</div>
             ${window.RQ_WHEN(`<div class="example-note"><span>●</span><div><p><b>Exempelprodukt.</b> Den går inte att köpa än. Du kan prova varukorgen och kassan, men inget betalas. Bilderna är skapade med AI, så färg och detaljer kan skilja sig.</p>${RQ.notify && !out ? part("notify", () => RQ.notify.html(p)) : ""}</div></div>`, "")}
             <div class="ptabs" data-ptabs>
               <div class="ptab-bar" role="tablist" aria-label="Mer om produkten"><button type="button" role="tab" id="ptb-om" aria-controls="pt-om" aria-selected="true">Om</button><button type="button" role="tab" id="ptb-matt" aria-controls="pt-matt" aria-selected="false" tabindex="-1">Mått och skötsel</button><button type="button" role="tab" id="ptb-frakt" aria-controls="pt-frakt" aria-selected="false" tabindex="-1">Frakt och retur</button></div>
@@ -610,7 +610,7 @@
           const vi = +variant.split("::")[1]; if (!location.hash) { try { const q = new URLSearchParams(location.search); q.set("val", S.slug(vt)); history.replaceState(history.state, "", location.pathname + "?" + q); } catch (e) {} }
           $$(".pinroom,.roomcta,[data-rmv]", root).forEach((a) => a.setAttribute("href", RQ.roomHref(p, vi))); /* it comes into the room as it was chosen */
           /* a size has measurements of its own */
-          { const z = S.sizeOf(p, vi), f = $(".szf", root); if (z && z.w && p.vinfo) { const m = S.measure(p, z); $$("[data-mt]", root).forEach((x) => (x.textContent = m.t)); $$("[data-mtof]", root).forEach((x) => (x.textContent = `(${m.of})`)); if (f) { f.outerHTML = RQ.sizeFig({ ...p, size: z }, vi); RQ.sizeDress(root); } } }
+          { const z = S.sizeOf(p, vi), f = $(".szf", root); if (z && z.w && p.vinfo) { const m = S.measure(p, z); $$("[data-mt]", root).forEach((x) => (x.textContent = m.t)); $$("[data-mtof]", root).forEach((x) => (x.textContent = `(${m.of})`)); if (f) { f.outerHTML = RQ.sizeFig({ ...p, size: z }, vi); RQ.sizeDress(root); } const hb = $("#hfBox", root); if (hb && RQ.homeFit) hb.innerHTML = part("homefit", () => RQ.homeFit.html(p, vi)); } }
           /* there is one set of photos: say which colour they show, and carry the choice to the buy bar */
           $("#vnote", root).hidden = !isCol || variant === vs[0].id; $("#bbVar", root).textContent = " · " + vt; paintGone(); lookUpd();
           /* a variant with its own price (a bigger size): the price, the sale line and the buy bar follow the choice */

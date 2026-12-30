@@ -652,7 +652,7 @@
     const match = (mx, o = { room: 1, lamp: 1, color: 1 }) => RQ.rank({ ...q, max: mx, colors: hexes(o), rooms: o.room ? q.rooms : [] }, mx).filter((x) => fitsBy(o)(x.p));
     const fitting = (mx) => match(mx);
     // asked for a thing we only have relatives of ("golvlampa" when there are table lamps): say that first
-    const exact = (w) => RQ.PRODUCTS.some((p) => nameWords(p).some((n) => n.includes(w) || (stem(w) && n.endsWith(stem(w))) || (sameStart(n, w) >= 4 && sameStart(n, w) >= Math.min(n.length, w.length) - 2)) || enWords(p).some((n) => n === w || n + "s" === w || n === w.replace(/(?:es|s)$/, ""))); // an English name is exact too ("cushion")
+    const exact = (w) => RQ.PRODUCTS.some((p) => nameWords(p).some((n) => n.includes(w) || (stem(w) && n.endsWith(stem(w))) || S._sing(w).some((x) => x.length >= 5 && n.endsWith(x)) || (sameStart(n, w) >= 4 && sameStart(n, w) >= Math.min(n.length, w.length) - 2)) || enWords(p).some((n) => n === w || n + "s" === w || n === w.replace(/(?:es|s)$/, ""))); // an English name is exact too ("cushion")
     /* "har ni skålar?" when nothing we sell is called that: a plain no first, then what is nearest */
     const noun = HAVE.test(rt) ? wishOf(raw, rt) : "", gone1 = noun && !noun.includes(" ") && noun.length >= 4 && !namedHit && !furn && !colorIn([noun]).length && !GENERIC.test(noun) && !RQ.PRODUCTS.some((p) => namesIt(p, noun)) && !Object.values(LEX.rooms).flat().includes(noun) ? noun : "";
     const miss = !only && !gone1 && q.named.find((w) => w.length >= 7 && !exact(w) && RQ.PRODUCTS.some((p) => namesIt(p, w)));

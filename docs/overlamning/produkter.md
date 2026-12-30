@@ -27,7 +27,7 @@ Den här sidan säger vad varje produkt behöver, hur looks, rabatter och presen
 | Allmänna skötselråd | Tagg `skotsel:` (när leverantören inte skrivit några) | `ek`, `glas`, `keramik`, `lin`, `ull`, `bomull`, `filt`, `korg`, `stengods`, `plast`, `massing`, `ljus`, `jute`, `papper`, `stengodsduk`, `stal`, `terrakotta` |
 | Material | Metafält `rumiq.material` | Produktsidan och sök |
 | Mått i cm | Metafält `rumiq.width_cm`, `rumiq.height_cm`, `rumiq.depth_cm` | Rätt storlek i Mitt rum och Måtthjälpen. Utan mått säger sajten att storleken är ungefärlig. |
-| Fler fakta | Metafält `rumiq.facts` (text på flera rader), en uppgift per rad: `Sockel: E27` | Raderna visas bland måtten. **Lampor:** sockel, om ljuskälla ingår, högsta watt och kabelns längd. Ingår en ljuskälla: skriv energiklassen. Säljs en ljuskälla för sig ska EU:s energimärkning synas vid priset, så fråga leverantören. Annars till exempel `Montering: ingen` eller `Tål diskmaskin: ja`. |
+| Fler fakta | Metafält `rumiq.facts` (text på flera rader), en uppgift per rad: `Sockel: E27` | Raderna visas bland måtten. **Lampor:** sockel, om ljuskälla ingår, högsta watt och kabelns längd. Ingår en ljuskälla: skriv energiklassen. Säljs en ljuskälla för sig ska EU:s energimärkning synas vid priset, så fråga leverantören. Annars till exempel `Montering: ingen` eller `Tål diskmaskin: ja`. **Affischer och tavlor:** skriv om ramen, `Ram: ingår inte` eller `Ram: ek, ingår`; Tavelväggen och produktsidan säger då rätt. |
 | Säkerhet | Metafält `rumiq.maker`, `rumiq.eu_responsible`, `rumiq.safety` | Krav enligt EU:s regler (GPSR). Butiken går inte att öppna utan tillverkare. |
 
 **Bara när det behövs**

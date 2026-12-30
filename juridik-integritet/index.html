@@ -61,7 +61,7 @@ d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e
 ["wheel","touchmove","keydown"].forEach(function(t){addEventListener(t,function(){if(q.on)q.moved=true},{passive:true})});
 addEventListener("scroll",function(){if(!q.app&&d.body.classList.contains("on-home"))d.getElementById("nav").classList.toggle("solid",scrollY>innerHeight*.35)},{passive:true});
 q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=c08c5b82">
+<link rel="stylesheet" href="assets/css/site.min.css?v=bc208d40">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -188,8 +188,8 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=68e9dbd7"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=a14a57c5"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=a923bb99"; window.RQ_HEADS_SRC = "assets/heads.json?v=49276696";</script>
-<script src="assets/js/i18n.min.js?v=55259e37"></script>
-<script src="assets/js/site.min.js?v=c31e95bc" onerror="RQ_EARLY.fail()"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=73b20d6d"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=5d4d1033"; window.RQ_HEADS_SRC = "assets/heads.json?v=49276696";</script>
+<script src="assets/js/i18n.min.js?v=7a8c836f"></script>
+<script src="assets/js/site.min.js?v=c720c5ff" onerror="RQ_EARLY.fail()"></script>
 </body>
 </html>

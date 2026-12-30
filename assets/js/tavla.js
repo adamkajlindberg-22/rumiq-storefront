@@ -50,15 +50,22 @@
     M('<path fill="#33443A" d="M0 0h100v140H0z"/><path d="M50 38a24 24 0 1 0 17 41 19 19 0 1 1-17-41z" fill="#E7D9B8"/>'),
   ];
 
-  const prints = () => RQ.PRODUCTS.filter((p) => RQ.sizeKinds.tavla(p) && p.size && p.size.w > 0 && (p.size.h || p.size.d) > 0), sizeOf = (p) => token(p.size.w, p.size.h || p.size.d);
+  /* our prints: what can be bought first. One in several sizes hangs in the size that was chosen ({ t: "p", h, v }) */
+  const prints = () => RQ.PRODUCTS.filter((p) => RQ.sizeKinds.tavla(p) && S.sizesOf(p).some((x) => x.z.h || x.z.d)).sort((a, b) => S.isSoldOut(a) - S.isSoldOut(b));
+  const zOf = (o) => { const p = RQ.byHandle(o.h), z = p && S.sizeOf(p, o.v); return z && z.w > 0 && (z.h || z.d) ? z : null; }, tokOf = (o) => { const z = zOf(o); return token(z.w, z.h || z.d); };
+  const idOf = (o) => (o.v != null ? `${o.h}::${o.v}` : S.vid(o.h));
+  /* the size of it that is nearest to the frames given, among those that can be bought */
+  const nearV = (p, slots) => { const l = S.sizesOf(p).filter((x) => x.v != null), ok = l.filter((x) => !x.out), far = (z) => Math.min(...slots.map(([w, h]) => Math.abs(w - z.w) + Math.abs(h - (z.h || z.d)))); const b = (ok.length ? ok : l).sort((x, y) => far(x.z) - far(y.z))[0]; return b ? b.v : S.several(p) ? S.firstOf(p.handle) : null; };
+  /* "säljs utan ram": then it hangs in the frame you choose. A print with a frame of its own is shown as it is */
+  const noFrame = (p) => /utan ram|oramad|ram(?:en)?:? (?:ingår (?:ej|inte)|medföljer (?:ej|inte)|nej)|unframed|without (?:a )?frame|frame not included/i.test([p.name, p.en, p.short, p.story, p.material, ...(p.facts || []).map((x) => x.join(": "))].join(" ")), bareP = (o) => !!o && o.t === "p" && noFrame(RQ.byHandle(o.h));
 
   let st = null;
   /* what is remembered: the choices in one place, the pictures (heavy, private) in another; at sign-out both are put aside (auth.js) */
   const recall = () => {
-    const s = S.store.get(KEY, null) || {}, b = S.store.get(PIC, null) || {}, num = (k) => clamp(Math.round(+(s.w || {})[k] || PLACE[k].d), PLACE[k].a, PLACE[k].b), okPic = (p) => p && ((p.t === "egen" && /^data:image\//.test(p.src || "")) || (p.t === "p" && RQ.byHandle(p.h) && RQ.byHandle(p.h).size));
+    const s = S.store.get(KEY, null) || {}, b = S.store.get(PIC, null) || {}, num = (k) => clamp(Math.round(+(s.w || {})[k] || PLACE[k].d), PLACE[k].a, PLACE[k].b), okPic = (p) => p && ((p.t === "egen" && /^data:image\//.test(p.src || "")) || (p.t === "p" && zOf(p)));
     const pool = (Array.isArray(b.pool) ? b.pool : []).map((p) => (okPic(p) ? p : null)), foto = b.foto && /^data:image\//.test(b.foto.src || "") ? b.foto : null, first = prints()[0];
     const o = { place: PLACE[s.place] && (s.place !== "foto" || foto) ? s.place : "soffa", w: { soffa: num("soffa"), vagg: num("vagg"), foto: num("foto") }, lay: layOf(s.lay)[0], ram: FRAME.some((f) => f[0] === s.ram) ? s.ram : "ek", mat: s.mat !== false, hak: clamp(Math.round(+s.hak >= 0 ? +s.hak : 3), 0, 30), ov: s.ov && typeof s.ov === "object" ? s.ov : {}, at: Array.isArray(s.at) ? s.at.map((x) => (pool[x] ? x : null)) : null, pool, foto };
-    if (!o.at) { o.at = []; if (first) { o.pool = [{ t: "p", h: first.handle }]; o.at[2] = 0; } } return o;
+    if (!o.at) { o.at = []; if (first) { o.pool = [{ t: "p", h: first.handle, v: nearV(first, [SIZE.d]) }]; o.at[2] = 0; } } return o;
   };
   let full = false;
   const keep = (pics) => {
@@ -70,9 +77,9 @@
   /* the sizes of one arrangement, the best first: about two thirds of the sofa, never wider than it or up through the ceiling. A print
      that hangs there brings its size, so the arrangement that already has a frame like it comes first and the others stay even */
   const sizes = (id, want) => { const P = PLACE[st.place], w = st.w[st.place], room = P.floor ? Math.min(195, 2 * (roof() - P.floor)) : head(); return layOf(id)[2].map((c) => { const g = gapOf(c), W = widthOf(c, g), H = Math.max(...c.map((x) => heightOf(x, g))), fits = W <= w && H <= room; return { c, W, H, fits, has: !!want && c.some((x) => x.includes(want)), s: Math.abs(W - w * P.share) + (W > w ? 60 : 0) + (H > room ? 40 + H - room : 0) }; }).sort((a, b) => a.s - (a.has ? 300 : 0) - b.s + (b.has ? 300 : 0)); };
-  const wanted = () => { const n = layOf(st.lay)[2][0].reduce((s, c) => s + c.length, 0); for (let i = 0; i < n; i++) { const p = picAt(i); if (p && p.t === "p") return sizeOf(RQ.byHandle(p.h)); } return ""; };
+  const wanted = () => { const n = layOf(st.lay)[2][0].reduce((s, c) => s + c.length, 0); for (let i = 0; i < n; i++) { const p = picAt(i); if (p && p.t === "p") return tokOf(p); } return ""; };
   const cols = () => {
-    let n = 0; return sizes(st.lay, wanted())[0].c.map((col) => col.map((t) => { const i = n++, p = picAt(i); return p && p.t === "p" ? sizeOf(RQ.byHandle(p.h)) : st.ov[i] || t; }));
+    let n = 0; return sizes(st.lay, wanted())[0].c.map((col) => col.map((t) => { const i = n++, p = picAt(i); return p && p.t === "p" ? tokOf(p) : st.ov[i] || t; }));
   };
   const picAt = (i) => (st.at[i] != null && st.pool[st.at[i]]) || null;
   const ref = () => (st.place === "foto" && st.foto ? st.foto.ref : PLACE[st.place]), ratio = () => (st.place === "foto" && st.foto ? st.foto.w / st.foto.h : 1600 / 893);
@@ -89,10 +96,10 @@
   /* the customer's pictures into a new arrangement: prints where their size already is, the rest where they stand or lie the same way */
   const deal = () => {
     const chosen = []; st.at.forEach((x) => { if (x != null && st.pool[x] && !chosen.includes(x)) chosen.push(x); }); st.pool.forEach((p, k) => { if (p && !chosen.includes(k)) chosen.push(k); });
-    st.at = []; st.ov = {}; const pr = chosen.filter((k) => st.pool[k].t === "p"), size = pr.length ? sizeOf(RQ.byHandle(st.pool[pr[0]].h)) : "", home = size && sizes(st.lay, size).find((x) => x.has && x.fits); /* a print waits outside an arrangement that has no frame of its size */
+    st.at = []; st.ov = {}; const pr = chosen.filter((k) => st.pool[k].t === "p"), size = pr.length ? tokOf(st.pool[pr[0]]) : "", home = size && sizes(st.lay, size).find((x) => x.has && x.fits); /* a print waits outside an arrangement that has no frame of its size */
     if (home) { let i = 0; home.c.forEach((c) => c.forEach((t) => { if (st.at.length <= i && !st.at.some((x) => x != null) && t === size) st.at[i] = pr[0]; i++; })); }
     const slots = plan().f, free = new Set(slots.map((f) => f.i)), put = (k, i) => { st.at[i] = k; free.delete(i); };
-    st.at = []; pr.forEach((k) => { const t = sizeOf(RQ.byHandle(st.pool[k].h)), f = home && slots.find((x) => free.has(x.i) && x.t === t); if (f && !(st.lay === "en" && chosen[0] !== k)) put(k, f.i); });
+    st.at = []; pr.forEach((k) => { const t = tokOf(st.pool[k]), f = home && slots.find((x) => free.has(x.i) && x.t === t); if (f && !(st.lay === "en" && chosen[0] !== k)) put(k, f.i); });
     chosen.filter((k) => st.pool[k].t === "egen").forEach((k) => { if (!free.size) return; const lies = st.pool[k].r > 1, l = slots.filter((f) => free.has(f.i)); put(k, (l.find((f) => (f.w > f.h) === lies) || l[0]).i); });
   };
 
@@ -122,12 +129,12 @@
         <div class="tv-hang" id="tvHang" hidden></div>
         <div class="ma-two"><button type="button" class="btn ghost sm" id="tvSave">${I.ner}<span>Ladda ner</span></button><button type="button" class="btn ghost sm" id="tvShare"><span>Dela</span></button></div>
         <p class="small ma-fine">Tryck på en ram för att byta bild, storlek eller plats. Motiven som hänger där från början är exempel. Dina bilder stannar i din webbläsare.</p></div></div></section>
-      <section class="sec tight"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Affischer till väggen</h2><p>Ur sortimentet. Sätt upp dem här ovanför och se hur de blir.</p></div></div><div id="tvGoods"></div><p class="tv-buyr"><button type="button" class="btn" id="tvBuy" hidden></button></p></div></section>`,
+      <section class="sec tight"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Affischer till väggen</h2><p>Ur sortimentet. Sätt upp dem här ovanför och se hur de blir.</p></div></div><div id="tvGoods"></div><p class="tv-buyr"><button type="button" class="btn" id="tvBuy" hidden></button></p><p class="small tv-buyn" id="tvBuyN" hidden></p></div></section>`,
     mount(root) {
       const q = (x) => $(x, root), stage = q("#tvStage"), scene = q("#tvScene"), bg = q("#tvBg"), edit = q("#tvEdit"), line = q("#tvLine"); let live = true, sel = -1, swap = false, fitting = false, hang = false, turn = 0, paintBuy = null; st = recall();
       const err = (t) => { const e = q("#tvErr"); e.textContent = t || ""; e.hidden = !t; };
       const nameAt = (i) => { const p = picAt(i); return !p ? "exempelmotiv" : p.t === "p" ? RQ.byHandle(p.h).name : "egen bild"; };
-      const srcAt = (i) => { const p = picAt(i); return !p ? MOTIF[i % MOTIF.length] : p.t === "p" ? RQ.cut(RQ.byHandle(p.h)) : p.src; };
+      const srcAt = (i) => { const p = picAt(i); return !p ? MOTIF[i % MOTIF.length] : p.t === "p" ? RQ.cut(RQ.byHandle(p.h), p.v) : p.src; };
       const part = () => { if (st.place === "foto") return [0, 0, 100, 100]; const P = PLACE[st.place]; return stage.parentNode.clientWidth < 620 ? P.tall : P.wide; };
 
       /* ---- the wall and the frames */
@@ -142,7 +149,7 @@
         const pl = plan(), n = pl.f.length, col = FRAME.find((f) => f[0] === st.ram)[2]; scene.style.setProperty("--cm", (scene.clientWidth * perCm() / 100).toFixed(3) + "px"); scene.style.setProperty("--ram", col); scene.dataset.ram = st.ram; if (sel >= n) sel = -1;
         pl.f.forEach((f) => { let b = scene.querySelector(`[data-tv-f="${f.i}"]`); const s = spot(f), src = srcAt(f.i), p = picAt(f.i);
           if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "tv-f new"; b.dataset.tvF = f.i; b.innerHTML = '<span class="tv-m"><img alt="" draggable="false"></span><i class="tv-n" aria-hidden="true"></i>'; scene.insertBefore(b, line); requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove("new"))); }
-          b.style.left = s.x + "%"; b.style.top = s.y + "%"; b.style.width = s.w + "%"; b.style.height = s.h + "%"; b.style.setProperty("--m", (Math.min(f.w, f.h) * 0.11).toFixed(2)); b.classList.toggle("ours", !!p && p.t === "p"); b.classList.toggle("bare", !st.mat); b.classList.toggle("on", f.i === sel);
+          b.style.left = s.x + "%"; b.style.top = s.y + "%"; b.style.width = s.w + "%"; b.style.height = s.h + "%"; b.style.setProperty("--m", (Math.min(f.w, f.h) * 0.11).toFixed(2)); b.classList.toggle("ours", !!p && p.t === "p" && !bareP(p)); b.classList.toggle("bare", !st.mat || bareP(p)); b.classList.toggle("on", f.i === sel);
           const im = $("img", b); if (im.getAttribute("src") !== src) im.src = src; $(".tv-n", b).textContent = f.i + 1; $(".tv-n", b).style.top = st.hak / f.h * 100 + "%"; b.setAttribute("aria-label", `Ram ${f.i + 1}, ${cmText(f.t)}, ${nameAt(f.i)}`); b.setAttribute("aria-pressed", f.i === sel); });
         $$("[data-tv-f]", scene).forEach((b) => { if (+b.dataset.tvF >= n) b.remove(); });
         const r = ref(), k = perCm() * ratio(); q("#tvMid").style.left = (r.x0 + r.x1) / 2 + "%"; q("#tvMid").style.top = r.y - pl.top * k - 2 + "%"; q("#tvMid").style.height = pl.top * k + 2 + "%"; const wide = st.w[st.place] * perCm(), from = (r.x0 + r.x1 - wide) / 2, edge = q("#tvEdge"); line.style.left = from + "%"; line.style.width = wide + "%"; line.style.top = r.y + "%"; edge.hidden = !(PLACE[st.place].least > st.w[st.place]); edge.style.left = from + "%"; edge.style.width = wide + "%"; edge.style.height = r.y + "%";
@@ -157,10 +164,10 @@
 
       /* ---- one frame: its picture, its size and its place */
       const editor = () => {
-        const f = sel >= 0 && plan().f[sel]; edit.hidden = !f || fitting; stage.classList.toggle("swapping", swap); if (!f) return; const p = picAt(sel), key = f.t[0], fixed = p && p.t === "p", ours = prints().slice(0, 6), one = plan().f.length === 1;
+        const f = sel >= 0 && plan().f[sel]; edit.hidden = !f || fitting; stage.classList.toggle("swapping", swap); if (!f) return; const p = picAt(sel), key = f.t[0], fixed = p && p.t === "p", ours = prints().slice(0, 6), many = fixed ? S.sizesOf(RQ.byHandle(p.h)).filter((x) => x.v != null) : [], one = plan().f.length === 1;
         edit.innerHTML = swap ? `<p id="tvEditN"><b>Tryck på ramen den ska byta plats med.</b></p><button type="button" class="btn sm ghost" data-tv-do="noswap">Avbryt</button>` : `<div class="tv-eh"><p id="tvEditN"><b>Ram ${sel + 1}</b> <span>${cmText(f.t)}</span></p><button type="button" class="btn sm" data-tv-do="klar">Klar</button></div>
           <div class="tv-er"><label class="chip">${I.foto}<span>Egen bild</span><input type="file" class="sr" accept="image/*,.heic,.heif" id="tvOne"></label>${ours.map((x) => `<button type="button" class="chip tv-pr" data-tv-print="${x.handle}" aria-pressed="${!!(p && p.h === x.handle)}"><img src="${RQ.cut(x)}" alt=""><span>${esc(x.name.replace(/^Affisch\s+/i, "").replace(/\s+med ekram.*$|,.*$/i, ""))}</span></button>`).join("")}</div>
-          <div class="tv-er" role="group" aria-label="Storlek">${fixed ? '<p class="small">Affischen har sin egen storlek.</p>' : Object.keys(SIZE).map((k) => `<button type="button" class="chip" data-tv-size="${k}" aria-pressed="${k === key}">${SIZE[k].join(" × ")}</button>`).join("")}</div>
+          <div class="tv-er" role="group" aria-label="Storlek">${many.length > 1 ? many.map((x) => `<button type="button" class="chip${x.out ? " slut" : ""}" data-tv-psize="${x.v}" aria-pressed="${x.v === p.v}">${x.z.w} × ${x.z.h || x.z.d}${x.out ? " <small>slut</small>" : ""}</button>`).join("") : fixed ? '<p class="small">Affischen har sin egen storlek.</p>' : Object.keys(SIZE).map((k) => `<button type="button" class="chip" data-tv-size="${k}" aria-pressed="${k === key}">${SIZE[k].join(" × ")}</button>`).join("")}</div>
           <div class="tv-er">${fixed ? "" : `<button type="button" class="chip" data-tv-do="vand">${I.vand}<span>${f.w > f.h ? "Ställ upp" : "Lägg ner"}</span></button>`}${one ? "" : `<button type="button" class="chip" data-tv-do="byt">${I.byt}<span>Byt plats</span></button>`}${p ? '<button type="button" class="chip" data-tv-do="ta">Ta bort bilden</button>' : ""}</div>`;
       };
       const pick = (i) => { sel = i; swap = false; hangUp(); editor(); if (i >= 0) { const r = edit.getBoundingClientRect(), low = innerHeight - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0); if (r.bottom > low) scrollBy({ top: Math.min(r.bottom - low + 12, stage.getBoundingClientRect().top - 70), behavior: calm() ? "auto" : "smooth" }); } };
@@ -173,12 +180,13 @@
         const own = q('[data-tv-place="foto"]'); own.hidden = !st.foto; if (st.foto) $("img", own).src = st.foto.src; $$("[data-tv-place]", root).forEach((b) => b.setAttribute("aria-pressed", b.dataset.tvPlace === st.place)); };
 
       /* ---- our prints: put them up, and into the cart */
-      const up = () => { const n = plan().f.length, hs = []; for (let i = 0; i < n; i++) { const p = picAt(i); if (p && p.t === "p" && !hs.includes(p.h)) hs.push(p.h); } return hs; };
-      const buy = () => { const hs = up(), b = q("#tvBuy"), sum = () => up().reduce((s, h) => s + RQ.byHandle(h).price, 0); b.hidden = !hs.length; if (hs.length && !paintBuy) paintBuy = RQ.addAllBtn(b, up, () => `${up().length === 1 ? "Köp affischen på väggen" : `Köp de ${up().length} affischerna på väggen`} · ${S.kr(sum())}`); else if (hs.length) paintBuy();
+      const up = () => { const n = plan().f.length, l = []; for (let i = 0; i < n; i++) { const p = picAt(i); if (p && p.t === "p" && !l.includes(idOf(p))) l.push(idOf(p)); } return l; }, upOk = () => up().filter((id) => !S.isGone(id));
+      const buy = () => { const ids = up(), hs = ids.map((x) => x.split("::")[0]), ok = upOk(), b = q("#tvBuy"), note = q("#tvBuyN"), gone = ids.filter((x) => S.isGone(x)), loose = ok.some((x) => noFrame(RQ.byHandle(x.split("::")[0]))); b.hidden = !ok.length; if (ok.length && !paintBuy) paintBuy = RQ.addAllBtn(b, upOk, () => `${upOk().length === 1 ? "Köp affischen på väggen" : `Köp de ${upOk().length} affischerna på väggen`} · ${S.kr(S.sumOf(upOk()))}`); else if (ok.length) paintBuy();
+        note.innerHTML = [gone.length ? RQ.goneSaid(gone) : "", loose ? `<span>Ramen du valt ingår inte i priset.</span>` : ""].filter(Boolean).join(" "); note.hidden = !note.innerHTML;
         $$("#tvGoods .card", root).forEach((c, k) => { const p = goods[k], x = $(".tv-put", c); if (!p || !x) return; const on = hs.includes(p.handle); x.textContent = on ? "Hänger på väggen" : "Sätt upp på väggen"; x.disabled = on; }); };
       const goods = prints(); q("#tvGoods").innerHTML = goods.length ? RQ.grid(goods.slice(0, 8)) : '<p class="mt-none">Vi har inga affischer just nu. <a class="link arrow" href="#onska">Önska en</a></p>';
       $$("#tvGoods .card", root).forEach((c, k) => { if (!goods[k]) return; const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost sm tv-put"; b.dataset.tvPut = goods[k].handle; c.appendChild(b); }); if (RQ.markImages) RQ.markImages(root);
-      const best = (h) => { const d = dim(sizeOf(RQ.byHandle(h))), l = plan().f.slice(), ours = (f) => { const p = picAt(f.i); return p ? (p.t === "p" ? 2 : 1) : 0; }; return l.sort((a, b) => ours(a) - ours(b) || Math.abs(a.w - d[0]) + Math.abs(a.h - d[1]) - Math.abs(b.w - d[0]) - Math.abs(b.h - d[1]))[0].i; };
+      const best = (h, v) => { const d = dim(tokOf({ h, v })), l = plan().f.slice(), ours = (f) => { const p = picAt(f.i); return p ? (p.t === "p" ? 2 : 1) : 0; }; return l.sort((a, b) => ours(a) - ours(b) || Math.abs(a.w - d[0]) + Math.abs(a.h - d[1]) - Math.abs(b.w - d[0]) - Math.abs(b.h - d[1]))[0].i; };
 
       /* ---- pictures in */
       const shrink = (cv, long, qual) => { const k = Math.min(1, long / Math.max(cv.width, cv.height)), c = document.createElement("canvas"); c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k); c.getContext("2d").drawImage(cv, 0, 0, c.width, c.height); return { src: c.toDataURL("image/jpeg", qual), w: c.width, h: c.height }; };
@@ -217,7 +225,7 @@
         const r = part(), k = W / (r[2] - r[0]), H = Math.round((r[3] - r[1]) * k / ratio()), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d"), back = await loadIm(st.place === "foto" ? st.foto.src : `assets/img/rum/${PLACE[st.place].im}-2400.webp`), pw = 100 * k, ph = pw / ratio(); cx.imageSmoothingQuality = "high"; cx.drawImage(back, -r[0] * k, -r[1] * k / ratio(), pw, ph);
         const cm = perCm() * k; for (const f of plan().f) { const s = spot(f), x = (s.x - r[0]) * k, y = (s.y - r[1]) * k / ratio(), w = f.w * cm, h = f.h * cm, p = picAt(f.i), im = await loadIm(srcAt(f.i));
           cx.save(); cx.shadowColor = SHADE; cx.shadowBlur = 3.4 * cm; cx.shadowOffsetX = -1 * cm; cx.shadowOffsetY = 1.6 * cm; const g = cx.createLinearGradient(x, y, x + w, y + h), c = tone[st.ram]; g.addColorStop(0, c[0]); g.addColorStop(1, c[1]); cx.fillStyle = g; cx.fillRect(x, y, w, h); cx.restore();
-          if (p && p.t === "p") { cx.drawImage(im, x, y, w, h); continue; } const e = 1.5 * cm, m = st.mat ? Math.min(f.w, f.h) * 0.11 * cm : 0; cx.fillStyle = "#FAF7F0"; cx.fillRect(x + e, y + e, w - e * 2, h - e * 2); cover(cx, im, x + e + m, y + e + m, w - (e + m) * 2, h - (e + m) * 2); }
+          if (p && p.t === "p" && !bareP(p)) { cx.drawImage(im, x, y, w, h); continue; } const e = 1.5 * cm, m = st.mat && !bareP(p) ? Math.min(f.w, f.h) * 0.11 * cm : 0; cx.fillStyle = "#FAF7F0"; cx.fillRect(x + e, y + e, w - e * 2, h - e * 2); cover(cx, im, x + e + m, y + e + m, w - (e + m) * 2, h - (e + m) * 2); }
         return cv; };
       const sheet = async () => {
         const pl = plan(), P = PLACE[st.place], W = 1240, pad = 90, pic = await picture(W - pad * 2), rows = pl.f.length, k = Math.min((W - pad * 2) / Math.max(pl.W, st.w[st.place] * 0.7), 560 / pl.top), dh = pl.top * k, H = Math.round(pad + 120 + pic.height + 70 + dh + 150 + rows * 54 + 150), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d"), F = (s, b) => { cx.font = `${b ? 600 : 400} ${s}px "Familjen Grotesk", system-ui, sans-serif`; }, mid = W / 2; let y = pad;
@@ -239,18 +247,19 @@
         if (t("#tvMat")) { st.mat = !st.mat; keep(); hangUp(); return marks(); }
         if ((b = t("[data-tv-place]"))) { const same = b.dataset.tvPlace === st.place; st.place = b.dataset.tvPlace; sel = -1; if (!same) { deal(); keep(); } all(); return fit(same && st.place === "foto" && !fitting); }
         if ((b = t("[data-tv-size]"))) { const f = plan().f[sel]; st.ov[sel] = b.dataset.tvSize + (f.w > f.h ? "l" : ""); keep(); hangUp(); editor(); const n = $(`[data-tv-size="${b.dataset.tvSize}"]`, edit); if (n) n.focus({ preventScroll: true }); return; }
-        if ((b = t("[data-tv-print]"))) { setPic(sel, { t: "p", h: b.dataset.tvPrint }); return all(); }
-        if ((b = t("[data-tv-put]"))) { setPic(best(b.dataset.tvPut), { t: "p", h: b.dataset.tvPut }); sel = -1; all(); const r = stage.getBoundingClientRect(); if (r.top < 60) scrollTo({ top: scrollY + r.top - 90, behavior: calm() ? "auto" : "smooth" }); return; }
+        if ((b = t("[data-tv-print]"))) { const f = plan().f[sel], h = b.dataset.tvPrint; setPic(sel, { t: "p", h, v: nearV(RQ.byHandle(h), [[f.w, f.h]]) }); return all(); }
+        if ((b = t("[data-tv-psize]"))) { const v = +b.dataset.tvPsize; setPic(sel, { t: "p", h: picAt(sel).h, v }); all(); const n = $(`[data-tv-psize="${v}"]`, edit); if (n) n.focus({ preventScroll: true }); return; }
+        if ((b = t("[data-tv-put]"))) { const h = b.dataset.tvPut, v = nearV(RQ.byHandle(h), plan().f.map((f) => [f.w, f.h])); setPic(best(h, v), { t: "p", h, v }); sel = -1; all(); const r = stage.getBoundingClientRect(); if (r.top < 60) scrollTo({ top: scrollY + r.top - 90, behavior: calm() ? "auto" : "smooth" }); return; }
         if ((b = t("[data-tv-do]"))) { const d = b.dataset.tvDo; if (d === "klar") { const i = sel; pick(-1); const f = $(`[data-tv-f="${i}"]`, scene); if (f) f.focus({ preventScroll: true }); return; } if (d === "byt") swap = true; if (d === "noswap") swap = false; if (d === "vand") { turnIt(sel); keep(); } if (d === "ta") setPic(sel, null); hangUp(); editor(); return buy(); }
         if (t("#tvHangB")) { hang = !hang; hangUp(); if (hang && !calm()) q("#tvHang").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
         if ((b = t("#tvPlan"))) return save(sheet, "rumiq-tavelvagg-matt.jpg", b); if ((b = t("#tvSave"))) return save(() => picture(1800), "rumiq-tavelvagg.jpg", b); if ((b = t("#tvShare"))) return share(b);
-        if ((b = t("#tvBuy"))) { if (!b.hasAttribute("data-open-cart")) RQ.addMany(up().map((h) => S.vid(h)), b, "Tavelväggen"); } });
+        if ((b = t("#tvBuy"))) { if (!b.hasAttribute("data-open-cart")) RQ.addMany(upOk(), b, "Tavelväggen"); } });
       root.addEventListener("change", (e) => { if (e.target.id === "tvOne") { const f = e.target.files[0]; e.target.value = ""; oneIn(f); } if (e.target.id === "tvW" || e.target.id === "tvWr") { width(clamp(Math.round(+e.target.value) || st.w[st.place], PLACE[st.place].a, PLACE[st.place].b)); marks(); keep(); } if (e.target.id === "tvHak") { st.hak = clamp(Math.round(+e.target.value) || 0, 0, 30); e.target.value = st.hak; hangUp(); keep(); } });
       const width = (v) => { const was = plan().f.map((f) => f.t).join(); st.w[st.place] = v; const now = plan().f.map((f) => f.t).join(); hangUp(); if (was !== now) editor(); };
       root.addEventListener("input", (e) => { const P = PLACE[st.place]; if (e.target.id === "tvHak") { const v = Math.round(+e.target.value); if (v >= 0 && v <= 30 && e.target.value !== "") { st.hak = v; hangUp(); } return; } if (e.target.id !== "tvW" && e.target.id !== "tvWr") return; const v = Math.round(+e.target.value); if (!v || v < P.a || v > P.b) return; width(v); const o = q(e.target.id === "tvW" ? "#tvWr" : "#tvW"); o.value = v; q("#tvWr").setAttribute("aria-valuetext", v + " cm"); });
       root.addEventListener("keydown", (e) => { if (e.key === "Escape" && sel >= 0) { e.stopPropagation(); if (swap) { swap = false; editor(); } else pick(-1); } });
       let rt = 0; const onSize = () => { clearTimeout(rt); rt = setTimeout(() => { if (live) { wall(); hangUp(); } }, 120); }; addEventListener("resize", onSize);
-      const take = RQ.ss.get("rumiq-tavla-ta", ""); if (take) { RQ.ss.set("rumiq-tavla-ta", ""); if (goods.some((p) => p.handle === take) && !up().includes(take)) setPic(best(take), { t: "p", h: take }); } /* from a print's own page: that print is on the wall */
+      const take = RQ.ss.get("rumiq-tavla-ta", ""); if (take) { RQ.ss.set("rumiq-tavla-ta", ""); const h = take.split("::")[0], v = take.includes("::") ? +take.split("::")[1] : S.several(RQ.byHandle(h) || {}) ? S.firstOf(h) : null, o = { t: "p", h, v }; if (goods.some((p) => p.handle === h) && zOf(o) && !up().includes(idOf(o))) setPic(best(h, v), o); } /* from a print's own page: that print is on the wall */
       all();
       return () => { live = false; removeEventListener("resize", onSize); removeEventListener("pointermove", move); removeEventListener("pointerup", drop); };
     },
