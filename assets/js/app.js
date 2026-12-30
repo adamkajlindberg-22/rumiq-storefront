@@ -488,7 +488,7 @@
     /* the way into Studio, on the first screen next to the price: Mitt rum opens with the product in it (in your room, or
        on the page that lets you pick a sample room or your own photo when you have none yet) */
     const hasRoom = RQ.room && RQ.room.has();
-    const pinroom = `<a class="pinroom" href="#mitt-rum-${p.handle}">${RQ.roomIco}<span>Prova i Mitt rum</span></a>`;
+    const pinroom = `<a class="pinroom" href="${RQ.roomHref(p, asked)}">${RQ.roomIco}<span>Prova i Mitt rum</span></a>`;
     return {
       title: `${p.name} · RumIQ`,
       html: `<section class="wrap pcr">${crumbs([["Hem", "hem"], ["Butik", "butik"], [c.name, "kategori-" + c.id], [p.name]])}</section>
@@ -508,7 +508,7 @@
             <div class="buy"><div class="qty"><button type="button" data-q="-1" aria-label="Minska">−</button><input id="qty" type="number" value="1" min="1" max="99" aria-label="Antal" inputmode="numeric"><button type="button" data-q="1" aria-label="Öka">+</button></div><button class="btn" type="button" id="add"${gone0 ? " disabled" : ""}>${gone0 ? "Slut just nu" : "Lägg i varukorgen"}</button></div>
             ${(out || vs.some((v) => v.soldOut)) && RQ.notify ? `<div class="out-note" id="outNote"${gone0 ? "" : " hidden"}><b>Få ett mejl när den är tillbaka</b><div data-nt>${gone0 ? part("notify", () => RQ.notify.html(p, i0, true)) : ""}</div>${related.length ? `<button type="button" class="tlink" id="seeLike">Se liknande</button>` : ""}</div>` : ""}<p class="small qty-note" id="qtyNote" role="status"></p><p class="sr" id="qtySaid" role="status"></p>
             <p class="buy-alt">Vill du handla direkt? <button type="button" class="tlink" id="buyNow">Gå till kassan</button></p>${part("pay", () => RQ.payRow())}
-            <a class="roomcta" href="#mitt-rum-${p.handle}"><span class="rc-img">${hasRoom ? part("room", () => RQ.room.thumb(), RQ.roomIco) : RQ.roomIco}</span><span><b>Prova i Mitt rum</b><small>${hasRoom ? "Se den hemma hos dig och handla hela rummet på en gång." : "I ett exempelrum eller i en bild av ditt eget rum."}</small></span><svg class="rc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+            <a class="roomcta" href="${RQ.roomHref(p, asked)}"><span class="rc-img">${hasRoom ? part("room", () => RQ.room.thumb(), RQ.roomIco) : RQ.roomIco}</span><span><b>Prova i Mitt rum</b><small>${hasRoom ? "Se den hemma hos dig och handla hela rummet på en gång." : "I ett exempelrum eller i en bild av ditt eget rum."}</small></span><svg class="rc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
             <div class="pactions">
               <button type="button" data-wish="${p.handle}" aria-pressed="${S.isWished(p.handle)}" aria-label="Spara ${esc(p.name)}">${I.heart}<span aria-hidden="true">${S.isWished(p.handle) ? "Sparad" : "Spara"}</span></button>
               <button type="button" id="saveRoomBtn" aria-expanded="false" aria-controls="listPanel">${ic.list}<span>Lägg i lista${part("lists", () => S.listsWith(p.handle).length, 0) ? ` (${S.listsWith(p.handle).length})` : ""}</span></button>
@@ -605,6 +605,7 @@
           $("#vname", root).textContent = vt;
           /* the address follows the choice, so that a shared link opens the same colour */
           const vi = +variant.split("::")[1]; if (!location.hash) { try { const q = new URLSearchParams(location.search); q.set("val", S.slug(vt)); history.replaceState(history.state, "", location.pathname + "?" + q); } catch (e) {} }
+          $$(".pinroom,.roomcta", root).forEach((a) => a.setAttribute("href", RQ.roomHref(p, vi))); /* it comes into the room as it was chosen */
           /* a size has measurements of its own */
           { const z = S.sizeOf(p, vi), f = $(".szf", root); if (z && z.w && p.vinfo) { const m = S.measure(p, z); $$("[data-mt]", root).forEach((x) => (x.textContent = m.t)); $$("[data-mtof]", root).forEach((x) => (x.textContent = `(${m.of})`)); if (f) { f.outerHTML = RQ.sizeFig({ ...p, size: z }, vi); RQ.sizeDress(root); } } }
           /* there is one set of photos: say which colour they show, and carry the choice to the buy bar */
@@ -1187,6 +1188,7 @@
     return raw === "" || isRoute(tidy(raw)) ? tidy(raw) : null;
   };
   /* the way to a product, in the colour or size that was chosen (?val=salvia) */
+  RQ.roomHref = (p, i) => (i != null && i !== "" && S.several(p) && p.variants[+i] ? `${hrefFor("mitt-rum-" + p.handle)}?val=${S.slug(p.variants[+i])}` : `#mitt-rum-${p.handle}`);
   RQ.pHref = (p, i) => (i != null && i !== "" && S.several(p) && p.variants[+i] ? `${hrefFor("produkt-" + p.handle)}?val=${S.slug(p.variants[+i])}` : `#produkt-${p.handle}`);
   RQ.pathFor = pathFor; RQ.hrefFor = hrefFor; RQ.isRoute = isRoute; RQ.currentRoute = () => current;
   // links written as "#butik" become "butik/" as they enter the page (the quick-view sheet keeps its own, see flow.js)

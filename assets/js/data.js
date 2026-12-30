@@ -339,7 +339,8 @@
     const [, dir, name] = m, key = /\/img\/$/.test(dir) ? "home" : /sovrum-(fore|efter)$/.test(name) ? "pair" : /\/mag\/$/.test(dir) ? "mag" : /\/stil\/$/.test(dir) ? "stil" : /\/rum\/$/.test(dir) ? "rum" : /\/look\/$/.test(dir) ? "look" : /\/kol\/$/.test(dir) ? "kol" : "";
     return key ? LADDER[key].map((w) => `${dir}${name}-${w}.webp ${w}w`).join(", ") : "";
   };
-  RQ.cut = (p) => `assets/img/cut/${p.handle}.webp`;
+  /* the thing without its background; v: the variant that was chosen, when it has a picture of its own (p.vinfo[v].cut) */
+  RQ.cut = (p, v) => { const k = v == null ? p.cutKey : ((p.vinfo || [])[+v] || {}).cut; return `assets/img/cut/${p.handle}${k ? "-" + k : ""}.webp`; };
 })();
 
 /* v5 "Ett levande hem": shoppable rooms, curated looks, vote candidates, colour chips.

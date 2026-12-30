@@ -151,5 +151,7 @@
   /* paint: the new colour under the same light. Every point keeps its own share of light and shadow, colour by colour */
   function mala(f, hex, out) { const T = [1, 3, 5].map((j) => S2L[parseInt(hex.slice(j, j + 2), 16)]), d = f.src.data, al = f.al, lut = T.map((t, q) => { const u = new Uint8Array(256); for (let v = 0; v < 256; v++) { let z = t * S2L[v] / f.ref[q]; z = z > 0.8 ? 0.8 + (z - 0.8) / (1 + (z - 0.8) * 2.2) : z; z = Math.min(1, z); u[v] = Math.round(255 * (z <= 0.0031308 ? z * 12.92 : 1.055 * Math.pow(z, 1 / 2.4) - 0.055)); } return u; });
     for (let i = 0, k = 0; i < al.length; i++, k += 4) { const a = al[i]; if (!a) continue; if (a === 255) { out[k] = lut[0][d[k]]; out[k + 1] = lut[1][d[k + 1]]; out[k + 2] = lut[2][d[k + 2]]; } else { const b = a / 255; out[k] = d[k] + (lut[0][d[k]] - d[k]) * b; out[k + 1] = d[k + 1] + (lut[1][d[k + 1]] - d[k + 1]) * b; out[k + 2] = d[k + 2] + (lut[2][d[k + 2]] - d[k + 2]) * b; } } }
-  RQ.syn = { readWall, vagg, fin, maskOf, mala, G, K, can, read, karta, warm: () => { boot(); } };
+  /* the same edge finder for the floor (Mitt rum: a rug lies under the sofa, not over it): the floor and what already lies on it */
+  const golv = (o) => { const P = o.wall = new Float32Array(o.w * o.h); for (let i = 0; i < P.length; i++) P[i] = o.p[i * K + G.golv] + o.p[i * K + G.matta]; return o; };
+  RQ.syn = { golv, readWall, vagg, fin, maskOf, mala, G, K, can, read, karta, warm: () => { boot(); } };
 })();

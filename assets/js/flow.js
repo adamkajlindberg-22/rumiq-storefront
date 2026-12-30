@@ -241,7 +241,7 @@
           ${S.isSoldOut(p) ? '<button class="btn" type="button" disabled>Slut just nu</button>' : `<button class="btn" type="button" id="shAdd" data-add="${ask ? p.handle + "::" : now != null ? vs[now].id : S.vid(p.handle)}">Lägg i varukorgen</button>`}
           <button class="iconbtn sh-fav" type="button" data-wish="${p.handle}" aria-pressed="${S.isWished(p.handle)}" aria-label="Spara ${esc(p.name)}">${ICO.heart}</button>
         </div>
-        <a class="btn ghost block sh-room" href="#mitt-rum-${p.handle}">${RQ.roomIco}<span>Prova i Mitt rum</span></a>
+        <a class="btn ghost block sh-room" href="${RQ.roomHref(p, now != null && vs.length > 1 ? now : null)}">${RQ.roomIco}<span>Prova i Mitt rum</span></a>
         ${RQ.delivery.html(p)}
         <a class="sh-more" id="shMore" href="${RQ.pHref(p, now > 0 ? now : null)}">Se hela produkten ${ICO.arrow}</a>
       </div>`;
@@ -285,10 +285,10 @@
       /* the picture, the price and the way to the whole product follow the choice */
       if (RQ.varPic(p, i) || $(".sh-img .cutph", sheetEl)) $(".sh-img", sheetEl).innerHTML = sheetPic(p, i);
       if (p.vinfo) $(".sh-price", sheetEl).textContent = kr(S.variantsOf(p)[i].price);
-      const nt = $("#shNote", sheetEl); nt.innerHTML = sheetNote(p, i); nt.hidden = !nt.innerHTML; $("#shMore", sheetEl).setAttribute("href", RQ.pHref(p, i)); return; }
+      const nt = $("#shNote", sheetEl); nt.innerHTML = sheetNote(p, i); nt.hidden = !nt.innerHTML; $("#shMore", sheetEl).setAttribute("href", RQ.pHref(p, i)); $(".sh-room", sheetEl).setAttribute("href", RQ.roomHref(p, i)); return; }
     const ad = e.target.closest("#shAdd");
     if (ad && /::$/.test(ad.dataset.add)) { e.stopPropagation(); const q = $("#shAsk", sheetEl); if (q) { q.textContent = S.ask(RQ.byHandle(ad.dataset.add.split("::")[0])).first; q.classList.add("need"); } const c = $("[data-shv]:not([disabled])", sheetEl); if (c) c.focus(); return; }
-    const a = e.target.closest("a[href^='#'],#shMore");
+    const a = e.target.closest("a[href^='#'],#shMore,.sh-room");
     if (a && a.getAttribute("href").length > 1 && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); RQ.sheet.close(a.getAttribute("href")); return; }
     if (e.target.closest("[data-room-btn]") && !(RQ.room && RQ.room.has())) RQ.sheet.close();
   });

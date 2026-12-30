@@ -5257,3 +5257,6 @@ h1,h2,h3{text-wrap:balance}
 .p-rv{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem}
 .p-rv>span:last-child{color:var(--ink2)}
 @media(pointer:coarse){.p-rate{min-height:2.75rem;margin-top:.2rem}}
+/* ---- the rugs of a room: a layer of their own, cut by the floor (30 dec) */
+.rm-rugs{position:absolute;inset:0;pointer-events:none}
+.rm-rugs .rm-item{pointer-events:auto}

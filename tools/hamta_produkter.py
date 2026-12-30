@@ -499,7 +499,29 @@ def pictures(p, raw, raw_variants, take):
     # a variant with a picture of its own: where it is in the gallery, and the colour of its dot
     facts["_where"] = where
     mine = {x["image"]["id"] for x in raw_variants if x.get("image")}
-    facts["_tone"] = {x["id"]: (tones(cut_out(x["im"], x["alpha"]) or x["im"], 1) or [None])[0] for x in ims if x["white"] and x["id"] in mine and x is not source}
+    facts["_tone"], facts["_cuts"] = {}, {}
+    for x in ims:  # a colour with a picture of its own stands in the room as itself, not as the first one tinted
+        if not x["white"] or x["id"] not in mine or x is source:
+            continue
+        own = cut_out(x["im"], x["alpha"], True, whole)
+        facts["_tone"][x["id"]] = (tones(own if own is not None else x["im"], 1) or [None])[0]
+        if own is None or cut is None:
+            continue
+        key = f"v{len(facts['_cuts']) + 1}"
+        shapes = [("", own)]
+        if p.get("_rug"):
+            shapes.append(("-rum", lay_down(own) if facts.get("room") else own))
+        for tail, im in shapes:
+            b = io.BytesIO()
+            im.save(b, "WEBP", quality=88, method=5)
+            files[f"assets/img/cut/{h}-{key}{tail}.webp"] = b.getvalue()
+        facts["_cuts"][x["id"]] = [key, round(shapes[-1][1].height / shapes[-1][1].width, 3)]
+    if len(raw_variants) > 1 and re.fullmatch(r"(färg|kulör|colou?r)", (raw_variants[0]["selectedOptions"] or [{}])[0].get("name", "").strip().lower()):
+        shown = set(facts["_cuts"]) | ({source["id"]} if source else set())
+        lacks = [x["title"] for x in raw_variants if not (x.get("image") and x["image"]["id"] in shown)]
+        if len(lacks) > (0 if shown & mine else 1):  # without any picture of its own, the first colour is the one in the pictures
+            some = lacks if shown & mine else lacks[1:]
+            warn.append(f"{'färgen' if len(some) == 1 else 'färgerna'} {', '.join(some[:4])} saknar en egen bild på vit botten: i Mitt rum och i AI-bilden blir färgen ungefärlig")
     return facts, files, warn
 
 
@@ -667,7 +689,7 @@ def lowest_before(log):
 
 def finish(p, facts):
     """The picture's facts laid into the product: tones in the variants' order, each variant's own picture."""
-    where, seen = facts.pop("_where", {}), facts.pop("_tone", {})
+    where, seen, cuts = facts.pop("_where", {}), facts.pop("_tone", {}), facts.pop("_cuts", {})
     own = facts.pop("tone", [])
     dots = [s or seen.get(x.get("_img")) for s, x in zip(p.pop("_swatch"), p["vinfo"])]
     p["tone"] = ([d or (own + ["#D8C6A8"])[0] for d in dots] if any(dots) else own) or ["#D8C6A8"]
@@ -677,6 +699,8 @@ def finish(p, facts):
         i = x.pop("_img", None)
         if len(p["vinfo"]) > 1 and i in where and where[i] != "off":
             x["pic"] = where[i]
+        if len(p["vinfo"]) > 1 and i in cuts:
+            x["cut"], x["ratio"] = cuts[i]
     p.pop("_rug", None)
     p.update(facts)
     return {k: v for k, v in p.items() if v not in ("", [], None) or k in ("short", "story", "use", "material", "rooms", "styles", "needs", "gift", "occ", "care", "collections", "cat")}
@@ -735,7 +759,7 @@ def main():
         notes[p["handle"]] = warn
         products.append(p)
         raw = n["images"]["nodes"]
-        jobs.append((p, raw, n["variants"]["nodes"], hashlib.sha1(json.dumps([[x["url"], x.get("altText")] for x in raw] + [p["_rug"]]).encode()).hexdigest()[:16]))
+        jobs.append((p, raw, n["variants"]["nodes"], hashlib.sha1(json.dumps([[x["url"], x.get("altText")] for x in raw] + [p["_rug"], 2] + [(x.get("image") or {}).get("id") for x in n["variants"]["nodes"]]).encode()).hexdigest()[:16]))
 
     say(f"{len(products)} produkter. Gör bilderna …")
     files, bild = {}, {}
@@ -785,6 +809,11 @@ def main():
 
     text = "/* Sortimentet från Shopify. Skrivs av tools/hamta_produkter.py, ändra det i Shopify i stället. */\nwindow.RQ_CATALOG = " + json.dumps({"source": "shopify", "at": today, "products": products, "looks": looks, **({"giftCard": sorted(card, key=lambda x: x["price"])} if card else {})}, ensure_ascii=False, separators=(",", ":")) + ";\n"
     sheet = [(h, files.get(f"assets/img/cut/{h}.webp") or (to / f"assets/img/cut/{h}.webp").read_bytes()) for h in sold]
+    for h, p in sold.items():  # and each colour that has a cut-out of its own
+        for name, x in zip(p.get("variants") or [], p["vinfo"]):
+            if x.get("cut"):
+                f = f"assets/img/cut/{h}-{x['cut']}.webp"
+                sheet.append((f"{h}, {name}", files.get(f) or (to / f).read_bytes()))
     if a.torr:
         say(f"Torrkörning: {len(products)} produkter, {len(looks)} looks och {len(files)} nya bildfiler skulle skrivas.")
     else:

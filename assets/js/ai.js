@@ -131,15 +131,7 @@
     /* stop waiting for a picture that is being made */
     stop() { if (gen) { gen.stopped = true; gen.abort(); } },
     async composite(max, only) {
-      const R = RQ.room, room = R.get(); const bg = await load(room.img);
-      const k = Math.min(1, max / Math.max(room.w, room.h)), W = Math.round(room.w * k), H = Math.round(room.h * k);
-      const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d"); cx.drawImage(bg, 0, 0, W, H);
-      for (const it of R.ordered()) {
-        if (only && !only.includes(it.h)) continue;
-        const p = RQ.byHandle(it.h); let im; try { im = await load(R.cutIn ? R.cutIn(p) : RQ.cut(p)); } catch (e) { continue; }
-        const w = W * it.w / 100, h = w * im.naturalHeight / im.naturalWidth * (it.sy || 1), x = W * it.x / 100 - w / 2, y = H * it.y / 100 - h;
-        cx.save(); cx.filter = R.lightFilter(it.light, it.h); if (it.flip) { cx.translate(x + w, y); cx.scale(-1, 1); cx.drawImage(im, 0, 0, w, h); } else cx.drawImage(im, x, y, w, h); cx.restore();
-      }
+      const R = RQ.room, room = R.get(), k = Math.min(1, max / Math.max(room.w, room.h)), cv = await R.picture(Math.round(room.w * k), only); /* the same drawing as in Mitt rum: chosen colours, rugs under the sofa */
       return cv.toDataURL("image/jpeg", 0.86);
     },
   });
@@ -386,7 +378,7 @@
   // Shown only when the editor has it.
   const swapOk = () => !!(RQ.room && typeof RQ.room.openSwap === "function");
   const swapBtns = (p, swap) => swap ? `<span class="ai-swap">${S.several(p) && S.dot(p, 0) ? `<button class="tlink" type="button" data-ai-swap="${p.handle}" data-colour="1">Prova en annan färg</button>` : ""}<button class="tlink" type="button" data-ai-swap="${p.handle}">Byt produkt</button></span>` : "";
-  const productsList = (items, swap) => `<ul class="ai-prods">${items.map((it) => { const p = RQ.byHandle(it.h), r = S.variantById(it.h + "::" + (it.v || 0)), price = r && r.variant ? r.variant.price : p.price; return `<li><button type="button" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt=""></button><div><b>${esc(p.name)}</b><span>${kr(price)}${p.variants ? ` · <em>${esc(colourNote(p, it.v || 0))}</em>` : ""}</span>${swapBtns(p, swap)}</div></li>`; }).join("")}</ul>
+  const productsList = (items, swap) => `<ul class="ai-prods">${items.map((it) => { const p = RQ.byHandle(it.h), r = S.variantById(it.h + "::" + (it.v || 0)), price = r && r.variant ? r.variant.price : p.price; return `<li><button type="button" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p, it.v || 0)}" alt=""></button><div><b>${esc(p.name)}</b><span>${kr(price)}${p.variants ? ` · <em>${esc(colourNote(p, it.v || 0))}</em>` : ""}</span>${swapBtns(p, swap)}</div></li>`; }).join("")}</ul>
       <div class="ai-sum"><span>Det här finns i bilden</span><b>${kr(itemsTotal(items))}</b></div>`;
 
   // how long pictures are kept: with the account library on (RQ_CONFIG.studio.serverLibrary) the before picture is kept beside the AI picture
@@ -415,7 +407,7 @@
       ${Object.entries(EDITS).map(([k, g]) => `<div class="ai-eg"><span>${g.label}</span><div class="chips">${Object.entries(g.opts).map(([v, l]) => `<button type="button" class="chip" data-edit="${k}" data-v="${v}" aria-pressed="${pick[k] === v}">${l}</button>`).join("")}</div></div>`).join("")}
     </div>` : `<a class="ai-more" href="#studio-plus" data-ai-close><span><b>Prova väggfärg, golv, ljus och stil</b><small>Ingår i Studio Plus, ${PRICE} kr i månaden.</small></span><span class="plus-badge">Studio Plus</span></a>`;
   /* more things in the room than a picture can hold: you choose which ones come along */
-  const chooseHtml = (scene) => `<fieldset class="ai-choose"><legend>En bild rymmer ${MAXP} saker. Välj vilka som ska med.</legend>${scene.map((it) => { const p = RQ.byHandle(it.h); return `<label><input type="checkbox" data-in="${it.h}" ${chosen.includes(it.h) ? "checked" : ""}><img src="${RQ.cut(p)}" alt=""><span>${esc(p.name)}</span></label>`; }).join("")}<p class="small" id="aiCount" role="status"></p></fieldset>`;
+  const chooseHtml = (scene) => `<fieldset class="ai-choose"><legend>En bild rymmer ${MAXP} saker. Välj vilka som ska med.</legend>${scene.map((it) => { const p = RQ.byHandle(it.h); return `<label><input type="checkbox" data-in="${it.h}" ${chosen.includes(it.h) ? "checked" : ""}><img src="${RQ.cut(p, it.v || 0)}" alt=""><span>${esc(p.name)}</span></label>`; }).join("")}<p class="small" id="aiCount" role="status"></p></fieldset>`;
 
   async function viewCompose() {
     const st = await AI.status(true), scene = RQ.room.scene();
@@ -672,7 +664,7 @@
     return `<article class="ai-lcard" data-lib="${i}" aria-labelledby="aiLibH${i}">
       <div class="ai-stage">${baHtml(v, other, 50, many)}${versHtml(g.list, g.cur, g.cmp)}</div>
       <div class="ai-lcard-tx"><div class="ai-lcard-h"><h3 class="h3" id="aiLibH${i}">${esc(hemName(g) || roomName(g.room))}${many ? `, version ${v.n}` : ""}</h3>${v.demo ? `<span class="ai-prev-tag">Förhandsvisning, inte en AI-bild</span>` : ""}<span class="small">${esc(dateText(v.at))} · ${items.length} ${items.length === 1 ? "produkt" : "produkter"}</span></div>
-        ${items.length ? `<ul class="ai-lib-items">${items.map((it) => { const p = RQ.byHandle(it.h); return `<li><button type="button" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt=""></button></li>`; }).join("")}</ul>` : ""}
+        ${items.length ? `<ul class="ai-lib-items">${items.map((it) => { const p = RQ.byHandle(it.h); return `<li><button type="button" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p, it.v || 0)}" alt=""></button></li>`; }).join("")}</ul>` : ""}
         ${old ? `<p class="small ai-stale" role="note"><b>Bild från tidigare.</b> Produkterna i rummet har ändrats sedan dess. Listan och priset gäller rummet nu. <button class="tlink" type="button" data-lib-new>Skapa ny bild</button></p>` : ""}
         <div class="ai-row">${items.length ? `<button class="btn sm" type="button" data-lib-buy>Köp allt</button>` : ""}<button class="btn ghost sm" type="button" data-lib-share>${ICON_SHARE}<span>Dela</span></button></div>
         <div class="ai-row small-row">${g.room || v.before ? `<button class="tlink" type="button" data-lib-cont>Prova igen i Studio</button>` : ""}<button class="tlink" type="button" data-lib-down>Ladda ner</button><button class="tlink" type="button" data-lib-del>Ta bort</button></div>

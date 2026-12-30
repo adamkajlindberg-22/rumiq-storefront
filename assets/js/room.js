@@ -45,9 +45,18 @@
   const USUAL = { lampa: ["surface", 24, 1.6], doftljus: ["surface", 9, 1.25], ljusstake: ["surface", 10, 2.4], kudde: ["cushion", 50, 0.9], plad: ["throw", 50, 1.086], sang: ["bedding", 48, 0.833], bild: ["wall", 50, 1.4], spegel: ["wall", 60, 1.2], hylla: ["wall", 60, 0.4], forvaring: ["floor", 40, 0.9],
     kruka: ["floor", 30, 1.2], matta: ["rug", 200, 0.4], gardin: ["window", 34, 7.03], handduk: ["surface", 39, 0.64], burk: ["surface", 14, 1.2], vas: ["surface", 17, 1.3], ordning: ["surface", 28, 0.8], tval: ["surface", 9, 2.2], bricka: ["surface", 30, 0.8], tallrik: ["surface", 26, 0.55], skal: ["surface", 22, 0.7], bestick: ["surface", 16, 1.35], duk: ["surface", 40, 0.8], glas: ["surface", 9, 1.3] };
   const guessed = new Map();
-  const guess = (p) => { const was = guessed.get(p.handle); if (was) return was; const z = p.size || {}, tall = z.h > 80, u = USUAL[p.sort || RQ.sortOf(p.handle, true)] || [p.wall ? "wall" : tall ? "floor" : "surface", p.wall ? 50 : 20, 1.2];
+  const guess = (p) => { const key = p.vkey || p.handle, was = guessed.get(key); if (was) return was; const z = p.size || {}, tall = z.h > 80, u = USUAL[p.sort || RQ.sortOf(p.handle, true)] || [p.wall ? "wall" : tall ? "floor" : "surface", p.wall ? 50 : 20, 1.2];
     const kind = PLACES[p.place] || (tall && u[0] === "surface" ? "floor" : u[0]), flat = kind === "rug" || kind === "throw" || kind === "bedding" || kind === "window"; /* these are drawn folded or in perspective: the cloth's own width says nothing about the picture */
-    const g = [kind, kind === "rug" ? z.w && z.d ? Math.max(z.w, z.d) : u[1] : !flat && z.w > 0 ? z.w : u[1], p.ratio > 0 ? p.ratio : !flat && z.w > 0 && z.h > 0 ? z.h / z.w : u[2], ...(p.room ? [p.room] : [])]; guessed.set(p.handle, g); return g; };
+    const g = [kind, kind === "rug" ? z.w && z.d ? Math.max(z.w, z.d) : u[1] : !flat && z.w > 0 ? z.w : u[1], p.ratio > 0 ? p.ratio : !flat && z.w > 0 && z.h > 0 ? z.h / z.w : u[2], ...(p.room ? [p.room] : [])]; guessed.set(key, g); return g; };
+  /* The thing as it was chosen (30 dec): a rug in 200 × 300 is bigger in the room than the same rug in 160 × 230, costs what that size costs, and a
+     colour with a picture of its own is drawn from it. Everything else comes from the product itself. v left out: the product as it is */
+  const chosenAs = new WeakMap();
+  const asV = (p, v) => { const x = p && v != null && S.several(p) ? (p.vinfo || [])[+v] : null; if (!x) return p; let m = chosenAs.get(p); if (!m) chosenAs.set(p, (m = new Map())); if (m.has(+v)) return m.get(+v);
+    const o = Object.create(p); o.vkey = p.handle + "::" + +v; if (x.size && x.size.w > 0) o.size = x.size; if (x.cut) o.cutKey = x.cut; if (x.ratio > 0) o.ratio = x.ratio;
+    Object.defineProperty(o, "price", { get: () => S.variantsOf(p)[+v].price }); m.set(+v, o); return o; };
+  const itemOf = (it) => asV(RQ.byHandle(it.h), it.v || 0);
+  /* the variant a thing gets when nobody has chosen: the first one that can be bought */
+  const firstV = (h) => +S.vid(h).split("::")[1] || 0;
   let drawIn = null; // the sample room being drawn when it is not the one that is open (the look pictures, a proposal's picture)
   const inMap = (M, fn) => { const was = drawIn; drawIn = typeof M === "string" ? M : Object.keys(MAPS).find((k) => MAPS[k] === M) || was; try { return fn(); } finally { drawIn = was; } };
   const meta = (p) => (INROOM[drawIn || (room && (room.map || (room.sample ? room.type : ""))) || ""] || {})[p.handle] || KIND[p.handle] || guess(p);
@@ -133,10 +142,10 @@
   const SURF = { golv: "golv", vagg: "vägg", bord: "bord", sang: "säng", soffa: "soffa" };
   const CAN = { surface: ["bord", "golv"], floor: ["golv", "bord"], cushion: ["soffa", "sang", "golv"], throw: ["soffa", "sang"], bedding: ["sang"], wall: ["vagg", "bord", "golv"], rug: ["golv"], window: ["vagg"] };
   const soft = () => (room && room.type === "sovrum" ? "sang" : "soffa");
-  const surfOf = (it) => { const k = kindOf(RQ.byHandle(it.h)); if (SURF[it.on]) return it.on; const sf = { surface: "bord", floor: "golv", rug: "golv", wall: "vagg", window: "vagg", bedding: "sang", cushion: soft(), throw: soft() }[it.on || k] || "bord"; const can = CAN[k]; return can && !can.includes(sf) ? (can.includes(soft()) ? soft() : can[0]) : sf; }; /* never a surface it cannot have: a duvet cover is on the bed, not "on the floor" (review M4) */
+  const surfOf = (it) => { const k = kindOf(itemOf(it)); if (SURF[it.on]) return it.on; const sf = { surface: "bord", floor: "golv", rug: "golv", wall: "vagg", window: "vagg", bedding: "sang", cushion: soft(), throw: soft() }[it.on || k] || "bord"; const can = CAN[k]; return can && !can.includes(sf) ? (can.includes(soft()) ? soft() : can[0]) : sf; }; /* never a surface it cannot have: a duvet cover is on the bed, not "on the floor" (review M4) */
   /* the kind of spot that surface means for this thing (where it is put, what it stands in front of) */
   const kindAt = (s, k) => ({ golv: k === "rug" ? "rug" : "floor", bord: "surface", vagg: k === "window" ? "window" : "wall", soffa: k === "cushion" || k === "throw" ? k : "throw", sang: k === "cushion" || k === "throw" || k === "bedding" ? k : "throw" })[s] || k;
-  const effKind = (it) => { const k = kindOf(RQ.byHandle(it.h)); return SURF[it.on] ? kindAt(it.on, k) : it.on || k; };
+  const effKind = (it) => { const k = kindOf(itemOf(it)); return SURF[it.on] ? kindAt(it.on, k) : it.on || k; };
   /* Your own photo, before you have shown where anything stands: the site does not know where the tables are, so nothing is
      put in mid-air. Things go in a tidy row on the floor near the front (a second row a little further back when it is
      full), "Står på: golv", and the room says "Dra sakerna dit du vill ha dem". A curtain hangs at the side, a rug lies at
@@ -156,7 +165,7 @@
      things made a little smaller if they would not fit (a second row behind when it is full) */
   const spreadRows = (list) => { if (!room || mapOf()) return list; const B = clamp(110 * room.h / room.w, 56, 92); let lo = 50 - B / 2, hi = 50 + B / 2;
     // a curtain hangs to the floor by the side: the row keeps clear of it
-    const hung = new Map([...R.scene(), ...list].filter((it) => { const q = RQ.byHandle(it.h); return q && kindOf(q) === "window"; }).map((it) => [it.h, it]));
+    const hung = new Map([...R.scene(), ...list].filter((it) => { const q = itemOf(it); return q && kindOf(q) === "window"; }).map((it) => [it.h, it]));
     hung.forEach((c) => { if (c.x < 50) lo = Math.max(lo, c.x + c.w / 2 + 1); else hi = Math.min(hi, c.x - c.w / 2 - 1); });
     if (hi - lo < 40) { lo = 50 - B / 2; hi = 50 + B / 2; } const band = hi - lo;
     [...new Set(list.filter((it) => it.row).map((it) => it.y))].forEach((y) => { const row = list.filter((it) => it.row && it.y === y).sort((a, b) => a.x - b.x), sum = row.reduce((t, it) => t + it.w, 0), k = Math.min(1, (band - 2 * (row.length + 1)) / Math.max(1, sum));
@@ -178,7 +187,7 @@
     /* the tops of the tables at that height ([left, right, y]): the foot stands on one of them, never over its edge or in the air between two */
     const edgesAt = (y) => ((M && M.edge) || []).filter(([, , yy]) => Math.abs(yy - y) < 4);
     const overEdge = (x, y, w, k) => { if ((k || kind) !== "surface") return false; const es = edgesAt(y); return es.length > 0 && !es.some(([a, b]) => x - w * foot >= a && x + w * foot <= b); };
-    const taken = (x, y, w, k) => busy(x, y, w, k) || overEdge(x, y, w, k) || list.some((it) => { const q = RQ.byHandle(it.h); return q && (SORT[it.on || kindOf(q)] === SORT[k || kind] || ((!M || M.foto) && SORT[k || kind] === "f" && kindOf(q) === "window")) && Math.abs(it.y - y) < 7 && Math.abs(it.x - x) < Math.max(3, (it.w + w) * 0.42); });
+    const taken = (x, y, w, k) => busy(x, y, w, k) || overEdge(x, y, w, k) || list.some((it) => { const q = itemOf(it); return q && (SORT[it.on || kindOf(q)] === SORT[k || kind] || ((!M || M.foto) && SORT[k || kind] === "f" && kindOf(q) === "window")) && Math.abs(it.y - y) < 7 && Math.abs(it.x - x) < Math.max(3, (it.w + w) * 0.42); });
     const L = (!M && !raw && ls.get(LEARN, {})) || {}, learned = L[kind];
     if (learned && isFinite(learned.x) && isFinite(learned.y)) {
       const w = clamp(kind === "rug" || kind === "window" ? learned.w : cm * learned.s / 100, 2.5, 96); let x = learned.x, n = 0;
@@ -198,6 +207,8 @@
       if (kd === "rug" || kd === "window") { const sp = spots[0];
         // a curtain in your own photo is a tall panel by the side, from near the ceiling to the floor (80 % of the picture), whatever its shape
         if (kd === "window" && (!M || (M.foto && !M.window.length)) && room) { const w = clamp(80 / (meta(p)[2] * room.w / room.h), 4, 40); return { x: +Math.min(sp[0], 99 - w / 2).toFixed(1), y: sp[1], w: +w.toFixed(1), sy: sp[3] }; }
+        if (kd === "rug" && M && sizeOf(p)) { const ar = MX || !room ? 1600 / 893 : room.w / room.h, [w, h] = rugGeo(sizeOf(p), sp[1], M, Math.max(6, floorScale(sp[1], M)) / 100, ar), far = w > 70 && w > sp[2] ? clamp((104 - w) / (104 - sp[2]), 0, 1) : 1; /* a big one lies nearer the middle */
+          return { x: +(50 + (sp[0] - 50) * far).toFixed(1), y: sp[1], w: +w.toFixed(1), sy: +(h / (w * meta(p)[2] * ar)).toFixed(3) }; }
         return { x: sp[0], y: sp[1], w: sp[2], sy: sp[3] }; }
       const width = (sp) => clamp(cm * (sp[2] || floorScale(sp[1], M)) / 100 * k, 2.5, 70); /* the third number of a spot: how much of the picture's width a metre is there */
       /* where on the surface a thing may stand: the table's top when the map knows it, else a little either side of its spots */
@@ -222,13 +233,13 @@
     };
     let sp = place(kind), moved = false;
     /* the customer's photo: a table the reading missed, but where the customer has put a thing by hand; the next one stands beside it (28 dec) */
-    if (!sp && M && M.foto && kind === "surface") for (const it of list) { const q = RQ.byHandle(it.h); if (!q || kindOf(q) !== "surface" || (it.on && it.on !== "bord") || (it.at && it.at !== "bord") || (G.surface || []).some((o) => Math.abs(o[1] - it.y) < 4)) continue;
+    if (!sp && M && M.foto && kind === "surface") for (const it of list) { const q = itemOf(it); if (!q || kindOf(q) !== "surface" || (it.on && it.on !== "bord") || (it.at && it.at !== "bord") || (G.surface || []).some((o) => Math.abs(o[1] - it.y) < 4)) continue;
       const w = clamp(cm * it.w / meta(q)[1], 2.5, 70), step = (it.w + w) * 0.5 + 1.5; for (let n = 1; n < 7 && !sp; n++) { const x = it.x + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * step; if (x > 3 + w / 2 && x < 97 - w / 2 && !taken(x, it.y, w)) sp = { x: +x.toFixed(1), y: it.y, w: +w.toFixed(1) }; } if (sp) break; }
     if (!sp) for (const fk of FALLBACK[kind] || []) { if ((sp = place(fk))) { moved = fk; break; } }
     /* the customer's photo has no free place for it: a tidy row along the bottom of the picture, never several things in one spot (28 dec) */
     if (!sp && M && M.foto && ROWK[kind]) for (const y of [93, 83]) { const w = clamp(cm * floorScale(y, M) / 100, 4, 24), x = (y > 90 ? [50, 28, 72, 39, 61, 14, 86] : [61, 39, 83, 17, 50]).find((q) => q > w / 2 + 2 && q < 98 - w / 2 && !taken(q, y, w, "floor")); if (x) { sp = { x, y, w: +w.toFixed(1) }; moved = "floor"; break; } }
     if (!sp && M && kind !== "rug" && kind !== "window" && kind !== "wall" && G.floor && G.floor.length) { const f = G.floor[G.floor.length - 1]; sp = { x: f[0], y: f[1], w: +clamp(cm * floorScale(f[1], M) / 100, 2.5, 70).toFixed(1) }; moved = "floor"; } // nowhere left: on the floor, to be moved by hand
-    if (!sp) { const roomy = (o) => Math.min(99, ...list.filter((it) => SORT[it.on || kindOf(RQ.byHandle(it.h))] === SORT[kind] || kindOf(RQ.byHandle(it.h)) === "window").map((it) => Math.abs(it.x - o[0])));
+    if (!sp) { const roomy = (o) => Math.min(99, ...list.filter((it) => SORT[it.on || kindOf(itemOf(it))] === SORT[kind] || kindOf(itemOf(it)) === "window").map((it) => Math.abs(it.x - o[0])));
       const s0 = (G[kind] && G[kind].length && kind !== "rug" && kind !== "window" ? G[kind].slice().sort((a, b) => roomy(b) - roomy(a))[0] : G[kind] && G[kind][0]) || GENERIC[kind][0] || GENERIC.surface[0]; // full everywhere: where there is most room
       sp = kind === "rug" || kind === "window" ? { x: s0[0], y: s0[1], w: s0[2], sy: s0[3] } : { x: s0[0], y: s0[1], w: +clamp(cm * (s0[2] || floorScale(s0[1], M)) / 100 * k, 2.5, 70).toFixed(1), full: true };
       /* the customer's photo: a second print beside the first one, never exactly on top of it (28 dec) */
@@ -239,6 +250,16 @@
   const RANK = { rug: 0, window: 1, wall: 2, bedding: 4, throw: 4, cushion: 5, floor: 6, surface: 6 };
   /* back to front: what lies on the floor is drawn before what stands on it */
   const orderOf = (list) => list.map((it, i) => { const zk = effKind(it); return { it, i, z: it.top ? 190 + i : it.back ? -9 + i / 100 : RANK[zk] * 10 + (it.y + (zk === "surface" ? 12 : 0)) / 12 }; }).sort((a, b) => a.z - b.z || a.i - b.i).map((x) => x.it);
+  /* A rug lies on the floor, under the sofa and behind the table's legs (30 dec). assets/syn/golv-<rum>.webp says where the floor is in each sample room and how dark it lies
+     (tools/syn/golv.py); the rugs have a layer of their own, cut by it. Until the file has come, or without it, the rug is drawn whole */
+  const floors = new Map(), floorGot = new Map(), ownFloor = {};
+  const floorKey = () => { const k = drawIn || (room && (room.map || (room.sample ? room.type : ""))) || ""; return MAPS[k] ? k : room && !drawIn && ownFloor.at === room.at && ownFloor.src ? "eget-" + room.at : ""; };
+  const floorCss = (u) => `-webkit-mask:url(${u}) 0 0 / 100% 100% no-repeat;mask:url(${u}) 0 0 / 100% 100% no-repeat`;
+  const floorP = (key) => { if (!key) return Promise.resolve(null); let p = floors.get(key); if (!p) { p = new Promise((ok) => { const im = new Image(); im.onload = () => { floorGot.set(key, im); document.querySelectorAll(`.rm-rugs[data-floor="${key}"]`).forEach((e) => e.setAttribute("style", floorCss(im.src))); ok(im); };
+      im.onerror = () => { floors.delete(key); ok(null); }; im.src = MAPS[key] ? `assets/syn/golv-${key}.webp` : ownFloor.src; }); floors.set(key, p); } return p; };
+  const rugsIn = (ord) => { let n = 0; while (n < ord.length && kindOf(itemOf(ord[n])) === "rug") n++; return n; };
+  const layers = (ord, one) => { const n = rugsIn(ord); if (!n) return ord.map(one).join(""); const key = floorKey(), im = floorGot.get(key); floorP(key);
+    return `<div class="rm-rugs" data-floor="${esc(key)}"${im ? ` style="${floorCss(im.src)}"` : ""}>${ord.slice(0, n).map((it, i) => one(it, i)).join("")}</div>${ord.slice(n).map((it, i) => one(it, i + n)).join("")}`; };
   const PLACE = KIND, placeFor = (p) => spotFor(p, []);
 
   /* ---------------------------------------------------------------- real size
@@ -260,21 +281,30 @@
     return k * clamp((it.y - hz) / (d0 * (1 - a)), 0.3, 3); };
   /* a sample room knows its own scale: each mapped spot says how much of the picture's width a metre is there, and the
      floor's scale follows its horizon and slope. In % of the width per cm, at the thing's place */
-  const mapScale = (it, M) => { const kd = kindAt(surfOf(it), kindOf(RQ.byHandle(it.h)));
+  const mapScale = (it, M) => { const kd = kindAt(surfOf(it), kindOf(itemOf(it)));
     if (kd === "window") return Math.max(6, floorScale((M.window[0] || [0, it.y])[1], M)) / 100; // a curtain is as far away as the window wall's floor
     if (kd === "floor" || kd === "rug") return Math.max(6, floorScale(it.y, M)) / 100;
     const sp = (M[kd] || []).filter((x) => x.length >= 3); if (!sp.length && M.foto && M.vs > 0) return M.vs / 100; if (!sp.length) return Math.max(6, floorScale(it.y, M)) / 100;
     return sp.slice().sort((a, b) => Math.abs(a[1] - it.y) - Math.abs(b[1] - it.y))[0][2] / 100; };
   const scaleAt = (it) => { const M = mapOf(); return M && !(M.foto && k0()) ? mapScale(it, M) : k0() ? kAt(it) : 0; }; /* a length the customer has measured goes before what we read from the photo */
+  /* How a rug lies (30 dec). The map's spot is made for the size 160 × 230 and says which of its sides runs across the room; every size lies the same way, as
+     wide as it is at its front edge and as deep as it is into the room, so that a bigger one always covers more. [width in % of the photo, height in % of its height] */
+  const rugGeo = (z, y, M, k, ar) => { const L = Math.max(z.w, z.d || 0), Z = z.d ? Math.min(z.w, z.d) : L, hz = (M || GENERIC).h, sp = M && M.rug && M.rug[0], k1 = sp ? Math.max(6, floorScale(sp[1], M)) / 100 : k;
+    const far = (yy, kk, d) => { const D = 78.5 / kk; return Math.max(1, yy - hz) * d / (D + d); }, lng = !sp || Math.abs(230 * k1 - sp[2]) <= Math.abs(160 * k1 - sp[2]);
+    let a = lng ? L : Z, d = lng ? Z : L; if (a * k1 > 110 && d < a) [a, d] = [d, a]; /* wider than the whole picture: the other way */
+    return [clamp(a * k, 1, 110), sp && sp[3] ? sp[2] * 0.37 * sp[3] * ar * far(y, k, d) / far(sp[1], k1, lng ? 160 : 230) : far(y, k, d)]; };
   /* the width (in % of the photo) a measured thing has at its place, or null */
-  const trueW = (it) => { const p = RQ.byHandle(it.h), z = FOLDED.test(it.h) ? null : sizeOf(p), k = z && room ? scaleAt(it) : 0; if (!k) return null; const kind = kindOf(p); if (kind === "window" && mapOf() && !(mapOf().foto && k0())) return null; /* in a sample room the curtain is measured for that very window */
-    const w = kind === "rug" ? (Math.max(z.w, z.d || 0) * k > Math.max(62, mapOf() && mapOf().rug[0] ? mapOf().rug[0][2] + 1 : 0) && z.d ? Math.min(z.w, z.d) * k : Math.max(z.w, z.d || 0) * k) /* a rug lies with its long side across the room; close to the camera, where that would fill the whole floor, it lies the other way (review 3 dec) */
-      : z.h && (kind === "wall" || kind === "window") ? z.h * k / (meta(p)[2] * (it.sy || 1)) // a print and a curtain by their height: a hung curtain is gathered
+  const trueW = (it) => { const p = itemOf(it), z = FOLDED.test(it.h) ? null : sizeOf(p), k = z && room ? scaleAt(it) : 0; if (!k) return null; const kind = kindOf(p); if (kind === "window" && mapOf() && !(mapOf().foto && k0())) return null; /* in a sample room the curtain is measured for that very window */
+    if (kind === "rug") return +rugGeo(z, it.y, mapOf(), k, room.w / room.h)[0].toFixed(1);
+    const w = z.h && (kind === "wall" || kind === "window") ? z.h * k / (meta(p)[2] * (it.sy || 1)) // a print and a curtain by their height: a hung curtain is gathered
       : z.w * k;
     return clamp(+w.toFixed(1), 1, 96); };
-  /* the floor a rug covers: front edge where it lies, back edge its depth further away (a camera of usual focal length) */
-  const rugBack = (it) => { const p = RQ.byHandle(it.h), z = sizeOf(p), k = scaleAt(it), hz = horizon(); if (!z || !k) return null; const D = 78.5 / k, k2 = k * D / (D + Math.min(z.w, z.d || z.w));
-    return { y: hz + (it.y - hz) * k2 / k, w: it.w * k2 / k }; };
+  /* the picture's height for a rug of this size at this place, as a share of its own (sy) */
+  const rugSy = (it) => { const p = itemOf(it), z = sizeOf(p), k = z && room ? scaleAt(it) : 0; if (!k) return it.sy || 1; const ar = room.w / room.h, [w, h] = rugGeo(z, it.y, mapOf(), k, ar); return +(h / (w * meta(p)[2] * ar)).toFixed(3); };
+  /* a thing at its true size where it stands; false when the room or the thing has no measurements */
+  const setTrue = (n) => { const w = trueW(n); if (!w) return false; n.w = w; n.real = true; if (kindOf(itemOf(n)) === "rug") n.sy = rugSy(n); return true; };
+  /* the floor a rug covers: front edge where it lies, back edge its depth further away */
+  const rugBack = (it) => { const p = itemOf(it); return sizeOf(p) && scaleAt(it) ? { y: it.y - it.w * meta(p)[2] * rugSy(it) * room.w / room.h, w: it.w * 0.75 } : null; };
 
   /* ---------------------------------------------------------------- colour */
   const hex2rgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -338,7 +368,7 @@
 
   /* ---------------------------------------------------------------- public API */
   const R = (RQ.room = {
-    PLACE, placeFor, kindOf, cutIn, mapOf, match, lightFilter, analyse,
+    PLACE, placeFor, kindOf, cutIn: (p, v) => cutIn(asV(p, v)), mapOf, match, lightFilter, analyse,
     has: () => !!room,
     get: () => room,
     url() { if (!room) return null; if (!/^data:/.test(room.img)) return room.img; if (!blobUrl) blobUrl = toBlobUrl(room.img); return blobUrl; }, // a sample room is its own file
@@ -364,7 +394,7 @@
     _readOld() { if (!room || room.sample || room.karta !== undefined || R._asked === room.at) return; const at = R._asked = room.at, im = new Image(); im.onload = () => R.understand(im).then((k) => { if (room && room.at === at) R._mapped(k); }); im.src = R.url(); },
     _guess(k) { const t = k.ser.includes("sang") ? "sovrum" : k.ser.includes("soffa") ? "vardagsrum" : null; if (t) { room.type = t; room.gt = 1; } }, /* gt: our guess from the photo; what the customer has chosen always wins over it (28 dec) */
     openType: () => !!(room && !room.sample && (!room.type || room.gt)),
-    _spot(it, list) { const sp = spotFor(RQ.byHandle(it.h), list, false, null, null, true), n = { h: it.h, ...(it.v ? { v: it.v } : {}), x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), flip: false, light: 100, ...(it.sg ? { sg: true } : {}) }, tw = trueW(n); if (tw) { n.w = tw; n.real = true; } return n; },
+    _spot(it, list) { const sp = spotFor(itemOf(it), list, false, null, null, true), n = { h: it.h, ...(it.v ? { v: it.v } : {}), x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), flip: false, light: 100, ...(it.sg ? { sg: true } : {}) }; setTrue(n); return n; },
     /* what we found, in words: "golvet, väggen och två bord" */
     seen() { const k = room && !room.sample && room.karta; if (!k) return ""; const W = { golv: "golvet", vagg: "väggen", bord: k.edge.length > 1 ? "borden" : "bordet", soffa: "soffan", sang: "sängen", fonster: "fönstret" }, l = (k.ser || []).map((x) => W[x]).filter(Boolean); return l.length > 1 ? l.slice(0, -1).join(", ") + " och " + l[l.length - 1] : l[0] || ""; },
     /* Måla väggen: the same room with another colour on its wall. What stands in it, its map and its project stay; the unpainted photo is
@@ -380,8 +410,8 @@
       ls.del(LEARN); if (room.karta && !room.type) { R._guess(room.karta); ls.set(KEY, room); }
       ls.del(FORE); if (meta.farg) { room.farg = meta.farg; ls.set(KEY, room); if (meta.fore) ls.set(FORE, { at: room.at, img: meta.fore }); }
       // what stood in the old room is put where it belongs in the new one
-      const moved = []; R.scene().forEach((it) => { const sp = spotFor(RQ.byHandle(it.h), moved, false, null, null, true), n = { h: it.h, x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), flip: false, light: 100 };
-        const tw = trueW(n); if (tw) { n.w = tw; n.real = true; } moved.push(n); }); spreadRows(moved);
+      const moved = []; R.scene().forEach((it) => { const sp = spotFor(itemOf(it), moved, false, null, null, true), n = { h: it.h, ...(it.v ? { v: it.v } : {}), x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), flip: false, light: 100 };
+        setTrue(n); moved.push(n); }); spreadRows(moved);
       if (moved.length) ls.set(SCENE, moved);
       R._landRow = moved.some((it) => it.row); // the editor lets them land in their row, and shows the whole room
       emit("room");
@@ -394,14 +424,14 @@
     },
     setType(t) { if (!room) return; room.type = t; delete room.gt; ls.set(KEY, room); emit("type");
       // (no longer: things for a table went up to a guessed table here; studio3 review N1, nothing may float)
-      if (false) { const list = R.scene(); let n = 0; list.forEach((it) => { const p = RQ.byHandle(it.h); if (it.row && it.on === "golv" && p && kindOf(p) === "surface") { it.y = TABLE_Y; it.on = "bord"; it.w = +clamp(meta(p)[1] * 0.3 * (ls.get(LEARN, {}).k || 1), 4, 36).toFixed(1); n++; } });
+      if (false) { const list = R.scene(); let n = 0; list.forEach((it) => { const p = itemOf(it); if (it.row && it.on === "golv" && p && kindOf(p) === "surface") { it.y = TABLE_Y; it.on = "bord"; it.w = +clamp(meta(p)[1] * 0.3 * (ls.get(LEARN, {}).k || 1), 4, 36).toFixed(1); n++; } });
         if (n) { spreadRows(list); R.saveScene(list, true); } } },
     /* forget the room: the photo, what stands in it and everything the editor remembers */
     /* signed in or out: the room in the tool is another one now */
     reload() { room = ls.get(KEY, null); if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; emit("room"); emit("scene"); },
     clear() { [KEY, SCENE, MODE, LEARN, FORE, "rumiq-room-night", "rumiq-room-landed", "rumiq-room-view", "rumiq-room-way"].forEach((k) => ls.del(k)); room = null; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; emit("room"); emit("scene"); },
     /* scene */
-    scene: () => { const l = ls.get(SCENE, []); return (Array.isArray(l) ? l : []).filter((it) => it && typeof it.h === "string" && RQ.byHandle(it.h) && isFinite(it.x) && isFinite(it.y) && it.w > 0); },
+    scene: () => { const l = ls.get(SCENE, []); return (Array.isArray(l) ? l : []).filter((it) => it && typeof it.h === "string" && itemOf(it) && isFinite(it.x) && isFinite(it.y) && it.w > 0); },
     /* false = the browser's storage is full and nothing was saved. Every change is a step that can be taken back;
        changes with the same tag in quick succession (a held arrow key, the wheel) are one step. */
     saveScene(list, keep, tag) { const before = ls.get(SCENE, []); ls.set(SCENE, list);
@@ -414,10 +444,10 @@
     group(fn) { const n = hist.length, before = ls.get(SCENE, []); let out; R._quiet = true; try { out = fn(); } finally { R._quiet = false; } if (hist.length > n) { hist.length = n; hist.push(before); } lastTag = ""; emit("scene"); return out; }, // the editor draws once, after all of them (so they land together)
     inScene: (h) => R.scene().some((it) => it.h === h),
     add(h, quiet, v) {
-      const p = RQ.byHandle(h); if (!p) return false; RQ.track && RQ.track("studio_place", { item_id: h });
+      if (v == null) v = firstV(h); const p = asV(RQ.byHandle(h), v); if (!p) return false; RQ.track && RQ.track("studio_place", { item_id: h });
       const list = R.scene(); if (list.some((it) => it.h === h)) return false;
       const sp = spotFor(p, list, false, null, null, true);
-      { const tw = trueW({ h, x: sp.x, y: sp.y, sy: sp.sy, on: sp.moved }); if (tw) { sp.w = tw; sp.real = true; // a known scale: true size from the start
+      { const at = { h, v, x: sp.x, y: sp.y, sy: sp.sy, on: sp.moved }, tw = setTrue(at) && at.w; if (tw) { sp.w = tw; sp.sy = at.sy; sp.real = true; // a known scale: true size from the start
           if (kindOf(p) === "window" && room) sp.y = +Math.min(sp.y, tw * meta(p)[2] * (sp.sy || 1) * room.w / room.h - 2).toFixed(1); } } // a curtain hangs from above the picture, a little above the floor if it is shorter than the room
       list.push({ h, x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(v > 0 && (p.variants || [])[v] ? { v } : {}), ...(sp.real ? { real: true } : {}), ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), flip: false, light: 100 });
       if (sp.row) spreadRows(list);
@@ -430,13 +460,13 @@
     remove(h) { R.saveScene(R.scene().filter((it) => it.h !== h)); },
     toggle(h) { if (R.inScene(h)) { R.remove(h); return false; } R.add(h); return true; },
     // a thing at true scale keeps it wherever it is moved (nearer is bigger); a size you choose yourself takes it off (real: false)
-    update(h, patch, tag) { R.saveScene(R.scene().map((it) => { if (it.h !== h) return it; const n = { ...it, ...patch }; if (n.real) { const w = trueW(n); if (w) n.w = w; else delete n.real; } return n; }), false, tag); },
+    update(h, patch, tag) { R.saveScene(R.scene().map((it) => { if (it.h !== h) return it; const n = { ...it, ...patch }; if (n.real && !setTrue(n)) delete n.real; return n; }), false, tag); },
     /* the known length: saved with the photo, then every measured thing in the room at true scale (one step for Ångra) */
     setKnown(K) { if (!room) return []; if (K) room.known = { x1: +K.x1.toFixed(2), y1: +K.y1.toFixed(2), x2: +K.x2.toFixed(2), y2: +K.y2.toFixed(2), cm: Math.round(K.cm) }; else delete room.known; ls.set(KEY, room);
-      const done = []; const list = R.scene().map((it) => { const w = trueW(it); if (w) { done.push(it.h); return { ...it, w, real: true }; } const { real, ...rest } = it; return rest; });
+      const done = []; const list = R.scene().map((it) => { const n = { ...it }; if (setTrue(n)) { done.push(it.h); return n; } const { real, ...rest } = it; return rest; });
       R.saveScene(list); emit("known"); return done; },
     trueW: (h) => { const it = R.scene().find((x) => x.h === h); return it ? trueW(it) : null; },
-    measures: (h) => measures(RQ.byHandle(h)),
+    measures: (h) => { const it = R.scene().find((x) => x.h === h); return measures(it ? itemOf(it) : RQ.byHandle(h)); },
     toFront(h) { const l = R.scene(); const i = l.findIndex((it) => it.h === h); if (i < 0) return; const it = l.splice(i, 1)[0]; it.top = true; delete it.back; l.push(it); R.saveScene(l); },
     toBack(h) { const l = R.scene(); const i = l.findIndex((it) => it.h === h); if (i < 0) return; const it = l.splice(i, 1)[0]; it.back = true; delete it.top; l.unshift(it); R.saveScene(l); },
     /* everything in the room into the cart, once: what already lies there is left as it is. Products with colours ask first. */
@@ -444,7 +474,7 @@
       const list = R.scene(); if (!list.length || (btn && btn.hasAttribute("data-open-cart"))) return; // all of it lies there: the button opens the cart
       const inCart = new Set(S.cartLines().map((l) => l.product.handle)), todo = list.filter((it) => !inCart.has(it.h));
       if (!todo.length) { RQ.toast('Allt i rummet ligger redan i varukorgen. <a href="#" data-open-cart>Visa</a>'); return; }
-      const ask = todo.filter((it) => (RQ.byHandle(it.h).variants || []).length > 1 && it.v == null);
+      const ask = todo.filter((it) => (itemOf(it).variants || []).length > 1 && it.v == null);
       if (ask.length && !chosen) { R.openVariants(ask.map((it) => it.h), (pick) => R.cartAll(btn, pick)); return; }
       todo.forEach((it) => S.addToCart(it.h + "::" + ((chosen && chosen[it.h] != null ? chosen[it.h] : it.v) || 0), 1));
       const n = S.cartLines().filter((l) => todo.some((it) => it.h === l.product.handle)).length;
@@ -452,7 +482,7 @@
       RQ.confirmAdd(btn, "");
       RQ.toast(`${n === 1 ? "1 produkt" : n + " produkter"} från ${room && room.sample ? "rummet" : "ditt rum"} ${n === 1 ? "ligger" : "ligger"} i varukorgen${todo.length < list.length ? ", resten låg redan där" : ""}. <a href="#" data-open-cart>Visa</a>`);
     },
-    total: () => R.scene().reduce((s, it) => s + RQ.byHandle(it.h).price, 0),
+    total: () => R.scene().reduce((s, it) => s + itemOf(it).price, 0),
     /* Byt: what can take this thing's place (the same kind of thing, for the same surface), best colour match first */
     alternatives(h) { const p = RQ.byHandle(h); if (!p) return []; const have = new Set(R.scene().map((it) => it.h));
       // a lamp for a lamp, a candle for a candle, a textile for a textile, a print for a print, a rug for a rug, a thing on the table or the floor for the same
@@ -464,17 +494,19 @@
         .map((q) => ({ q, m: (match(q) || 60) + (room && room.type && q.rooms.includes(room.type) ? 20 : 0) })).sort((a, b) => b.m - a.m).map((x) => x.q).slice(0, 8); },
     /* the thing at h, as "to" (another product, or the same one in colour v), in its place: the same spot, the same
        scale (true size when measured), the same surface. One step for Ångra. */
-    swapWith(h, to, v) { const list = R.scene(), i = list.findIndex((it) => it.h === h); if (i < 0) return false; const it = list[i], p = RQ.byHandle(h), q = RQ.byHandle(to || h); if (!q) return false;
-      if (q.handle !== h && list.some((x) => x.h === q.handle)) return false;
-      const n = { ...it, h: q.handle }; if (v > 0 && (q.variants || [])[v]) n.v = v; else delete n.v;
+    swapWith(h, to, v) { const list = R.scene(), i = list.findIndex((it) => it.h === h); if (i < 0) return false; const it = list[i], q0 = RQ.byHandle(to || h); if (!q0) return false; const other = q0.handle !== h; if (other && v == null) v = firstV(q0.handle);
+      if (other && list.some((x) => x.h === q0.handle)) return false;
+      const n = { ...it, h: q0.handle }; if (v > 0 && (q0.variants || [])[v]) n.v = v; else delete n.v;
+      const p = itemOf(it), q = itemOf(n), bigger = sizeOf(p) !== sizeOf(q) || meta(p)[1] !== meta(q)[1]; /* another size of the same thing is drawn in that size (30 dec) */
       delete n.sg; // swapped (or another colour) by hand: yours now, so Inred åt mig keeps it (device review R3)
-      if (q.handle !== h) { const r = meta(p)[1] > 0 ? meta(q)[1] / meta(p)[1] : 1; n.w = +clamp(it.w * r, 1, 96).toFixed(1); n.w0 = +clamp((it.w0 || it.w) * r, 1, 96).toFixed(1); delete n.sy; const sp = spotFor(q, [], true); if (sp.sy && sp.sy !== 1) n.sy = sp.sy; delete n.real;
-        if (SURF[it.on] && !(CAN[kindOf(q)] || []).includes(it.on)) delete n.on; const tw = trueW(n); if (tw) { n.w = tw; n.real = true; }
+      if (other || bigger) { const r = meta(p)[1] > 0 ? meta(q)[1] / meta(p)[1] : 1, real = other || it.real; n.w = +clamp(it.w * r, 1, 96).toFixed(1); n.w0 = +clamp((it.w0 || it.w) * r, 1, 96).toFixed(1); delete n.sy; const sp = spotFor(q, [], true); if (sp.sy && sp.sy !== 1) n.sy = sp.sy; delete n.real;
+        if (SURF[it.on] && !(CAN[kindOf(q)] || []).includes(it.on)) delete n.on; if (real) setTrue(n);
         /* a wider thing in a sample room keeps clear of what stands on that table (review D7): the nearest free place on it */
         const M = mapOf(); if (M && kindAt(surfOf(n), kindOf(q)) === "surface") { const sp = spotFor(q, list.filter((x, j) => j !== i), true, M, "surface", false, [n.x, n.y]); if (sp && !sp.moved) { n.x = sp.x; n.y = sp.y; } } }
       list[i] = n; R._swapped = { from: h, to: q.handle }; return R.saveScene(list); },
     /* a colour other than the one the picture shows: the cut-out takes the colour's tone (approximate, and said so) */
-    tint: (it) => { const p = RQ.byHandle(it.h); return it.v > 0 && p && (p.variants || [])[it.v] ? S.dot(p, it.v) || null : null; },
+    tint: (it) => { const p = itemOf(it), v = +it.v || 0, own = p && ((p.vinfo || [])[v] || {}); if (!p || !(p.variants || [])[v] || own.cut || own.pic === "cut") return null; /* it has a picture of its own */
+      return v > 0 || (p.vinfo || []).some((x) => x.pic === "cut") ? S.dot(p, v) || null : null; }, /* the cut-out shows another colour than this one */
     /* a ready set from the range for this room: style and budget (Inred åt mig). Uses the same proposal as Mitt rum when it is there.
        Honest by construction (studio2 review M2, M3): the set is first made whole for the room and the style (strictly in the
        style), without what already stands there (not part of a set) and without table things that have no free table here
@@ -485,7 +517,7 @@
       const ok = (q) => q && !have.has(q.handle) && (!style || q.styles.includes(style)) && !lacks(q);
       let cand = [];
       const pr = RQ.hem && RQ.hem.propose ? RQ.hem.propose({ type: t, style, avoid: [...avoid, ...have] }) : null;
-      if (pr) cand = pr.items.map((it) => RQ.byHandle(it.h)).filter(ok);
+      if (pr) cand = pr.items.map((it) => itemOf(it)).filter(ok);
       else cand = R.suggest(6).filter(ok);
       // a style with few things for this room: more of the same style that belongs in the room, up to six
       if (cand.length < 6) RQ.PRODUCTS.filter((q) => ok(q) && q.rooms.includes(t) && !cand.includes(q) && !avoid.includes(q.handle)).sort((a, b) => a.price - b.price)
@@ -510,14 +542,14 @@
     /* a set handed to your own photo starts calm (studio3 review N1): at most three, the ones that stand well on their own
        first (floor, rug, curtain, then a print); a thing for a table only when the room knows a table (table: left out, said);
        the rest waits (later), one tap away. A sample room takes the whole set. */
-    calmSet(items) { const its = items.filter((it) => RQ.byHandle(it.h)); if (mapOf()) { const no = (it) => lacks(RQ.byHandle(it.h)); return { put: lampFirst(its.filter((it) => !no(it))), table: [], later: its.filter(no).map((it) => it.h) }; } /* a lamp gets the table before a candlestick or a vase (QA) */
-      const rank = { floor: 0, rug: 1, window: 2, wall: 3, throw: 4, cushion: 4, bedding: 5, surface: 6 }, k = (it) => kindOf(RQ.byHandle(it.h));
+    calmSet(items) { const its = items.filter((it) => itemOf(it)); if (mapOf()) { const no = (it) => lacks(itemOf(it)); return { put: lampFirst(its.filter((it) => !no(it))), table: [], later: its.filter(no).map((it) => it.h) }; } /* a lamp gets the table before a candlestick or a vase (QA) */
+      const rank = { floor: 0, rug: 1, window: 2, wall: 3, throw: 4, cushion: 4, bedding: 5, surface: 6 }, k = (it) => kindOf(itemOf(it));
       const table = tableKnown() ? [] : its.filter((it) => k(it) === "surface").map((it) => it.h), ok = its.filter((it) => !table.includes(it.h)).sort((a, b) => (rank[k(a)] ?? 9) - (rank[k(b)] ?? 9));
       if (!ok.length && table.length) ok.push(its.find((it) => it.h === table.shift())); // only table things: one stands in front, to be dragged to the table
       return { put: ok.slice(0, 3), table, later: ok.slice(3).map((it) => it.h) }; },
     tableKnown: () => tableKnown(),
     /* a table thing that ended up on the open floor because no table had room (a sample room's last resort) */
-    homeless: (it) => { const q = RQ.byHandle(it.h); return !!(q && it.on === "floor" && !["floor", "rug"].includes(kindOf(q))); },
+    homeless: (it) => { const q = itemOf(it); return !!(q && it.on === "floor" && !["floor", "rug"].includes(kindOf(q))); },
     ordered() { return orderOf(R.scene()); },
     /* a sample room with these things placed in it, the way Mitt rum would place them: for the look pictures.
        layer = the things, to lie over the photo (in % of the photo); spots = where each one stands, for its dot */
@@ -526,9 +558,9 @@
       const list = [];
       lampFirst(handles.map((h) => ({ h }))).forEach(({ h }) => { const p = RQ.byHandle(h); if (!p) return; const sp = spotFor(p, list, true, M); list.push({ h, x: sp.x, y: sp.y, w: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}) }); });
       if (!list.length) return null;
-      return inMap(M, () => { const items = orderOf(list).map((it, i) => { const p = RQ.byHandle(it.h), r = meta(p)[2];
-        return `<div class="rm-item k-${kindOf(p)}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" decoding="async" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}"></div>`; }).join("");
-      const hOf = (it) => it.w * meta(RQ.byHandle(it.h))[2] * (it.sy || 1) * ar; // height in % of the photo's height
+      return inMap(M, () => { const items = layers(orderOf(list), (it, i) => { const p = itemOf(it), r = meta(p)[2];
+        return `<div class="rm-item k-${kindOf(p)}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" decoding="async" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}"></div>`; });
+      const hOf = (it) => it.w * meta(itemOf(it))[2] * (it.sy || 1) * ar; // height in % of the photo's height
       // each dot on its own thing: the middle of it, a lamp's dot on its body, and never on something standing in front of it.
       // [h, x, y, own, top, bottom, width] in % of the photo; a thing too small to carry a dot gets it on its top edge (hotspots.layout)
       const ord = orderOf(list), rect = (it) => { const h = hOf(it); return [it.x - it.w / 2, it.y - h, it.x + it.w / 2, it.y]; };
@@ -541,7 +573,7 @@
     },
     /* how well the things in the room go together (style and colour), with one piece of advice */
     harmony() {
-      const ps = R.scene().map((it) => RQ.byHandle(it.h)); if (ps.length < 2) return null;
+      const ps = R.scene().map((it) => itemOf(it)); if (ps.length < 2) return null;
       let sum = 0, n = 0;
       for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
         const shared = ps[i].styles.filter((x) => ps[j].styles.includes(x)).length;
@@ -570,7 +602,7 @@
     },
     /* rule-based suggestions: the room's type and colours, one product per category */
     suggest(n = 4) {
-      const have = new Set(R.scene().map((it) => it.h)), cats = new Set(R.scene().map((it) => RQ.byHandle(it.h).cat));
+      const have = new Set(R.scene().map((it) => it.h)), cats = new Set(R.scene().map((it) => itemOf(it).cat));
       // a sample photo already shows some things (the shop's dots in it): a second pump or box beside them comes last,
       // and only so that Inred åt mig always gives at least two things
       const shown = new Set(((room && room.sample && RQ.HOTSPOTS && RQ.HOTSPOTS[room.map]) || { spots: [] }).spots.map((x) => x[0]));
@@ -759,7 +791,7 @@
   const keyNow = () => (RQ.ai && RQ.ai.projectKey ? RQ.ai.projectKey() : room && room.at);
   const putIn = (items, pr, add) => R.group(() => {
     const mine = pr && ((pr.pkey && pr.pkey === keyNow()) || (room && room.sample && pr.sceneMap && pr.sceneMap === room.map)); // the room's own photo, or the same sample room
-    const keep = mine && Array.isArray(pr.scene) ? pr.scene.filter((it) => it && RQ.byHandle(it.h) && isFinite(it.x) && isFinite(it.y) && it.w > 0) : null;
+    const keep = mine && Array.isArray(pr.scene) ? pr.scene.filter((it) => it && itemOf(it) && isFinite(it.x) && isFinite(it.y) && it.w > 0) : null;
     if (keep && keep.length) { R.saveScene(keep); R._leftOut = []; R._later = [];
       // add: true puts the things handed over beside the saved scene (by the editor's rules) instead of leaving them out
       if (add) { const plan = R.calmSet(items.filter((it) => !keep.some((k) => k.h === it.h))); plan.put.forEach((it) => R.add(it.h, true, it.v || 0)); const list = R.scene(), out = [...plan.table, ...list.filter((it) => R.homeless(it) && !keep.some((k) => k.h === it.h)).map((it) => it.h)];
@@ -771,14 +803,14 @@
     const list = R.scene(), out = [...plan.table, ...list.filter((it) => R.homeless(it)).map((it) => it.h)]; R._leftOut = out; R._later = plan.later; R._whole = !mapOf() ? Date.now() : 0;
     R.saveScene(list.filter((it) => !out.includes(it.h)).map((it) => ({ ...it, sg: true }))); return list.length - out.length; });
   /* the sample room whose kind of room most of these things belong to (a moodboard of bathroom things: the bathroom) */
-  const roomFor = (its) => { const n = {}; its.forEach((it) => { const q = RQ.byHandle(it.h); (q ? q.rooms : []).forEach((r, i) => { n[r] = (n[r] || 0) + (i ? 1 : 2); }); });
+  const roomFor = (its) => { const n = {}; its.forEach((it) => { const q = itemOf(it); (q ? q.rooms : []).forEach((r, i) => { n[r] = (n[r] || 0) + (i ? 1 : 2); }); });
     return RQ.SAMPLE_ROOMS.filter((x) => n[x.id]).sort((a, b) => n[b.id] - n[a.id])[0] || null; };
   const goRoom = (swap) => { if (swap) RQ.ss.set("rumiq-room-swap", swap); const here = (RQ.currentRoute && RQ.currentRoute()) || ""; if (here === "mitt-rum") { RQ.router(); scrollTo(0, 0); } else if (RQ.go) RQ.go("mitt-rum"); else location.hash = "#mitt-rum"; };
   // every way in leads to Placera och skapa; Byt from the AI picture to the editor
   R.openWith = async (o = {}) => { R.setWay(o && o.swap ? "edit" : "place"); R._going = true; try { return await openWith0(o); } finally { setTimeout(() => { R._going = false; }, 0); } };
   const openWith0 = async ({ room: type = null, own = false, items = [], style = null, budget = null, project = null, swap = null, add = false, title = null } = {}) => {
     R._from = title ? String(title).slice(0, 60) : null; // the editor names where the set came from ("Från din moodboard")
-    const its = (items || []).map((it) => (typeof it === "string" ? { h: it, v: 0 } : { h: it.h, v: +it.v || 0 })).filter((it) => RQ.byHandle(it.h)).slice(0, 16);
+    const its = (items || []).map((it) => (typeof it === "string" ? { h: it, v: 0 } : { h: it.h, v: +it.v || 0 })).filter((it) => itemOf(it)).slice(0, 16);
     const pr = projOf(project); if (RQ.hem && RQ.hem.setActive && (project || RQ.hem.activeId())) RQ.hem.setActive(project || null); // the room Mitt rum shows is the active one (none when it is not one of yours)
     R._want = { style: RQ.STYLES[style] ? style : null, budget: budget > 0 ? +budget : null }; // Inred åt mig starts from the same style and budget
     document.dispatchEvent(new CustomEvent("rq-hem-go"));
@@ -790,7 +822,7 @@
     }
     const same = pr && pr.pkey && room && pr.pkey === keyNow();
     // no room named: the room you have, unless it is a sample room where these things do not belong; then the sample room they do belong in
-    const fits = (r) => its.length && its.filter((it) => RQ.byHandle(it.h).rooms.includes(r)).length * 2 >= its.length;
+    const fits = (r) => its.length && its.filter((it) => itemOf(it).rooms.includes(r)).length * 2 >= its.length;
     const guess = !type && !pr && its.length && !(room && !room.sample) && !(room && room.sample && fits(room.type || room.map)) ? roomFor(its) : null;
     const want = RQ.SAMPLE_ROOMS.find((x) => x.id === (type || (pr && pr.type))) || guess || null;
     if (!same && (want || !room) && !(room && room.sample && want && room.map === want.id)) {
@@ -816,19 +848,19 @@
        the room knows a table, and a set starts calm (at most three in; the rest is later: it fits, one tap away);
      - count and total are of fit (what the editor shows), outTotal of out. Pure: nothing is saved, nothing is drawn. */
   R.fits = (items, roomType = null, opt = {}) => {
-    const seen = new Set(), its = (items || []).map((it) => (typeof it === "string" ? { h: it, v: 0 } : { h: it.h, v: +it.v || 0 })).filter((it) => RQ.byHandle(it.h) && !seen.has(it.h) && seen.add(it.h)).slice(0, 16); // one of each, at most 16 (as openWith)
-    const ownNow = room && !room.sample, own = !!(opt && opt.own) || (!roomType && ownNow), sum = (l) => l.reduce((t, it) => t + RQ.byHandle(it.h).price, 0);
+    const seen = new Set(), its = (items || []).map((it) => (typeof it === "string" ? { h: it, v: 0 } : { h: it.h, v: +it.v || 0 })).filter((it) => itemOf(it) && !seen.has(it.h) && seen.add(it.h)).slice(0, 16); // one of each, at most 16 (as openWith)
+    const ownNow = room && !room.sample, own = !!(opt && opt.own) || (!roomType && ownNow), sum = (l) => l.reduce((t, it) => t + itemOf(it).price, 0);
     let fit = [], out = [], later = [];
     if (own) { const plan = R.calmSet(its); out = its.filter((it) => plan.table.includes(it.h)); fit = plan.put.slice(); later = its.filter((it) => plan.later.includes(it.h)); }
     else { const M = MAPS[roomType || (room && room.map) || "vardagsrum"] || MAPS.vardagsrum, sim = [];
-      lampFirst(its).forEach((it) => { const q = RQ.byHandle(it.h), k = kindOf(q), sp = spotFor(q, sim, true, M); /* in the editor's own order, so the two agree */
+      lampFirst(its).forEach((it) => { const q = itemOf(it), k = kindOf(q), sp = spotFor(q, sim, true, M); /* in the editor's own order, so the two agree */
         if (sp.moved === "floor" && k !== "floor" && k !== "rug") { out.push(it); return; }
         sim.push({ h: it.h, x: sp.x, y: sp.y, w: sp.w, ...(sp.moved ? { on: sp.moved } : {}) }); fit.push(it); }); }
     return { fit, out, later, count: fit.length, total: sum(fit), outTotal: sum(out) }; };
   /* back from signing in with an openWith plan: the photo gets its room type, the things go in as from openWith */
   R._resume = (p) => { const pr = projOf(p.project); if (p.type && R.openType() && RQ.roomById(p.type)) R.setType(p.type);
     R._want = { style: p.style || null, budget: p.budget || null }; R._from = p.title || null; if (pr && RQ.hem.setActive) RQ.hem.setActive(pr.id);
-    putIn((p.items || []).filter((it) => RQ.byHandle(it.h)), pr); if (pr && RQ.hem.patch) RQ.hem.patch(pr.id, { pkey: keyNow() }); goRoom(p.swap || null); };
+    putIn((p.items || []).filter((it) => itemOf(it)), pr); if (pr && RQ.hem.patch) RQ.hem.patch(pr.id, { pkey: keyNow() }); goRoom(p.swap || null); };
   R.openSwap = (h, opt = {}) => { if (!room || !R.inScene(h)) return false; R.setWay("edit"); const c = !!(opt && opt.colour);
     if (R._swapLive && ((RQ.currentRoute && RQ.currentRoute()) || "") === "mitt-rum") { R._swapLive(h, c); return true; }
     goRoom(h + (c ? "|c" : "")); return true; };
@@ -837,34 +869,37 @@
      Resolves a data URL, or null when the room's photo is not in this browser. */
   const snapCache = new Map();
   const imgOf = (src) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
-  const drawScene = async (bg, list, W, lf, calm, map) => { const H = Math.round(W * (bg.naturalHeight || bg.height) / (bg.naturalWidth || bg.width)), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d"); cx.drawImage(bg, 0, 0, W, H);
-    for (const it of map ? inMap(map, () => orderOf(list)) : orderOf(list)) { const p = RQ.byHandle(it.h); let im; try { im = await imgOf(map ? inMap(map, () => cutIn(p)) : cutIn(p)); if (im.decode) await im.decode().catch(() => {}); } catch (e) { continue; }
+  const drawScene = async (bg, list, W, lf, calm, map) => { const H = Math.round(W * (bg.naturalHeight || bg.height) / (bg.naturalWidth || bg.width)), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx0 = cv.getContext("2d"); cx0.drawImage(bg, 0, 0, W, H);
+    const ord = map ? inMap(map, () => orderOf(list)) : orderOf(list), rugs = map ? inMap(map, () => rugsIn(ord)) : rugsIn(ord), floor = rugs ? await floorP(map ? inMap(map, floorKey) : floorKey()) : null;
+    let cx = cx0, under = null; if (floor) { under = document.createElement("canvas"); under.width = W; under.height = H; cx = under.getContext("2d"); } /* the rugs first, on a sheet of their own, cut by the floor */
+    for (let n = 0; n < ord.length; n++) { const it = ord[n], p = itemOf(it); let im; if (under && n === rugs) { cx.globalCompositeOperation = "destination-in"; cx.drawImage(floor, 0, 0, W, H); cx = cx0; cx.drawImage(under, 0, 0); under = null; } try { im = await imgOf(map ? inMap(map, () => cutIn(p)) : cutIn(p)); if (im.decode) await im.decode().catch(() => {}); } catch (e) { continue; }
       if (calm) await new Promise((r) => setTimeout(r, 0)); /* one thing per task: the page can answer a tap between them */
       const w = W * it.w / 100, h = w * im.naturalHeight / im.naturalWidth * (it.sy || 1), x = W * it.x / 100 - w / 2, y = H * it.y / 100 - h; let src = im; const tone = R.tint(it);
       if (tone) { const t = document.createElement("canvas"); t.width = Math.max(1, Math.round(w)); t.height = Math.max(1, Math.round(h)); const tx = t.getContext("2d"); tx.drawImage(im, 0, 0, t.width, t.height); tx.globalCompositeOperation = "color"; tx.fillStyle = tone; tx.fillRect(0, 0, t.width, t.height); tx.globalCompositeOperation = "destination-in"; tx.drawImage(im, 0, 0, t.width, t.height); src = t; }
       const k = kindOf(p), sf = surfOf(it); if (k !== "rug" && k !== "throw" && k !== "bedding" && sf !== "vagg") { /* a throw hangs and the linen lies on the bed: only a soft edge there; a soft contact shadow where it stands, so it rests on the surface instead of floating (review M5) */
         const r = w * (k === "throw" || k === "cushion" || k === "bedding" ? 0.42 : 0.5); cx.save(); cx.translate(x + w / 2, y + h - h * 0.015); cx.scale(1, 0.14); const g = cx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, "rgba(30,24,18,.42)"); g.addColorStop(0.55, "rgba(30,24,18,.18)"); g.addColorStop(1, "rgba(30,24,18,0)"); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI * 2); cx.fill(); cx.restore(); }
       cx.save(); cx.filter = lf(it.light || 100); if (k === "rug") { cx.shadowColor = "rgba(24,16,8,.38)"; cx.shadowBlur = Math.max(2, w * 0.008); cx.shadowOffsetY = Math.max(1, w * 0.003); } else { cx.shadowColor = sf === "vagg" ? "rgba(20,16,12,.28)" : "rgba(20,16,12,.18)"; cx.shadowBlur = Math.max(2, w * 0.03); cx.shadowOffsetY = sf === "vagg" ? Math.max(1, w * 0.015) : 0; cx.shadowOffsetX = sf === "vagg" ? Math.max(1, w * 0.01) : 0; } if (it.flip) { cx.translate(x + w, y); cx.scale(-1, 1); cx.drawImage(src, 0, 0, w, h); } else cx.drawImage(src, x, y, w, h); cx.restore(); }
+    if (under) { cx.globalCompositeOperation = "destination-in"; cx.drawImage(floor, 0, 0, W, H); cx0.drawImage(under, 0, 0); }
     return cv; };
   /* Svep (v15.9): the room as it stands with one more thing placed the way "Prova i Mitt rum" would place it, nothing saved.
      null without a room. Cached per thing and scene, so flipping back and forth is instant. */
   const withCache = new Map();
   R.previewWith = async (h, W = 720) => { if (!room) return null; const p = RQ.byHandle(h); if (!p) return null;
-    const base = R.scene().filter((it) => it.h !== h), key = `${h}|${keyNow() || ""}|${JSON.stringify(base.map((it) => [it.h, it.x, it.y, it.w]))}|${W}`; if (withCache.has(key)) return withCache.get(key);
-    const job = (async () => { const list = base.map((it) => ({ ...it })), sp = spotFor(p, list, false, null, null, true), tw = trueW({ h, x: sp.x, y: sp.y, sy: sp.sy, on: sp.moved });
+    const base = R.scene().filter((it) => it.h !== h), key = `${h}|${keyNow() || ""}|${JSON.stringify(base.map((it) => [it.h, it.v || 0, it.x, it.y, it.w]))}|${W}`; if (withCache.has(key)) return withCache.get(key);
+    const job = (async () => { const list = base.map((it) => ({ ...it })), sp = spotFor(p, list, false, null, null, true), at = { h, x: sp.x, y: sp.y, sy: sp.sy, on: sp.moved }, tw = setTrue(at) && at.w; sp.sy = at.sy;
       list.push({ h, x: sp.x, y: sp.y, w: tw || sp.w, ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), flip: false, light: 100 });
       if (sp.row) spreadRows(list);
       const cv = await drawScene(await imgOf(R.url()), list.slice(-PLACE_MAX), W, lightFilter, true); return cv.toDataURL("image/jpeg", 0.82); })();
     withCache.set(key, job); if (withCache.size > 24) withCache.delete(withCache.keys().next().value); job.catch(() => withCache.delete(key)); return job; };
-  R.picture = async (W) => { if (!room) return null; return drawScene(await imgOf(R.url()), R.scene(), W, lightFilter); }; // the room as it stands, as a canvas
+  R.picture = async (W, only) => { if (!room) return null; return drawScene(await imgOf(R.url()), only ? R.scene().filter((it) => only.includes(it.h)) : R.scene(), W, lightFilter); }; // the room as it stands, as a canvas
   R.snapshot = async (id, W = 900) => {
     const pr = projOf(id); if (!pr) return null; const key = `${id}|${W}|${pr.updated || pr.at || ""}`; if (snapCache.has(key)) return snapCache.get(key);
     const its = (RQ.hem.items(pr) || []).map((it) => ({ h: it.h, v: it.v || 0 })), here = room && pr.pkey && pr.pkey === keyNow();
     const job = (async () => {
       if (here) { const list = R.scene(); return list.length ? (await drawScene(await imgOf(R.url()), list, W, lightFilter)).toDataURL("image/jpeg", 0.82) : null; }
       const map = pr.sceneMap || pr.type, sm = RQ.SAMPLE_ROOMS.find((x) => x.id === map); if (!sm || !MAPS[sm.id]) return null;
-      const saved = pr.sceneMap === sm.id && Array.isArray(pr.scene) && !(NEWPIC.includes(sm.id) && String(pr.updated || pr.at || "") < "2026-12-25T14:10") ? pr.scene.filter((it) => it && RQ.byHandle(it.h) && it.w > 0) : null;
-      const list = saved && saved.length ? saved : (() => { const l = []; its.forEach((it) => { const p = RQ.byHandle(it.h); if (!p) return; const sp = spotFor(p, l, true, MAPS[sm.id]); l.push({ h: it.h, v: it.v, x: sp.x, y: sp.y, w: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}) }); }); return l; })();
+      const saved = pr.sceneMap === sm.id && Array.isArray(pr.scene) && !(NEWPIC.includes(sm.id) && String(pr.updated || pr.at || "") < "2026-12-25T14:10") ? pr.scene.filter((it) => it && itemOf(it) && it.w > 0) : null;
+      const list = saved && saved.length ? saved : (() => { const l = []; its.forEach((it) => { const p = itemOf(it); if (!p) return; const sp = spotFor(p, l, true, MAPS[sm.id]); l.push({ h: it.h, v: it.v, x: sp.x, y: sp.y, w: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}) }); }); return l; })();
       if (!list.length) return null;
       return (await drawScene(await imgOf(sm.img), list, W, () => "none", false, sm.id)).toDataURL("image/jpeg", 0.82); })();
     snapCache.set(key, job); job.catch(() => snapCache.delete(key)); return job; };
@@ -883,7 +918,7 @@
   R.shotItems = (type, items) => (skRoom(type) ? skItems(type, items) : []);
   R.sketch = (type, items, W = 900) => { const sm = skRoom(type), its = sm ? skItems(type, items) : []; if (!its.length) return Promise.resolve(null);
     const key = skKey(type, its, W); if (skCache.has(key)) return skCache.get(key);
-    const job = (async () => { const l = []; its.forEach((it) => { const p = RQ.byHandle(it.h), sp = spotFor(p, l, true, MAPS[type]); l.push({ h: it.h, v: it.v || 0, x: sp.x, y: sp.y, w: sp.w, ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}) }); });
+    const job = (async () => { const l = []; its.forEach((it) => { const p = itemOf(it), sp = spotFor(p, l, true, MAPS[type]); l.push({ h: it.h, v: it.v || 0, x: sp.x, y: sp.y, w: sp.w, ...(sp.row ? { row: true, on: sp.table ? "bord" : "golv" } : {}), ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}) }); });
       const u = (await drawScene(await imgOf(sm.img), l, W, () => "none", true, sm.id)).toDataURL("image/jpeg", 0.84); skDone.set(key, u); return u; })();
     skCache.set(key, job); if (skCache.size > 16) { const k = skCache.keys().next().value; skCache.delete(k); skDone.delete(k); } job.catch(() => skCache.delete(key)); return job; };
   R.shot = (type, items, of = 0) => { const sm = skRoom(type), its = sm ? skItems(type, items) : []; if (!its.length) return "";
@@ -923,7 +958,7 @@
     return `<div class="rm-empty">
       <div class="rm-empty-in">
         ${want ? `<p class="rm-want"><img src="${RQ.cut(want)}" alt=""><span><b>${esc(want.name)}</b> kommer in i rummet så fort bilden är inne.</span></p>` : ""}
-        ${pre.length ? `<p class="rm-want rm-prewant"><span class="rm-preims">${pre.slice(0, 3).map((it) => `<img src="${RQ.cut(RQ.byHandle(it.h))}" alt="">`).join("")}</span><span><b>${pre.length} ${pre.length === 1 ? "sak vald" : "saker valda"}</b> <span>· ${kr(preTotal(pre))}</span> <span>De kommer in i rummet så fort bilden är inne.</span> <button type="button" class="tlink" data-room-prepick>Ändra</button></span></p>` : ""}
+        ${pre.length ? `<p class="rm-want rm-prewant"><span class="rm-preims">${pre.slice(0, 3).map((it) => `<img src="${RQ.cut(itemOf(it))}" alt="">`).join("")}</span><span><b>${pre.length} ${pre.length === 1 ? "sak vald" : "saker valda"}</b> <span>· ${kr(preTotal(pre))}</span> <span>De kommer in i rummet så fort bilden är inne.</span> <button type="button" class="tlink" data-room-prepick>Ändra</button></span></p>` : ""}
         ${RQ.how(["Välj rum", "Välj saker", "Se dem på plats"])}
         <h2 class="h3 rm-q">Hur vill du börja?</h2>
         <div class="rm-starts">
@@ -975,7 +1010,7 @@
   const surfKey = (it) => surfOf(it);
   /* the width a thing has where it stands: true scale when the room knows its scale and the thing its measurements, else
      the room's own scale with the usual width of such a thing (approximate), else the width it has */
-  const widthAt = (it) => { const p = RQ.byHandle(it.h), t = trueW(it); if (t) return { w: t, sure: true };
+  const widthAt = (it) => { const p = itemOf(it), t = trueW(it); if (t) return { w: t, sure: true };
     const k = room ? scaleAt(it) : 0; if (k) return { w: clamp(+(meta(p)[1] * k).toFixed(1), 1.5, 96), sure: false };
     return { w: it.w, sure: false }; };
   /* RQ.room.pins() -> [{ h, v, x, y, surface, size, scale, w }] for the server and the AI side, in the order of the pins (1-5):
@@ -983,7 +1018,7 @@
      size: the product's measurements in cm ({ w, h } or { w, d }) or null ("Mått kommer");
      scale: { cmPerPct, sure } – cm per 1 % of the photo's width at that place, sure: false when it is an estimate ("ungefär");
      w: the width it is drawn at, in % of the photo. */
-  R.pins = () => R.scene().slice(0, PLACE_MAX).map((it) => { const p = RQ.byHandle(it.h), z = sizeOf(p), k = room ? scaleAt(it) : 0, wa = widthAt(it);
+  R.pins = () => R.scene().slice(0, PLACE_MAX).map((it) => { const p = itemOf(it), z = sizeOf(p), k = room ? scaleAt(it) : 0, wa = widthAt(it);
     const cmPerPct = k ? 1 / k : meta(p)[1] / Math.max(1, it.w);
     return { h: it.h, v: it.v || 0, x: +(+it.x).toFixed(1), y: +(+it.y).toFixed(1), surface: it.at || surfKey(it), over: !!it.over, size: z ? { ...z } : null, scale: { cmPerPct: +cmPerPct.toFixed(2), sure: !!(z && k && !(mapOf() && mapOf().foto && !k0())) }, w: +wa.w.toFixed(1), cut: new URL(cutIn(p), location.href).href, kind: kindOf(p), pose: null, face: null, fit: "auto", surfaceSure: !!(mapOf() || it.pc) }; }); /* founder 3 dec: no pose or direction is chosen; the AI fits each thing (standing, lying, folded, hung) by its real size and where the point is */ /* cut: the product's own room picture (one cushion in its colour, the throw without the shop photo's rail): the AI's reference image, so it draws exactly that */
   /* the surface a tap suggests for this thing: a sample room knows where its tables, floor, wall, sofa and bed are (the nearest
@@ -1017,7 +1052,7 @@
   const FACES = [["vanster", "Åt vänster"], ["fram", "Rakt fram"], ["hoger", "Åt höger"]];
   const ROUND = new Set(["glob-bordslampa-opalglas", "svamp-uppladdningsbar-lampa", "sand-keramikvas", "glod-doftljus-keramik", "stilla-ljusstake-massing-2-pack", "terrakottakruka-rafflad", "lysa-keramiklampa"]);
   const facesFor = (p) => { const k = kindOf(p); return (k === "surface" || k === "floor") && !ROUND.has(p.handle); };
-  const poseLabel = (it) => { const p = RQ.byHandle(it.h), k = kindOf(p), a = (POSES[k] || []).find((x) => x[0] === it.pose), f = FACES.find((x) => x[0] === it.face);
+  const poseLabel = (it) => { const p = itemOf(it), k = kindOf(p), a = (POSES[k] || []).find((x) => x[0] === it.pose), f = FACES.find((x) => x[0] === it.face);
     return [a && a[1].toLowerCase(), f && facesFor(p) && f[1].toLowerCase()].filter(Boolean).join(", "); };
   R.setPose = (h, key, val) => { if (key !== "pose" && key !== "face") return false; const l = R.scene(), it = l.find((x) => x.h === h); if (!it) return false;
     if (val) it[key] = val; else Reflect.deleteProperty(it, key); return R.saveScene(l); };
@@ -1041,16 +1076,16 @@
   /* "Prova i Mitt rum" from a product page (device review R5): into your active room (Mitt rum), not whatever room this
      browser showed last; and when its table is full, the new thing takes the place of one of the same sort (Ångra brings
      it back) instead of standing on the open floor. Answers true when it is in the room */
-  R.tryIn = (h) => { const q = RQ.byHandle(h); if (!q || !room) return false;
+  R.tryIn = (h, v) => { const q = RQ.byHandle(h); if (!q || !room) return false;
     const H = RQ.hem, pr = projOf(H && H.activeId ? H.activeId() : null);
     if (pr && !((pr.pkey && pr.pkey === keyNow()) || (room.sample && pr.sceneMap && pr.sceneMap === room.map)) && (H.items(pr) || []).length) {
-      R.openWith({ room: pr.type, items: H.items(pr), project: pr.id }).then((ok) => { if (ok && R.tryIn(h)) { RQ.ss && RQ.ss.set("rumiq-room-new", h); RQ.router && RQ.router(); } }); return false; }
-    if (R.inScene(h)) return false;
-    return R.group(() => { if (!R.add(h, true)) return false; const it = R.scene().find((x) => x.h === h); if (!it || !R.homeless(it)) return true;
+      R.openWith({ room: pr.type, items: H.items(pr), project: pr.id }).then((ok) => { if (ok && R.tryIn(h, v)) { RQ.ss && RQ.ss.set("rumiq-room-new", h); RQ.router && RQ.router(); } }); return false; }
+    if (R.inScene(h)) { if (v != null && (R.scene().find((x) => x.h === h).v || 0) !== v) R.swapWith(h, h, v); return false; }
+    return R.group(() => { if (!R.add(h, true, v)) return false; const it = R.scene().find((x) => x.h === h); if (!it || !R.homeless(it)) return true;
       const by = R.scene().find((x) => x.h !== h && !R.homeless(x) && sortOf(x.h) === sortOf(h)); if (!by) return true; // nothing of its sort to stand in for: the floor, and the room says why
-      R.saveScene(R.scene().filter((x) => x.h !== h)); R.swapWith(by.h, h); R.lastMoved = null; R._tookPlace = { of: by.h, by: h }; return true; }); };
+      R.saveScene(R.scene().filter((x) => x.h !== h)); R.swapWith(by.h, h, v); R.lastMoved = null; R._tookPlace = { of: by.h, by: h }; return true; }); };
   /* ---- the Placera och skapa view (the main way in Mitt rum once there is a room) */
-  const verbOf = (it) => { const k = kindOf(RQ.byHandle(it.h)), sf = surfKey(it); return sf === "vagg" ? (k === "window" ? "hänger vid" : "hänger på") : k === "rug" || k === "throw" || k === "bedding" || k === "cushion" ? "ligger på" : "står på"; }; /* textiles lie, on the floor too (review P10) */
+  const verbOf = (it) => { const k = kindOf(itemOf(it)), sf = surfKey(it); return sf === "vagg" ? (k === "window" ? "hänger vid" : "hänger på") : k === "rug" || k === "throw" || k === "bedding" || k === "cushion" ? "ligger på" : "står på"; }; /* textiles lie, on the floor too (review P10) */
   const calmNow = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* "står på bordet", "ligger i soffan": the place in a sentence (the chips keep the short words) */
   const onSurf = (it) => { const sf = surfKey(it), v = verbOf(it); return sf === "soffa" && v === "ligger på" ? "ligger i soffan" : `${v} ${({ golv: "golvet", bord: "bordet", vagg: "väggen", sang: "sängen", soffa: "soffan" })[sf] || SURF[sf]}`; };
@@ -1080,7 +1115,7 @@
         const stepNow = (n) => root.querySelectorAll("[data-step]").forEach((li) => { const on = +li.dataset.step === n; li.classList.toggle("now", on); li.classList.toggle("done", +li.dataset.step < n); if (on) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
         const name = (h) => RQ.byHandle(h).name;
         const pinLabel = (it, i) => `Punkt ${i + 1}, ${name(it.h)}, flytta med piltangenterna`;
-        const boxOf = (it) => { const p = RQ.byHandle(it.h), k = kindOf(p), ar = room.w / room.h, hP = k === "rug" ? it.w * 0.2 * ar : it.w * meta(p)[2] * (it.sy || 1) * ar; return { l: it.x - it.w / 2, t: it.y - hP, w: it.w, h: hP }; };
+        const boxOf = (it) => { const p = itemOf(it), k = kindOf(p), ar = room.w / room.h, hP = it.w * meta(p)[2] * (it.sy || 1) * ar; return { l: it.x - it.w / 2, t: it.y - hP, w: it.w, h: hP }; };
         /* pins close together on a small screen are pushed apart so each can be tapped (review M2); a small dot and a line
            keep showing the exact spot the thing stands on */
         const spread = (pins) => { const W = inner.offsetWidth, H = inner.offsetHeight; if (!W || !H) return; const D = 48, m = 22;
@@ -1106,13 +1141,13 @@
           const focusH = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.pin : null;
           marks.innerHTML = pins.map((it, i) => `<button type="button" class="pl-pinb${sel === it.h ? " on" : ""}" data-pin="${it.h}" style="left:clamp(1.45rem, ${it.x}%, calc(100% - 1.45rem));top:clamp(1.45rem, ${it.y}%, calc(100% - 1.45rem))" aria-label="${esc(pinLabel(it, i))}" aria-pressed="${sel === it.h}">${i + 1}</button>`).join("");
           /* the things themselves, where their points are (the same cut-outs, order, light and colour as Justera själv) */
-          things.innerHTML = orderOf(pins).map((it, i) => { const p = RQ.byHandle(it.h), r = meta(p)[2], t = R.tint(it), fl = `transform:scaleX(${it.flip ? -1 : 1})`;
-            return `<div class="rm-item k-${kindOf(p)}${sel === it.h ? " sel" : ""}" data-thing="${it.h}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" draggable="false" decoding="async" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}${fl};filter:${lightFilter(it.light, it.h)}">${t ? `<i class="rm-tint" aria-hidden="true" style="background:${esc(t)};-webkit-mask-image:url(${cutIn(p)});mask-image:url(${cutIn(p)});${fl}"></i>` : ""}</div>`; }).join("");
+          things.innerHTML = layers(orderOf(pins), (it, i) => { const p = itemOf(it), r = meta(p)[2], t = R.tint(it), fl = `transform:scaleX(${it.flip ? -1 : 1})`;
+            return `<div class="rm-item k-${kindOf(p)}${sel === it.h ? " sel" : ""}" data-thing="${it.h}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" draggable="false" decoding="async" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}${fl};filter:${lightFilter(it.light, it.h)}">${t ? `<i class="rm-tint" aria-hidden="true" style="background:${esc(t)};-webkit-mask-image:url(${cutIn(p)});mask-image:url(${cutIn(p)});${fl}"></i>` : ""}</div>`; });
           spread(pins);
           if (focusH) { const f = $(`[data-pin="${focusH}"]`, marks); if (f) f.focus({ preventScroll: true }); }
           $("#plCount", root).textContent = list.length > PLACE_MAX ? `${PLACE_MAX} i bilden · ${list.length} i rummet` : `${list.length} av ${PLACE_MAX} valda`;
-          { const sm = $("#plSum", root), tot = pins.reduce((t, it) => t + (RQ.byHandle(it.h).price || 0), 0); sm.hidden = !pins.length; sm.innerHTML = pins.length ? `<span>${pins.length === 1 ? "1 sak" : pins.length + " saker"} i bilden</span><b>${kr(tot)}</b>` : ""; } /* the sum of what the picture will show (founder 29 nov) */ /* the room bar and the badge count the whole room (review P8) */
-          $("#plList", root).innerHTML = list.map((it, i) => { const p = RQ.byHandle(it.h), z = measures(p);
+          { const sm = $("#plSum", root), tot = pins.reduce((t, it) => t + (itemOf(it).price || 0), 0); sm.hidden = !pins.length; sm.innerHTML = pins.length ? `<span>${pins.length === 1 ? "1 sak" : pins.length + " saker"} i bilden</span><b>${kr(tot)}</b>` : ""; } /* the sum of what the picture will show (founder 29 nov) */ /* the room bar and the badge count the whole room (review P8) */
+          $("#plList", root).innerHTML = list.map((it, i) => { const p = itemOf(it), z = measures(p);
             return `<li class="${i >= PLACE_MAX ? "out" : ""}${sel === it.h ? " on" : ""}"><button type="button" class="pl-li" data-pick="${it.h}" aria-pressed="${sel === it.h}"><span class="pl-n">${i < PLACE_MAX ? i + 1 : "–"}</span><img src="${RQ.cut(p)}" alt=""><span class="pl-li-t"><b>${esc(p.name)}</b><span class="small">${i < PLACE_MAX ? "" : "Väntar, tryck för att ta med · "}${z ? esc(z) : "Mått kommer"}</span></span></button><button type="button" class="iconbtn pl-x" data-del="${it.h}" aria-label="Ta bort ${esc(p.name)}" title="Ta bort"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }).join("") || `<li class="pl-empty"><span class="small">Inga saker än. Lägg till en, eller låt oss föreslå några som passar rummet.</span><button type="button" class="btn ghost sm" id="plSuggest">${ICO.wand}<span>Föreslå saker</span></button></li>`;
           const over = list.length - PLACE_MAX; $("#plGoNote", root).textContent = !pins.length ? "Lägg till minst en sak först." : over > 0 ? `Bilden tar fem saker åt gången, de fem första. ${over === 1 ? "En till" : over + " till"} väntar.` : live ? "AI:n gör en bild av rummet. Det tar en liten stund." : "AI-bilden slås på snart. Nu ser du en förhandsvisning.";
           const lo = list.some((it) => it.sg) ? R.leftOut().filter((h) => RQ.byHandle(h) && !R.inScene(h)) : [], out = $("#plOut", root); out.hidden = !lo.length;
@@ -1125,7 +1160,7 @@
           if (undoKey != null && !undoB.hidden && undoKey !== pinKey()) { undoKey = null; undoB.hidden = true; hint.textContent = ""; }
           if (sugKey && sugKey !== pins.map((x) => x.h).join()) { sugKey = ""; hint.textContent = ""; undoB.hidden = true; } $("#plAgain", root).hidden = !sugKey; /* the suggestion's sum no longer tells the truth once the things change (QA) */
           stepNow(pins.length ? 3 : 2); $("#plZoom", root).hidden = !pins.length; $("#plEdit", root).hidden = !pins.length; $("#plShow", root).hidden = !pins.length; $("#plScale", root).hidden = !pins.length || R.pins().every((x) => x.scale.sure);
-          $("#plCreate", root).disabled = !pins.length; $("#plBuyAll", root).disabled = !pins.length; $("#plBuyKr", root).textContent = pins.length ? kr(pins.reduce((t, it) => t + (RQ.byHandle(it.h).price || 0), 0)) : ""; $("#plAdd", root).disabled = false; $(".pl-go", root).classList.toggle("none", !pins.length); $("#pl", root).classList.toggle("none", !pins.length);
+          $("#plCreate", root).disabled = !pins.length; $("#plBuyAll", root).disabled = !pins.length; $("#plBuyKr", root).textContent = pins.length ? kr(pins.reduce((t, it) => t + (itemOf(it).price || 0), 0)) : ""; $("#plAdd", root).disabled = false; $(".pl-go", root).classList.toggle("none", !pins.length); $("#pl", root).classList.toggle("none", !pins.length);
           $("#plEmpty", root).hidden = !!pins.length;
           if (pins.length !== lastN) { const was = lastN; lastN = pins.length; if (was >= 0 || pins.length) requestAnimationFrame(() => panTo(pins)); } /* new things: the picture pans to them (review N3) */
           paintPin(); setTimeout(edges, 450); };
@@ -1230,11 +1265,13 @@
   V.myRoom = (pre) => {
     /* the thing you came with from a product page while there was no room yet ("Prova med ett exempelrum", or your own photo):
        it goes in as soon as there is a room, in Placera och skapa as in Justera själv, and it is the chosen one (review B1) */
-    if (!pre && room && RQ.ss) { const p0 = RQ.ss.get("rumiq-room-pre"); if (p0) { RQ.ss.set("rumiq-room-pre", ""); if (RQ.byHandle(p0)) pre = p0; } }
-    if (pre && RQ.byHandle(pre) && room && (R.tryIn(pre) || R.inScene(pre))) RQ.ss && RQ.ss.set("rumiq-room-new", pre);
-    if (pre && RQ.byHandle(pre) && !room) RQ.ss && RQ.ss.set("rumiq-room-pre", pre);
+    let preV = null; /* ?val=salvia: used once, then taken out of the address, so that a colour changed in the room stays changed */
+    if (pre && RQ.byHandle(pre)) { try { const q = new URLSearchParams(location.search); preV = S.variantFrom(RQ.byHandle(pre), q.get("val")); if (preV != null) { q.delete("val"); const s = q.toString(); history.replaceState(history.state, "", location.pathname + (s ? "?" + s : "") + location.hash); } } catch (e) {} }
+    if (!pre && room && RQ.ss) { const p0 = RQ.ss.get("rumiq-room-pre"); if (p0) { RQ.ss.set("rumiq-room-pre", ""); const [h0, v0] = p0.split("::"); if (RQ.byHandle(h0)) { pre = h0; if (v0) preV = +v0; } } }
+    if (pre && RQ.byHandle(pre) && room && (R.tryIn(pre, preV) || R.inScene(pre))) RQ.ss && RQ.ss.set("rumiq-room-new", pre);
+    if (pre && RQ.byHandle(pre) && !room) RQ.ss && RQ.ss.set("rumiq-room-pre", pre + (preV != null ? "::" + preV : ""));
     if (room && R.way() === "place") return placeView(pre); // Placera och skapa is the main way; the editor is "Justera själv"
-    const want = pre && RQ.byHandle(pre) && !room ? RQ.byHandle(pre) : null; // came from a product without a room yet
+    const want = pre && RQ.byHandle(pre) && !room ? asV(RQ.byHandle(pre), preV) : null; // came from a product without a room yet
     const more = `<nav class="rm-more" aria-label="Fler sätt att välja">${room ? `<button type="button" class="chip rm-toplace" id="rmToPlace">${ICO.spark}<span>Placera och skapa</span></button>` : ""}<a class="chip" href="#svep">Svep fram din stil</a><a class="chip" href="#hitta-ratt">Hitta rätt</a><a class="chip" href="#studio-stylist">Fråga stylisten</a></nav>`;
     return {
       title: pre && RQ.byHandle(pre) ? `${RQ.byHandle(pre).name} i ditt rum · RumIQ` : "Mitt rum · RumIQ",
@@ -1319,7 +1356,7 @@
         document.body.classList.add("on-room");
         document.body.classList.toggle("room-empty", !room);
         if (!room) return () => document.body.classList.remove("on-room", "room-empty");
-        const pre2 = RQ.ss && RQ.ss.get("rumiq-room-pre"); if (pre2) { RQ.ss.set("rumiq-room-pre", ""); if (R.add(pre2, true)) RQ.ss.set("rumiq-room-new", pre2); }
+        const pre2 = RQ.ss && RQ.ss.get("rumiq-room-pre"); if (pre2) { RQ.ss.set("rumiq-room-pre", ""); const [h2, v2] = pre2.split("::"); if (R.add(h2, true, v2 ? +v2 : null)) RQ.ss.set("rumiq-room-new", h2); }
         const stage = $("#rmStage", root), canvas = $("#rmCanvas", root), wrap = $("#rmItems", root), box = $("#rmWrap", root);
         // the thing you came with from a product page lands, and is the one that is selected
         const fresh0 = (RQ.ss && RQ.ss.get("rumiq-room-new")) || "";
@@ -1431,7 +1468,7 @@
           const gw = clamp((hi - lo + 10) / 100, sampleMap() ? 0.2 : 0.5, 1);
           view.fit = view.sw / (gw * ar); view.whole = false; stage.classList.add("resize"); layout(true);
           const c = centre(list); view.tx = view.sw / 2 - c[0] / 100 * view.cw; view.ty = 0; paintView(true); setTimeout(() => stage.classList.remove("resize"), 450); };
-        const centre = (list) => { if (!list.length) return [50, 50]; const xs = list.map((it) => it.x), ys = list.map((it) => it.y - (it.w * meta(RQ.byHandle(it.h))[2] * (it.sy || 1) * room.w / room.h) / 2); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; };
+        const centre = (list) => { if (!list.length) return [50, 50]; const xs = list.map((it) => it.x), ys = list.map((it) => it.y - (it.w * meta(itemOf(it))[2] * (it.sy || 1) * room.w / room.h) / 2); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; };
         /* the camera glides to where something stands */
         const lookAt = (list) => { if (!view.on || !list.length) return false; const c = centre(list), w = view.cw * view.z, h = view.ch * view.z, tx = view.tx, ty = view.ty;
           const x = c[0] / 100 * w + view.tx, y = c[1] / 100 * h + view.ty; if (x > view.sw * 0.22 && x < view.sw * 0.78 && y > view.sh * 0.1 && y < view.sh * 0.9 && list.length === 1) return false;
@@ -1442,8 +1479,8 @@
           const list = R.scene(), order = R.ordered(); let fresh = 0; const news = [];
           const nw = order.filter((it) => !seen.has(it.h)); if (nw.length === 1 && !mapOf() && !Object.keys(ls.get(LEARN, {}) || {}).length) sel = nw[0].h;
           const lane = new Map(nw.slice().sort((a, b) => a.x - b.x).map((it, i) => [it.h, i])); // several land from left to right
-          wrap.innerHTML = order.map((it, i) => { const p = RQ.byHandle(it.h), kind = kindOf(p), isNew = !seen.has(it.h), r = meta(p)[2]; if (isNew) news.push(it);
-            return `<div class="rm-item k-${kind}${sel === it.h ? " sel" : ""}${isNew && !calm() ? " land" : ""}" data-h="${it.h}" tabindex="0" role="button" aria-label="${esc(p.name)}. Dra för att flytta. Piltangenterna flyttar, plus och minus ändrar storlek, Delete tar bort." style="left:${it.x}%;top:${it.y}%;width:${it.w}%;--w:${it.w};z-index:${i + 1}${isNew && !calm() ? `;--i:${lane.get(it.h) ?? fresh++}` : ""}"><img src="${cutIn(p)}" alt="" draggable="false" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}transform:scaleX(${it.flip ? -1 : 1});filter:${lightFilter(it.light, it.h)}">${tintHtml(it, p)}</div>`; }).join("");
+          wrap.innerHTML = layers(order, (it, i) => { const p = itemOf(it), kind = kindOf(p), isNew = !seen.has(it.h), r = meta(p)[2]; if (isNew) news.push(it);
+            return `<div class="rm-item k-${kind}${sel === it.h ? " sel" : ""}${isNew && !calm() ? " land" : ""}" data-h="${it.h}" tabindex="0" role="button" aria-label="${esc(p.name)}. Dra för att flytta. Piltangenterna flyttar, plus och minus ändrar storlek, Delete tar bort." style="left:${it.x}%;top:${it.y}%;width:${it.w}%;--w:${it.w};z-index:${i + 1}${isNew && !calm() ? `;--i:${lane.get(it.h) ?? fresh++}` : ""}"><img src="${cutIn(p)}" alt="" draggable="false" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}transform:scaleX(${it.flip ? -1 : 1});filter:${lightFilter(it.light, it.h)}">${tintHtml(it, p)}</div>`; });
           const teach = news.length && !mapOf() && !Object.keys(ls.get(LEARN, {}) || {}).length; // own photo, nothing shown yet
           const whole = !!R._whole && Date.now() - R._whole < 6000 && !mapOf(); // a set in your own photo: first the whole room, calm (studio3 review N1)
           if (news.length && whole && view.on) { wholeRoom(); const f = $("#rmFirst", root); f.textContent = "Dra sakerna dit du vill ha dem."; f.hidden = false; }
@@ -1456,7 +1493,7 @@
           if (!list.length) $("#rmFirst", root).hidden = true; // an empty room has its own question
           $("#rmHint", root).hidden = list.length > 0; $("#rmHold", root).hidden = !list.length; toastAt(); // nothing to compare with in an empty room (and messages move in beside it when it comes)
           { const ask = $("#rmAsk", root); if (ask) ask.hidden = !list.length && !!$(".rm-hintask", root); } // a new photo is asked about on the picture itself, where you look
-          $("#rmList", root).innerHTML = list.length ? list.map((it) => { const p = RQ.byHandle(it.h); return `<li class="${sel === it.h ? "on" : ""}"><button type="button" class="rm-li" data-pick="${it.h}"><img src="${RQ.img(p, 600)}" alt=""><span><b>${esc(p.name)}</b><span>${S.priceText(p)}</span></span></button><button type="button" class="iconbtn" data-del="${it.h}" aria-label="Ta bort ${esc(p.name)} ur rummet">${ICO.trash}</button></li>`; }).join("") : `<li class="rm-none">Inget i rummet än. Tryck på <b>Inred åt mig</b> eller <b>Lägg till</b>.</li>`;
+          $("#rmList", root).innerHTML = list.length ? list.map((it) => { const p = itemOf(it); return `<li class="${sel === it.h ? "on" : ""}"><button type="button" class="rm-li" data-pick="${it.h}"><img src="${RQ.img(p, 600)}" alt=""><span><b>${esc(p.name)}</b><span>${S.priceText(p)}</span></span></button><button type="button" class="iconbtn" data-del="${it.h}" aria-label="Ta bort ${esc(p.name)} ur rummet">${ICO.trash}</button></li>`; }).join("") : `<li class="rm-none">Inget i rummet än. Tryck på <b>Inred åt mig</b> eller <b>Lägg till</b>.</li>`;
           const t = kr(R.total()); count(R.total()); $("#rmBarSum", root).textContent = `${list.length} ${list.length === 1 ? "produkt" : "produkter"} · ${t}`;
           $("#rmCount", root).textContent = list.length ? `${list.length} ${list.length === 1 ? "produkt" : "produkter"}` : "";
           $("#rmCart", root).disabled = $("#rmCart2", root).disabled = !list.length; paintCart.forEach((f) => f());
@@ -1469,7 +1506,7 @@
           const it = R.scene().find((x) => x.h === sel); const panel = $("#rmSel", root); panel.hidden = !it;
           $("#rmAct", root).hidden = !it; box.classList.toggle("picking", !!it);
           if (!it) return;
-          const p = RQ.byHandle(it.h);
+          const p = itemOf(it);
           $("#rmSelImg", root).src = RQ.img(p, 600); $("#rmSelName", root).textContent = p.name; $("#rmSelPrice", root).textContent = kr(p.price);
           $("#rmSelLink", root).href = "#produkt-" + p.handle; { const sz = $("#rmSize", root), [a, b] = span(it.h); sz.min = a.toFixed(1); sz.max = b.toFixed(1); sz.value = it.w; sz.dataset.base = it.w0 || spotFor(p, [], true).w; sizeText(sz);
             $('[data-act="bigger"]', root).setAttribute("aria-disabled", it.w >= b - 0.05); $('[data-act="smaller"]', root).setAttribute("aria-disabled", it.w <= a + 0.05); } $("#rmLight", root).value = it.light;
@@ -1479,8 +1516,8 @@
           const z = measures(p); $("#rmReal", root).innerHTML = !z ? "Storleken är ungefärlig." : it.real ? (mapOf() && mapOf().foto && !k0() ? `${z}, ungefär i rätt skala. <button type="button" class="tlink" data-measure>Gör den exakt</button>` : `${z}, i rätt skala.`) : room && (room.known || mapOf()) ? `${z}. <button type="button" class="tlink" data-real>Rätt storlek</button>` : `${z}. <button type="button" class="tlink" data-measure>Visa i rätt skala</button>`;
         };
         /* "Står på: bord ▾": where the selected thing stands, and the other places it can be (one tap to correct a wrong guess) */
-        const ON_WORD = (it, s) => (s === "vagg" ? "Hänger på" : (s === "golv" && kindOf(RQ.byHandle(it.h)) === "rug") || ((s === "soffa" || s === "sang") && kindOf(RQ.byHandle(it.h)) !== "surface") ? "Ligger på" : "Står på");
-        const paintOn = (it) => { const k = kindOf(RQ.byHandle(it.h)), cur = surfOf(it), opts = [...new Set([...(CAN[k] || [cur]), cur])];
+        const ON_WORD = (it, s) => (s === "vagg" ? "Hänger på" : (s === "golv" && kindOf(itemOf(it)) === "rug") || ((s === "soffa" || s === "sang") && kindOf(itemOf(it)) !== "surface") ? "Ligger på" : "Står på");
+        const paintOn = (it) => { const k = kindOf(itemOf(it)), cur = surfOf(it), opts = [...new Set([...(CAN[k] || [cur]), cur])];
           [["#rmOn", "#rmOnb", "#rmOnL"], ["#rmOn2", "#rmOn2b", "#rmOnL2"]].forEach(([sq, bq, lq]) => { const sel = $(sq, root), one = $(bq, root);
             $(lq, root).textContent = ON_WORD(it, cur) + (opts.length > 1 ? "" : ":"); sel.hidden = opts.length < 2; one.hidden = opts.length > 1; one.textContent = SURF[cur];
             sel.innerHTML = opts.map((o) => `<option value="${o}"${o === cur ? " selected" : ""}>${SURF[o]}</option>`).join(""); }); };
@@ -1506,7 +1543,7 @@
         let drag = null;
         const paintFoot = (cur) => { const it = cur || (sel && R.scene().find((x) => x.h === sel)), poly = $("#rmArea polygon", root), lab = $("#rmAreaLab", root);
           if (!it || !it.real || !scaleAt(it)) { poly.setAttribute("points", ""); lab.hidden = true; return; }
-          const p = RQ.byHandle(it.h), kind = kindOf(p), hgt = it.w * meta(p)[2] * (it.sy || 1) * room.w / room.h, f = (v) => v.toFixed(2);
+          const p = itemOf(it), kind = kindOf(p), hgt = it.w * meta(p)[2] * (it.sy || 1) * room.w / room.h, f = (v) => v.toFixed(2);
           const b = kind === "rug" && rugBack(it); poly.setAttribute("points", b ? [[it.x - it.w / 2, it.y], [it.x + it.w / 2, it.y], [it.x + b.w / 2, b.y], [it.x - b.w / 2, b.y]].map(([x, y]) => `${f(x)},${f(y)}`).join(" ") : "");
           lab.hidden = false; lab.textContent = measures(p); lab.style.left = it.x + "%"; lab.style.top = (b ? (it.y + b.y) / 2 : kind === "wall" ? Math.min(98, it.y + 0.8) : it.y - hgt / 2) + "%"; lab.classList.toggle("under", kind === "wall" && !b); };
         const live = (h, patch) => { const el = drag && drag.h === h && drag.el.isConnected ? drag.el : $(`.rm-item[data-h="${h}"]`, wrap); if (!el) return; if (patch.x != null) el.style.left = patch.x + "%"; if (patch.y != null) el.style.top = patch.y + "%"; if (patch.w != null) { el.style.width = patch.w + "%"; el.style.setProperty("--w", patch.w); } };
@@ -1526,7 +1563,7 @@
         // two fingers resize the selected thing or, with nothing selected, zoom the room
         const pts = new Map(); let pinch = null, pan = null, dRaf = 0;
         /* a finger sends more points than the screen draws: the thing is moved once per drawn frame */
-        const dragDraw = () => { dRaf = 0; if (!drag || !drag.moved) return; live(drag.h, { x: drag.x, y: drag.y, w: drag.w }); if (drag.real) paintFoot({ ...drag.it, x: drag.x, y: drag.y, w: drag.w }); };
+        const dragDraw = () => { dRaf = 0; if (!drag || !drag.moved) return; live(drag.h, { x: drag.x, y: drag.y, w: drag.w }); if (drag.sy) $("img", drag.el).style.aspectRatio = `1 / ${(meta(itemOf(drag.it))[2] * drag.sy).toFixed(3)}`; if (drag.real) paintFoot({ ...drag.it, x: drag.x, y: drag.y, w: drag.w }); };
         const far = (a, e) => Math.hypot(e.clientX - a.sx, e.clientY - a.sy) > 6;
         stage.addEventListener("pointerdown", (e) => {
           if (!e.target.closest(".rm-hold,.rm-zoom,.rm-undo,.rm-nightchip")) stopGlide();
@@ -1542,7 +1579,7 @@
             if (it) pinch = { d, w: it.w };
             else if (view.on) { const r = stage.getBoundingClientRect(); pinch = { d, z: view.z, cx: (a.x + b.x) / 2 - r.left, cy: (a.y + b.y) / 2 - r.top, tx: view.tx, ty: view.ty }; canvas.classList.remove("glide"); }
             drag = pan = null; return; }
-          if (el) { select(el.dataset.h); const it = R.scene().find((x) => x.h === el.dataset.h); if (!it) return; const r = canvas.getBoundingClientRect(); const kind = kindOf(RQ.byHandle(it.h));
+          if (el) { select(el.dataset.h); const it = R.scene().find((x) => x.h === el.dataset.h); if (!it) return; const r = canvas.getBoundingClientRect(); const kind = kindOf(itemOf(it));
             drag = { h: el.dataset.h, el, it, sx: e.clientX, sy: e.clientY, ox: it.x, oy: it.y, ow: it.w, w: it.w, kind, on: surfOf(it), row: !!it.row, real: !!it.real, r, x: it.x, y: it.y, hp: el.offsetHeight / Math.max(1, canvas.offsetHeight) * 100, moved: false }; }
           else if (pts.size === 1) pan = { sx: e.clientX, sy: e.clientY, tx: view.tx, ty: view.ty, moved: false };
         });
@@ -1555,11 +1592,11 @@
             return; }
           if (pan) { if (!pan.moved && !far(pan, e)) return; if (!pan.moved) canvas.classList.remove("glide"); pan.moved = true; if (!view.on) return; view.tx = pan.tx + e.clientX - pan.sx; if (view.z > 1.01) view.ty = pan.ty + e.clientY - pan.sy; paintView(); return; }
           if (!drag) return; e.preventDefault();
-          if (!drag.moved) { if (!far(drag, e)) return; drag.moved = true; drag.el.style.zIndex = 99; drag.el.classList.remove("land"); drag.el.classList.add("drag"); } // a tap with a trembling finger is not a move
+          if (!drag.moved) { if (!far(drag, e)) return; drag.moved = true; if (drag.kind !== "rug") drag.el.style.zIndex = 99; drag.el.classList.remove("land"); drag.el.classList.add("drag"); } // a tap with a trembling finger is not a move
           drag.x = drag.ox + (e.clientX - drag.sx) / drag.r.width * 100;
           drag.y = drag.oy + (e.clientY - drag.sy) / drag.r.height * 100;
           // on the floor, closer to the camera is bigger: the size follows the depth
-          if (drag.real) { const tw = trueW({ ...drag.it, x: drag.x, y: drag.y }); if (tw) drag.w = tw; }
+          if (drag.real) { const at = { ...drag.it, x: drag.x, y: drag.y }; if (setTrue(at)) { drag.w = at.w; if (drag.kind === "rug") drag.sy = at.sy; } }
           else if (drag.on === "golv" && (!drag.row || drag.kind === "floor" || drag.kind === "rug")) { const hz = (mapOf() || GENERIC).h; if (drag.oy - hz > 6) drag.w = fit(drag.h, drag.ow * clamp((clamp(drag.y, 8, 104) - hz) / (drag.oy - hz), 0.35, 2.6)); }
           [drag.x, drag.y] = inside(drag.x, drag.y, drag.w, drag.hp * drag.w / drag.ow);
           if (!dRaf) dRaf = requestAnimationFrame(dragDraw);
@@ -1585,8 +1622,8 @@
           const m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key];
           if (m) { e.preventDefault(); sel = it.h; const [x, y] = inside(it.x + m[0], it.y + m[1], it.w, el.offsetHeight / Math.max(1, canvas.offsetHeight) * 100); R.update(it.h, { x, y }, "key:" + it.h); refocus(it.h); said("Flyttad."); }
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(it.h); }
-          if (e.key === "+" || e.key === "-") { e.preventDefault(); sel = it.h; const w = +fit(it.h, it.w * (e.key === "+" ? 1.08 : 1 / 1.08)).toFixed(1); resize(it.h, w, "size:" + it.h); refocus(it.h); said(w === it.w ? (e.key === "+" ? "Största storleken." : "Minsta storleken.") : `Storlek ${Math.round(w / (it.w0 || spotFor(RQ.byHandle(it.h), [], true).w) * 100)} %.`); }
-          if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); const l = R.ordered().map((x) => x.h), i = l.indexOf(it.h), nm = (RQ.byHandle(it.h) || {}).name || ""; removeIt(it.h); refocus(l[i + 1] || l[i - 1]); said(`${nm} är borttagen.`); } });
+          if (e.key === "+" || e.key === "-") { e.preventDefault(); sel = it.h; const w = +fit(it.h, it.w * (e.key === "+" ? 1.08 : 1 / 1.08)).toFixed(1); resize(it.h, w, "size:" + it.h); refocus(it.h); said(w === it.w ? (e.key === "+" ? "Största storleken." : "Minsta storleken.") : `Storlek ${Math.round(w / (it.w0 || spotFor(itemOf(it), [], true).w) * 100)} %.`); }
+          if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); const l = R.ordered().map((x) => x.h), i = l.indexOf(it.h), nm = (itemOf(it) || {}).name || ""; removeIt(it.h); refocus(l[i + 1] || l[i - 1]); said(`${nm} är borttagen.`); } });
         // what the keys and the arrow buttons did, read out (the room itself is a picture)
         const said = (t) => { const s = $("#rmSaid", root); if (s) { s.textContent = ""; setTimeout(() => { s.textContent = t; }, 30); } };
         // moving without dragging (2.5.7): the arrows in the panel nudge the chosen thing, like the arrow keys
@@ -1700,8 +1737,8 @@
         const paintSugg = () => { const bx = $("#rmSugg", root), its = R.scene().filter((it) => it.sg); bx.hidden = !sg.shown;
           // what is left out stays true to the room as it is now: not what stands there, nor what something of its sort already stands in for (device review X4)
           const scene = R.scene(); sg.noRoom = sg.noRoom.filter((h) => !scene.some((x) => x.h === h || (!sg.handed && sortOf(x.h) === sortOf(h)))); /* a set you handed over keeps naming what it left out */ sg.later = sg.later.filter((h) => !scene.some((x) => x.h === h));
-          const mine = scene.filter((it) => !it.sg), mineTot = mine.reduce((t, it) => t + RQ.byHandle(it.h).price, 0);
-          if (bx.hidden) return; const tot = its.reduce((t, it) => t + RQ.byHandle(it.h).price, 0), lo = step50(Math.max(100, sg.min || 100), true), hi = Math.max(lo + 50, step50(sg.full || tot, true)), b = sg.budget ? clamp(sg.budget, lo, hi) : hi;
+          const mine = scene.filter((it) => !it.sg), mineTot = mine.reduce((t, it) => t + itemOf(it).price, 0);
+          if (bx.hidden) return; const tot = its.reduce((t, it) => t + itemOf(it).price, 0), lo = step50(Math.max(100, sg.min || 100), true), hi = Math.max(lo + 50, step50(sg.full || tot, true)), b = sg.budget ? clamp(sg.budget, lo, hi) : hi;
           const all = Math.max(sg.count || 0, its.length), hs = its.map((it) => it.h + "::" + (it.v || 0)).sort().join(","), inCart = !!(its.length && RQ.allInCart && RQ.allInCart(its.map((it) => it.h)));
           const focus = document.activeElement && bx.contains(document.activeElement) ? document.activeElement.dataset.sgk || document.activeElement.id : null;
           const handed = !!sg.from || (!sg.left.length && !sg.count && (sg.later.length || sg.noRoom.length)), own = noTable();
@@ -1718,7 +1755,7 @@
         // a set handed over (Svep, a proposal, a moodboard) is shown under its own name ("Från din moodboard"), with what had to
         // be left out and what waits (your own photo starts calm); Inred åt mig replaces it with a suggestion of its own
         if (R.scene().some((it) => it.sg) && ((R._leftOut || []).length || (R._later || []).length || R._from)) { const its = R.scene().filter((it) => it.sg);
-          Object.assign(sg, { shown: true, handed: true, from: R._from || null, noRoom: (R._leftOut || []).slice(), later: (R._later || []).slice(), count: 0, left: [], full: its.reduce((t, it) => t + RQ.byHandle(it.h).price, 0), min: Math.min(...its.map((it) => RQ.byHandle(it.h).price)) }); R._leftOut = []; R._later = []; R._from = null; setTimeout(paintSugg, 0); }
+          Object.assign(sg, { shown: true, handed: true, from: R._from || null, noRoom: (R._leftOut || []).slice(), later: (R._later || []).slice(), count: 0, left: [], full: its.reduce((t, it) => t + itemOf(it).price, 0), min: Math.min(...its.map((it) => itemOf(it).price)) }); R._leftOut = []; R._later = []; R._from = null; setTimeout(paintSugg, 0); }
         $("#rmSugg", root).addEventListener("click", (e) => { const t = e.target.closest("[data-sty]"); if (t) { sg.style = t.dataset.sty || null; sg.avoid = []; suggest(); return; }
           if (e.target.closest("#rmSgAgain")) { suggest(true); return; }
           if (e.target.closest("#rmSgTable")) { if (!R.tableKnown()) { sg.note = "Dra först en sak till bordet i bilden, så vet rummet var bordet är."; paintSugg(); said(sg.note); return; }
@@ -1734,12 +1771,12 @@
         const swap = { h: null, cmp: false, pick: [] };
         const swapBox = $("#rmSwap", root);
         const paintSwap = () => { const it = swap.h && R.scene().find((x) => x.h === swap.h); swapBox.hidden = !it; box.classList.toggle("swapping", !!it); if (!it) return;
-          const p = RQ.byHandle(it.h), alts = R.alternatives(it.h), vs = p.variants || [];
+          const p = itemOf(it), alts = R.alternatives(it.h), vs = p.variants || [];
           // the key of what had focus, so a repaint (a colour chosen, a thing swapped) keeps it there (studio2 review minor 8)
           const ae = document.activeElement, fk = ae && swapBox.contains(ae) ? (ae.dataset.swv != null ? `[data-swv="${ae.dataset.swv}"]` : ae.dataset.alt ? `[data-alt="${ae.dataset.alt}"]` : ae.id ? "#" + ae.id : null) : null;
           if (!alts.length) swap.cmp = false; // nothing to compare with: no Jämför (minor 9)
           swapBox.innerHTML = `<div class="rm-swap-h"><b>Byt ${esc(p.name)}</b><div>${alts.length ? `<button type="button" class="chip" id="rmCmpT" aria-pressed="${swap.cmp}">Jämför</button>` : ""}<button type="button" class="iconbtn" id="rmSwapX" aria-label="Stäng Byt"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
-            ${vs.length > 1 ? `<div class="rm-swap-col"><span class="small">${S.ask(p).label}</span><div class="chips" role="group" aria-label="${S.kind(p) === "farg" ? "Färg på" : S.kind(p) === "storlek" ? "Storlek på" : "Välj"} ${esc(p.name)}">${vs.map((v, i) => `<button type="button" class="chip" data-swv="${i}" aria-pressed="${(it.v || 0) === i}">${S.dot(p, i) ? `<i style="background:${esc(S.dot(p, i))}"></i>` : ""}${esc(v)}</button>`).join("")}</div>${it.v > 0 && S.dot(p, it.v) ? `<span class="small rm-swap-note">Färgen i bilden är ungefärlig.</span>` : ""}</div>` : `<p class="small rm-swap-lead rm-swap-one">Finns i en färg.</p>`}
+            ${vs.length > 1 ? `<div class="rm-swap-col"><span class="small">${S.ask(p).label}</span><div class="chips" role="group" aria-label="${S.kind(p) === "farg" ? "Färg på" : S.kind(p) === "storlek" ? "Storlek på" : "Välj"} ${esc(p.name)}">${vs.map((v, i) => `<button type="button" class="chip" data-swv="${i}" aria-pressed="${(it.v || 0) === i}">${S.dot(p, i) ? `<i style="background:${esc(S.dot(p, i))}"></i>` : ""}${esc(v)}${(S.variantsOf(p)[i] || {}).soldOut ? " <small>slut</small>" : ""}</button>`).join("")}</div>${R.tint(it) ? `<span class="small rm-swap-note">Färgen i bilden är ungefärlig.</span>` : ""}</div>` : `<p class="small rm-swap-lead rm-swap-one">Finns i en färg.</p>`}
             ${alts.length ? `<p class="small rm-swap-lead">${swap.cmp ? "Välj upp till två att jämföra med." : "Andra som passar här"}</p><div class="rm-swap-row">${alts.map((q) => `<button type="button" class="rm-alt" data-alt="${q.handle}"${swap.cmp ? ` aria-pressed="${swap.pick.includes(q.handle)}"` : ""}><span class="rm-alt-im"><img src="${RQ.cut(q)}" alt="" loading="lazy"></span><b>${esc(q.name)}</b><span>${kr(q.price)}</span></button>`).join("")}</div>` : `<p class="small rm-swap-lead">Inget annat i sortimentet passar på samma plats än.</p>`}
             ${swap.cmp ? `<button class="btn sm" type="button" id="rmCmpGo"${swap.pick.length ? "" : " disabled"}>Jämför ${swap.pick.length + 1} i rummet</button>` : ""}`;
           if (fk) { const f = $(fk, swapBox) || $("[data-swv][aria-pressed=true], .rm-alt, #rmSwapX", swapBox); if (f) f.focus({ preventScroll: true }); } };
@@ -1767,14 +1804,14 @@
         });
         /* Jämför: the same room picture with each one in place, side by side (a swipe on a phone), one tap keeps one */
         const cmpEl = document.createElement("div"); cmpEl.className = "sheet rmcmp"; cmpEl.setAttribute("role", "dialog"); cmpEl.setAttribute("aria-modal", "true"); cmpEl.setAttribute("aria-labelledby", "cmpT"); document.body.appendChild(cmpEl);
-        const itemHtml = (it, i) => { const p = RQ.byHandle(it.h), r = meta(p)[2]; return `<div class="rm-item k-${kindOf(p)}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}transform:scaleX(${it.flip ? -1 : 1});filter:${lightFilter(it.light, it.h)}">${tintHtml(it, p)}</div>`; };
+        const itemHtml = (it, i) => { const p = itemOf(it), r = meta(p)[2]; return `<div class="rm-item k-${kindOf(p)}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}transform:scaleX(${it.flip ? -1 : 1});filter:${lightFilter(it.light, it.h)}">${tintHtml(it, p)}</div>`; };
         let cmpBack = null;
         const compare = (hs) => { const base = R.scene(), cur = base.find((x) => x.h === hs[0]); if (!cur) return; cmpBack = document.activeElement;
-          const opts = hs.map((h) => { if (h === cur.h) return { h, list: base }; const q = RQ.byHandle(h), r = meta(RQ.byHandle(cur.h))[1] > 0 ? meta(q)[1] / meta(RQ.byHandle(cur.h))[1] : 1, n = { ...cur, h, w: +clamp(cur.w * r, 1, 96).toFixed(1) }; delete n.v; delete n.real; const tw = trueW(n); if (tw) n.w = tw; return { h, list: base.map((x) => (x.h === cur.h ? n : x)) }; });
-          const hgt = cur.w * meta(RQ.byHandle(cur.h))[2] * (cur.sy || 1) * room.w / room.h, z = clamp(30 / Math.max(cur.w, 4), 1, 2.4), ox = clamp(cur.x, 0, 100), oy = clamp(cur.y - hgt / 2, 0, 100);
+          const opts = hs.map((h) => { if (h === cur.h) return { h, list: base }; const q = asV(RQ.byHandle(h), firstV(h)), r = meta(itemOf(cur))[1] > 0 ? meta(q)[1] / meta(itemOf(cur))[1] : 1, n = { ...cur, h, w: +clamp(cur.w * r, 1, 96).toFixed(1) }; delete n.v; if (firstV(h)) n.v = firstV(h); delete n.real; setTrue(n); return { h, list: base.map((x) => (x.h === cur.h ? n : x)) }; });
+          const hgt = cur.w * meta(itemOf(cur))[2] * (cur.sy || 1) * room.w / room.h, z = clamp(30 / Math.max(cur.w, 4), 1, 2.4), ox = clamp(cur.x, 0, 100), oy = clamp(cur.y - hgt / 2, 0, 100);
           cmpEl.innerHTML = `<div class="sheet-scrim" data-cmp-close></div><div class="sheet-card wide"><span class="sheet-grip" aria-hidden="true"></span><button class="iconbtn sheet-x" type="button" data-cmp-close aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             <h2 id="cmpT">Jämför i ${room.sample ? "rummet" : "ditt rum"}</h2><p class="lead">Samma rum, samma plats. Behåll den du gillar.</p>
-            <div class="rm-cmp" style="--n:${opts.length}">${opts.map((o) => { const q = RQ.byHandle(o.h); return `<figure><div class="rm-cmp-pic" style="aspect-ratio:${room.w} / ${room.h}"><div class="rm-cmp-in" style="transform-origin:${ox}% ${oy}%;transform:scale(${z.toFixed(2)})"><img class="rm-bg" src="${R.url()}" alt=""><div class="rm-items">${orderOf(o.list).map(itemHtml).join("")}</div></div></div>
+            <div class="rm-cmp" style="--n:${opts.length}">${opts.map((o) => { const q = RQ.byHandle(o.h); return `<figure><div class="rm-cmp-pic" style="aspect-ratio:${room.w} / ${room.h}"><div class="rm-cmp-in" style="transform-origin:${ox}% ${oy}%;transform:scale(${z.toFixed(2)})"><img class="rm-bg" src="${R.url()}" alt=""><div class="rm-items">${layers(orderOf(o.list), itemHtml)}</div></div></div>
               <figcaption><b>${esc(q.name)}</b><span>${kr(q.price)}${o.h === cur.h ? " · nu i rummet" : ""}</span><button class="btn sm${o.h === cur.h ? " ghost" : ""}" type="button" data-keep="${o.h}">${o.h === cur.h ? "Behåll den här" : "Välj den här"}</button></figcaption></figure>`; }).join("")}</div></div>`;
           cmpEl.classList.add("open"); document.documentElement.style.overflow = "hidden"; setTimeout(() => $(".sheet-x", cmpEl).focus(), 60); };
         const closeCmp = () => { cmpEl.classList.remove("open"); document.documentElement.style.overflow = ""; if (cmpBack && document.contains(cmpBack)) cmpBack.focus({ preventScroll: true }); };
@@ -1798,16 +1835,7 @@
         // evening: the room dims and every lamp and candle you placed glows, so you see the light at home
         let lastSave = "";
         /* the room with its things as one picture, W px wide (Spara, Visa någon) */
-        const picture = async (W) => { const bg = $(".rm-bg", root), H = Math.round(W * room.h / room.w);
-          const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d"); cx.drawImage(bg, 0, 0, W, H);
-          for (const it of R.ordered()) {
-            const p = RQ.byHandle(it.h); const im = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = cutIn(p); });
-            const w = W * it.w / 100, h = w * im.naturalHeight / im.naturalWidth * (it.sy || 1), x = W * it.x / 100 - w / 2, y = H * it.y / 100 - h;
-            if (["bord", "golv"].includes(surfOf(it)) && kindOf(p) !== "rug") { const g = cx.createRadialGradient(x + w / 2, y + h, 0, x + w / 2, y + h, w * 0.45); g.addColorStop(0, "rgba(0,0,0,.28)"); g.addColorStop(1, "rgba(0,0,0,0)"); cx.save(); cx.translate(0, y + h); cx.scale(1, 0.18); cx.translate(0, -(y + h)); cx.fillStyle = g; cx.fillRect(x - w * 0.1, y + h - w * 0.5, w * 1.2, w); cx.restore(); }
-            let src = im; const tone = R.tint(it); if (tone) { const t = document.createElement("canvas"); t.width = Math.max(1, Math.round(w)); t.height = Math.max(1, Math.round(h)); const tx = t.getContext("2d"); tx.drawImage(im, 0, 0, t.width, t.height); tx.globalCompositeOperation = "color"; tx.fillStyle = tone; tx.fillRect(0, 0, t.width, t.height); tx.globalCompositeOperation = "destination-in"; tx.drawImage(im, 0, 0, t.width, t.height); src = t; } // the colour you chose (approximate)
-            cx.save(); cx.filter = lightFilter(it.light, it.h); if (it.flip) { cx.translate(x + w, y); cx.scale(-1, 1); cx.drawImage(src, 0, 0, w, h); } else cx.drawImage(src, x, y, w, h); cx.restore();
-          }
-          return cv; };
+        const picture = (W) => R.picture(W); /* the same drawing as everywhere else */
         /* "Visa någon": before and after side by side (or one above the other for an upright photo), to share or keep */
         $("#rmLib", root).addEventListener("click", () => { RQ.ss.set("rumiq-ai-jump", "1"); location.hash = "#mitt-hem"; }); // Sparat opens at Alla bilder (the same jump as the AI sheet's link)
         $("#rmShow", root).addEventListener("click", async () => {
@@ -1865,9 +1893,9 @@
   const PAGE = 12;
   /* things first (founder 29 nov): chosen before there is a room, kept for this visit, put in once the room is there */
   const PRE = "rumiq-room-prelist";
-  const preList = () => { try { return (JSON.parse((RQ.ss && RQ.ss.get(PRE)) || "[]") || []).filter((it) => it && RQ.byHandle(it.h)).slice(0, PLACE_MAX); } catch (e) { return []; } };
+  const preList = () => { try { return (JSON.parse((RQ.ss && RQ.ss.get(PRE)) || "[]") || []).filter((it) => it && itemOf(it)).slice(0, PLACE_MAX); } catch (e) { return []; } };
   const setPre = (l) => { if (RQ.ss) RQ.ss.set(PRE, l.length ? JSON.stringify(l.slice(0, PLACE_MAX)) : ""); };
-  const preTotal = (l) => l.reduce((t, it) => t + (RQ.byHandle(it.h).price || 0), 0);
+  const preTotal = (l) => l.reduce((t, it) => t + (itemOf(it).price || 0), 0);
   R.preList = preList;
   const groupOf = (p) => { const k = kindOf(p); return p.cat === "belysning-atmosfar" ? "ljus" : k === "wall" ? "vagg" : k === "floor" || k === "rug" ? "golv" : k === "surface" && !/handduk/.test(p.handle) ? "bord" : "textil"; };
   /* search that forgives: word stems ("kudde" finds kuddfodral), one wrong or missing letter ("lmpa"), everyday words */
@@ -1889,10 +1917,10 @@
   document.body.appendChild(picker);
   let pickG = "", pickBack = null, pickN = PAGE, preMode = false; const pickV = {};
   const chosenIn = (h) => (preMode ? preList().some((it) => it.h === h) : R.inScene(h));
-  const vOf = (h) => { if (preMode) { const it = preList().find((x) => x.h === h); return it ? it.v || 0 : pickV[h] || 0; } const it = R.scene().find((x) => x.h === h); return it ? it.v || 0 : pickV[h] || 0; };
+  const vOf = (h) => { if (preMode) { const it = preList().find((x) => x.h === h); return it ? it.v || 0 : pickV[h] != null ? pickV[h] : firstV(h); } const it = R.scene().find((x) => x.h === h); return it ? it.v || 0 : pickV[h] != null ? pickV[h] : firstV(h); };
   const pickCount = () => { const n = preMode ? preList().length : Math.min(R.scene().length, PLACE_MAX), c = $("#pickCount", picker), sum = $("#pickSum", picker);
     c.textContent = preMode || R.way() === "place" ? `${n} av ${PLACE_MAX} valda` : ""; const l = preMode ? preList() : [];
-    sum.hidden = !preMode || !l.length; if (l.length) sum.textContent = `${l.map((it) => RQ.byHandle(it.h).name).join(", ")} · ${kr(preTotal(l))}`;
+    sum.hidden = !preMode || !l.length; if (l.length) sum.textContent = `${l.map((it) => itemOf(it).name).join(", ")} · ${kr(preTotal(l))}`;
     $("#pickRoom", picker).hidden = !preMode; $("#pickDone", picker).hidden = preMode; $("#pickRoom", picker).disabled = preMode && !l.length;
     $("#pickRoom", picker).textContent = l.length ? `Välj rum · ${l.length} ${l.length === 1 ? "sak" : "saker"}` : "Välj rum"; };
   const renderPicker = () => {
@@ -1903,7 +1931,7 @@
     const list = found.map((p) => ({ p, m: match(p) })).sort((a, b) => (t ? p2(b.p, t) - p2(a.p, t) : 0) || (b.m || 0) - (a.m || 0));
     const shown = list.slice(0, pickN), left = list.length - shown.length;
     $("#pickGrid", picker).innerHTML = list.length ? shown.map(({ p, m }) => { const on = chosenIn(p.handle), cv = vOf(p.handle), vs = p.variants || [];
-      return `<div class="pg-it"><button type="button" class="pg-b" data-room-btn="${p.handle}" aria-pressed="${on}"><span class="pg-cut"><img src="${RQ.cut(p)}" alt="" loading="lazy"></span><b>${esc(p.name)}</b><span>${S.priceText(p)}${m >= 60 ? `<em> · ${m} % färgmatch</em>` : ""}</span><i aria-hidden="true"></i></button>${vs.length > 1 && S.dot(p, 0) ? `<div class="pg-sw" role="group" aria-label="Färg på ${esc(p.name)}">${vs.slice(0, 6).map((v, i) => `<button type="button" data-pick-v="${i}" data-h="${p.handle}" aria-pressed="${i === cv}" aria-label="${esc(v)}" title="${esc(v)}"><i style="background:${esc(p.tone[i] || p.tone[0])}"></i></button>`).join("")}</div>` : ""}</div>`; }).join("")
+      return `<div class="pg-it"><button type="button" class="pg-b" data-room-btn="${p.handle}" aria-pressed="${on}"><span class="pg-cut"><img src="${RQ.cut(p, cv)}" alt="" loading="lazy"></span><b>${esc(p.name)}</b><span>${S.priceText(p)}${m >= 60 ? `<em> · ${m} % färgmatch</em>` : ""}</span><i aria-hidden="true"></i></button>${vs.length > 1 && S.dot(p, 0) ? `<div class="pg-sw" role="group" aria-label="Färg på ${esc(p.name)}">${vs.slice(0, 6).map((v, i) => `<button type="button" data-pick-v="${i}" data-h="${p.handle}" aria-pressed="${i === cv}" aria-label="${esc(v)}" title="${esc(v)}"><i style="background:${esc(p.tone[i] || p.tone[0])}"></i></button>`).join("")}</div>` : ""}</div>`; }).join("")
       + (left > 0 ? `<button type="button" class="btn ghost sm pick-more" id="pickMore">Visa fler (${left} till)</button>` : "")
       : `<p class="pick-none">Inget i sortimentet heter så. Prova ett annat ord eller välj en kategori här ovanför.</p>`;
     pickCount();
@@ -1918,7 +1946,7 @@
     /* a colour on the card: the thing in that colour (chosen, or in the room already: its colour changes) */
     const sw = e.target.closest("[data-pick-v]"); if (sw) { const h = sw.dataset.h, v = +sw.dataset.pickV; pickV[h] = v;
       if (preMode) { const l = preList(), it = l.find((x) => x.h === h); if (it) { it.v = v; setPre(l); } else if (l.length < PLACE_MAX) { l.push({ h, v }); setPre(l); } else RQ.toast(`Du kan välja ${PLACE_MAX} saker. Ta bort en först.`); renderPicker(); return; }
-      if (R.inScene(h)) { const l = R.scene(), it = l.find((x) => x.h === h); if (v > 0) it.v = v; else delete it.v; R.saveScene(l); renderPicker(); return; }
+      if (R.inScene(h)) { const l = R.scene(), it = l.find((x) => x.h === h); if ((it.v || 0) !== v) R.swapWith(h, h, v); renderPicker(); return; }
       const b = $(`[data-room-btn="${h}"]`, picker); if (b) b.click(); return; } });
   /* searching looks in every category (founder 29 nov, Lovable's flow): a word finds the thing wherever it is */
   $("#pickQ", picker).addEventListener("input", () => { if ($("#pickQ", picker).value.trim()) pickG = ""; pickN = PAGE; renderPicker(); });
@@ -1988,14 +2016,14 @@
     const inPick = !!b.closest(".sheet.rmpick");
     const go = () => { if (!R.inScene(h) && inPick && R.way() === "place" && R.scene().length >= PLACE_MAX) { RQ.toast(`Bilden tar ${PLACE_MAX} saker. Ta bort en först.`); b.setAttribute("aria-pressed", "false"); return; }
       if (R.inScene(h)) { R.remove(h); b.setAttribute("aria-pressed", false); RQ.toast(document.getElementById("rmUndo") ? "Borttagen ur rummet." : 'Borttagen ur rummet. <a href="#" data-room-undo>Ångra</a>'); return; } // in Mitt rum the Ångra button is on the room
-      const ok = R.add(h, inPick, inPick ? pickV[h] || 0 : 0); b.setAttribute("aria-pressed", ok); if (inPick) pickCount();
+      const ok = R.add(h, inPick, inPick ? pickV[h] : null); b.setAttribute("aria-pressed", ok); if (inPick) pickCount();
       if (ok && inPick && R.way() === "place") { const l = R.scene(), i = l.findIndex((x) => x.h === h); if (i >= PLACE_MAX) { const out = l[PLACE_MAX - 1]; const [it] = l.splice(i, 1); l.splice(PLACE_MAX - 1, 0, it); R.saveScene(l, true);
         RQ.toast(`${esc(RQ.byHandle(h).name)} är med i bilden. ${esc(RQ.byHandle(out.h).name)} väntar, bilden tar fem saker åt gången.`); return; } } /* review P2: never "dra den" about a thing that has no pin */
       if (ok && inPick && R.lastMoved === h) RQ.toast(R.way() === "place" ? "Det fanns ingen ledig plats, så den står på golvet. Peka ut var den ska stå." : "Där var det fullt, så den står på golvet. Dra den dit du vill."); };
-    if (!room && inPick && preMode) { const l = preList(), i = l.findIndex((it) => it.h === h); if (i >= 0) l.splice(i, 1); else if (l.length >= PLACE_MAX) { RQ.toast(`Du kan välja ${PLACE_MAX} saker. Ta bort en först.`); return; } else l.push({ h, v: pickV[h] || 0 }); setPre(l); b.setAttribute("aria-pressed", i < 0); pickCount(); return; }
+    if (!room && inPick && preMode) { const l = preList(), i = l.findIndex((it) => it.h === h); if (i >= 0) l.splice(i, 1); else if (l.length >= PLACE_MAX) { RQ.toast(`Du kan välja ${PLACE_MAX} saker. Ta bort en först.`); return; } else l.push({ h, v: pickV[h] != null ? pickV[h] : firstV(h) }); setPre(l); b.setAttribute("aria-pressed", i < 0); pickCount(); return; }
     if (!room) R.openSetup(() => { R.add(h); }); else go();
   });
   /* a sample room kept in this browser from before its new picture: the same things, each on its place in the new one */
   if (room && room.sample && !room.pic) { room.pic = 2; if (NEWPIC.includes(room.map)) room.img = String(room.img).replace(/rum\/(vardagsrum|sovrum)-(\d)/, "rum/$1-tomt-$2"); ls.set(KEY, room);
-    if (NEWPIC.includes(room.map)) { const to = []; R.scene().forEach((it) => { const sp = spotFor(RQ.byHandle(it.h), to, false), n = { h: it.h, ...(it.v ? { v: it.v } : {}), x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), flip: false, light: 100 }, tw = trueW(n); if (tw) { n.w = tw; n.real = true; } to.push(n); }); if (to.length) ls.set(SCENE, to); } }
+    if (NEWPIC.includes(room.map)) { const to = []; R.scene().forEach((it) => { const sp = spotFor(itemOf(it), to, false), n = { h: it.h, ...(it.v ? { v: it.v } : {}), x: sp.x, y: sp.y, w: sp.w, w0: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}), flip: false, light: 100 }, tw = trueW(n); if (tw) { n.w = tw; n.real = true; } to.push(n); }); if (to.length) ls.set(SCENE, to); } }
 })();
