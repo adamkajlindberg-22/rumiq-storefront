@@ -1,4 +1,4 @@
--- Forslag 31 dec, inte kort. Uppsagda abonnemang och borttagna konton. Se docs/overlamning/studio-server.md, avsnitt 28.
+-- Kort pa servern 31 dec 2026. Uppsagda abonnemang och borttagna konton. Se docs/overlamning/studio-server.md, avsnitt 28.
 -- 1. Dagen da ett uppsagt abonnemang tar slut. null = det fornyas.
 alter table public.subscriptions add column if not exists ends_at timestamptz;
 

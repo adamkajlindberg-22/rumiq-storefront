@@ -29,7 +29,7 @@ Hela projektet gicks igenom i 18 delar. Varje del har samma sju krav och ett ege
 - **Kassan** (`shopify.js`): dagens pris och lager, Shopifys kassa, tacksida, presentkort och tvåstegsånger enligt lagen.
 - **Juridiken**: omskrivna texter, ny sida `juridik-tillganglighet/`, ingen cookieruta så länge `trackers` i `config.js` är tom. En jurist ska läsa allt före öppning.
 - **Appen**: `sw.js` har två minnen (sidor och skript för sig, bilder för sig), och `assets/version.json` får en öppen app att byta till ny version vid nästa länk.
-- **Servern**: genomläst men inte ändrad. Förslagen ligger i `supabase/` och körordningen i `studio-server.md` avsnitt 31. `supabase/skema.sql` är en kopia av databasen utan kunduppgifter.
+- **Servern**: steg 1–3 i `studio-server.md` avsnitt 31 är driftsatta 31 dec (AI-bilderna, skyddet i databasen, abonnemangen). Steg 4–7 (inkorg, lager, vakt) väntar på ett konto hos Resend. Förslagen ligger i `supabase/`. `supabase/skema.sql` är en kopia av databasen utan kunduppgifter.
 - **Nya tester**: `oppen_butik`, `kassa_shopify`, `vagen_in`, `inkorg`, `betalning`, `ai_server`, `databas`, `vakt`, `information`, `appen` och `startsidan`. Vad var och en vaktar står i `CLAUDE.md`.
 
 ## 2aj. Långsamt nät, ifyllda formulär, fullt minne och vriden telefon (29 dec, publicerad 10ea34a)

@@ -1,4 +1,4 @@
--- FÖRSLAG 31 dec, inte kört. Skydd för de betalande kunderna och för databasen. Se docs/overlamning/studio-server.md, avsnitt 29.
+-- Kört på servern 31 dec 2026. Skydd för de betalande kunderna och för databasen. Se docs/overlamning/studio-server.md, avsnitt 29.
 -- Kör först när generate och skapa är driftsatta med den nya shared.ts (de känner igen svaret free_cap).
 
 -- 1. Gratisbilderna får ett eget tak. Har någon skapat hundratals gratiskonton tar gratisbilderna slut, aldrig bilderna för den som betalar.

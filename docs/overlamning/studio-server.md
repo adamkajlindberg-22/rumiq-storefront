@@ -1105,7 +1105,7 @@ kunden läste sajten på, och tar sedan bort adressen. Kommer saken inte tillbak
 Så slås den på, efter grundarens ja: `SHOPIFY_STORE`, `SHOPIFY_STOREFRONT_TOKEN`, samma Resend-hemligheter som avsnitt 25, `SITE_URL`; driftsätt med `verify_jwt` **av** (jobbet visar sin egen nyckel ur
 valvet, som `ai-cleanup`), och kör migrationen. Provad i `test/inkorg.py`, och frågan till Shopify är kontrollerad mot deras schema. Ångra: `select cron.unschedule('lager-mejl');`.
 
-## 28. Uppsagt abonnemang och borttaget konto (förslag 31 dec, inget är deployat)
+## 28. Uppsagt abonnemang och borttaget konto (driftsatt 31 dec)
 
 Tre fel som syns först när Stripe är påslaget. Därför ska det här in **innan** nycklarna läggs in.
 
@@ -1123,7 +1123,7 @@ Ordning: kör migrationen först, driftsätt sedan `stripe-webhook` med `verify_
 `SITE_URL` måste vara sajtens hela adress med mapp (`https://adamkajlindberg-22.github.io/rumiq-storefront`, senare den egna domänen).
 Annars skickar Stripe tillbaka kunden till en sida som inte finns.
 
-## 29. Skydd för de betalande kunderna och databasen (förslag 31 dec, inget är deployat)
+## 29. Skydd för de betalande kunderna och databasen (driftsatt 31 dec)
 
 Servern lästes igenom den 31 december. Grunden är bra: varje kund kan bara läsa sina egna rader, ingen kan ge sig själv bilder eller ett
 abonnemang, bilderna ligger i privata lådor och städningen har gått varje natt utan fel. Det här saknas:
@@ -1155,23 +1155,30 @@ raderats i tid, eller ett meddelande eller ångrat köp aldrig har mejlats till 
 Databas: `20261231_vakt.sql`. Kod: `vakt` med `verify_jwt` **av** (den kontrollerar en egen nyckel). Behöver `RESEND_API_KEY` och `INBOX_FROM`
 som inkorgen (avsnitt 25), och `INBOX_TO` eller `VAKT_TO`. Stäng av: `select cron.unschedule('vakt');`
 
-## 31. Allt som väntar på ditt ja, i rätt ordning
+## 31. Ordningen för servern: 1–3 klara, 4–7 väntar
+
+**Klart 31 december (grundarens ja):** `generate` 8, `skapa` 3, `ai-library` 2, `ai-withdraw` 5, `stripe-webhook` 6, och databasändringarna
+`abonnemang_slut` och `skydd`. Varje uppladdad fil är jämförd tecken för tecken med den testade, och funktionerna i databasen likaså.
+Provat på den riktiga databasen med en påhittad kund, där allt rullades tillbaka: anmälan och svep som gäst, saldo, en bild som misslyckas ger
+tillbaka sin bild, gratistaket stoppar gratis men inte den som betalar, konto med löpande abonnemang går inte att ta bort, uppsagt visar slutdatum.
+Inte provat: en riktig AI-bild (kräver ett konto, och en kostnad hos fal) och ett riktigt köp (Stripe-nycklarna saknas).
+Backa: driftsätt den förra versionen ur git (`git show 16a43cd:supabase/functions/generate/index.ts` och så vidare). Kolumnen `ends_at` kan ligga kvar.
 
 | Steg | Vad | Varför i den ordningen |
 |---|---|---|
-| 1 | Driftsätt `generate`, `skapa`, `ai-library` (avsnitt 27 och 29) | De känner igen de nya svaren innan databasen börjar ge dem |
-| 2 | Databasen: `20261231_abonnemang_slut.sql`, `20261231_skydd.sql` | |
-| 3 | Driftsätt `stripe-webhook` (`verify_jwt` av) och `ai-withdraw` (`verify_jwt` på) | Före Stripe-nycklarna |
+| 1 (klart) | Driftsätt `generate`, `skapa`, `ai-library` (avsnitt 27 och 29) | De känner igen de nya svaren innan databasen börjar ge dem |
+| 2 (klart) | Databasen: `20261231_abonnemang_slut.sql`, `20261231_skydd.sql` | |
+| 3 (klart) | Driftsätt `stripe-webhook` (`verify_jwt` av) och `ai-withdraw` (`verify_jwt` på) | Före Stripe-nycklarna |
 | 4 | **Du:** konto hos Resend, och `RESEND_API_KEY`, `INBOX_FROM`, `INBOX_TO` i Supabase | Behövs för steg 5 |
 | 5 | Databasen: `20261230_inkorg.sql`, `20261230_lager.sql`. Driftsätt `inkorg` och `lager` (`verify_jwt` av) | Lagens krav på ånger |
 | 6 | Driftsätt `vakt` (`verify_jwt` av) och kör `20261231_vakt.sql` | Sist, den tittar på allt det andra |
 | 7 | Kontroll: ett försök med varje funktion, loggarna, och en ny kopia till `supabase/skema.sql` | |
 
-## 27. Rätt storlek och färg i AI-bilden (förslag 30 dec, inget är deployat)
+## 27. Rätt storlek och färg i AI-bilden (driftsatt 31 dec)
 
 Sajten skickar nu vilken storlek eller färg kunden valde (`v`), dess namn, färg och mått, och adressen till bilden av just den (`cut`).
-Servern som är igång bryr sig bara om det i Placera och skapa (`pins`). I Justera själv och Skapa fritt hämtar den alltid produktens första
-bild, så en grön kudde kan bli beige. Med exempelprodukterna märks det inte, men det gör det med riktiga produkter i flera färger.
+Den förra versionen brydde sig bara om det i Placera och skapa (`pins`). I Justera själv och Skapa fritt hämtade den alltid produktens första
+bild, så en grön kudde kunde bli beige.
 
 - `generate/index.ts`: `scene` tar emot `v`, `name`, `colour`, `size` och `cut`. Referensbilden är den valda. `v` sparas med bilden.
 - `skapa/index.ts`: samma sak för `products`.
@@ -1179,5 +1186,5 @@ bild, så en grön kudde kan bli beige. Med exempelprodukterna märks det inte, 
 - Bilder hämtas fortfarande bara från butikens egen mapp (`refUrl`). En äldre sida som bara skickar namnet fungerar som förut.
 - Databasen ändras inte.
 
-Provat: `python3 test/ai_server.py` (43 av 43, med låtsad databas och bildtjänst). Driftsätt alla tre före de riktiga produkterna.
+Provat: `python3 test/ai_server.py` (43 av 43, med låtsad databas och bildtjänst). 
 Ångra: driftsätt den förra versionen (`generate` 7, `skapa` 2, `ai-library` 1).
