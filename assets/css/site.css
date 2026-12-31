@@ -5326,3 +5326,5 @@ h1,h2,h3{text-wrap:balance}
 /* four things on a tablet: one row of four instead of three and one alone */
 @media (min-width:780px) and (max-width:1100px){.grid:not(.three):has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mnav a[hidden]{display:none}
+/* the paying checkout is two short boxes: they start on the same line */
+@media (min-width:901px){.split.co-live>.panel{margin-top:0}}

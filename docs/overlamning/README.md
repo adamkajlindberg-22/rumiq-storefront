@@ -19,6 +19,19 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
+## 2ak. Lanseringskollen: allt, en sak i taget (29–31 dec, inte publicerad än)
+Hela projektet gicks igenom i 18 delar. Varje del har samma sju krav och ett eget bevis: `lanseringskoll.md`. Det viktigaste att känna till:
+
+- **En brytare för öppen butik.** `open` i `config.js` styr texter, kassa, sökmotorer och besked. `tools/redo.py` säger vad som saknas.
+- **Vägen in för riktiga produkter.** `tools/hamta_produkter.py` hämtar sortimentet från Shopify och gör bilderna, `tools/kolla_kassan.py` provar
+  rabatter och frakt. Guiden är `produkter.md`. Hela sajten är provad med ett påhittat sortiment i `test/vagen_in.py`: slutsålt, rea, storlekar, färger, långa namn.
+- **Storlek och färg** följer med överallt: listor, Svep, Mitt rum, AI-bilden, looks, varukorg, delade länkar. Hjälparna ligger i `commerce.js` (`S.variantsOf`, `S.unit` och grannarna).
+- **Kassan** (`shopify.js`): dagens pris och lager, Shopifys kassa, tacksida, presentkort och tvåstegsånger enligt lagen.
+- **Juridiken**: omskrivna texter, ny sida `juridik-tillganglighet/`, ingen cookieruta så länge `trackers` i `config.js` är tom. En jurist ska läsa allt före öppning.
+- **Appen**: `sw.js` har två minnen (sidor och skript för sig, bilder för sig), och `assets/version.json` får en öppen app att byta till ny version vid nästa länk.
+- **Servern**: genomläst men inte ändrad. Förslagen ligger i `supabase/` och körordningen i `studio-server.md` avsnitt 31. `supabase/skema.sql` är en kopia av databasen utan kunduppgifter.
+- **Nya tester**: `oppen_butik`, `kassa_shopify`, `vagen_in`, `inkorg`, `betalning`, `ai_server`, `databas`, `vakt`, `information`, `appen` och `startsidan`. Vad var och en vaktar står i `CLAUDE.md`.
+
 ## 2aj. Långsamt nät, ifyllda formulär, fullt minne och vriden telefon (29 dec, publicerad 10ea34a)
 - **Tidiga tryck.** På långsamt nät syns sidan flera sekunder innan koden har kommit. Tryck, valda foton och text gick förlorade.
   Nu tar ett litet skript i `tools/shell.html` (`window.RQ_EARLY`) emot dem, och `early` i `app.js` gör dem när sidan är klar.

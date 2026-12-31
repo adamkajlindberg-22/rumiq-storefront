@@ -104,6 +104,9 @@ def part_kassa(b, site, phone):
     ok("Till betalningen" in s and "Testläge" not in s and "testorder" not in s.lower() and not g.evaluate("!!document.querySelector('main [name=street]')"), f"{t} one short page: no address, no test words")
     ok(abs(g.evaluate("RQ.shop.cartDiscount()") - round(want * 0.1)) <= 1, f"{t} the look's ten per cent is counted")
     ok("Fri till ombud och paketskåp" in s, f"{t} the freight is told")
+    if not phone:
+        tops = g.evaluate("[...document.querySelectorAll('.co-split > *')].map((e) => Math.round(e.getBoundingClientRect().top))")
+        ok(tops[0] == tops[1], f"{t} the two boxes start on the same line: {tops}")
     over = g.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     ok(over <= 1, f"{t} nothing sticks out: {over}")
     g.check("#coGift")

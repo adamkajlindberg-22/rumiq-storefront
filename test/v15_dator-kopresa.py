@@ -203,7 +203,7 @@ with sync_playwright() as p:
     pg.evaluate("RQ.shop.clearCart()")
     pg.click(".swatch-row button >> nth=1"); pg.wait_for_timeout(100)
     ok(pg.evaluate("!document.getElementById('vnote').hidden && document.getElementById('bbVar').textContent.includes('Sand')"), "[product] choosing a colour says which colour the photos show and follows to the buy bar")
-    ok(pg.evaluate("[...document.querySelectorAll('.pactions button')].map((x) => x.textContent.trim()).join()") == "Spara,Lägg i lista,Dela", "[product] Spara, Lägg i lista, Dela")
+    ok(pg.evaluate("[...document.querySelectorAll('.pactions button')].map((x) => (x.querySelector('span') || x).textContent.trim()).join()") == "Spara,Lägg i lista,Dela", "[product] Spara, Lägg i lista, Dela")
     ok(pg.evaluate("!document.querySelector('.pg-item.cut')") and pg.evaluate("!document.querySelector('.pg .caption')"), "[product] a towel has no cut-out picture, the caption is not above the name")
     pg.click("#ptb-matt"); ok(re.match(r"^RQ-\d{4}$", pg.evaluate("document.querySelector('.facts li span:last-child').textContent")) is not None, "[product] the article number is a number, not a cut-off name")
     pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)"); pg.wait_for_timeout(1000)

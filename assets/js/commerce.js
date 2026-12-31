@@ -65,7 +65,7 @@
     variantsOf(p) {
       const names = p.variants && p.variants.length ? p.variants : ["Standard"], info = p.vinfo || [];
       return names.map((title, i) => { const x = info[i] || {};
-        return { id: `${p.handle}::${i}`, title, price: +x.price > 0 ? +x.price : p.price, was: +x.was || (+x.price > 0 ? 0 : +p.was || 0), low30: +x.low30 || (+x.price > 0 ? 0 : +p.low30 || 0), sku: x.sku || "", soldOut: !!(p.soldOut || x.soldOut), gid: x.id || "", pic: x.pic || "", availableForSale: false }; });
+        return { id: `${p.handle}::${i}`, title, price: +x.price > 0 ? +x.price : p.price, was: +x.was || (+x.price > 0 ? 0 : +p.was || 0), low30: +x.low30 || (+x.price > 0 ? 0 : +p.low30 || 0), sku: x.sku || "", soldOut: !!(p.soldOut || x.soldOut), gid: x.id || "", pic: x.pic || "" }; });
     },
     /* this very size or colour is out ("handle::1", or the handle and the number apart) */
     isGone: (h, v) => { const r = S.variantById(String(h).includes("::") ? h : `${h}::${v || 0}`); return !r || !r.variant || !!r.variant.soldOut; },

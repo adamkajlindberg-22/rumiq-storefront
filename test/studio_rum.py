@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 fails, n = [], 0
 
 
+# the cookie choice is only there when something is measured (config.js, trackers)
+TRACKERS = "(() => { let c; Object.defineProperty(window, 'RQ_CONFIG', { configurable: true, get: () => c, set: (v) => { c = Object.assign(v, { trackers: { stats: ['Google Analytics'], marketing: ['Meta'] } }); } }); })()"
 def ok(cond, name):
     global n
     n += 1
@@ -320,7 +322,7 @@ with sync_playwright() as p:
     KOK = io.BytesIO(); Image.open(ROOT / "assets/img/rum/kok-1600.webp").convert("RGB").save(KOK, "JPEG", quality=85)
     for W, Hh, mob in ((390, 844, True), (360, 740, True), (1440, 900, False), (1280, 720, False)):
         tag = f"[review {W}]"
-        c = ctx_for(b, W, Hh, mob); pg = new_page(c)
+        c = ctx_for(b, W, Hh, mob); pg = new_page(c); pg.add_init_script(TRACKERS)
         # M3: signed out, the empty Mitt rum's main button is the free sample room, high and above the dock; no way out of Studio in its picture
         pg.goto(BASE + "mitt-rum/"); pg.wait_for_timeout(1300)
         btns = pg.evaluate("[...document.querySelectorAll('.rm-start:first-child .rm-empty-acts .btn')].map((b) => [b.textContent.trim(), b.classList.contains('ghost'), b.getBoundingClientRect().bottom])")
