@@ -74,6 +74,11 @@ for sel, body in re.findall(r"([^{}]+)\{([^{}]*color-mix[^{}]*)\}", css):
         m = re.match(r"(background(?:-color)?):\s*color-mix\(in srgb,[^)]*?\)?\s*(\d+)%\s*,\s*([^)]+)\)", d)
         if m and (int(m.group(2)) >= 50 or m.group(3).strip() != "transparent") and not any(x.startswith(m.group(1) + ":") and "color-mix" not in x for x in decls[:i]):
             missing.append(sel.strip()[-40:])
+# and everything else that is drawn with it: a field's ring, an error's edge, a soft tint (only the colour of an underline may fall back by itself)
+gone = [f"{sel.strip()[-40:]} {p}" for sel, body in re.findall(r"([^{}]+)\{([^{}]*color-mix[^{}]*)\}", css) if not re.match(r"\s*(\d+%|from|to)", sel.split(",")[0].strip())
+        for ds in [re.split(r";(?![^(]*\))", body)] for i, d in enumerate(ds) for p in [d.split(":", 1)[0].strip()]
+        if "color-mix(" in d and p != "text-decoration-color" and not any(x.split(":", 1)[0].strip() == p and "color-mix(" not in x for x in ds[:i])]
+ok(not gone, f"[M1] nothing disappears without color-mix(): {gone[:6]}")
 ok(not missing, f"[M1] solid backgrounds made with color-mix() have a plain colour first: {missing[:5]}")
 for s in (".nav.solid,.nav.open{", ".buybar{", ".search{"):
     bodies = [m.group(1) for m in re.finditer(re.escape(s) + r"([^}]*)\}", css)]

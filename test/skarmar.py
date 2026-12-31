@@ -131,6 +131,39 @@ with sync_playwright() as pw:
         ok(gone not in p.content().split("<main", 1)[-1], f"{path} has no '{gone}' in English")
     ok(not p.errs, f"English: no script errors {p.errs}")
     c.close()
+    # ---- 31 dec: what only a screen reader hears is in English too, the word on the heart button is its name, and the pictures are as sharp as they are large
+    c = ctx_for(b, 390, 844, True)
+    c.add_init_script("localStorage.setItem('rumiq-lang', JSON.stringify('en'));")
+    WORDS = """() => [...document.querySelectorAll('[aria-label],[placeholder],[title],img[alt]')].filter((e) => !e.closest('[translate=no]')).flatMap((e) => ['aria-label', 'placeholder', 'title', 'alt'].map((a) => e.getAttribute(a) || ''))
+      .map((t) => t.replace(/Gl\u00f6d/g, '')).filter((t) => /[\u00e5\u00e4\u00f6\u00c5\u00c4\u00d6]|\\b(och|att|inte|som|med|cm i|Storlek|Varukorg)\\b/.test(t)).slice(0, 4)"""
+    for path in ("produkt-jute-tablett/", "produkt-sten-assiett/", "look-sov-gott/", "butik/", "mitt-rum/", "svep/"):
+        p = new_page(c, path)
+        got = p.evaluate(WORDS)
+        ok(not got, f"[engelska] {path}: labels are in English: {got}")
+        if path == "produkt-sten-assiett/":
+            heart = "() => { const h = document.querySelector('.pactions [data-wish]'); return [(h.getAttribute('aria-label') || h.textContent).replace(/\\s+/g, ' ').trim(), h.querySelector('span').textContent.trim()]; }"
+            before = p.evaluate(heart)
+            p.locator(".pactions [data-wish]").first.click()
+            p.wait_for_timeout(500)
+            after = p.evaluate(heart)
+            ok(before[1] in before[0] and after[1] in after[0] and before[1] != after[1] and "side plate" in after[0], f"[hj\u00e4rtat] what it says is what it is called: {before} {after}")
+        p.close()
+    c.close()
+    for w, h, m in ((820, 1180, True), (1366, 768, False)):
+        c = b.new_context(viewport={"width": w, "height": h}, is_mobile=m, has_touch=m, device_scale_factor=2 if m else 1, service_workers="block")
+        c.add_init_script(CONSENT)
+        p = new_page(c, "looks/")
+        for path in ("looks", "inspiration"):
+            p.evaluate("(r) => { location.hash = '#' + r; }", path)
+            p.wait_for_timeout(900)
+            for im in p.query_selector_all("div.im img"):
+                im.scroll_into_view_if_needed()
+                p.wait_for_timeout(120)
+            p.wait_for_timeout(900)
+            soft = p.evaluate("""async () => { const o = []; for (const i of document.querySelectorAll('div.im img')) { const r = i.getBoundingClientRect(), n = new Image(); n.src = i.currentSrc; await n.decode().catch(() => {});
+              const k = Math.max(r.width / n.naturalWidth, r.height / n.naturalHeight) * devicePixelRatio; if (k > 1.5) o.push(i.currentSrc.split('/').pop() + ' x' + k.toFixed(1)); } return o; }""")
+            ok(not soft, f"[skarpa bilder {w}] {path}: no cover picture is stretched: {soft}")
+        c.close()
     b.close()
 
 print(f"{n - len(fails)}/{n} passed")

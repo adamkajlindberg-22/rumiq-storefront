@@ -61,7 +61,7 @@ d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e
 ["wheel","touchmove","keydown"].forEach(function(t){addEventListener(t,function(){if(q.on)q.moved=true},{passive:true})});
 addEventListener("scroll",function(){if(!q.app&&d.body.classList.contains("on-home"))d.getElementById("nav").classList.toggle("solid",scrollY>innerHeight*.35)},{passive:true});
 q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=75df0c8e">
+<link rel="stylesheet" href="assets/css/site.min.css?v=857ebae5">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -104,7 +104,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
           <button type="button" role="menuitemradio" data-light-set="auto" aria-checked="false"><span>Följ dagsljuset<small>Dämpas efter solnedgången</small></span></button>
           <button type="button" role="menuitemradio" data-light-set="kvall" aria-checked="false"><span>Kväll<small>Mörkt och varmt hela tiden</small></span></button>
         </div></div>
-      <a class="homepill wishlink" id="accLink" href="mitt-rum/" aria-label="Mitt rum" title="Mitt rum"><span class="hp-ic"><svg viewBox="0 0 24 24"><path d="M3.5 20V10l8.5-6 8.5 6v10"/><path d="M9 20v-5.5h6V20"/></svg></span><span class="hp-t">Mitt rum</span><span class="badge" data-count="wish"></span></a>
+      <a class="homepill wishlink" id="accLink" href="mitt-rum/" aria-label="Mitt rum" title="Mitt rum"><span class="hp-ic"><svg viewBox="0 0 24 24"><path d="M3.5 20V10l8.5-6 8.5 6v10"/><path d="M9 20v-5.5h6V20"/></svg></span><span class="hp-t">Mitt rum</span><span class="badge" aria-hidden="true" data-count="wish"></span></a>
       <button class="iconbtn" type="button" data-open-cart aria-label="Varukorg"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge" data-count="cart"></span></button>
       <button class="iconbtn burger" id="burger" type="button" aria-label="Meny" aria-controls="mnav" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></svg></button>
     </div>
@@ -180,8 +180,8 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=26b9c7d4"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=5ceb49d3"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=bf48041d"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
-<script src="assets/js/i18n.min.js?v=d0e5336b"></script>
-<script src="assets/js/site.min.js?v=2a490a56" onerror="RQ_EARLY.fail()"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=5ceb49d3"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=f5a87922"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
+<script src="assets/js/i18n.min.js?v=b710fdfc"></script>
+<script src="assets/js/site.min.js?v=817c297f" onerror="RQ_EARLY.fail()"></script>
 </body>
 </html>

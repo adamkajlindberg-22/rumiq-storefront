@@ -371,13 +371,13 @@
       title: "Sju sätt att skapa ett mer harmoniskt hem",
       lead: "Ett lugnare hem börjar med hur du använder det, inte med hur mycket du köper.",
       body: `<ol class="numbered">
-        <li><h3>Ge varje sak en adress</h3><p>Det som saknar en fast plats blir liggande. Bestäm var nycklarna, laddaren och fjärrkontrollen bor.</p></li>
-        <li><h3>Lägre ljus på kvällen</h3><p>Släck taklampan och tänd två eller tre lampor på lägre höjd. Rummet blir lugnare direkt.</p></li>
-        <li><h3>Dölj det som surrar</h3><p>Sladdar och laddare syns mer än man tror. En låda med lock gör stor skillnad för liten insats.</p></li>
-        <li><h3>Låt ytorna andas</h3><p>En tom bänk eller hylla är inte oanvänd. Den ger blicken vila.</p></li>
-        <li><h3>Samla småsaker i korgar</h3><p>Tio saker i en korg ser ut som en sak. Tio saker utspridda ser ut som tio.</p></li>
-        <li><h3>Upprepa material</h3><p>Samma trä, samma metall eller samma textil i flera rum gör att hemmet hänger ihop.</p></li>
-        <li><h3>Byt hellre än lägg till</h3><p>När något nytt kommer in, fundera på vad som kan få gå. Det håller hemmet lätt.</p></li></ol>`,
+        <li><h2>Ge varje sak en adress</h2><p>Det som saknar en fast plats blir liggande. Bestäm var nycklarna, laddaren och fjärrkontrollen bor.</p></li>
+        <li><h2>Lägre ljus på kvällen</h2><p>Släck taklampan och tänd två eller tre lampor på lägre höjd. Rummet blir lugnare direkt.</p></li>
+        <li><h2>Dölj det som surrar</h2><p>Sladdar och laddare syns mer än man tror. En låda med lock gör stor skillnad för liten insats.</p></li>
+        <li><h2>Låt ytorna andas</h2><p>En tom bänk eller hylla är inte oanvänd. Den ger blicken vila.</p></li>
+        <li><h2>Samla småsaker i korgar</h2><p>Tio saker i en korg ser ut som en sak. Tio saker utspridda ser ut som tio.</p></li>
+        <li><h2>Upprepa material</h2><p>Samma trä, samma metall eller samma textil i flera rum gör att hemmet hänger ihop.</p></li>
+        <li><h2>Byt hellre än lägg till</h2><p>När något nytt kommer in, fundera på vad som kan få gå. Det håller hemmet lätt.</p></li></ol>`,
       picks: ["forvaringslada-filt", "flatad-forvaringskorg", "glod-doftljus-keramik"] },
     { slug: "skandinavisk-inspiration", img: "assets/img/mag/skandinavisk-1200.webp", minutes: 4, rooms: ["vardagsrum", "kok"],
       title: "Skandinavisk inredningsinspiration",
