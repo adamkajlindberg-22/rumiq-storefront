@@ -127,6 +127,16 @@ def paused(b):
     ok("pausad en stund" in t and "Ingen bild har dragits" in t and pg.locator("#aiSame").count() == 0, f"[paus] {t[:200]!r}"); ok(not pg.errs, f"[paus] no script errors {pg.errs[:2]}"); c.close()
 
 
+def gratis_slut(b):
+    """the free pictures' own limit is reached: nothing was taken, and the way on is Studio Plus, in both tools and in English"""
+    for lang, a, z in (("sv", "Gratisbilderna är slut för tillfället", "Se Studio Plus"), ("en", "The free images are used up for now", "See Studio Plus")):
+        c, pg = page(b, FREE, f"localStorage.setItem('rumiq-lang', JSON.stringify('{lang}'));"); pg.evaluate("location.hash = '#mitt-rum'"); pg.wait_for_selector("[data-room-sample-now]", timeout=15000); pg.click("[data-room-sample-now]"); pg.wait_for_timeout(900)
+        pg.evaluate("(() => { window.__err = 'free_cap'; ['strand-jutematta', 'lysa-keramiklampa'].forEach((x) => RQ.room.add(x, true)); RQ.shop.store.set('rumiq-ai-ok', 'x'); })()"); pg.wait_for_timeout(500)
+        pg.evaluate("document.dispatchEvent(new CustomEvent('rq-place-create', { cancelable: true }))"); pg.wait_for_selector("#aiBack", timeout=20000); t = pg.inner_text(".ai-pad:visible")
+        ok(a in t and z in t and pg.locator("#aiSame").count() == 0, f"[gratis slut {lang}] {t[:260]!r}")
+        pg.locator(".ai-pad a[href*='studio-plus']").click(); pg.wait_for_timeout(700); ok(pg.evaluate("RQ.currentRoute()") == "studio-plus", f"[gratis slut {lang}] the button leads to Studio Plus"); ok(not pg.errs, f"[gratis slut {lang}] no script errors {pg.errs[:2]}"); c.close()
+
+
 def leave(b):
     """the account can't be deleted under a subscription that goes on being paid for, and never when we do not know"""
     for name, live, want, armed in (("plus", PLUS, "Säg upp det först", False), ("kortet nekat", {**FREE, "sub_status": "past_due"}, "Säg upp det först", False), ("servern svarar inte", None, "inget är borttaget", False),
@@ -161,6 +171,6 @@ def run(f):
 
 
 with ThreadPoolExecutor(3) as ex:
-    list(ex.map(run, [states(0), states(1), states(2), card, again, paused, small, leave]))
+    list(ex.map(run, [states(0), states(1), states(2), card, again, paused, gratis_slut, small, leave]))
 print(f"{n[0] - len(fails)}/{n[0]} ok")
 sys.exit(1 if fails else 0)

@@ -62,6 +62,8 @@ ok(slug("250 × 350") === "250-x-350" && slug("Mörkgrön") === "morkgron" && ha
 ok(handleOf("Produkt: vas-ler") === "vas-ler" && handleOf("Produkt: x OR title:*") === "" && handleOf("Nyhetsbrev") === "", "only real addresses of things reach the question to Shopify");
 console.log(`inkorg: ${n - bad}/${n} ok`); process.exit(bad ? 1 : 0);
 """
+if (ROOT / "supabase/functions/vakt/brev.ts").read_text(encoding="utf-8") != (ROOT / "supabase/functions/inkorg/brev.ts").read_text(encoding="utf-8"):
+    sys.exit("inkorg/brev.ts och vakt/brev.ts skiljer sig")
 for f in ("brev.ts", "shared.ts"):
     a, b = [(ROOT / "supabase/functions" / d / f).read_text(encoding="utf-8") for d in ("inkorg", "lager")]
     if a != b:

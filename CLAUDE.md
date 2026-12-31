@@ -68,6 +68,7 @@ Playwright-tester i `test/*.py` (cirka 27 filer). De startar en egen lokal serve
   - Hela köpresan: `v15_dator-kopresa.py`, `v15_mobil-kopresa.py`
   - SEO: `v15_seo-fart.py`
   - Öppen butik och Shopify: `oppen_butik.py` (brytaren `open`), `kassa_shopify.py` (kassa, tack, presentkort, ånger), `vagen_in.py` (hämta sortimentet, bygga, alla sidor med riktiga produkter, storlek och färg i Mitt rum, Svep och varukorgen, färger och storlekar, produktsidan, chatten och Hitta rätt), `betalning.py` (serverns besked från Stripe: nytt, förnyat, uppsagt och avslutat abonnemang), `inkorg.py` (serverns inkorg och mejlet när en vara är tillbaka), `ai_server.py` (serverns AI-bilder: rätt färg, vad som sparas och dras)
+  - Serverns databas med förslagen (behöver `PGLITE`, npm i @electric-sql/pglite): `databas.py`. Vakten som mejlar och ångrat abonnemang: `vakt.py`
   - Informationssidorna och de juridiska texterna, cookierutan (bara när `trackers` i `config.js` har något namn): `information.py`
   - Appen (ny version i en öppen app, tillbaka på iPhone, bilderna vid installation), telefonmenyn, sidfotens årtal och 404: `appen.py`
   - Kontolägen (nekat kort, slut på bilder, uppsagt, servern svarar inte): `kontolagen.py`

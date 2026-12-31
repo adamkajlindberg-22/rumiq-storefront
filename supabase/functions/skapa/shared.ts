@@ -40,7 +40,7 @@ export async function bridgeEmail(uid: string) {
 /** Postgres raises plain codes (no_credits, daily_cap ...); turn them into HTTP answers. */
 export function dbError(message: string) {
   const code = (message || "").trim();
-  const map: Record<string, number> = { no_consent: 403, free_play_locked: 403, create_locked: 403, daily_cap: 429, no_credits: 402, global_cap: 503, too_many_products: 400, empty_scene: 400, not_found: 404, already_refunded: 409, quality_limit: 429 };
+  const map: Record<string, number> = { no_consent: 403, free_play_locked: 403, create_locked: 403, daily_cap: 429, free_cap: 429, no_credits: 402, global_cap: 503, too_many_products: 400, empty_scene: 400, not_found: 404, already_refunded: 409, quality_limit: 429 };
   return json({ error: map[code] ? code : "server_error" }, map[code] || 500);
 }
 

@@ -31,6 +31,8 @@ Vad som är genomgånget på sajten, del för del, står i `lanseringskoll.md`. 
 - [ ] **Du:** Slå på e-postmarknadsföring i kassan (tom från början).
 - [ ] **Du säger ja, Claude driftsätter:** inkorgen för Kontakt och Ångra avtalet (`studio-server.md` avsnitt 25). Lagen kräver att en ånger tas emot direkt och bekräftas, så butiken går inte att öppna utan den. Du behöver ett konto hos Resend, som skickar mejlen.
 - [ ] **Du säger ja, Claude driftsätter:** mejlet när en slutsåld vara är tillbaka (avsnitt 26).
+- [ ] **Du säger ja, Claude driftsätter:** skyddet för de betalande kunderna och vakten som mejlar dig när något slutar fungera (avsnitt 29 och 30). Allt som väntar står i ordning i avsnitt 31.
+- [ ] **Du:** Stäng av "Allow new users to sign up" i Supabase (Authentication, Sign In / Providers). Kunderna loggar in via sajten och märker inget.
 - [ ] **Valfritt:** nyhetsbrevet direkt till Shopify (avsnitt 19).
 
 - [ ] **Du:** Fyll i telefonnumret (`company.phone`). Lagen om distansavtal kräver att det syns före köpet, och bygget vägrar öppna butiken utan det.

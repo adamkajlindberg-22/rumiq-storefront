@@ -29,6 +29,7 @@
     no_consent: "Godkänn först hur bilden används.",
     no_credits: "Du har använt alla bilder för den här perioden.",
     daily_cap: "Du har nått dagens gräns. Prova igen i morgon.",
+    free_cap: "Gratisbilderna är slut för tillfället. Ingen bild har dragits från ditt saldo, och med Studio Plus kan du fortsätta direkt.",
     global_cap: "Bildskaparen har nått sin gräns för månaden. Vi är tillbaka snart.",
     free_play_locked: "Väggfärg, golv, ljus och stil ingår i Studio Plus.",
     create_locked: "Du har använt månadens gratisbilder i Skapa fritt.",
@@ -484,8 +485,8 @@
       if (e.message === "not_signed_in") return viewSignin();
       /* the server remembers a failed try under its key and would answer "failed" to it for ever: the next try gets a key of its own */
       if (/^(provider_failed|paused)$/.test(e.message)) pending = null;
-      const sameAgain = !/^(paused|daily_cap|global_cap|free_play_locked|not_configured|too_many_products|empty_scene|no_consent)$/.test(e.message); /* what a new try can mend. Otherwise the same key: a picture that did get made is not charged twice */
-      show(`<div class="ai-pad"><h2 id="aiTitle" class="ai-h">Det gick inte den här gången.</h2><p class="ai-lead">${esc(errText(e.message))}</p><div class="ai-row">${sameAgain ? `<button class="btn" type="button" id="aiSame">Försök igen</button>` : ""}<button class="btn ${sameAgain ? "ghost" : ""}" type="button" id="aiBack">Tillbaka</button></div></div>`);
+      const sameAgain = !/^(paused|daily_cap|global_cap|free_cap|free_play_locked|not_configured|too_many_products|empty_scene|no_consent)$/.test(e.message); /* what a new try can mend. Otherwise the same key: a picture that did get made is not charged twice */
+      show(`<div class="ai-pad"><h2 id="aiTitle" class="ai-h">Det gick inte den här gången.</h2><p class="ai-lead">${esc(errText(e.message))}</p><div class="ai-row">${sameAgain ? `<button class="btn" type="button" id="aiSame">Försök igen</button>` : ""}${e.message === "free_cap" ? `<a class="btn" href="#studio-plus" data-ai-close>Se Studio Plus · ${PRICE} kr/mån</a>` : ""}<button class="btn ${sameAgain || e.message === "free_cap" ? "ghost" : ""}" type="button" id="aiBack">Tillbaka</button></div></div>`);
       $("#aiBack", body).addEventListener("click", viewCompose);
       const same = $("#aiSame", body); if (same) same.addEventListener("click", () => run(st, pending ? idem : null));
       return;

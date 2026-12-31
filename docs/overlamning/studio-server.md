@@ -1123,6 +1123,50 @@ Ordning: kör migrationen först, driftsätt sedan `stripe-webhook` med `verify_
 `SITE_URL` måste vara sajtens hela adress med mapp (`https://adamkajlindberg-22.github.io/rumiq-storefront`, senare den egna domänen).
 Annars skickar Stripe tillbaka kunden till en sida som inte finns.
 
+## 29. Skydd för de betalande kunderna och databasen (förslag 31 dec, inget är deployat)
+
+Servern lästes igenom den 31 december. Grunden är bra: varje kund kan bara läsa sina egna rader, ingen kan ge sig själv bilder eller ett
+abonnemang, bilderna ligger i privata lådor och städningen har gått varje natt utan fel. Det här saknas:
+
+- **Gratiskonton kan ta slut på allas bilder.** Alla delar samma månadstak (190 dollar, ungefär 3 800 bilder). Den som skapar många
+  gratiskonton kan tömma det, och då stannar även den som betalar. Gratisbilderna får ett eget tak: 95 dollar i månaden och 200 bilder
+  per dygn (`free_cap_usd`, `free_images_per_day`). Kunden får då veta det och kan fortsätta med Studio Plus.
+- **Ett andra lås på tabellerna.** Webbläsaren har i dag fler rättigheter än den använder. Reglerna stoppar det, men rättigheterna tas bort också.
+- **Ingen kan fylla databasen.** Högst 500 anmälningar och 20 000 svep i timmen, och en gräns för hur mycket en profil rymmer.
+- **Lådorna tar bara emot bilder**, högst 20 MB.
+- **Ett ångrat abonnemang kan betalas tillbaka två gånger.** Om Stripe är nere mitt i och kunden försöker igen efter mer än ett dygn.
+  `ai-withdraw` tittar nu först om pengarna redan har gått tillbaka, och blir klar även om abonnemanget redan är avslutat.
+
+Databas: `20261231_skydd.sql`. Kod: `generate`, `skapa` (deras `shared.ts` känner igen `free_cap`) och `ai-withdraw`.
+Provat i `test/databas.py` (hela databasen byggs upp från kopian `supabase/skema.sql`) och `test/vakt.py`.
+Ångra: höj `free_cap_usd` till samma som `monthly_cap_usd`, och `free_images_per_day` till 100000.
+
+**Du ställer in själv i Supabase** (Authentication, Sign In / Providers): stäng av "Allow new users to sign up". Kunderna loggar in via
+sajten, och `firebase-login` skapar kontot åt dem, så ingen riktig kund använder den vägen. I dag kan vem som helst skapa konton där.
+
+När abonnemangen blir många: höj `monthly_cap_usd` i takt med dem. 50 bilder i Studio Plus kostar högst ungefär 2,50 dollar per kund.
+
+## 30. Vakten: ett mejl när något slutar fungera (förslag 31 dec, inget är deployat)
+
+Saldot hos fal var slut i flera dagar utan att någon fick veta det. `vakt` tittar två gånger i timmen och mejlar dig när:
+bildtjänsten säger nej, många bilder misslyckas, tre fjärdedelar av månadens tak är använt, taket är nått, gratisbilderna är slut, kunders foton inte har
+raderats i tid, eller ett meddelande eller ångrat köp aldrig har mejlats till dig. Samma sak sägs högst en gång per dygn, taken en gång per månad.
+
+Databas: `20261231_vakt.sql`. Kod: `vakt` med `verify_jwt` **av** (den kontrollerar en egen nyckel). Behöver `RESEND_API_KEY` och `INBOX_FROM`
+som inkorgen (avsnitt 25), och `INBOX_TO` eller `VAKT_TO`. Stäng av: `select cron.unschedule('vakt');`
+
+## 31. Allt som väntar på ditt ja, i rätt ordning
+
+| Steg | Vad | Varför i den ordningen |
+|---|---|---|
+| 1 | Driftsätt `generate`, `skapa`, `ai-library` (avsnitt 27 och 29) | De känner igen de nya svaren innan databasen börjar ge dem |
+| 2 | Databasen: `20261231_abonnemang_slut.sql`, `20261231_skydd.sql` | |
+| 3 | Driftsätt `stripe-webhook` (`verify_jwt` av) och `ai-withdraw` (`verify_jwt` på) | Före Stripe-nycklarna |
+| 4 | **Du:** konto hos Resend, och `RESEND_API_KEY`, `INBOX_FROM`, `INBOX_TO` i Supabase | Behövs för steg 5 |
+| 5 | Databasen: `20261230_inkorg.sql`, `20261230_lager.sql`. Driftsätt `inkorg` och `lager` (`verify_jwt` av) | Lagens krav på ånger |
+| 6 | Driftsätt `vakt` (`verify_jwt` av) och kör `20261231_vakt.sql` | Sist, den tittar på allt det andra |
+| 7 | Kontroll: ett försök med varje funktion, loggarna, och en ny kopia till `supabase/skema.sql` | |
+
 ## 27. Rätt storlek och färg i AI-bilden (förslag 30 dec, inget är deployat)
 
 Sajten skickar nu vilken storlek eller färg kunden valde (`v`), dess namn, färg och mått, och adressen till bilden av just den (`cut`).

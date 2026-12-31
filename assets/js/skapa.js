@@ -268,7 +268,7 @@
       busy = false; const c = e.message;
       if (c === "cancelled") back(`<p>Avbrutet. <span>Hann bilden bli klar får du den nästa gång, utan att det dras en till.</span></p><div class="sk-acts"><button class="btn sm" type="button" data-go>Skapa bilden</button></div>`, true);
       else if (c === "no_credits" || c === "create_locked" || c === "daily_cap") { await saldo(true); if (mine === P && ROOT) { if (c === "daily_cap" && !(st && st.unlimited)) back(`<p>${esc(K.errText(c))}</p>`); else out(); } }
-      else { m.idem = c === "network" || c === "in_progress" ? m.idem : ""; back(`<p><b>Det gick inte den här gången.</b> <span>${esc(K.errText(c))}</span></p>${/^(not_allowed|paused)$/.test(c) ? "" : `<div class="sk-acts"><button class="btn sm" type="button" data-go>Försök igen</button></div>`}`, c === "network" || c === "in_progress"); }
+      else { m.idem = c === "network" || c === "in_progress" ? m.idem : ""; back(`<p><b>Det gick inte den här gången.</b> <span>${esc(K.errText(c))}</span></p>${c === "free_cap" ? `<div class="sk-acts"><a class="btn sm" href="#studio-plus">Se Studio Plus</a></div>` : /^(not_allowed|paused|global_cap)$/.test(c) ? "" : `<div class="sk-acts"><button class="btn sm" type="button" data-go>Försök igen</button></div>`}`, c === "network" || c === "in_progress"); }
     } finally { clearInterval(tick); busy = false; if (ROOT) composer(); } };
 
   /* ------------------------------------------------------------------ ladda ner och dela */
