@@ -120,6 +120,7 @@ juridik-angerratt
 juridik-garanti
 juridik-produktsakerhet
 juridik-sakerhet
+juridik-tillganglighet
 juridik-foretag
 mitt-rum-glob-bordslampa-opalglas
 mitt-rum-lysa-keramiklampa

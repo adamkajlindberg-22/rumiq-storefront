@@ -33,6 +33,10 @@ Vad som är genomgånget på sajten, del för del, står i `lanseringskoll.md`. 
 - [ ] **Du säger ja, Claude driftsätter:** mejlet när en slutsåld vara är tillbaka (avsnitt 26).
 - [ ] **Valfritt:** nyhetsbrevet direkt till Shopify (avsnitt 19).
 
+- [ ] **Du:** Fyll i telefonnumret (`company.phone`). Lagen om distansavtal kräver att det syns före köpet, och bygget vägrar öppna butiken utan det.
+- [ ] **Du:** Producentansvaret. Säljer ni lampor, laddbara saker eller batterier behöver ni vara med i en godkänd insamling (till exempel El-Kretsen eller Recipo) om ni för in varorna i Sverige, och kunden ska få lämna in en gammal sak av samma slag när den köper en ny. Fråga också om förpackningarna. Bestäm var kunden lämnar in, så skriver Claude det på sidan Produktsäkerhet.
+- [ ] **Om ni slår på statistik eller annonser:** skriv namnen i `trackers` i `config.js`. Då kommer cookierutan fram och frågar kunden. I dag är listan tom, och då visas ingen ruta.
+
 ## 4. Studio Plus och Studio Pro (se `studio-server.md` avsnitt 17)
 - [ ] **Du:** Lägg in `STRIPE_SECRET_KEY` och `STRIPE_WEBHOOK_SECRET` i Supabase och skapa webhooken i Stripe.
 - [ ] **Du:** Slå på byte mellan abonnemang i kundportalen och kvitton i Stripe.
@@ -52,7 +56,7 @@ Gör hela steget på en gång, samma dag.
 - [ ] **Du:** Klistra in aviseringarna i Shopify igen om raden `site` har ändrats.
 
 ## 6. Lanseringsdagen
-- [ ] **Claude:** Sätter `legalReviewed: true` när en jurist har läst villkoren, och `open: true` i `config.js`. Det är den enda brytaren: kassan, texterna och sökmotorerna följer med. Bygget vägrar om `tools/redo.py` hittar något som stoppar.
+- [ ] **Claude:** Sätter `legalReviewed` till dagen villkoren börjar gälla när en jurist har läst dem, och `open: true` i `config.js`. Det är den enda brytaren: kassan, texterna och sökmotorerna följer med. Bygget vägrar om `tools/redo.py` hittar något som stoppar.
 - Sidan Nyheter kommer in i menyn av sig själv när butiken är äldre än två månader och minst tre varor är nyare än så. Erbjudanden kommer in när något har nedsatt pris.
 - [ ] **Claude:** Kör ett fullt bygge och alla tester, och publicerar efter ditt ja.
 - [ ] **Du:** Lägg till sajten i Google Search Console och skicka in `sitemap.xml`. Lägg in produktflödet `feed/products.xml` i Google Merchant Center om du vill synas under Shopping.

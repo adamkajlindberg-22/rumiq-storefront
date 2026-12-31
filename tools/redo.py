@@ -47,11 +47,11 @@ def check(d=None):
         stop.append(f"{len(d['noid'])} produkter saknar kopplingen till Shopify och kan inte köpas: {few(d['noid'])}.")
     if d["source"] == "shopify" and d["nosafe"]:
         stop.append(f"{len(d['nosafe'])} produkter saknar tillverkare (EU:s krav på produktsäkerhet): {few(d['nosafe'])}.")
-    for key, what in (("name", "företagsnamn"), ("orgnr", "organisationsnummer"), ("vat", "momsregistreringsnummer"), ("address", "adress"), ("returnAddress", "returadress"), ("email", "e-post")):
+    for key, what in (("name", "företagsnamn"), ("orgnr", "organisationsnummer"), ("vat", "momsregistreringsnummer"), ("address", "adress"), ("returnAddress", "returadress"), ("phone", "telefonnummer"), ("email", "e-post")):
         if not co.get(key):
             stop.append(f"Företagsuppgiften {what} saknas (company i config.js).")
     if not c.get("legalReviewed"):
-        stop.append("Villkor och policyer är märkta Utkast: sätt legalReviewed till true när en jurist har läst dem.")
+        stop.append("Villkor och policyer är märkta Utkast: sätt legalReviewed till dagen de börjar gälla (\"2027-01-15\") när en jurist har läst dem.")
     if not dl.get("returnCost"):
         stop.append("Vem som betalar returfrakten är inte bestämt (delivery.returnCost).")
     if not dl.get("deliveryArea"):
@@ -60,6 +60,8 @@ def check(d=None):
         stop.append("Ångra avtalet tar inte emot något på servern än. Lagen kräver att ångran tas emot direkt och bekräftas: driftsätt inkorg (studio-server.md 25) och sätt inbox.live till true.")
     if not shop.get("account"):
         soft.append("Spåra min beställning saknar knappen till kundens beställningar: fyll i shopify.account med adressen till kundkontona i Shopify.")
+    if dl.get("fromCountry"):
+        soft.append(f"Sajten säger att varorna skickas från {dl['fromCountry']} (delivery.fromCountry), utan tull. Kontrollera att det stämmer för alla leverantörer.")
     if d["source"] == "shopify":
         if d["looks"] < 4:
             soft.append(f"Bara {d['looks']} looks. Sidan Looks och startsidan blir tunna: gör minst fyra samlingar som heter look-… i Shopify.")

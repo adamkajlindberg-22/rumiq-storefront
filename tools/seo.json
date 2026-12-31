@@ -103,6 +103,10 @@
   "description": "Cookiepolicy för RumIQ: vi använder bara nödvändiga cookies om du inte själv väljer något annat. Så ändrar du ditt val.",
   "title": "Cookiepolicy · RumIQ"
  },
+ "juridik-tillganglighet": {
+  "description": "Tillgänglighet hos RumIQ: så fungerar butiken med tangentbord, skärmläsare och större text, vad som fortfarande är svårt och hur du får hjälp.",
+  "title": "Tillgänglighet · RumIQ"
+ },
  "juridik-foretag": {
   "description": "Företagsinformation för RumIQ: vem som säljer, organisationsnummer, adress och hur du når oss.",
   "title": "Företagsinformation · RumIQ"

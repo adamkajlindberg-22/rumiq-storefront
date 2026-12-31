@@ -61,7 +61,7 @@ d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e
 ["wheel","touchmove","keydown"].forEach(function(t){addEventListener(t,function(){if(q.on)q.moved=true},{passive:true})});
 addEventListener("scroll",function(){if(!q.app&&d.body.classList.contains("on-home"))d.getElementById("nav").classList.toggle("solid",scrollY>innerHeight*.35)},{passive:true});
 q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=b445d035">
+<link rel="stylesheet" href="assets/css/site.min.css?v=1e081d7a">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -125,13 +125,23 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 
 
 <noscript><p class="noscript">Butiken behöver JavaScript för varukorg, sök och Mitt rum. Slå på det i webbläsaren, så fungerar allt.</p></noscript>
-<main id="view" class="view first" tabindex="-1"><header class="page-head wrap"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><span aria-current="page">Cookiepolicy</span></li></ol></nav><h1 class="h1">Cookiepolicy</h1><p class="lead">Vi använder bara nödvändiga cookies om du inte väljer något annat.</p></header><section class="wrap layout-side" style="padding-bottom:6rem"><ul class="sidenav"><li><h2>Kundservice</h2></li><li><a class="" href="kontakt/">Kontakt</a></li><li><a class="" href="onska/">Önska en produkt</a></li><li><a class="" href="faq/">Vanliga frågor</a></li><li><a class="" href="spara-order/">Spåra min beställning</a></li><li><a class="" href="frakt/">Frakt &amp; leverans</a></li><li><a class="" href="returer/">Returer &amp; återbetalning</a></li><li><a class="" href="angra/">Ångra avtalet här</a></li><li><a class="" href="betalning/">Betalning</a></li><li><a class="" href="sa-fungerar-det/">Så fungerar RumIQ</a></li><li><a class="" href="om/">Om RumIQ</a></li><li><a class="" href="app/">RumIQ som app</a></li>
-    <li><h2 style="margin-top:1rem">Juridisk information</h2></li><li><a class="" href="juridik-villkor/">Köpvillkor</a></li><li><a class="" href="juridik-integritet/">Integritetspolicy</a></li><li><a class="on" href="juridik-cookies/" aria-current="page">Cookiepolicy</a></li><li><a class="" href="juridik-angerratt/">Ångerrätt</a></li><li><a class="" href="juridik-garanti/">Reklamation &amp; garanti</a></li><li><a class="" href="juridik-produktsakerhet/">Produktsäkerhet</a></li><li><a class="" href="juridik-sakerhet/">Säkerhet</a></li><li><a class="" href="juridik-foretag/">Företagsinformation</a></li></ul><div class="prose">
-      <h2>Nödvändiga</h2><p>Varukorg, inloggning, språk och dina cookieval. Krävs för att butiken ska fungera och kan inte stängas av.</p>
-      <h2>Statistik</h2><p>Hjälper oss att förstå vilka sidor som används. Bara med ditt samtycke.</p>
-      <h2>Marknadsföring</h2><p>Gör annonser mer relevanta. Bara med ditt samtycke.</p>
-      <h2>Lagring i webbläsaren</h2><p>Varukorg, det du sparat och din stilprofil sparas i din webbläsares lokala lagring. Har du ett konto följer det också med ditt konto. När du loggar ut läggs ditt undan i webbläsaren, så att nästa person inte ser det, och kommer tillbaka när du loggar in igen. Delar du dator? Välj Rensa allt sparat under Min profil, Konto, så lämnar du inget kvar.</p><p>Det du skriver i kassan, i våra formulär och i Skapa fritt ligger kvar i fliken tills du har skickat det, loggar ut eller stänger fliken.</p>
-      <p><button class="btn ghost" type="button" data-action="cookies">Ändra mina cookieval</button></p></div><aside class="info-aside" aria-label="Kort och gott"><h2>Kort och gott</h2><ul><li><a href="frakt/"><span>Leverans</span><b>2–5 arbetsdagar</b></a></li><li><a href="frakt/"><span>Frakt</span><b>Från 49&nbsp;kr, fri till ombud från 799&nbsp;kr</b></a></li><li><a href="returer/"><span>Öppet köp</span><b>30 dagar</b></a></li><li><a href="kontakt/"><span>Hjälp</span><b>support@rumiq.se</b></a></li></ul><a class="lnk" href="kontakt/">Kontakta oss</a></aside></section></main>
+<main id="view" class="view first" tabindex="-1"><header class="page-head wrap"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><span aria-current="page">Cookiepolicy</span></li></ol></nav><h1 class="h1">Cookiepolicy</h1><p class="lead">Vi sparar bara det som behövs för att sajten ska fungera.</p></header><section class="wrap layout-side" style="padding-bottom:6rem"><ul class="sidenav"><li><h2>Kundservice</h2></li><li><a class="" href="kontakt/">Kontakt</a></li><li><a class="" href="onska/">Önska en produkt</a></li><li><a class="" href="faq/">Vanliga frågor</a></li><li><a class="" href="spara-order/">Spåra min beställning</a></li><li><a class="" href="frakt/">Frakt &amp; leverans</a></li><li><a class="" href="returer/">Returer &amp; återbetalning</a></li><li><a class="" href="angra/">Ångra avtalet här</a></li><li><a class="" href="betalning/">Betalning</a></li><li><a class="" href="sa-fungerar-det/">Så fungerar RumIQ</a></li><li><a class="" href="om/">Om RumIQ</a></li><li><a class="" href="app/">RumIQ som app</a></li>
+    <li><h2 style="margin-top:1rem">Juridisk information</h2></li><li><a class="" href="juridik-villkor/">Köpvillkor</a></li><li><a class="" href="juridik-integritet/">Integritetspolicy</a></li><li><a class="on" href="juridik-cookies/" aria-current="page">Cookiepolicy</a></li><li><a class="" href="juridik-angerratt/">Ångerrätt</a></li><li><a class="" href="juridik-garanti/">Reklamation &amp; garanti</a></li><li><a class="" href="juridik-produktsakerhet/">Produktsäkerhet</a></li><li><a class="" href="juridik-sakerhet/">Säkerhet</a></li><li><a class="" href="juridik-tillganglighet/">Tillgänglighet</a></li><li><a class="" href="juridik-foretag/">Företagsinformation</a></li></ul><div class="prose">
+      <h2>Det här sparas i din webbläsare</h2>
+      <table class="tbl"><thead><tr><th>Vad</th><th>Hur länge</th></tr></thead><tbody>
+        <tr><td><b>Varukorg, favoriter, rum och stilprofil</b></td><td>Tills du själv tar bort det.</td></tr>
+        <tr><td><b>Din inloggning</b></td><td>Tills du loggar ut.</td></tr>
+        <tr><td><b>Språk och ljust eller mörkt läge</b></td><td>Tills du ändrar det.</td></tr>
+        <tr><td><b>Det du skriver i formulär och i Skapa fritt</b></td><td>Tills du har skickat det, loggar ut eller stänger fliken.</td></tr>
+        <tr><td><b>Sidor och bilder du har besökt</b></td><td>Tills sajten uppdateras. Då går de att öppna även utan nät.</td></tr>
+      </tbody></table>
+      <p>Allt i listan är nödvändigt för det du själv gör på sajten, och därför frågar vi inte om lov.</p>
+      <h2>Statistik och annonser</h2>
+      <p>Vi har inga verktyg för statistik eller annonser på sajten. Skaffar vi något frågar vi dig först.</p>
+      <h2>I kassan</h2>
+      <p>Betalningen sker hos Shopify, och för Studio Plus och Studio Pro hos Stripe. De har egna cookies, som behövs för att betalningen ska fungera och vara säker.</p>
+      <h2>Delar du dator med någon?</h2>
+      <p>Har du ett konto följer det du sparat med ditt konto. När du loggar ut läggs ditt undan i webbläsaren, så att nästa person inte ser det, och kommer tillbaka när du loggar in igen. Vill du inte lämna något kvar väljer du Rensa allt sparat under Min profil, Konto.</p></div><aside class="info-aside" aria-label="Kort och gott"><h2>Kort och gott</h2><ul><li><a href="frakt/"><span>Leverans</span><b>2–5 arbetsdagar</b></a></li><li><a href="frakt/"><span>Frakt</span><b>Från 49&nbsp;kr, fri till ombud från 799&nbsp;kr</b></a></li><li><a href="returer/"><span>Öppet köp</span><b>30 dagar</b></a></li><li><a href="kontakt/"><span>Hjälp</span><b>support@rumiq.se</b></a></li></ul><a class="lnk" href="kontakt/">Kontakta oss</a></aside></section></main>
 
 <footer class="site">
   <div class="wrap">
@@ -141,11 +151,11 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
       <div><h2>Butik</h2><ul><li><a href="butik/">Alla produkter</a></li><li><a href="favoriter/">Våra favoriter</a></li><li data-show="news"><a href="nyheter/">Nyheter</a></li><li data-show="offers"><a href="erbjudanden/">Erbjudanden</a></li><li><a href="looks/">Looks</a></li><li><a href="rum/">Handla efter rum</a></li><li><a href="presentkort/">Presentkort</a></li><li><a href="onska/">Önska</a></li><li><a href="om/">Om RumIQ</a></li><li><a href="app/">RumIQ som app</a></li></ul></div>
       <div><h2>Studio</h2><ul><li><a href="studio/">Alla verktyg</a></li><li><a href="mitt-rum/">Mitt rum</a></li><li><a href="skapa/">Skapa fritt</a></li><li><a href="mala-vaggen/">Måla väggen</a></li><li><a href="tavelvaggen/">Tavelväggen</a></li><li><a href="matthjalpen/">Måtthjälpen</a></li><li><a href="svep/">Svep</a></li><li><a href="hitta-ratt/">Hitta rätt</a></li><li><a href="studio-plus/">Studio Plus och Pro</a></li></ul></div>
       <div><h2>Kundservice</h2><ul><li><a href="kontakt/">Kontakt</a></li><li><a href="faq/">Vanliga frågor</a></li><li><a href="spara-order/">Spåra min beställning</a></li><li><a href="frakt/">Frakt & leverans</a></li><li><a href="returer/">Returer & återbetalning</a></li><li><a href="angra/">Ångra avtalet här</a></li><li><a href="betalning/">Betalning</a></li></ul></div>
-      <div><h2>Juridisk information</h2><ul><li><a href="juridik-villkor/">Köpvillkor</a></li><li><a href="juridik-integritet/">Integritetspolicy</a></li><li><a href="juridik-cookies/">Cookiepolicy</a></li><li><a href="juridik-angerratt/">Ångerrätt</a></li><li><a href="juridik-garanti/">Reklamation & garanti</a></li><li><a href="juridik-produktsakerhet/">Produktsäkerhet</a></li><li><a href="juridik-sakerhet/">Säkerhet</a></li><li><a href="juridik-foretag/">Företagsinformation</a></li></ul></div>
+      <div><h2>Juridisk information</h2><ul><li><a href="juridik-villkor/">Köpvillkor</a></li><li><a href="juridik-integritet/">Integritetspolicy</a></li><li><a href="juridik-cookies/">Cookiepolicy</a></li><li><a href="juridik-angerratt/">Ångerrätt</a></li><li><a href="juridik-garanti/">Reklamation & garanti</a></li><li><a href="juridik-produktsakerhet/">Produktsäkerhet</a></li><li><a href="juridik-sakerhet/">Säkerhet</a></li><li><a href="juridik-tillganglighet/">Tillgänglighet</a></li><li><a href="juridik-foretag/">Företagsinformation</a></li></ul></div>
     </div>
     <p class="co" id="coInfo"></p>
     <p class="ai">Bilderna på produkter och rum är skapade med AI medan vi väntar på de första produkterna. Produkterna är exempel och går inte att köpa än.</p>
-    <div class="bottom"><span>© 2026 RumIQ · <a href="mailto:support@rumiq.se">support@rumiq.se</a></span><span style="display:flex;gap:1.2rem;flex-wrap:wrap"><button type="button" data-action="cookies">Cookieinställningar</button><a class="bottom-link" href="angra/">Ångra avtalet här</a><button type="button" class="lang" translate="no" data-lang-long lang="en">English</button></span></div>
+    <div class="bottom"><span>© 2026 RumIQ · <a href="mailto:support@rumiq.se">support@rumiq.se</a></span><span style="display:flex;gap:1.2rem;flex-wrap:wrap"><button type="button" data-action="cookies" hidden>Cookieinställningar</button><a class="bottom-link" href="angra/">Ångra avtalet här</a><button type="button" class="lang" translate="no" data-lang-long lang="en">English</button></span></div>
   </div>
 </footer>
 <div class="scrim-all" id="scrimAll"></div>
@@ -171,9 +181,9 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/config.js?v=44a1a49e"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=088bdb30"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=f014a1c3"; window.RQ_HEADS_SRC = "assets/heads.json?v=49276696";</script>
-<script src="assets/js/i18n.min.js?v=279d5019"></script>
-<script src="assets/js/site.min.js?v=8b0909c4" onerror="RQ_EARLY.fail()"></script>
+<script src="assets/js/config.js?v=26b9c7d4"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=24eb0c2b"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=0ce942a1"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
+<script src="assets/js/i18n.min.js?v=ace149b1"></script>
+<script src="assets/js/site.min.js?v=c0cdd209" onerror="RQ_EARLY.fail()"></script>
 </body>
 </html>

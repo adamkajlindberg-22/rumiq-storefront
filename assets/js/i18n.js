@@ -58,6 +58,7 @@
       [/^Hela looken (.+)$/, (m) => { const a = one(m[1]); return a ? "Whole look " + a : null; }],
       [/^Sparad i (.+)\.$/, (m) => "Saved in " + (one(m[1]) || m[1]) + "."],
       [/^Inga träffar på [”"](.*)[”"]$/, (m) => `No results for “${m[1]}”`],
+      [/^Du kan betala med (.+)\.$/, (m) => `You can pay by ${m[1].replace(/ och /g, " and ").replace(/(^| )kort(?=$|,| )/g, "$1card")}.`],
       [/^Inloggad med (.+) \(testkonto\)\.$/, (m) => `Signed in with ${m[1]} (test account).`],
       [/^Köpet ångrades redan (.+)\.$/, (m) => `The purchase was already cancelled ${m[1]}.`],
       [/^När inloggningen är kopplad öppnas (\w+?)s egen inloggning, och du kommer tillbaka hit inloggad\. I förhandsversionen skapar vi ett testkonto i stället\.$/, (m) => `Once sign-in is connected, ${m[1]}'s own sign-in opens, and you come back here signed in. In the preview we create a test account instead.`],

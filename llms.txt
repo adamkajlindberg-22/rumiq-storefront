@@ -98,7 +98,7 @@ Använd länken i orderbekräftelsen eller Spåra min beställning.
 Hör av dig med ditt ordernummer. Om ingen leveranstid har avtalats ska varan normalt komma inom 30 dagar, och du har rättigheter enligt lag om den dröjer.
 
 ### Vilka betalningsmetoder accepterar ni?
-De som visas i kassan. Vilka det är beror på butikens inställningar och var du handlar ifrån.
+Vilka betalsätt som finns ser du i kassan innan du betalar.
 
 ### Är min betalning säker?
 Betalningen sker i Shopifys kassa. Vi ser eller sparar aldrig dina fullständiga kortuppgifter.

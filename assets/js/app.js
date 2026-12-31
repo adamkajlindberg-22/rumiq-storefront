@@ -541,7 +541,7 @@
                 ${p.euRep ? `<li><span>Ansvarig i EU</span><span>${esc(p.euRep)}</span></li>` : ""}
                 ${pfact("Säkerhetsinformation", p.safety, "Anges innan försäljningen börjar")}
                 ${(() => { const c = RQ.delivery ? RQ.delivery.cfg(p) : {}, r = RQ.delivery ? RQ.delivery.range(c) : ""; /* the same target as Leveranskoll, said as a target */
-                  return `<li><span>Skickas från</span><span${c.fromCountry ? "" : " class=\"pending\""}>${c.fromCountry ? `${esc(c.fromCountry)} <small>(vårt mål)</small>` : "Anges innan försäljningen börjar"}</span></li>
+                  return `<li><span>Skickas från</span><span${c.fromCountry ? "" : " class=\"pending\""}>${c.fromCountry ? `${esc(c.fromCountry)}${window.RQ_WHEN(" <small>(vårt mål)</small>", "")}` : "Anges innan försäljningen börjar"}</span></li>
                 <li><span>Leveranstid</span><span${r ? "" : " class=\"pending\""}>${r ? `${c.minDays}–${c.maxDays} vardagar <small>(vårt mål)</small>` : "Visas när leverantören bekräftat"}</span></li>`; })()}
               </ul></div>
               <div class="ptab" role="tabpanel" id="pt-frakt" aria-labelledby="ptb-frakt" hidden><ul class="pfacts">
@@ -1713,17 +1713,21 @@
   addEventListener("resize", () => { if ($("#cookie").classList.contains("show")) ckSize(); });
   new MutationObserver(ckSize).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   RQ.showCookies = (force) => {
-    const box = $("#cookie");
+    const box = $("#cookie"), T = RQ.trackers || { stats: [], marketing: [], names: "" };
     const c = S.consent();
-    if (c && !force) return;
+    if (!T.names) return; /* 31 dec: no service for statistics or advertising is switched on, so there is nothing to ask about */
+    if (c && c.for === T.names && !force) return;
+    $("#ckStats").closest("label").hidden = !T.stats.length; $("#ckMkt").closest("label").hidden = !T.marketing.length;
     box.classList.add("show"); ckSize();
     $("#ckStats").checked = !!(c && c.stats); $("#ckMkt").checked = !!(c && c.mkt);
   };
   // the choice made, the banner goes and the focus moves on to the page (not left on a hidden button), so the keys work there (Svep's arrows)
   const ckDone = () => { const had = $("#cookie").contains(document.activeElement); $("#cookie").classList.remove("show"); ckSize(); if (had) { const v = $("#view"); if (v) v.focus({ preventScroll: true }); } };
-  $("#ckAll").addEventListener("click", () => { S.setConsent({ stats: true, mkt: true }); ckDone(); });
-  $("#ckNeed").addEventListener("click", () => { S.setConsent({ stats: false, mkt: false }); ckDone(); });
-  $("#ckSave").addEventListener("click", () => { S.setConsent({ stats: $("#ckStats").checked, mkt: $("#ckMkt").checked }); ckDone(); });
+  const ckSet = (stats, mkt) => { const T = RQ.trackers || {}; S.setConsent({ stats: stats && !!(T.stats || []).length, mkt: mkt && !!(T.marketing || []).length, for: T.names || "" }); ckDone(); };
+  $("#ckAll").addEventListener("click", () => ckSet(true, true));
+  $("#ckNeed").addEventListener("click", () => ckSet(false, false));
+  $("#ckSave").addEventListener("click", () => ckSet($("#ckStats").checked, $("#ckMkt").checked));
+  if (RQ.trackers && RQ.trackers.names) { const b = $("footer.site [data-action=cookies]"); if (b) b.hidden = false; }
   $("#ckMore").addEventListener("click", (e) => { const o = $("#cookie .opts"); o.hidden = !o.hidden; e.currentTarget.setAttribute("aria-expanded", !o.hidden); });
 
 
@@ -1880,8 +1884,8 @@
     const res = await RQ.subscribe({ email: v, lista: "Nyhetsbrev" }); btn.disabled = false;
     say(res === "sent" ? (window.RQ_OFFER() ? `Tack. Du får nyhetsbrevet och ${window.RQ_OFFER()}.` : "Tack. Du får nyhetsbrevet.") : res === "preview" ? "Förhandsversion: adressen sparades inte. Skriv gärna upp dig igen när butiken har öppnat." : "Det gick inte att skicka just nu. Försök igen om en stund.", res === "error"); if (res === "sent") f.reset(); });
   // company details in the footer (RQ_CONFIG.company)
-  (() => { const c = (window.RQ_CONFIG || {}).company || {}, el = $("#coInfo"); if (!el) return; const parts = [c.name, c.orgnr && "Org.nr " + c.orgnr, c.address, c.phone].filter(Boolean);
-    el.textContent = parts.length ? parts.join(" · ") : "Företagsnamn, organisationsnummer, adress och telefon visas här när bolaget är registrerat."; })();
+  (() => { const c = (window.RQ_CONFIG || {}).company || {}, el = $("#coInfo"); if (!el) return; const parts = [[c.name], [c.orgnr, "Org.nr"], [c.address], [c.phone]].filter((x) => x[0]).map(([v, k]) => `${k ? `<span>${k}</span> ` : ""}<span translate="no">${esc(v)}</span>`);
+    if (parts.length) el.innerHTML = parts.join(" · "); else el.textContent = "Företagsnamn, organisationsnummer, adress och telefon visas här när bolaget är registrerat."; })();
 
   // product tabs: Om, Mått och skötsel, Frakt och retur (arrow keys move between them)
   const tabTo = (bar, t) => { $$("[role=tab]", bar).forEach((x) => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; const pnl = document.getElementById(x.getAttribute("aria-controls")); if (pnl) pnl.hidden = !on; }); };

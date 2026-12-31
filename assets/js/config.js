@@ -71,7 +71,12 @@ window.RQ_CONFIG = {
      sells: every such text goes away on all pages at once, and tools/build.py lets search engines in. Code asks with RQ_WHEN(before, after).
      The build refuses true until tools/redo.py finds nothing missing (Shopify, company, legal texts, delivery). */
   open: false,
-  legalReviewed: false, /* true once a lawyer has read the terms: the line "Utkast" goes away */
+  legalReviewed: false, /* the day the reviewed terms start to hold, "2027-01-15", once a lawyer has read them: the line "Utkast" goes away and the pages say "Gäller från …" (true = the same, without the day) */
+  /* services for statistics and advertising that are switched on, by name: { stats: ["Google Analytics"], marketing: ["Meta"] }.
+     Empty = nothing to ask about: no cookie box, and the cookie page says so. A new name makes the box ask everyone again. */
+  trackers: { stats: [], marketing: [] },
+  /* recalled products, shown under Produktsäkerhet: [{ name: "Lampa X", text: "Sluta använda den. Skriv till oss, så får du pengarna tillbaka." }] */
+  recalls: [],
   /* offer: before the opening. offerOpen: afterwards, and only while the newsletter is live, since the code is sent by it */
   waitlist: { table: "waitlist", offer: "10 % på första köpet när vi öppnar", offerOpen: "10 % på första köpet" },
   /* founder 19 dec: sign-ups go to Shopify with the customer's yes. live: true once the edge function "newsletter" is deployed

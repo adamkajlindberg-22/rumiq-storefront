@@ -6,13 +6,18 @@
 
   /* the company's details are written once, in config.js (29 dec: this page had its own empty copy and stayed empty) */
   const co = (window.RQ_CONFIG || {}).company || {};
-  RQ.COMPANY = { name: co.name || null, orgNr: co.orgnr || null, vat: co.vat || null, address: co.address || null, returnAddress: co.returnAddress || null, email: co.email || "support@rumiq.se" };
+  RQ.COMPANY = { name: co.name || null, orgNr: co.orgnr || null, vat: co.vat || null, address: co.address || null, returnAddress: co.returnAddress || null, phone: co.phone || null, email: co.email || "support@rumiq.se" };
   const C = RQ.COMPANY;
   const miss = (label) => `<span class="pending">${label ? label + ": " : ""}fylls i innan försäljningen börjar</span>`;
   /* one calm line while nothing is filled in, instead of three chips with commas between them */
-  const seller = () => (!C.name && !C.orgNr && !C.address ? miss("Företagsnamn, organisationsnummer och adress") : `${C.name || miss("Företagsnamn")}, org.nr ${C.orgNr || miss("organisationsnummer")}, ${C.address || miss("adress")}`);
-  const draft = (window.RQ_CONFIG || {}).legalReviewed === true ? "" : `<p class="draft">Utkast. Texten kontrolleras och kompletteras med bolags- och leverantörsuppgifter innan butiken öppnar.</p>`;
+  const seller = () => (!C.name && !C.orgNr && !C.address ? miss("Företagsnamn, organisationsnummer och adress") : `${C.name ? `<span translate="no">${C.name}</span>` : miss("Företagsnamn")}<span>, org.nr</span> ${C.orgNr || miss("organisationsnummer")}, ${C.address ? `<span translate="no">${C.address}</span>` : miss("adress")}`);
+  /* legalReviewed: false = a draft, true = reviewed, "2027-01-15" = reviewed, and the page says from which day it holds */
+  const LR = (window.RQ_CONFIG || {}).legalReviewed;
+  const draft = { toString: () => (!LR ? `<p class="draft">Utkast. Texten kontrolleras och kompletteras med bolags- och leverantörsuppgifter innan butiken öppnar.</p>` : typeof LR === "string" && RQ.day ? `<p class="legal-day"><span>Gäller från</span> ${RQ.day(LR, RQ.DAY_Y)}</p>` : "") };
   const mail = `<a href="mailto:${C.email}">${C.email}</a>`;
+  /* the law asks for a telephone number before the purchase (distansavtalslagen 2 kap. 2 §) */
+  const tel = C.phone ? `<a href="tel:${C.phone.replace(/[^+\d]/g, "")}" translate="no">${C.phone}</a>` : "";
+  const out = (host) => `<a href="https://www.${host}" target="_blank" rel="noopener" translate="no">${host}</a>`;
 
   /* The figures a customer is promised, read from config.js in ONE place, so that no page can say something else.
      The build (tools/build.py) reads the same object for the sitemap, the product feed and the structured data. */
@@ -22,6 +27,12 @@
   // the one sentence about returns, and the one about delivery time (a goal until the supplier has confirmed it)
   const openBuy = F.openDays ? `${F.openDays} dagars öppet köp från att du tog emot varan. Lagen ger alltid 14 dagars ångerrätt.` : "Du har 14 dagars ångerrätt från att du tog emot varan.";
   const goal = F.minDays ? `Målet är ${F.minDays}–${F.maxDays} arbetsdagar.` : "Leveranstiden visas innan du betalar.";
+  /* the payment methods, said by name when config.js knows them */
+  const PAY = (CFG.payments || []).map((x) => (x === "Kort" ? "kort" : x));
+  const paySay = (RQ.paySay = PAY.length ? `Du kan betala med ${PAY.slice(0, -1).join(", ")}${PAY.length > 1 ? " och " : ""}${PAY[PAY.length - 1]}.` : "Vilka betalsätt som finns ser du i kassan innan du betalar."); /* the chat says the same */
+  /* the services for statistics and advertising that are switched on (config.js). None = nothing to ask about, and no cookie box */
+  const TR = CFG.trackers || {};
+  RQ.trackers = { stats: TR.stats || [], marketing: TR.marketing || [], names: [...(TR.stats || []), ...(TR.marketing || [])].join(", ") };
   const shipCost = `Hämta hos ombud eller i paketskåp kostar ${F.pickup} kr och hemleverans ${F.home} kr.${F.freeFrom ? ` Handlar du för ${F.freeFrom} kr eller mer är frakten till ombud och paketskåp fri.` : ""}`;
 
   /* ---------------------------------------------------------------- Customer service */
@@ -41,8 +52,12 @@
         <p>Verktygen är gratis och det mesta fungerar utan konto. AI-bilder kräver ett konto. Studio Plus och Studio Pro är tillval för dig som vill ha fler AI-bilder.</p>
         <table class="tbl"><thead><tr><th>Verktyg</th><th>Vad det gör</th></tr></thead><tbody>
           <tr><td><a href="#svep">Svep</a></td><td>Svep tio kort eller gör fyra snabba val och få din stilprofil.</td></tr>
-          <tr><td><a href="#mitt-rum">Mitt rum</a></td><td>Se produkterna i ett foto av ditt rum, dag som kväll, och se vad som passar färgerna där.</td></tr>
+          <tr><td><a href="#mitt-rum">Mitt rum</a></td><td>Se produkterna i ett foto av ditt rum, och vad som passar färgerna där.</td></tr>
+          <tr><td><a href="#skapa">Skapa fritt</a></td><td>Beskriv vad du vill ändra hemma och få en AI-bild av det.</td></tr>
           <tr><td><a href="#hitta-ratt">Hitta rätt</a></td><td>Till ditt hem, som present eller med egna ord. Stylisten finns ett tryck bort.</td></tr>
+          <tr><td><a href="#mala-vaggen">Måla väggen</a></td><td>Prova en ny väggfärg på ett foto av ditt rum.</td></tr>
+          <tr><td><a href="#tavelvaggen">Tavelväggen</a></td><td>Häng dina egna bilder på väggen och få mått för varje spik.</td></tr>
+          <tr><td><a href="#matthjalpen">Måtthjälpen</a></td><td>Räkna ut rätt storlek på matta, gardiner, tavla och duk.</td></tr>
           <tr><td><a href="#looks">Looks</a></td><td>Looks med rabatt, eller bygg din egen.</td></tr>
         </tbody></table>
         <p class="note">Verktygens resultat är förslag, inte garantier eller produktfakta. Kontrollera alltid mått, material och pris på produktsidan innan du köper.</p>`,
@@ -63,7 +78,7 @@
         <h2>Spårning</h2>
         <p>Använd länken till orderstatus i orderbekräftelsen. Spårning från fraktbolaget visas när leverantören eller fraktbolaget skickar den. Du kan också använda <a href="#spara-order">Spåra min beställning</a>.</p>
         <h2>Tull och avgifter</h2>
-        <p>Målet är att allt skickas från lager inom EU, och då tillkommer ingen tull eller importavgift. Priset du ser är inklusive moms.</p>
+        <p>${window.RQ_WHEN("Målet är att allt skickas från lager inom EU, och då tillkommer ingen tull eller importavgift. Priset du ser är inklusive moms.", "Allt skickas från lager inom EU, så ingen tull eller importavgift tillkommer. Priset du ser är inklusive moms.")}</p>
         <h2>Vårt ansvar</h2>
         <p>RumIQ är din kontakt för leverans, ånger och reklamation, även när en leverantör skickar varan. Leverantörens villkor kan aldrig begränsa dina rättigheter som konsument.</p>`,
     },
@@ -90,7 +105,7 @@
       lead: "Betalning och slutlig totalsumma hanteras i Shopifys kassa.",
       html: () => `
         <h2>Betalsätt</h2>
-        <p>De betalsätt som går att använda är de som visas i kassan. Vilka kort, fakturor och digitala plånböcker som finns beror på butikens inställningar och var du handlar ifrån.</p>
+        <p>${paySay}</p>
         <h2>Priser och moms</h2>
         <p>Priserna anges i svenska kronor. Moms, andra skatter och fraktkostnad visas innan du betalar, och den slutliga summan ser du i kassan.</p>
         <h2>Säker betalning</h2>
@@ -115,7 +130,8 @@
         <aside class="contact-side">
           <h2>Snabbast hjälp</h2>
           <p><a href="#faq">Vanliga frågor</a><br><a href="#spara-order">Spåra min beställning</a><br><a href="#angra">Ångra avtalet här</a><br><a href="#returer">Returer & återbetalning</a></p>
-          <h2>E-post</h2><p>${mail}</p>
+          <h2>E-post</h2><p>${mail}</p>${tel ? `
+          <h2>Telefon</h2><p>${tel}</p>` : ""}
           <h2>Företaget</h2><p class="small">${seller()}</p>
         </aside></div>`,
     },
@@ -136,7 +152,7 @@
           ["Vad gör jag om leveransen är försenad?", "Hör av dig med ditt ordernummer. Om ingen leveranstid har avtalats ska varan normalt komma inom 30 dagar, och du har rättigheter enligt lag om den dröjer."],
         ]],
         ["Betalning", [
-          ["Vilka betalningsmetoder accepterar ni?", "De som visas i kassan. Vilka det är beror på butikens inställningar och var du handlar ifrån."],
+          ["Vilka betalningsmetoder accepterar ni?", paySay],
           ["Är min betalning säker?", "Betalningen sker i Shopifys kassa. Vi ser eller sparar aldrig dina fullständiga kortuppgifter."],
           ["Var hittar jag mitt kvitto?", "Kvittot kommer i orderbekräftelsen via e-post. Är du inloggad ser du dina beställningar under Min profil."],
         ]],
@@ -169,13 +185,13 @@
           <div class="faq-none" id="faqNone" role="status" hidden><p>Vi hittar ingen fråga om det här.</p><button class="btn ghost" type="button" id="faqAsk">Fråga i chatten</button></div>` + this.groups.map(([g, qs], i) => `<section class="faq-group" id="faq-${i}"><h2>${g}</h2>${qs.map(([q, a]) => `<details><summary>${q}<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>${a}</p></div></details>`).join("")}</section>`).join("") +
           `<div class="faq-more"><h3>Behöver du mer hjälp?</h3><a class="btn ghost" href="#kontakt">Kontakta oss</a></div>`;
       },
-      /* every word you write must begin a word in the question or its answer; the first answers open by themselves */
+      /* every word you write must begin a word in the question, its answer or the group's name ("retur" = all of Returer); the first answers open by themselves */
       mount(root) {
         const q = root.querySelector("#faqQ"), none = root.querySelector("#faqNone"), all = [...root.querySelectorAll(".faq-group")]; if (!q) return () => {};
         const words = (s) => " " + String(s).toLowerCase().replace(/[^0-9a-zåäöéü]+/g, " ") + " ";
         const run = () => {
           const w = words(q.value).trim().split(" ").filter((x) => x.length > 1); let n = 0;
-          all.forEach((g) => { let some = false; g.querySelectorAll("details").forEach((d) => { const t = words(d.textContent), hit = w.every((x) => t.includes(" " + x)); d.hidden = !hit; if (hit) { some = true; n++; } if (w.length) d.open = hit && n <= 2; else d.open = false; }); g.hidden = !some; });
+          all.forEach((g) => { let some = false; const name = words(g.querySelector("h2").textContent); g.querySelectorAll("details").forEach((d) => { const t = name + words(d.textContent), hit = w.every((x) => t.includes(" " + x)); d.hidden = !hit; if (hit) { some = true; n++; } if (w.length) d.open = hit && n <= 2; else d.open = false; }); g.hidden = !some; });
           none.hidden = n > 0;
         };
         q.addEventListener("input", run);
@@ -208,23 +224,26 @@
   /* ---------------------------------------------------------------- Legal */
   RQ.LEGAL = {
     villkor: { title: "Köpvillkor", lead: "Villkoren som gäller när du handlar hos RumIQ.", html: () => `${draft}
-      <h2>1. Säljare</h2><p>${seller()}. E-post ${mail}.</p>
+      <h2>1. Säljare</h2><p>${seller()}. <span>E-post</span> ${mail}${tel ? `, <span>telefon</span> ${tel}` : ""}.</p>
       <h2>2. Priser</h2><p>Priserna anges i svenska kronor inklusive moms. Fraktkostnad och eventuella avgifter visas i kassan innan du betalar.</p>
-      <h2>3. Beställning och avtal</h2><p>Avtalet ingås när du får en orderbekräftelse via e-post. Vid uppenbart felaktiga priser eller om en vara inte kan levereras har vi rätt att häva köpet, och betalar då tillbaka hela beloppet.</p>
+      <h2>3. Beställning och avtal</h2><p>Avtalet ingås när du får en orderbekräftelse via e-post. Du behöver ha fyllt 18 år, eller ha en vårdnadshavares tillstånd, för att handla.</p>
+      <p>Har vi skrivit ett uppenbart felaktigt pris, eller kan vi inte leverera en vara, hör vi av oss så snart vi vet. Då får du tillbaka hela beloppet för varan.</p>
       <h2>4. Betalning</h2><p>Betalningen hanteras i Shopifys kassa. Se <a href="#betalning">Betalning</a>.</p>
       <h2>5. Leverans</h2><p>Se <a href="#frakt">Frakt & leverans</a>. Blir en leverans väsentligt försenad har du rätt att häva köpet.</p>
       <h2>6. Ångerrätt</h2><p>Du har 14 dagars ångerrätt enligt lagen om distansavtal.${F.openDays ? ` Hos oss har du dessutom ${F.openDays} dagars öppet köp från att du tog emot varan.` : ""} Se <a href="#juridik-angerratt">Ångerrätt</a> och <a href="#angra">Ångra avtalet här</a>.</p>
       <h2>7. Reklamation</h2><p>Du har rätt att reklamera fel i tre år enligt konsumentköplagen. Se <a href="#juridik-garanti">Reklamation & garanti</a>.</p>
-      <h2>8. Personuppgifter</h2><p>Se <a href="#juridik-integritet">Integritetspolicy</a>.</p>
-      <h2>9. Tvister</h2><p>Vi följer Allmänna reklamationsnämndens (ARN) rekommendationer. Kommer vi inte överens kan du vända dig till ARN, arn.se, eller till konsumentvägledningen i din kommun.</p>` },
+      <h2>8. Presentkort</h2><p>Presentkortet gäller i ett år och går att använda på allt i butiken, flera gånger. Kostar det du vill ha mer än vad som finns kvar betalar du resten i kassan. Det går inte att byta mot pengar eller använda till Studio Plus och Studio Pro.</p>
+      <h2>9. Personuppgifter</h2><p>Se <a href="#juridik-integritet">Integritetspolicy</a>.</p>
+      <h2>10. Tvister</h2><p><span>Skriv till oss först, så försöker vi lösa det. Kommer vi inte överens kan du vända dig till Allmänna reklamationsnämnden (ARN), Box 174, 101 23 Stockholm,</span> ${out("arn.se")}. <span>Vi följer ARN:s rekommendationer. Du kan också få hjälp av konsumentvägledningen i din kommun.</span></p>` },
     integritet: { title: "Integritetspolicy", lead: "Vilka uppgifter vi behandlar, varför och hur länge.", html: () => `${draft}
-      <h2>Personuppgiftsansvarig</h2><p>${seller()}. Frågor om personuppgifter: ${mail}.</p>
+      <h2>Personuppgiftsansvarig</h2><p>${seller()}. <span>Frågor om personuppgifter:</span> ${mail}.</p>
       <h2>Vad vi behandlar</h2><ul>
-        <li><b>Beställningar:</b> namn, adress, e-post och telefon för att leverera och för bokföring. Sparas i sju år enligt bokföringslagen.</li>
-        <li><b>Konto:</b> e-post, favoriter, sparade rum och stilprofil, så länge du har kvar kontot.</li>
+        <li><b>Beställningar:</b> <span>namn, adress, e-post och telefon för att leverera och för bokföring. Sparas i sju år enligt bokföringslagen.</span> <span class="ground">Rättslig grund: avtalet om ditt köp och bokföringslagen.</span></li>
+        <li><b>Konto:</b> <span>e-post, favoriter, sparade rum och stilprofil, så länge du har kvar kontot.</span> <span class="ground">Rättslig grund: avtalet om ditt konto.</span></li>
+        <li><b>Studio Plus och Studio Pro:</b> <span>vilket abonnemang du har och hur många AI-bilder du har gjort, så länge du har kvar kontot. Kvittona sparas i sju år enligt bokföringslagen.</span> <span class="ground">Rättslig grund: avtalet om abonnemanget och bokföringslagen.</span></li>
         <li><b>Mitt rum, Måla väggen och Tavelväggen:</b> foton av ditt rum och bilder du lägger in stannar i din webbläsare. Där läser vi också av var golv, väggar och bord är i bilden, utan att något skickas. Först när du själv väljer att skapa en AI-bild, och har godkänt det, skickas fotot för att skapa bilden. Se avsnittet om AI-bilder nedan.</li>
-        <li><b>Kundservice:</b> det du skriver till oss, så länge ärendet pågår och därefter högst två år.</li>
-        <li><b>Väntelista och nyhetsbrev:</b> e-post, språk och, om du har svept, din stil, med ditt samtycke, tills du avregistrerar dig. Utskicken skickas från vår e-handelsplattform. Du avslutar med länken i varje utskick eller under Min profil, Inställningar.</li></ul>
+        <li><b>Kundservice:</b> <span>det du skriver till oss, så länge ärendet pågår och därefter högst två år.</span> <span class="ground">Rättslig grund: vårt berättigade intresse av att kunna svara och hjälpa dig.</span></li>
+        <li><b>Väntelista och nyhetsbrev:</b> <span>e-post, språk och, om du har svept, din stil, tills du avregistrerar dig. Utskicken skickas från vår e-handelsplattform. Du avslutar med länken i varje utskick eller under Min profil, Inställningar.</span> <span class="ground">Rättslig grund: ditt samtycke, som du kan ta tillbaka när du vill.</span></li></ul>
       <h2>Mottagare</h2><p>Vi säljer aldrig dina uppgifter. De här företagen behandlar dem för vår räkning, och bara det som behövs för varje del:</p><ul>
         <li><b>Shopify:</b> beställningar, betalning, orderbekräftelser och utskick.</li>
         <li><b>Leverantörer och fraktbolag:</b> namn, adress och telefon, för att skicka och lämna ut ditt paket.</li>
@@ -233,42 +252,82 @@
         <li><b>Resend:</b> skickar bekräftelsen till dig när du ångrar ett köp.</li>` : ""}
         <li><b>fal:</b> skapar AI-bilden av det foto och den text du har godkänt att vi skickar.</li>
         <li><b>Stripe:</b> betalningen av Studio Plus och Studio Pro.</li>
-        <li><b>GitHub:</b> visar sajten och ser då din IP-adress.</li></ul>
+        <li><b>GitHub:</b> visar sajten och ser då din IP-adress.</li>${(CFG.studio || {}).chatLive ? `
+        <li><b>Anthropic:</b> svarar på det du skriver i chatten.</li>` : ""}${RQ.trackers.names ? `
+        <li><b translate="no">${RQ.trackers.names}:</b> statistik och annonser, bara om du har sagt ja.</li>` : ""}</ul>
         <p>Några av företagen finns i USA. När uppgifter förs över dit skyddas de av EU-kommissionens standardavtalsklausuler eller av att företaget är anslutet till EU–US Data Privacy Framework.</p>
-      <h2>Dina rättigheter</h2><p>Du kan begära utdrag, rättelse och radering, invända mot behandling och få dina uppgifter flyttade. Skriv till ${mail}. Du kan också klaga hos Integritetsskyddsmyndigheten (IMY).</p>` },
-    cookies: { title: "Cookiepolicy", lead: "Vi använder bara nödvändiga cookies om du inte väljer något annat.", html: () => `
-      <h2>Nödvändiga</h2><p>Varukorg, inloggning, språk och dina cookieval. Krävs för att butiken ska fungera och kan inte stängas av.</p>
-      <h2>Statistik</h2><p>Hjälper oss att förstå vilka sidor som används. Bara med ditt samtycke.</p>
-      <h2>Marknadsföring</h2><p>Gör annonser mer relevanta. Bara med ditt samtycke.</p>
-      <h2>Lagring i webbläsaren</h2><p>Varukorg, det du sparat och din stilprofil sparas i din webbläsares lokala lagring. Har du ett konto följer det också med ditt konto. När du loggar ut läggs ditt undan i webbläsaren, så att nästa person inte ser det, och kommer tillbaka när du loggar in igen. Delar du dator? Välj Rensa allt sparat under Min profil, Konto, så lämnar du inget kvar.</p><p>Det du skriver i kassan, i våra formulär och i Skapa fritt ligger kvar i fliken tills du har skickat det, loggar ut eller stänger fliken.</p>
-      <p><button class="btn ghost" type="button" data-action="cookies">Ändra mina cookieval</button></p>` },
+      <h2>Dina rättigheter</h2><p>Du kan begära utdrag, rättelse och radering, begränsa eller invända mot behandling och få dina uppgifter flyttade. Har du sagt ja till något kan du ta tillbaka det när du vill. Kontot och allt du sparat tar du själv bort under Min profil.</p>
+        <p><span>Skriv till</span> ${mail}<span>, så svarar vi inom en månad. Du kan också klaga hos Integritetsskyddsmyndigheten (IMY),</span> ${out("imy.se")}.</p>` },
+    cookies: { title: "Cookiepolicy", lead: RQ.trackers.names ? "Vi använder bara nödvändiga cookies om du inte väljer något annat." : "Vi sparar bara det som behövs för att sajten ska fungera.", html: () => `
+      <h2>Det här sparas i din webbläsare</h2>
+      <table class="tbl"><thead><tr><th>Vad</th><th>Hur länge</th></tr></thead><tbody>
+        <tr><td><b>Varukorg, favoriter, rum och stilprofil</b></td><td>Tills du själv tar bort det.</td></tr>
+        <tr><td><b>Din inloggning</b></td><td>Tills du loggar ut.</td></tr>
+        <tr><td><b>Språk och ljust eller mörkt läge</b></td><td>Tills du ändrar det.</td></tr>
+        <tr><td><b>Det du skriver i formulär och i Skapa fritt</b></td><td>Tills du har skickat det, loggar ut eller stänger fliken.</td></tr>
+        <tr><td><b>Sidor och bilder du har besökt</b></td><td>Tills sajten uppdateras. Då går de att öppna även utan nät.</td></tr>
+      </tbody></table>
+      <p>Allt i listan är nödvändigt för det du själv gör på sajten, och därför frågar vi inte om lov.</p>
+      <h2>Statistik och annonser</h2>${RQ.trackers.names ? `
+      ${RQ.trackers.stats.length ? `<p><b>Statistik:</b> <span>hjälper oss att förstå vilka sidor som används. Bara med ditt samtycke.</span> <span translate="no">${RQ.trackers.stats.join(", ")}.</span></p>` : ""}
+      ${RQ.trackers.marketing.length ? `<p><b>Marknadsföring:</b> <span>gör annonser mer relevanta. Bara med ditt samtycke.</span> <span translate="no">${RQ.trackers.marketing.join(", ")}.</span></p>` : ""}
+      <p><button class="btn ghost" type="button" data-action="cookies">Ändra mina cookieval</button></p>` : `
+      <p>Vi har inga verktyg för statistik eller annonser på sajten. Skaffar vi något frågar vi dig först.</p>`}
+      <h2>I kassan</h2>
+      <p>Betalningen sker hos Shopify, och för Studio Plus och Studio Pro hos Stripe. De har egna cookies, som behövs för att betalningen ska fungera och vara säker.</p>
+      <h2>Delar du dator med någon?</h2>
+      <p>Har du ett konto följer det du sparat med ditt konto. När du loggar ut läggs ditt undan i webbläsaren, så att nästa person inte ser det, och kommer tillbaka när du loggar in igen. Vill du inte lämna något kvar väljer du Rensa allt sparat under Min profil, Konto.</p>` },
     angerratt: { title: "Ångerrätt", lead: "Din rätt att ångra ett köp på nätet.", html: () => `${draft}
       <p>Enligt lagen om distansavtal har du rätt att ångra köpet inom 14 dagar från den dag du, eller någon du utsett, tog emot varan. Vid flera varor i samma beställning räknas fristen från dagen du fick den sista.</p>${F.openDays ? `
       <p>Hos oss har du dessutom ${F.openDays} dagars öppet köp från att du tog emot varan.</p>` : ""}
-      <h2>Så ångrar du</h2><p>Använd <a href="#angra">Ångra avtalet här</a> eller skicka ett tydligt meddelande till ${mail}. Du kan också använda Konsumentverkets standardformulär för ånger.</p>
+      <h2>Så ångrar du</h2><p>Använd <a href="#angra">Ångra avtalet här</a> eller skicka ett tydligt meddelande till ${mail}<span>. Du behöver inte ange något skäl.</span></p>
+      <p>Studio Plus och Studio Pro ångrar du under <a href="#mitt-hem">Min profil</a>, Abonnemang.</p>
+      <details class="blankett"><summary>Ångerblankett, om du hellre vill använda en</summary><div>
+        <p>Fyll i och skicka in blanketten bara om du vill ångra avtalet.</p>
+        <p><span>Till</span> <span translate="no">${C.name || "RumIQ"}${C.address ? `, ${C.address}` : ""}</span>, ${mail}</p>
+        <p>Jag meddelar härmed att jag ångrar mitt köpeavtal om följande varor eller tjänster:</p>
+        <ul><li>Vad du ångrar och ordernummer</li><li>Beställdes den, och togs emot den</li><li>Ditt namn</li><li>Din adress</li><li>Datum</li><li>Din underskrift, bara om du skickar blanketten på papper</li></ul>
+      </div></details>
       <h2>Undantag</h2><p>Ångerrätten gäller inte bland annat varor som tillverkats efter dina specifikationer, förseglade hygienvaror som brutits efter leverans och varor som snabbt kan försämras.</p>
       <h2>Återbetalning</h2><p>Se <a href="#returer">Returer & återbetalning</a>.</p>` },
     garanti: { title: "Reklamation & garanti", lead: "Om något är fel på varan.", html: () => `${draft}
       <h2>Reklamationsrätt</h2><p>Du har rätt att reklamera ursprungliga fel i tre år från att du tog emot varan, enligt konsumentköplagen. Fel som visar sig inom två år antas ha funnits från början, om vi inte kan visa något annat.</p>
       <h2>Så reklamerar du</h2><p>Skriv till ${mail} inom skälig tid efter att du upptäckt felet. Två månader räknas alltid som skälig tid. Ange ordernummer, vad som är fel och bifoga gärna en bild.</p>
+      <p>Ser paketet skadat ut när du får det? Ta en bild innan du öppnar och säg till ombudet eller budet, så går det snabbare att lösa.</p>
       <h2>Vad som händer sedan</h2><p>Vi rättar felet, byter varan, sänker priset eller betalar tillbaka, beroende på felet och vad du vill. Vi står för kostnaden för att skicka tillbaka en felaktig vara.</p>
       <h2>Garanti</h2><p>En garanti från tillverkaren är ett tillägg och begränsar aldrig din reklamationsrätt. Om en produkt har garanti står det på produktsidan.</p>` },
     produktsakerhet: { title: "Produktsäkerhet", lead: "Hur vi arbetar för att produkterna ska vara säkra.", html: () => `${draft}
       <p>Produkterna vi säljer ska uppfylla EU:s krav på produktsäkerhet, inklusive förordningen om allmän produktsäkerhet (GPSR).</p>
-      <h2>Märkning och information</h2><p>Varje produkt ska ha tillverkare eller ansvarig person inom EU angiven, tillsammans med de säkerhets- och bruksanvisningar som behövs. Uppgifterna visas på produktsidan när produkten är verifierad.</p>
+      <h2>Märkning och information</h2><p>Varje produkt ska ha tillverkare eller ansvarig person inom EU angiven, tillsammans med de säkerhets- och bruksanvisningar som behövs. ${window.RQ_WHEN("Uppgifterna visas på produktsidan när produkten är verifierad.", "Uppgifterna står på varje produktsida.")}</p>
       <h2>Elektriska produkter</h2><p>Lampor och laddare ska vara CE-märkta och följa reglerna för elsäkerhet. Använd dem enligt bruksanvisningen.</p>
-      <h2>Återkallelser</h2><p>Om en produkt återkallas meddelar vi alla som köpt den och visar informationen här.</p>
+      <h2>Gamla lampor, elprylar och batterier</h2><p>De ska inte slängas i hushållssoporna. Lämna dem på återvinningscentralen, så tas materialet till vara.</p>
+      <p><span>Köper du en ny elprodukt av oss får du lämna in en gammal av samma slag utan kostnad. Skriv till</span> ${mail}<span>, så berättar vi var.</span></p>
+      <h2>Återkallelser</h2><p>Om en produkt återkallas meddelar vi alla som köpt den och visar informationen här.</p>${(CFG.recalls || []).length ? `<ul>${CFG.recalls.map((r) => `<li><b>${r.name}:</b> <span>${r.text}</span></li>`).join("")}</ul>` : `
+      <p>Just nu har vi inga återkallade produkter.</p>`}
       <h2>Rapportera ett problem</h2><p>Har en produkt skadat någon eller kan vara farlig? Sluta använda den och skriv till ${mail} direkt.</p>` },
     sakerhet: { title: "Säkerhet", lead: "Hur vi skyddar din information.", html: () => `
       <h2>Betalningar</h2><p>Betalningar sker i Shopifys kassa. Vi ser eller sparar aldrig fullständiga kortnummer eller säkerhetskoder.</p>
       <h2>Ditt konto</h2><p>Använd ett unikt lösenord. Vi frågar aldrig efter ditt lösenord via e-post eller telefon.</p>
       <h2>Bedrägerier</h2><p>Får du ett meddelande som påstår sig komma från RumIQ och ber om kortuppgifter eller lösenord, svara inte. Skicka det gärna vidare till ${mail}.</p>
       <h2>Rapportera en säkerhetsbrist</h2><p>Har du hittat en säkerhetsbrist på sajten? Skriv till ${mail} med en beskrivning. Vi tackar alla som rapporterar i god tro.</p>` },
+    tillganglighet: { title: "Tillgänglighet", lead: "RumIQ ska fungera för alla, oavsett hur du ser, hör eller styr din enhet.", html: () => `
+      <p>Målet är att följa riktlinjerna WCAG 2.1 på nivå AA.</p>
+      <h2>Så har vi gjort</h2><ul>
+        <li><b>Utan mus:</b> <span>hela butiken går att använda med tangentbordet. I Mitt rum flyttar du saker med piltangenterna.</span></li>
+        <li><b>Skärmläsare:</b> <span>sidor, knappar och formulär har namn som går att läsa upp.</span></li>
+        <li><b>Större text:</b> <span>texten går att förstora till det dubbla i webbläsaren utan att något försvinner.</span></li>
+        <li><b>Mindre rörelse:</b> <span>har du valt minskad rörelse i din enhet står filmer och animationer stilla.</span></li>
+        <li><b>Ljust eller mörkt:</b> <span>du byter läge med lampan i sidhuvudet, på telefon i menyn.</span></li></ul>
+      <h2>Det som fortfarande är svårt</h2><ul>
+        <li>AI-bilder och foton du själv lägger in har ingen beskrivning för skärmläsare.</li>
+        <li>Att måla en vägg eller placera saker i ett foto kräver att man kan se bilden.</li></ul>
+      <h2>Fastnade du någonstans?</h2><p><span>Skriv till</span> ${mail}${tel ? ` <span>eller ring</span> ${tel}` : ""}<span>, så hjälper vi dig och rättar felet.</span></p>` },
     foretag: { title: "Företagsinformation", lead: "Vem som säljer och hur du når oss.", html: () => `
       <h2>Varumärke och kundservice</h2><p>Varumärke: RumIQ. Kundservice och integritetsfrågor: ${mail}.</p>
       <h2>Säljare</h2><p>${seller()}</p>
-      <p>Momsregistreringsnummer: ${C.vat || miss()}</p>
-      <p>Returadress: ${C.returnAddress || miss()}</p>${C.name && C.orgNr && C.address && C.vat && C.returnAddress ? "" : `
+      <p><span>Momsregistreringsnummer:</span> ${C.vat || miss()}</p>
+      <p><span>Telefon:</span> ${tel || miss()}</p>
+      <p><span>Returadress:</span> ${C.returnAddress ? `<span translate="no">${C.returnAddress}</span>` : miss()}</p>${C.name && C.orgNr && C.address && C.vat && C.returnAddress && tel ? "" : `
       <p class="note">Supportadressen ersätter inte de obligatoriska uppgifterna om säljaren. De kompletteras innan försäljningen börjar.</p>`}` },
   };
 

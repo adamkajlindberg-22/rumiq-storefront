@@ -11,6 +11,9 @@ import _signed  # noqa: F401  (Mitt hem and saving need an account since 28 nov;
 ROOT = Path(__file__).resolve().parent.parent
 fails, n = [], 0
 
+# the cookie box comes only when a service for statistics or advertising is switched on (config.js trackers)
+TRACKERS = "(() => { let c; Object.defineProperty(window, 'RQ_CONFIG', { configurable: true, get: () => c, set: (v) => { c = Object.assign(v, { trackers: { stats: ['Google Analytics'], marketing: ['Meta'] } }); } }); })()"
+
 
 def ok(cond, name):
     global n
@@ -123,7 +126,7 @@ with sync_playwright() as p:
 
     # the cookie bar on a phone's home page is slim
     ctx, pg, errs = new(b, True, consent=False)
-    pg.goto(BASE); pg.wait_for_timeout(1000); pg.evaluate("scrollTo(0, 700)"); pg.wait_for_timeout(1400)
+    pg.add_init_script(TRACKERS); pg.goto(BASE); pg.wait_for_timeout(1000); pg.evaluate("scrollTo(0, 700)"); pg.wait_for_timeout(1400)
     ck = pg.evaluate("(() => { const c = document.getElementById('cookie'); return [c.classList.contains('show'), c.getBoundingClientRect().height / innerHeight]; })()")
     ok(ck[0] and ck[1] < 0.13, f"phone home: the cookie bar takes less than an eighth of the screen: {ck}")
     ctx.close()

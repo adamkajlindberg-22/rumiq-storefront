@@ -9,6 +9,9 @@ import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__
 ROOT = Path(__file__).resolve().parent.parent
 fails, n = [], 0
 
+# the cookie box comes only when a service for statistics or advertising is switched on (config.js trackers)
+TRACKERS = "(() => { let c; Object.defineProperty(window, 'RQ_CONFIG', { configurable: true, get: () => c, set: (v) => { c = Object.assign(v, { trackers: { stats: ['Google Analytics'], marketing: ['Meta'] } }); } }); })()"
+
 
 def ok(cond, name):
     global n
@@ -50,7 +53,7 @@ with sync_playwright() as p:
         ev = pg.evaluate
 
         # ------------------------------------------------------------ cookie bar on the home page
-        pg.goto(BASE); pg.wait_for_timeout(500)
+        pg.add_init_script(TRACKERS); pg.goto(BASE); pg.wait_for_timeout(500)
         if mobile:
             pg.touchscreen.tap(200, 300); pg.wait_for_timeout(400)
             ok(not ev("document.getElementById('cookie').classList.contains('show')"), f"{tag} home: a tap on the first screen does not bring the cookie bar over the buttons")
@@ -237,7 +240,7 @@ with sync_playwright() as p:
     # 360 px: nothing clipped in the cookie bar or the checkout delivery prices
     ctx = b.new_context(viewport={"width": 360, "height": 740}, has_touch=True, is_mobile=True, user_agent=UA)
     ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort())
-    pg = ctx.new_page(); pg.goto(BASE + "butik/"); pg.wait_for_timeout(1700)
+    pg = ctx.new_page(); pg.add_init_script(TRACKERS); pg.goto(BASE + "butik/"); pg.wait_for_timeout(1700)
     ok(pg.evaluate("[...document.querySelectorAll('#cookie .row button')].every((x) => x.scrollWidth <= x.clientWidth)"), "[360] cookie bar: no button text is clipped")
     pg.evaluate("document.getElementById('ckNeed').click(); RQ.shop.addToCart('sand-keramikvas::0', 1); location.hash = '#kassa'"); pg.wait_for_timeout(700)
     ok(pg.evaluate("[...document.querySelectorAll('.ship-opt .so-p')].every((x) => x.getBoundingClientRect().height < 30) && document.documentElement.scrollWidth <= innerWidth"), "[360] checkout: delivery prices stay on one line, nothing outside the screen")

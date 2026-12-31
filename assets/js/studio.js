@@ -189,7 +189,7 @@
   const helpFacts = {
     frakt: (cost) => { const F = RQ.facts || {}, time = F.minDays ? `Målet är ${F.minDays}–${F.maxDays} arbetsdagar. Varje produktsida visar vilka datum paketet beräknas komma.` : "Leveranstiden visas innan du betalar.", price = `Hämta hos ombud eller i paketskåp kostar ${F.pickup} kr och hemleverans ${F.home} kr.${F.freeFrom ? ` Handlar du för ${F.freeFrom} kr eller mer är frakten till ombud och paketskåp fri.` : ""} Du ser fraktkostnaden i kassan innan du betalar.`; const day = RQ.delivery ? RQ.delivery.today() : ""; return cost ? [price, time] : [time, day, price].filter(Boolean); }, // what it costs first when that is the question
     returer: () => [S.returnsLine(), "Hur du gör, steg för steg, står här:"],
-    betalning: () => { const m = ((window.RQ_CONFIG || {}).payments || []); return [m.length ? `Du kan betala med ${m.join(", ")}.` : "Vilka betalsätt som finns ser du i kassan innan du betalar.", "Betalningen sker i Shopifys kassa. Vi ser eller sparar aldrig dina fullständiga kortuppgifter."]; },
+    betalning: () => [RQ.paySay, "Betalningen sker i Shopifys kassa. Vi ser eller sparar aldrig dina fullständiga kortuppgifter."],
     spara: () => ["Med ordernumret och din e-post ser du var beställningen är."],
     kontakt: () => ["Det där hjälper kundservice dig bäst med. Skriv till oss så svarar vi så snart vi kan."],
   };

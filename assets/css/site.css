@@ -5309,3 +5309,11 @@ h1,h2,h3{text-wrap:balance}
 .hem-list .hem-out .tlink{min-height:2.75rem;margin:-.7rem 0}
 .hem-list + .hem-money{margin-top:.9rem}
 .hem-money + .btn,.hem-money + .small{margin-top:.9rem}
+/* 31 dec, part 13: the legal pages. The ground for each use on its own line, the withdrawal form folded away */
+.prose .ground{display:block;font-size:.9rem;color:var(--muted);margin-top:.15rem}
+.prose .legal-day{font-size:.9rem;color:var(--muted)}
+.prose h2 + h3{margin-top:1rem}
+.prose .blankett{border:1px solid var(--line);border-radius:var(--r-s);padding:0 1.1rem;margin-top:1.4rem}
+.prose .blankett summary{cursor:pointer;padding:1rem 0;font-weight:540;color:var(--ink)}
+.prose .blankett > div{display:grid;gap:.9rem;padding-bottom:1.2rem}
+.prose a[href^="tel:"],.contact-side a[href^="tel:"]{white-space:nowrap}

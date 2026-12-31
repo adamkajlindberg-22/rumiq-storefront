@@ -19,6 +19,9 @@ AXE = Path(os.environ.get("AXE", "/home/claude/axe/node_modules/axe-core/axe.min
 SHOTS = Path(os.environ.get("SHOTS", "/tmp/studio2-ai-shots"))
 fails, n = [], 0
 
+# the cookie box comes only when a service for statistics or advertising is switched on (config.js trackers)
+TRACKERS = "(() => { let c; Object.defineProperty(window, 'RQ_CONFIG', { configurable: true, get: () => c, set: (v) => { c = Object.assign(v, { trackers: { stats: ['Google Analytics'], marketing: ['Meta'] } }); } }); })()"
+
 
 def ok(cond, name):
     global n
@@ -439,7 +442,7 @@ with sync_playwright() as p:
         ctx.close()
         # after the cookie choice on Svep the focus is on the page, so the arrows work at once
         ctx, pg, errs = new(b, mob, W, Hh)
-        pg.goto(BASE + "svep/", wait_until="load"); pg.wait_for_timeout(1200)
+        pg.add_init_script(TRACKERS); pg.goto(BASE + "svep/", wait_until="load"); pg.wait_for_timeout(1200)
         pg.focus("#ckNeed"); pg.keyboard.press("Enter"); pg.wait_for_timeout(300)
         ok(pg.evaluate("document.activeElement && document.activeElement.id") == "view", f"{tag} after the cookie choice the focus moves to the page: {pg.evaluate('document.activeElement && document.activeElement.outerHTML.slice(0, 60)')}")
         ctx.close()

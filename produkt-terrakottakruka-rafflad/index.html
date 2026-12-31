@@ -64,7 +64,7 @@ d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e
 ["wheel","touchmove","keydown"].forEach(function(t){addEventListener(t,function(){if(q.on)q.moved=true},{passive:true})});
 addEventListener("scroll",function(){if(!q.app&&d.body.classList.contains("on-home"))d.getElementById("nav").classList.toggle("solid",scrollY>innerHeight*.35)},{passive:true});
 q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=b445d035">
+<link rel="stylesheet" href="assets/css/site.min.css?v=1e081d7a">
 </head>
 <body class="on-product">
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -161,7 +161,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
         <p class="lk-note">Tiderna är vårt mål och bekräftas med leverantören innan vi öppnar.</p>
         <p class="lk-g">Som present: inga priser på följesedeln och en hälsning på ett kort. Du väljer det i kassan.</p>
         </div>
-            
+            <div class="hfbox" id="hfBox"></div>
             <div class="example-note"><span>●</span><div><p><b>Exempelprodukt.</b> Den går inte att köpa än. Du kan prova varukorgen och kassan, men inget betalas. Bilderna är skapade med AI, så färg och detaljer kan skilja sig.</p><form class="notify" data-notify="terrakottakruka-rafflad" novalidate="">
         <button type="button" class="tlink nt-open">Säg till när den finns</button>
         <div class="nt-f" hidden=""><label class="sr" for="nt-terrakottakruka-rafflad">Din e-post</label><input id="nt-terrakottakruka-rafflad" type="email" autocomplete="email" placeholder="Din e-post" value=""><button class="btn sm" type="submit">Säg till</button></div>
@@ -241,11 +241,11 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
       <div><h2>Butik</h2><ul><li><a href="butik/">Alla produkter</a></li><li><a href="favoriter/">Våra favoriter</a></li><li data-show="news"><a href="nyheter/">Nyheter</a></li><li data-show="offers"><a href="erbjudanden/">Erbjudanden</a></li><li><a href="looks/">Looks</a></li><li><a href="rum/">Handla efter rum</a></li><li><a href="presentkort/">Presentkort</a></li><li><a href="onska/">Önska</a></li><li><a href="om/">Om RumIQ</a></li><li><a href="app/">RumIQ som app</a></li></ul></div>
       <div><h2>Studio</h2><ul><li><a href="studio/">Alla verktyg</a></li><li><a href="mitt-rum/">Mitt rum</a></li><li><a href="skapa/">Skapa fritt</a></li><li><a href="mala-vaggen/">Måla väggen</a></li><li><a href="tavelvaggen/">Tavelväggen</a></li><li><a href="matthjalpen/">Måtthjälpen</a></li><li><a href="svep/">Svep</a></li><li><a href="hitta-ratt/">Hitta rätt</a></li><li><a href="studio-plus/">Studio Plus och Pro</a></li></ul></div>
       <div><h2>Kundservice</h2><ul><li><a href="kontakt/">Kontakt</a></li><li><a href="faq/">Vanliga frågor</a></li><li><a href="spara-order/">Spåra min beställning</a></li><li><a href="frakt/">Frakt & leverans</a></li><li><a href="returer/">Returer & återbetalning</a></li><li><a href="angra/">Ångra avtalet här</a></li><li><a href="betalning/">Betalning</a></li></ul></div>
-      <div><h2>Juridisk information</h2><ul><li><a href="juridik-villkor/">Köpvillkor</a></li><li><a href="juridik-integritet/">Integritetspolicy</a></li><li><a href="juridik-cookies/">Cookiepolicy</a></li><li><a href="juridik-angerratt/">Ångerrätt</a></li><li><a href="juridik-garanti/">Reklamation & garanti</a></li><li><a href="juridik-produktsakerhet/">Produktsäkerhet</a></li><li><a href="juridik-sakerhet/">Säkerhet</a></li><li><a href="juridik-foretag/">Företagsinformation</a></li></ul></div>
+      <div><h2>Juridisk information</h2><ul><li><a href="juridik-villkor/">Köpvillkor</a></li><li><a href="juridik-integritet/">Integritetspolicy</a></li><li><a href="juridik-cookies/">Cookiepolicy</a></li><li><a href="juridik-angerratt/">Ångerrätt</a></li><li><a href="juridik-garanti/">Reklamation & garanti</a></li><li><a href="juridik-produktsakerhet/">Produktsäkerhet</a></li><li><a href="juridik-sakerhet/">Säkerhet</a></li><li><a href="juridik-tillganglighet/">Tillgänglighet</a></li><li><a href="juridik-foretag/">Företagsinformation</a></li></ul></div>
     </div>
     <p class="co" id="coInfo"></p>
     <p class="ai">Bilderna på produkter och rum är skapade med AI medan vi väntar på de första produkterna. Produkterna är exempel och går inte att köpa än.</p>
-    <div class="bottom"><span>© 2026 RumIQ · <a href="mailto:support@rumiq.se">support@rumiq.se</a></span><span style="display:flex;gap:1.2rem;flex-wrap:wrap"><button type="button" data-action="cookies">Cookieinställningar</button><a class="bottom-link" href="angra/">Ångra avtalet här</a><button type="button" class="lang" translate="no" data-lang-long lang="en">English</button></span></div>
+    <div class="bottom"><span>© 2026 RumIQ · <a href="mailto:support@rumiq.se">support@rumiq.se</a></span><span style="display:flex;gap:1.2rem;flex-wrap:wrap"><button type="button" data-action="cookies" hidden>Cookieinställningar</button><a class="bottom-link" href="angra/">Ångra avtalet här</a><button type="button" class="lang" translate="no" data-lang-long lang="en">English</button></span></div>
   </div>
 </footer>
 <div class="scrim-all" id="scrimAll"></div>
@@ -271,9 +271,9 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/config.js?v=44a1a49e"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=088bdb30"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=f014a1c3"; window.RQ_HEADS_SRC = "assets/heads.json?v=49276696";</script>
-<script src="assets/js/i18n.min.js?v=279d5019"></script>
-<script src="assets/js/site.min.js?v=8b0909c4" onerror="RQ_EARLY.fail()"></script>
+<script src="assets/js/config.js?v=26b9c7d4"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=24eb0c2b"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=0ce942a1"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
+<script src="assets/js/i18n.min.js?v=ace149b1"></script>
+<script src="assets/js/site.min.js?v=c0cdd209" onerror="RQ_EARLY.fail()"></script>
 </body>
 </html>

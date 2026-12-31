@@ -12,6 +12,9 @@ import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__
 ROOT = Path(__file__).resolve().parent.parent
 fails, n = [], 0
 
+# the cookie box comes only when a service for statistics or advertising is switched on (config.js trackers)
+TRACKERS = "(() => { let c; Object.defineProperty(window, 'RQ_CONFIG', { configurable: true, get: () => c, set: (v) => { c = Object.assign(v, { trackers: { stats: ['Google Analytics'], marketing: ['Meta'] } }); } }); })()"
+
 
 def ok(cond, name):
     global n
@@ -71,7 +74,7 @@ with sync_playwright() as p:
         pg = ctx.new_page()
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(BASE); pg.wait_for_timeout(500)
+        pg.add_init_script(TRACKERS); pg.goto(BASE); pg.wait_for_timeout(500)
         pg.evaluate("document.getElementById('ckAll').click()")
         pg.evaluate("RQ.loadTools()"); pg.wait_for_timeout(300)
         pg.evaluate(COUNT)
