@@ -209,11 +209,12 @@
     return hs.length ? { hs, name } : null;
   };
   RQ.sharedList = { enc: encList, dec: decList };
-  RQ.shareWishLink = async (btn) => {
-    const hs = S.wishlist().map((p) => p.handle); if (!hs.length) return;
-    const nm = ((S.customer && S.customer()) || {}).name || "";
+  /* everything saved, or one of the customer's own lists (hs, and the list's name) */
+  RQ.shareWishLink = async (btn, hs = S.wishlist().map((p) => p.handle), list = null) => {
+    if (!hs.length) return;
+    const nm = list || ((S.customer && S.customer()) || {}).name || "";
     const url = new URL("delad/", document.baseURI).href + "#delad-" + encList(hs, nm); // from the site root, whatever page we are on
-    try { if (navigator.share) { await navigator.share({ title: "Det jag sparat på RumIQ", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { if (navigator.share) { await navigator.share({ title: list ? `${list} · RumIQ` : window.RQ_t && window.RQ_LANG === "en" ? window.RQ_t("Det jag sparat på RumIQ") : "Det jag sparat på RumIQ", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
     try { await navigator.clipboard.writeText(url); RQ.toast("Länken till det du sparat är kopierad."); } catch (e) { window.prompt("Kopiera länken:", url); }
     RQ.track("wishlist_share", { items: hs.length });
   };
@@ -221,16 +222,16 @@
   V.shared = (payload) => {
     const L = decList(payload), crumbs = RQ.crumbs([["Hem", "hem"], ["Delad lista"]]);
     if (!L) return { title: "Delad lista · RumIQ", html: `<header class="page-head wrap">${crumbs}<h1 class="h1">Den här listan är tom.</h1><p class="lead">Länken saknar produkter, eller så har den klippts av. Be om en ny länk, eller titta runt i butiken.</p><div class="ctrl-row" style="margin-top:1.4rem"><a class="btn" href="#butik">Till butiken</a></div></header><section class="wrap nf-pop"><h2 class="h3">Våra favoriter just nu</h2>${RQ.grid(RQ.PRODUCTS.filter((p) => p.featured).slice(0, 4))}</section>` };
-    const ps = L.hs.map(RQ.byHandle), total = ps.reduce((a, p) => a + p.price, 0);
+    const ps = L.hs.map(RQ.byHandle), now = RQ.listNow(L.hs), whose = window.RQ_LANG === "en" ? `${L.name}’s list` : `${gen(L.name)} lista`, label = () => (now.gone || now.vary ? now.label : `${now.label} · ${kr(now.sum)}`);
     return {
-      title: (L.name ? `${gen(L.name)} lista` : "Delad lista") + " · RumIQ",
-      html: `<header class="page-head wrap">${crumbs}<span class="eyebrow">Delad lista</span><h1 class="h1">${L.name ? `${esc(gen(L.name))} lista` : "En lista till dig"}</h1>
-          <p class="lead">${ps.length} ${ps.length === 1 ? "sak" : "saker"} · ${kr(total)}. Köp något som present, spara det du också gillar eller se allt i ditt eget rum.</p>
-          <div class="ctrl-row" style="margin-top:1.4rem"><button class="btn" type="button" id="shAll">Lägg alla i varukorgen · ${kr(total)}</button><button class="btn ghost" type="button" id="shSave">Spara hos mig</button></div></header>
+      title: (L.name ? whose : "Delad lista") + " · RumIQ",
+      html: `<header class="page-head wrap">${crumbs}<span class="eyebrow">Delad lista</span><h1 class="h1">${L.name ? `<span translate="no">${esc(whose)}</span>` : "En lista till dig"}</h1>
+          <p class="lead">${[`<span>${ps.length} ${ps.length === 1 ? "sak" : "saker"}</span>`, now.price, now.out].filter(Boolean).join(" · ")}. <span>Köp något som present, spara det du också gillar eller se allt i ditt eget rum.</span></p>
+          <div class="ctrl-row" style="margin-top:1.4rem">${now.left ? `<button class="btn" type="button" id="shAll">${label()}</button>` : ""}<button class="btn ghost" type="button" id="shSave">Spara hos mig</button><button class="btn ghost" type="button" data-room-all="${L.hs.filter((h) => !S.isSoldOut(RQ.byHandle(h))).slice(0, 8).join(",") || L.hs.slice(0, 8).join(",")}">Se dem i ditt rum</button></div></header>
         <section class="wrap" style="padding-bottom:5rem"><div class="grid">${ps.map((p) => RQ.card(p)).join("")}</div>
           <p class="small" style="margin-top:1.6rem">Listan finns bara i länken. Vi sparar inget om den på någon server.</p></section>`,
       mount(root) {
-        const a = $("#shAll", root); a.addEventListener("click", () => RQ.addMany(L.hs, a, "Listan")); RQ.addAllBtn(a, () => L.hs, () => `Lägg alla i varukorgen · ${kr(total)}`);
+        const a = $("#shAll", root), left = L.hs.filter((h) => !S.isSoldOut(RQ.byHandle(h))); if (a) { a.addEventListener("click", () => RQ.addMany(L.hs, a, "Listan")); RQ.addAllBtn(a, () => left, label); }
         const b = $("#shSave", root); b.addEventListener("click", () => { let n = 0; L.hs.forEach((h) => { if (!S.isWished(h)) { S.toggleWish(h); n++; } }); RQ.toast(n ? `${n} ${n === 1 ? "sak sparad" : "saker sparade"}. <a href="#mitt-hem">Visa</a>` : "Du har redan sparat allt."); });
         RQ.track("wishlist_open", { items: L.hs.length });
       },

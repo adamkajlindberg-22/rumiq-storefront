@@ -80,7 +80,8 @@ window.RQ_CONFIG = {
   /* reviews: the numbers come with the products from the review app in Shopify. true only when the app is set to take reviews from
      buyers alone: the page then says so, and the law asks for it (docs/overlamning/produkter.md). false = no stars are shown. */
   reviewsVerified: false,
-  showNews: false, // true once there are real new arrivals; until then Nyheter is hidden from the menus
+  /* Nyheter comes into the menus by itself when some things are newer than two months and others older; true shows it before that */
+  showNews: false,
   lookDiscount: 0.1,
   svepBundle: { min: 3, rate: 0.1 }, // founder 27 nov: 10 % from three things; adjusted in Shopify when it is connected
   freeShippingFrom: 799,

@@ -67,7 +67,7 @@ with sync_playwright() as p:
     d.evaluate("""async () => { const put = (db, st, v) => new Promise((r) => { const q = indexedDB.open(db); q.onsuccess = () => { const t = q.result.transaction(st, 'readwrite'); t.objectStore(st).put(v); t.oncomplete = () => r(); }; });
       await put('rumiq-studio', 'pics', { id: 'cas', project: 'pc', at: '2026-12-01', who: 'cas@example.com', items: [] }); await put('rumiq-skapa', 'projects', { id: 'pc', title: 'Cas', at: '2026-12-01', msgs: [], who: 'cas@example.com' }); }""")
     # ---- ta bort kontot: även bilderna i webbläsaren
-    d.evaluate("RQ_CONFIG.studio.aiLive = false; const w = document.getElementById('wipe'); w.click(); w.click()"); d.wait_for_function("!RQ.shop.customer()", timeout=10000); d.wait_for_timeout(900)
+    d.evaluate("RQ_CONFIG.studio.aiLive = false; document.getElementById('wipe').click()"); d.wait_for_function("document.getElementById('wipe').textContent.startsWith('Tryck igen')", timeout=10000); d.evaluate("document.getElementById('wipe').click()"); d.wait_for_function("!RQ.shop.customer()", timeout=10000); d.wait_for_timeout(900)
     left = d.evaluate("""async () => { const n = async (db, st) => new Promise((r) => { const q = indexedDB.open(db); q.onsuccess = () => { try { const c = q.result.transaction(st).objectStore(st).count(); c.onsuccess = () => r(c.result); } catch (e) { r(0); } }; q.onerror = () => r(0); });
       return [await n('rumiq-studio', 'pics'), await n('rumiq-skapa', 'projects'), Object.keys(localStorage).filter((k) => /rumiq-(home|wish|orders|aside|owner|chat-saved|sync-base)/.test(k))]; }""")
     aside = d.evaluate("Object.keys(JSON.parse(localStorage.getItem('rumiq-aside') || '{}'))"); left[2] = [k for k in left[2] if k != "rumiq-aside"]

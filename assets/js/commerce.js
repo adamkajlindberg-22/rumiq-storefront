@@ -72,6 +72,10 @@
     /* which one a tool starts with when nobody has chosen: the first that can be bought */
     firstOf: (h) => +S.vid(h).split("::")[1] || 0,
     isSoldOut: (p) => !!p && S.variantsOf(p).every((v) => v.soldOut),
+    /* the first size or colour that has a lowered price and can be bought (-1: nothing is on sale) */
+    saleAt: (p) => S.variantsOf(p).findIndex((v) => v.was > v.price && !v.soldOut), onSale: (p) => S.saleAt(p) > -1,
+    /* what came within two months, once the shop itself is older than that. Before that everything is new, and nothing is singled out */
+    fresh: () => { const age = (p) => Date.now() - Date.parse(p.born || ""), ps = RQ.PRODUCTS.filter((p) => age(p) >= 0), l = ps.filter((p) => age(p) < 60 * 864e5); return l.length >= 3 && l.length < ps.length ? l : []; },
     /* the variant a button without a choice adds: the first one that is not sold out */
     vid: (h) => { const p = RQ.byHandle(h), i = p ? S.variantsOf(p).findIndex((v) => !v.soldOut) : 0; return `${h}::${Math.max(0, i)}`; },
     /* several things at once ("handle" or "handle::1"): one of each that can be bought now, and what those cost together */

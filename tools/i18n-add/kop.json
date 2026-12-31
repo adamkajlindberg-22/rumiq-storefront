@@ -448,5 +448,20 @@
  "Säg upp abonnemanget": "Cancel the subscription",
  "Betalsidan svarar inte just nu. Försök igen om en stund.": "The payment page is not answering right now. Try again in a while.",
  "Vi når inte ditt konto på servern just nu, så inget är borttaget. Försök igen om en stund.": "We can't reach your account on the server right now, so nothing has been deleted. Try again in a while.",
- "Vi tränar ingen AI på dem.": "We do not train any AI on them."
+ "Vi tränar ingen AI på dem.": "We do not train any AI on them.",
+ "Det som kommit de senaste två månaderna.": "What has come in over the last two months.",
+ "Det här har nedsatt pris just nu. Vi visar alltid det lägsta priset de senaste 30 dagarna.": "These have a lowered price right now. We always show the lowest price of the last 30 days.",
+ "Dela listan": "Share the list",
+ "Listans namn": "The list's name",
+ "{0} slut just nu": "{0} sold out right now",
+ "{0} saker": "{0} things",
+ "{0} sak": "{0} thing",
+ "{0} produkt": "{0} item",
+ "Köp något som present, spara det du också gillar eller se allt i ditt eget rum.": "Buy something as a gift, save what you like too, or see it all in your own room.",
+ "Välj upp till tre saker du vill att vi tar in. Bilderna visar tanken, inte en färdig vara.": "Choose up to three things you want us to stock. The pictures show the idea, not a finished product.",
+ "Just nu har {0} saker nedsatt pris.": "{0} things have a lowered price right now.",
+ "Just nu har {0} sak nedsatt pris.": "{0} thing has a lowered price right now.",
+ "Handla det som finns": "Buy what is in stock",
+ "Ta bort listan": "Delete the list",
+ "Klicka igen för att ta bort": "Press again to delete"
 }

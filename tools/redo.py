@@ -80,8 +80,6 @@ def check(d=None):
         soft.append("Betalsätten syns inte i kassan: fyll i payments när de är påslagna i Shopify.")
     if not (c.get("newsletter") or {}).get("live"):
         soft.append("Nyhetsbrevet går inte till Shopify än, så sajten lovar ingen rabatt för nya kunder.")
-    if not c.get("showNews"):
-        soft.append("Sidan Nyheter är dold: sätt showNews till true när det finns nyheter.")
     return stop, soft
 
 

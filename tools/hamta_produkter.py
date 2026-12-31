@@ -774,6 +774,8 @@ def main():
     for i, n in enumerate(nodes):
         p, e, warn = product(n, english.get(n["id"]), site, history, today)
         p["added"] = i + 1
+        if n.get("publishedAt"):
+            p["born"] = n["publishedAt"][:10]
         eng.update(e)
         notes[p["handle"]] = warn
         products.append(p)

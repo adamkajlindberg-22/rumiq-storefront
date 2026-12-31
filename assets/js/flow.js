@@ -128,6 +128,11 @@
     return n;
   };
   RQ.addMany = addMany;
+  /* the chat's answer about sales: what is lowered now, else where it will be */
+  RQ.saleSay = () => { const n = RQ.PRODUCTS.filter(S.onSale).length; return n ? `Just nu har ${n} ${n === 1 ? "sak" : "saker"} nedsatt pris.` : "Kampanjer och erbjudanden samlar vi på en egen sida när de finns."; };
+  /* a list the customer saved or was sent: what it costs is what can be bought of it now ("från" when a size decides the price) */
+  RQ.listNow = (hs) => { const ps = hs.map(RQ.byHandle).filter(Boolean), left = ps.filter((p) => !S.isSoldOut(p)), gone = ps.length - left.length, sum = S.sumOf(left.map((p) => p.handle)), vary = left.some((p) => p.vinfo && S.priceRange(p).varies);
+    return { n: ps.length, left: left.length, gone, sum, vary, price: left.length ? `<span>${vary ? "Från " : ""}${kr(sum)}</span>` : "", out: gone ? `<span>${gone} slut just nu</span>` : "", label: gone ? "Handla det som finns" : "Lägg alla i varukorgen" }; };
   /* an add-all button with nothing left to add shows the cart instead ("I varukorgen · Visa"), with the same check addMany makes,
      and follows the cart while it is on the page. handles and label are functions, read each time */
   RQ.allInCart = (hs) => { const have = new Set(S.cartLines().map((l) => l.product.handle)); return hs.length > 0 && hs.every((h) => have.has(String(h).split("::")[0])); };
@@ -654,6 +659,8 @@
 
   /* ------------------------------------------------------------------ Rösta */
   const MAXV = 3;
+  /* what the shop already sells is nothing to wish for: "Ullmatta havre" goes when the range has a thing called Ullmatta */
+  if (RQ.CATALOG) RQ.CANDIDATES.splice(0, 99, ...RQ.CANDIDATES.filter((c) => { const w = c.name.split(" ")[0].toLowerCase(); return !RQ.PRODUCTS.some((p) => p.name.toLowerCase().split(/[ ,]/).includes(w)); }));
   const votes = () => ls.get("rumiq-votes", []).filter((id) => RQ.CANDIDATES.some((c) => c.id === id)); /* a vote for something no longer on the list is free again */
   /* one count per browser: the last three count, sent when the finger has rested */
   let voteT = 0; RQ.sendVotes = () => { if (!RQ.inboxLive()) return; clearTimeout(voteT); voteT = setTimeout(() => { let id = ls.get("rumiq-voter", "", true); if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, "0")).join(""); ls.set("rumiq-voter", id); } RQ.send("rost", { voter: id, votes: votes() }); }, 1500); };
@@ -663,7 +670,7 @@
   V.onska = () => ({
     title: "Önska · RumIQ",
     html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Önska"]]), "Önska", "Vi har inget eget lager, så vi kan lyssna först. Rösta fram nästa produkt eller föreslå något helt eget.")}
-      <section class="wrap onska" style="padding-bottom:3rem"><h2 class="h3" id="rosta">Rösta fram nästa produkt</h2><p class="small" style="margin:.4rem 0 1.2rem">Välj upp till tre saker du vill att vi tar in.</p>
+      <section class="wrap onska" style="padding-bottom:3rem"><h2 class="h3" id="rosta">Rösta fram nästa produkt</h2><p class="small" style="margin:.4rem 0 1.2rem">Välj upp till tre saker du vill att vi tar in. Bilderna visar tanken, inte en färdig vara.</p>
         <p class="vote-left" id="voteLeft" aria-live="polite"></p>
         <div class="vote-grid">${RQ.CANDIDATES.map((c) => `<button type="button" class="vote" data-vote="${c.id}" aria-pressed="false">${c.img ? `<img class="vote-img" src="${c.img}" alt="" loading="lazy" width="400" height="400">` : `<span class="sw" style="background:${c.tone}"></span>`}<b>${esc(c.name)}</b><span>${esc(c.line)}</span><i aria-hidden="true">${VOTE_ICO}<em class="v-off">Rösta</em><em class="v-on">Röstad</em></i></button>`).join("")}</div>
         <p class="small" style="margin-top:1.4rem">${RQ.inboxLive() ? "Rösten räknas direkt, och du kan ändra dig när du vill." : "Rösterna kommer in till oss när du skriver din e-post här under."}</p>

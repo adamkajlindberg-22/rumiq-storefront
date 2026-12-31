@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "test"), str(ROOT / "tools")]
 import _butik  # noqa: E402
 
-PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt", "matt", "looks", "profil", "bygge"]
+PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt", "matt", "looks", "profil", "listor", "bygge"]
 fails, n = [], 0
 
 
@@ -962,17 +962,78 @@ def part_profil(b):
         g.context.close()
 
 
+def part_listor(b):
+    """Erbjudanden, Nyheter, saved and shared lists, Önska"""
+    t = "[listor]"
+    X = "(s) => { const e = document.querySelector(s); return e ? e.innerText.replace(/[\\u00a0\\u202f\\s]+/g, ' ').trim() : ''; }"
+    for phone in (True, False):
+        g = page(b, phone)
+        x = lambda s: g.evaluate(X, s)
+        shown = lambda: g.evaluate("[...document.querySelectorAll('main article.card [data-wish]')].map((e) => e.dataset.wish)")
+        # nothing on sale: the page says so, and the menus leave it out
+        go(g, "erbjudanden")
+        ok("Inga erbjudanden just nu" in x("main") and g.evaluate("document.documentElement.hasAttribute('data-no-offers')"), f"{t} nothing on sale: said, and out of the menus")
+        # one thing with one price, and one size of a rug
+        g.evaluate("""(() => { const a = RQ.byHandle('burkar-ros-3-pack'), r = RQ.byHandle('ullmatta-fjord'); a.was = 429; a.low30 = 399; a.vinfo[0].was = 429; a.vinfo[0].low30 = 399; r.vinfo[1].was = 4990; r.vinfo[1].low30 = 4490;
+          RQ.shop.changed = ['burkar-ros-3-pack', 'ullmatta-fjord']; RQ.shop.emit('range'); })()""")
+        ok(not g.evaluate("document.documentElement.hasAttribute('data-no-offers')"), f"{t} a lowered price brings Erbjudanden into the menus")
+        go(g, "butik")
+        go(g, "erbjudanden")
+        ok(sorted(shown()[:2]) == ["burkar-ros-3-pack", "ullmatta-fjord"] and "Inga erbjudanden" not in x("main"), f"{t} the page shows what is on sale: {shown()}")
+        ok("3 990 kr" in x("main .grid") and "4 490 kr" in x("main .grid") and "399 kr" in x("main .grid"), f"{t} with the size that is lowered, and the lowest price before: {x('main .grid')[:200]}")
+        go(g, "hitta-ratt-ord")
+        g.wait_for_function("window.RQ && RQ.stylistAnswer", timeout=20000)
+        ok("Just nu har 2 saker nedsatt pris." in g.evaluate("RQ.stylistAnswer('Har ni rea?').text.join(' ')"), f"{t} the chat knows it")
+        # news: everything is new in a new shop; later only what came within two months
+        born = "(o) => RQ.PRODUCTS.forEach((p, i) => { p.born = new Date(Date.now() - (i < 3 ? 5 : o) * 864e5).toISOString().slice(0, 10); })"
+        g.evaluate(born, 20)
+        go(g, "nyheter")
+        ok("eftersom butiken är ny" in g.evaluate("document.querySelector('main').textContent") and len(shown()) >= 12, f"{t} a new shop: everything is new, {len(shown())} things")
+        g.evaluate(born, 200)
+        go(g, "butik")
+        go(g, "nyheter")
+        three = g.evaluate("RQ.PRODUCTS.slice(0, 3).map((p) => p.handle)")
+        ok(sorted(shown()[:3]) == sorted(three) and "eftersom butiken är ny" not in x("main"), f"{t} an older shop: only the new things {shown()[:4]}")
+        # the saved list: what can be bought, and a link instead of a text
+        g.evaluate("RQ.byHandle('golvlampa-nord').soldOut = true; ['golvlampa-nord', 'ullmatta-fjord', 'linnekudde-ask'].forEach((h) => RQ.shop.toggleWish(h))")
+        go(g, "onskelista")
+        ok("3 produkter · Från 2 839 kr · 1 slut just nu" in x(".listhead"), f"{t} the saved list sums what can be bought: {x('.listhead')}")
+        ok(x("#allCart") == "Handla det som finns", f"{t} and says so on the button: {x('#allCart')}")
+        g.evaluate("window.__c = ''; Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (s) => { window.__c = s; } }, configurable: true })")
+        g.evaluate("(() => { const l = RQ.shop.createList('Sovrummet'); ['linnekudde-ask', 'golvlampa-nord'].forEach((h) => RQ.shop.toggleInList(l.id, h)); RQ.ss.set('rumiq-list', l.id); RQ.router(); })()")
+        g.wait_for_timeout(300)
+        g.evaluate("document.querySelector('#share').click()")
+        g.wait_for_function("window.__c", timeout=5000)
+        link = g.evaluate("window.__c")
+        ok("/delad/#delad-" in link and link.endswith("~Sovrummet"), f"{t} a list of one's own is shared as a link with its name: {link}")
+        g.evaluate("(r) => RQ.go(r)", link.split("#")[1])
+        g.wait_for_timeout(500)
+        ok("Sovrummets lista" in x("main h1") and "2 saker · 349 kr · 1 slut just nu" in x("main .lead") and x("#shAll") == "Handla det som finns", f"{t} who opens it sees the same: {x('main header')}")
+        g.evaluate("document.querySelector('#shAll').click()")
+        g.wait_for_timeout(400)
+        if g.evaluate("!!document.querySelector('dialog[open], .sheet.open')"):
+            g.evaluate("(document.querySelector('dialog[open] .btn, .sheet.open .btn') || document.body).click()")
+            g.wait_for_timeout(400)
+        ok(g.evaluate("RQ.shop.cartLines().map((l) => l.product.handle).join()") == "linnekudde-ask", f"{t} and buys what is there: {g.evaluate('RQ.shop.cartLines().map((l) => l.id).join()')}")
+        # Önska: nothing the shop already sells
+        go(g, "onska")
+        ids = g.evaluate("[...document.querySelectorAll('[data-vote]')].map((e) => e.dataset.vote)")
+        ok("ullmatta" not in ids and len(ids) >= 3, f"{t} nothing to vote for that the shop already has: {ids}")
+        ok(not g.errs, f"{t} no errors {g.errs[:2]}")
+        g.context.close()
+
+
 if "hamta" in PARTS:
     part_hamta()
 if "bygge" in PARTS:
     part_bygge()
-if {"sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt", "matt", "looks", "profil"} & set(PARTS):
+if {"sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt", "matt", "looks", "profil", "listor"} & set(PARTS):
     def run(job):
         with sync_playwright() as p:
             b = p.chromium.launch()
             job(b)
             b.close()
-    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_storlek] if "storlek" in PARTS else []) + ([part_ai] if "ai" in PARTS else []) + ([part_chatt] if "chatt" in PARTS else []) + ([part_matt] if "matt" in PARTS else []) + ([lambda b: part_looks(b, True), lambda b: part_looks(b, False)] if "looks" in PARTS else []) + ([part_profil] if "profil" in PARTS else []) + ([part_svep] if "svep" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
+    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_storlek] if "storlek" in PARTS else []) + ([part_ai] if "ai" in PARTS else []) + ([part_chatt] if "chatt" in PARTS else []) + ([part_matt] if "matt" in PARTS else []) + ([lambda b: part_looks(b, True), lambda b: part_looks(b, False)] if "looks" in PARTS else []) + ([part_profil] if "profil" in PARTS else []) + ([part_listor] if "listor" in PARTS else []) + ([part_svep] if "svep" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         for f in [pool.submit(run, j) for j in jobs]:
             f.result()

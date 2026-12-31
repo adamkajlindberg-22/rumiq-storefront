@@ -246,7 +246,7 @@
       a: () => ["Orderbekräftelsen kommer med e-post när köpet är klart. Titta i skräpposten först.", `Finns den inte där kan det ha blivit fel i adressen. Skriv till ${(C().company || {}).email || "support@rumiq.se"} med ditt namn och när du handlade, så letar vi upp beställningen. Är du inloggad ser du den också under Min profil.`],
       go: ["kontakt", "Kontakta oss"] },
     { id: "rea", re: [/ (black friday|black week|cyber monday|mellandagsrea\S*|rean|kampanj\S*)( |$)/], k: [],
-      a: () => ["Kampanjer och erbjudanden samlar vi på en egen sida när de finns.", signUp(), "En hel look ger alltid 10 %."].filter(Boolean),
+      a: () => [RQ.saleSay(), signUp(), "En hel look ger alltid 10 %."].filter(Boolean),
       go: ["erbjudanden", "Se erbjudanden"] },
     { id: "tygprov", re: [/ (tygprov\S*|färgprov\S*|provbit\S*|varuprov\S*)( |$)/], k: [],
       a: () => ["Tygprover har vi inte just nu. Material och skötsel står på varje produktsida, och i Mitt rum ser du färgen mot dina egna väggar.", `Blir det ändå fel har du ${D().openPurchaseDays} dagars öppet köp.`],

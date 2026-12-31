@@ -255,7 +255,7 @@
   RQ.nProd = nProd;
 
   // Shop listing used by #butik, #kategori-x, #rum-x, #kollektion-x, #nyheter, #favoriter
-  function shopView({ title, kicker, lead, cat = null, room = null, col = null, sort = "rel", banner = null, extraTop = "", extraBottom = "", trail, only = null, noSort = false }) {
+  function shopView({ title, kicker, lead, cat = null, room = null, col = null, sort = "rel", banner = null, extraTop = "", extraBottom = "", trail, only = null, noSort = false, pick = null }) {
     /* what the visitor chose on this list is kept for the visit, so Back from a product shows the same list */
     const key = "rumiq-shop:" + (cat ? "k-" + cat : room ? "r-" + room : col ? "c-" + col : title);
     let saved = {}; try { const v = RQ.ss.get(key); saved = (typeof v === "string" ? JSON.parse(v) : v) || {}; } catch (e) {}
@@ -279,7 +279,7 @@
       /* a colour is chosen: what is that colour (or comes in it) first, then what only has some of it */
       const own = (p) => vOf(p) != null || RQ.isTone(p, st.tone); return hit.filter(own).concat(hit.filter((p) => !own(p)));
     };
-    const vOf = (p) => (st.tone.length ? RQ.toneVar(p, st.tone) : null);
+    const vOf = (p) => (st.tone.length ? RQ.toneVar(p, st.tone) : pick ? pick(p) : null);
     const nActive = () => FKEYS.reduce((n, k) => n + st[k].length, 0);
     /* the groups a list can be narrowed by: only choices that exist in this list, and not the one the page itself is about */
     const opt = (name, id, label, n, sw) => { const on = st[name].includes(id), c = countOf(name, id); return `<label class="f-opt${sw ? " f-sw" : ""}${!c && !on ? " f-zero" : ""}"><input type="checkbox" name="${name}" value="${id}"${on ? " checked" : ""}>${sw ? `<i style="background:${sw}"></i>` : ""}<span>${esc(label)}</span><span class="count">${c}</span></label>`; };
@@ -374,12 +374,13 @@
 
   RQ.shopView = shopView;
   V.butik = () => shopView({ title: "Alla produkter", kicker: "", lead: "Färre, bättre saker för hemmets alla rum.", trail: [["Hem", "hem"], ["Butik"]] });
-  V.nyheter = () => shopView({ title: "Nyheter", lead: "Allt i sortimentet är nytt, eftersom butiken är ny. Här visas det senast tillagda först.", sort: "new", trail: [["Hem", "hem"], ["Butik", "butik"], ["Nyheter"]] });
+  V.nyheter = () => shopView({ title: "Nyheter", ...(S.fresh().length ? { lead: "Det som kommit de senaste två månaderna.", only: (p) => S.fresh().includes(p) } : { lead: "Allt i sortimentet är nytt, eftersom butiken är ny. Här visas det senast tillagda först." }), sort: "new", trail: [["Hem", "hem"], ["Butik", "butik"], ["Nyheter"]] });
   V.favoriter = () => shopView({ title: "Våra favoriter", lead: "Det vi själva tycker extra mycket om.", only: (p) => p.featured, noSort: true, trail: [["Hem", "hem"], ["Butik", "butik"], ["Våra favoriter"]] });
-  V.erbjudanden = () => ({
+  /* a lowered price is shown with the lowest price of the 30 days before it (RQ.priceHtml), here too: the card is about the size or colour that has it */
+  V.erbjudanden = () => (RQ.PRODUCTS.some(S.onSale) ? shopView({ title: "Erbjudanden", lead: "Det här har nedsatt pris just nu. Vi visar alltid det lägsta priset de senaste 30 dagarna.", only: S.onSale, pick: S.saleAt, trail: [["Hem", "hem"], ["Butik", "butik"], ["Erbjudanden"]] }) : {
     html: `${head(crumbs([["Hem", "hem"], ["Butik", "butik"], ["Erbjudanden"]]), "Erbjudanden", "Här samlar vi kampanjer och erbjudanden när de finns.")}
       <section class="wrap" style="padding-bottom:6rem"><div class="empty"><h2>Inga erbjudanden just nu</h2><p>Vi sätter hellre rätt pris från början än hittar på rabatter. När det finns ett riktigt erbjudande syns det här, med tydligt vad det gäller och hur länge.</p><a class="btn ghost" href="#butik">Se alla produkter</a></div></section>
-      <section class="wrap sec" style="padding-top:0"><div class="sec-row"><h2 class="h2">Våra favoriter</h2><a class="link arrow" href="#favoriter">Se alla</a></div><div class="grid">${RQ.PRODUCTS.filter((p) => p.featured).slice(0, 4).map((p, i) => RQ.card(p, i < 2 ? "eager" : false)).join("")}</div></section>`,
+      <section class="wrap sec" style="padding-top:0"><div class="sec-row"><h2 class="h2">Våra favoriter</h2><a class="link arrow" href="#favoriter">Se alla</a></div><div class="grid">${S.list().filter((p) => p.featured).slice(0, 4).map((p, i) => RQ.card(p, i < 2 ? "eager" : false)).join("")}</div></section>`,
   });
   V.kategori = (id) => {
     const c = RQ.catById(id); if (!c) return null;
@@ -713,24 +714,23 @@
     if (active !== "fav" && !lists.some((l) => l.id === active)) active = "fav";
     const cur = active === "fav" ? { id: "fav", name: "Allt sparat", handles: S._wish } : lists.find((l) => l.id === active);
     const items = cur.handles.map(RQ.byHandle).filter(Boolean);
-    const total = items.reduce((s, p) => s + p.price, 0);
-    const inn = !!S.customer();
+    const now = RQ.listNow(items.map((p) => p.handle)), inn = !!S.customer();
     return { title: (inn ? "Mina listor" : "Sparat") + " · RumIQ",
       html: `${head(crumbs(inn ? [["Hem", "hem"], ["Min profil", "mitt-hem"], ["Mina listor"]] : [["Hem", "hem"], ["Sparat"]]), inn ? "Mina listor" : "Sparat", inn && RQ.auth && RQ.auth.follows && RQ.auth.follows() ? "Det du har sparat och dina egna listor, till exempel en per rum. Allt följer med ditt konto." : "Det du har sparat och dina egna listor, till exempel en per rum. Allt finns kvar i den här webbläsaren.")}
       <section class="wrap" style="padding-bottom:6rem">${!inn && S._wish.length ? RQ.keepNudge("onskelista") : ""}
         <div class="listtabs" role="group" aria-label="Dina listor"><button class="chip" type="button" data-tab="fav" aria-pressed="${active === "fav"}">Allt sparat (${S._wish.length})</button>${lists.map((l) => `<button class="chip" type="button" data-tab="${l.id}" aria-pressed="${active === l.id}">${esc(l.name)} (${l.handles.length})</button>`).join("")}
           <form id="mkList" style="display:flex;gap:.4rem"><label class="sr" for="mkl">Ny lista</label><input id="mkl" placeholder="Ny lista" maxlength="40" style="min-height:var(--field-h-s);padding-block:0;width:11rem"><button class="chip" type="submit">Skapa</button></form></div>
-        <div class="listhead"><div><h2 class="h3">${esc(cur.name)}</h2>${items.length ? `<p class="small">${items.length} ${items.length === 1 ? "produkt" : "produkter"} · ${kr(total)}</p>` : ""}</div>
-          <div class="ctrl-row" style="margin:0">${items.length ? `<button class="btn sm" type="button" id="allCart">Lägg alla i varukorgen</button><button class="btn ghost sm" type="button" data-room-all="${items.slice(0, 8).map((p) => p.handle).join(",")}">Se dem i ditt rum</button><button class="btn ghost sm" type="button" id="share">Kopiera lista</button>` : ""}${active !== "fav" ? `<button class="chip" type="button" id="ren">Byt namn</button><button class="chip" type="button" id="del">Ta bort listan</button>` : ""}</div></div>
+        <div class="listhead"><div><h2 class="h3">${esc(cur.name)}</h2>${items.length ? `<p class="small">${[`<span>${now.n} ${now.n === 1 ? "produkt" : "produkter"}</span>`, now.price, now.out].filter(Boolean).join(" · ")}</p>` : ""}</div>
+          <div class="ctrl-row" style="margin:0">${items.length ? `${now.left ? `<button class="btn sm" type="button" id="allCart">${now.label}</button>` : ""}<button class="btn ghost sm" type="button" data-room-all="${items.slice(0, 8).map((p) => p.handle).join(",")}">Se dem i ditt rum</button><button class="btn ghost sm" type="button" id="share">Dela listan</button>` : ""}${active !== "fav" ? `<button class="chip" type="button" id="ren">Byt namn</button><button class="chip" type="button" id="del">Ta bort listan</button>` : ""}</div></div>
         ${items.length ? RQ.grid(items) + (active === "fav" && RQ.priceWatch ? `<div style="margin-top:2rem">${RQ.priceWatch.html(items.map((x) => x.handle))}</div>` : "") : `<div class="empty"><h3>Listan är tom</h3><p>${active === "fav" ? "Tryck på hjärtat på en produkt för att spara den här." : "Öppna en produkt och välj Spara i ett rum."}</p><a class="btn ghost" href="#butik">Utforska butiken</a></div>${active === "fav" && RQ.svepNudge ? RQ.svepNudge() : ""}`}
       </section>`,
       mount(root) {
         root.addEventListener("click", (e) => { const t = e.target.closest("[data-tab]"); if (t) { RQ.ss.set("rumiq-list", t.dataset.tab); RQ.router(); } });
         $("#mkList", root).addEventListener("submit", (e) => { e.preventDefault(); const v = $("#mkl", root).value.trim(); if (!v) return; const l = S.createList(v); RQ.ss.set("rumiq-list", l.id); RQ.router(); });
         const ac = $("#allCart", root); if (ac) ac.addEventListener("click", () => RQ.addMany(items.map((p) => p.handle), ac, cur.name)); // addMany ignores a double tap
-        if (ac && RQ.addAllBtn) RQ.addAllBtn(ac, () => items.map((p) => p.handle), () => "Lägg alla i varukorgen");
-        const sh = $("#share", root); if (sh) sh.addEventListener("click", async () => { const txt = `${cur.name} (RumIQ)\n` + items.map((p) => `- ${p.name}, ${S.priceText(p)}`).join("\n") + `\nTotalt ${kr(total)}`; try { await navigator.clipboard.writeText(txt); RQ.toast("Listan är kopierad. Klistra in den var du vill."); } catch (er) { RQ.toast("Kunde inte kopiera i den här webbläsaren."); } });
-        const rn = $("#ren", root); if (rn) rn.addEventListener("click", () => { const h = $(".listhead h2", root); h.innerHTML = `<form id="rnf" style="display:flex;gap:.4rem"><input value="${esc(cur.name)}" maxlength="40" style="padding:.5rem .9rem"><button class="chip" type="submit">Spara</button></form>`; $("#rnf", root).addEventListener("submit", (ev) => { ev.preventDefault(); const v = ev.currentTarget.querySelector("input").value.trim(); if (v) S.renameList(cur.id, v); RQ.router(); }); });
+        if (ac && RQ.addAllBtn) RQ.addAllBtn(ac, () => items.filter((p) => !S.isSoldOut(p)).map((p) => p.handle), () => now.label);
+        const sh = $("#share", root); if (sh) sh.addEventListener("click", () => RQ.shareWishLink(sh, items.map((p) => p.handle), active === "fav" ? null : cur.name)); /* the same link as in the profile: opens the list with pictures and prices of the day */
+        const rn = $("#ren", root); if (rn) rn.addEventListener("click", () => { const h = $(".listhead h2", root); h.innerHTML = `<form id="rnf" style="display:flex;gap:.4rem"><input aria-label="Listans namn" value="${esc(cur.name)}" maxlength="40" style="padding:.5rem .9rem"><button class="chip" type="submit">Spara</button></form>`; $("#rnf", root).addEventListener("submit", (ev) => { ev.preventDefault(); const v = ev.currentTarget.querySelector("input").value.trim(); if (v) S.renameList(cur.id, v); RQ.router(); }); });
         let armed = false; const dl = $("#del", root); if (dl) dl.addEventListener("click", () => { if (!armed) { armed = true; dl.textContent = "Klicka igen för att ta bort"; return; } S.deleteList(cur.id); RQ.ss.set("rumiq-list", "fav"); RQ.router(); });
       } };
   };
@@ -1888,9 +1888,9 @@
   document.addEventListener("click", (e) => { const t = e.target.closest("[data-ptabs] [role=tab]"); if (t) tabTo(t.parentNode, t); });
   document.addEventListener("keydown", (e) => { const t = e.target.closest && e.target.closest("[data-ptabs] [role=tab]"); if (!t || !/^(Arrow(Left|Right)|Home|End)$/.test(e.key)) return; const all = $$("[role=tab]", t.parentNode), i = all.indexOf(t), n = e.key === "Home" ? all[0] : e.key === "End" ? all[all.length - 1] : all[(i + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length]; tabTo(t.parentNode, n); n.focus(); e.preventDefault(); });
 
-  // pages with nothing to show yet stay out of the menus: Erbjudanden until a product is on sale, Nyheter until RQ_CONFIG.showNews
-  const showFlags = () => { const c = window.RQ_CONFIG || {}, h = document.documentElement; h.toggleAttribute("data-no-offers", !RQ.PRODUCTS.some((p) => p.was)); h.toggleAttribute("data-no-news", !c.showNews); };
-  showFlags();
+  // pages with nothing to show yet stay out of the menus: Erbjudanden until a product is on sale, Nyheter until some things are newer than the rest (or RQ_CONFIG.showNews)
+  const showFlags = () => { const c = window.RQ_CONFIG || {}, h = document.documentElement; h.toggleAttribute("data-no-offers", !RQ.PRODUCTS.some(S.onSale)); h.toggleAttribute("data-no-news", !c.showNews && !S.fresh().length); };
+  showFlags(); S.onChange((w) => { if (w === "range") showFlags(); });
 
   window.addEventListener("hashchange", onNav);
   document.addEventListener("DOMContentLoaded", () => {

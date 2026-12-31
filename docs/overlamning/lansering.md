@@ -53,7 +53,7 @@ Gör hela steget på en gång, samma dag.
 
 ## 6. Lanseringsdagen
 - [ ] **Claude:** Sätter `legalReviewed: true` när en jurist har läst villkoren, och `open: true` i `config.js`. Det är den enda brytaren: kassan, texterna och sökmotorerna följer med. Bygget vägrar om `tools/redo.py` hittar något som stoppar.
-- [ ] **Claude:** Sätter `showNews: true` när det finns riktiga nyheter.
+- Sidan Nyheter kommer in i menyn av sig själv när butiken är äldre än två månader och minst tre varor är nyare än så. Erbjudanden kommer in när något har nedsatt pris.
 - [ ] **Claude:** Kör ett fullt bygge och alla tester, och publicerar efter ditt ja.
 - [ ] **Du:** Lägg till sajten i Google Search Console och skicka in `sitemap.xml`. Lägg in produktflödet `feed/products.xml` i Google Merchant Center om du vill synas under Shopping.
 - [ ] **Du:** Prova på din egen telefon: köp, Mitt rum, Svep, inloggning och nyhetsbrev.
