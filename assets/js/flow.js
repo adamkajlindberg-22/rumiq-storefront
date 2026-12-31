@@ -349,16 +349,19 @@
     return () => offs.forEach((f) => f());
   }
   RQ.hotspots = {
+    dots(id, opts = {}) { const r = opts.pic ? { spots: [] } : RQ.HOTSPOTS[id] || { spots: [] };
+      return r.spots.filter(([h]) => !opts.only || opts.only.includes(h)).concat(opts.spots || []).map(([h, x, y, own, top, bot, w]) => { const p = RQ.byHandle(h), like = own ? "" : " · Liknande i butiken"; return `<button class="hs" type="button" data-hs="${h}" data-x="${x}" data-y="${y}"${top != null ? ` data-top="${top}" data-bot="${bot}" data-w="${w}"` : ""} aria-label="${esc(p.name)}, ${S.priceText(p)}.${own ? "" : " Liknande i butiken."}"><i aria-hidden="true"></i><span class="hs-l" aria-hidden="true"><b>${esc(p.name)}</b><em>${S.priceText(p)}${like}</em></span></button>`; }).join(""); },
     render(id, opts = {}) {
       const r = opts.pic ? { pos: "50% 50%", spots: [] } : RQ.HOTSPOTS[id], room = RQ.roomById(id); if (!r) return "";
       const src = opts.pic || `assets/img/rum/${id}-1600.webp`, set = opts.pic || `assets/img/rum/${id}-900.webp`;
       // opts.layer/opts.spots: products placed in the photo by the room engine (the look pages); their dots are the product itself, not a look-alike
-      const spots = r.spots.filter(([h]) => !opts.only || opts.only.includes(h)).concat(opts.spots || []).map(([h, x, y, own, top, bot, w]) => { const p = RQ.byHandle(h), like = own ? "" : " · Liknande i butiken"; return `<button class="hs" type="button" data-hs="${h}" data-x="${x}" data-y="${y}"${top != null ? ` data-top="${top}" data-bot="${bot}" data-w="${w}"` : ""} aria-label="${esc(p.name)}, ${S.priceText(p)}.${own ? "" : " Liknande i butiken."}"><i aria-hidden="true"></i><span class="hs-l" aria-hidden="true"><b>${esc(p.name)}</b><em>${S.priceText(p)}${like}</em></span></button>`; }).join("");
+      const spots = this.dots(id, opts);
       return `<div class="hs-stage${opts.cls ? " " + opts.cls : ""}" data-room="${id}"${opts.focus ? ` data-focus="${opts.focus.map((v) => v.toFixed(1)).join(",")}"` : ""} style="--pos:${r.pos}"><div class="hs-drift"><img class="hs-img" src="${src}" srcset="${RQ.srcset(set)}" sizes="${opts.sizes ? opts.sizes : opts.pic ? "(min-width:1000px) 54vw, 100vw" : "(min-width:900px) 64vw, 180vw"}" alt="${esc(opts.alt || (room ? room.name : ""))}, illustration" ${opts.eager ? "" : 'loading="lazy"'} decoding="async">${opts.layer || ""}<div class="hs-layer">${spots}</div></div></div>`;
     },
     caption: () => `<p class="hs-cap">Bilderna är illustrationer. Prickarna visar liknande produkter i butiken.</p>`,
     handles(id) { return [...new Set((RQ.HOTSPOTS[id] || { spots: [] }).spots.map((s) => s[0]))]; },
-    total(id) { return this.handles(id).reduce((s, h) => s + RQ.byHandle(h).price, 0); },
+    total(id) { return S.sumOf(this.handles(id)); }, /* what the button puts in the cart: nothing that is sold out */
+    gone(id) { return this.handles(id).map((h) => S.vid(h)).filter((x) => S.isGone(x)); },
     layout(stage) {
       if (stage.classList.contains("ld-stage")) return; /* the room you step into places its own dots (djup.js) */
       const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
@@ -411,13 +414,13 @@
   /* "Gå genom hemmet": one sticky stage, rooms cross-fade with scroll */
   RQ.journey = {
     html() {
-      const ids = RQ.JOURNEY, n = ids.length;
+      const ids = RQ.JOURNEY.filter((id) => RQ.hotspots.total(id) > 0), n = ids.length; if (n < 2) return ""; /* a room whose picture shows nothing we sell is not walked through */
       return `<section class="journey" id="hemmet" style="--n:${n}" aria-label="Gå genom hemmet">
-        <div class="wrap jr-head"><h2 class="display">Gå genom hemmet.</h2><p class="lead">Fem rum, en sak i taget. Tryck på en prick för att se vad som finns i rummet, och handla direkt.</p></div>
+        <div class="wrap jr-head"><h2 class="display">Gå genom hemmet.</h2><p class="lead">${n === 5 ? "Fem rum" : `${n} rum`}, en sak i taget. Tryck på en prick för att se vad som finns i rummet, och handla direkt.</p></div>
         <div class="jr-stick">
           ${ids.map((id, i) => { const r = RQ.roomById(id), t = RQ.hotspots.total(id), c = RQ.hotspots.handles(id).length; return `<article class="jr-room${i === 0 ? " on" : ""}" data-i="${i}" ${i ? "inert" : ""} aria-label="${esc(r.name)}">
             <div class="jr-copy"><span class="eyebrow">${String(i + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")} · <span>${esc(r.name)}</span></span><h3>${esc(r.lead)}</h3><p class="jr-tip">${esc(r.tips[0])}</p>
-              <div class="jr-row"><button class="btn" type="button" data-shop-room="${id}">Handla rummet · ${kr(t)}</button><a class="link" href="#rum-${id}">${c} saker · mer för rummet</a></div><p class="hs-cap jr-cap">Bilderna är illustrationer. Prickarna visar liknande produkter i butiken.</p></div>
+              <div class="jr-row"><button class="btn" type="button" data-shop-room="${id}">Handla rummet · ${kr(t)}</button><a class="link" href="#rum-${id}">${c} ${c === 1 ? "sak" : "saker"} · mer för rummet</a></div><p class="hs-cap jr-cap">Bilderna är illustrationer. Prickarna visar liknande produkter i butiken.</p></div>
             <div class="jr-img">${RQ.hotspots.render(id, { eager: i === 0 })}</div></article>`; }).join("")}
           <nav class="jr-dots" aria-label="Rum">${ids.map((id, i) => `<button type="button" data-jr="${i}" aria-current="${i === 0}"><span>${esc(RQ.roomById(id).name)}</span></button>`).join("")}</nav>
         </div>
@@ -484,31 +487,43 @@
 
   /* ------------------------------------------------------------------ Looks */
   const lookById = (id) => RQ.LOOKS.find((l) => l.id === id);
-  const lookTotal = (l) => l.items.reduce((s, h) => s + RQ.byHandle(h).price, 0);
+  /* a look is its things. Which size or colour of each: the one in the cart, else the one chosen on the look's page, else the first
+     that can be bought. The sum, the button and the picture all speak of that one */
+  const lookPick = {}, hOf = (id) => String(id).split("::")[0], vOf = (id) => +String(id).split("::")[1] || 0;
+  const cartId = (h) => { const c = S.cartLines().find((x) => x.product.handle === h); return c ? c.id : ""; };
+  const lookIds = RQ.lookIds = (l) => l.items.map((h) => { const v = (lookPick[l.id] || {})[h]; return cartId(h) || (v != null && !S.isGone(h, v) ? `${h}::${v}` : S.vid(h)); });
+  const lookGone = (l) => lookIds(l).filter((id) => S.isGone(id));
+  /* every thing in it can be bought: only then is the discount promised, and those looks come first */
+  const lookWhole = RQ.lookWhole = (l) => !lookGone(l).length;
+  RQ.looksNow = () => [...RQ.LOOKS.filter(lookWhole), ...RQ.LOOKS.filter((l) => !lookWhole(l))];
+  /* "Tre till fem saker" is only said when it is true of every look there is */
+  RQ.looksSay = (three, any) => (RQ.LOOKS.every((l) => l.items.length > 2 && l.items.length < 6) ? three : any);
+  const lookTotal = RQ.lookTotal = (l) => S.sumOf(lookIds(l));
   // price with the whole-look discount, and the saving shown next to it
   const lookRate = () => +((window.RQ_CONFIG || {}).lookDiscount || 0);
-  const lookNet = (l) => { const t = lookTotal(l), r = lookRate(); return Math.round(t - Math.round(t * r)); };
+  const lookNet = (l) => { const t = lookTotal(l), r = lookWhole(l) ? lookRate() : 0; return Math.round(t - Math.round(t * r)); };
   RQ.lookNet = lookNet;
   const inCart = (h) => S.cartLines().some((l) => l.product.handle === h);
   // what is already in the cart is not added again: a look is one of each
-  const addMissing = (handles, btn, label, look) => {
-    const miss = handles.filter((h) => !inCart(h));
+  const addMissing = (items, btn, label, look) => {
+    const miss = items.map((x) => (String(x).includes("::") ? x : S.vid(x))).filter((id) => !inCart(hOf(id)));
     if (!miss.length) { RQ.toast(`${esc(label)} <span>ligger redan i varukorgen.</span> <a href="#" data-open-cart>Visa</a>`); return []; }
     // a ready-made look: the whole look is now in the cart, and what it saves (not "1 produkt", which reads as if only one thing were there)
     const off = look ? lookTotal(look) - lookNet(look) : 0;
-    const said = look ? `<span><span>${esc(look.name)}</span> <span>ligger i varukorgen.</span>${off ? ` <span>Du sparar</span> ${kr(off)}.` : ""}</span>` : ""; // one outer span: the toast is a flex row
-    return addMany(miss.map((h) => S.vid(h)), btn, label, said) ? miss : []; // a look is one tap: in the colours its picture shows
+    const said = look && lookWhole(look) ? `<span><span>${esc(look.name)}</span> <span>ligger i varukorgen.</span>${off ? ` <span>Du sparar</span> ${kr(off)}.` : ""}</span>` : ""; // one outer span: the toast is a flex row
+    return addMany(miss, btn, label, said) ? miss.filter((id) => !S.isGone(id)).map(hOf) : []; // a look is one tap
   };
   // a ready-made look whose things these are (a saved look keeps its discount and its name)
   const lookOf = (handles) => RQ.LOOKS.find((l) => l.items.length === handles.length && l.items.every((h) => handles.includes(h)));
   const lookImg = (l, eager) => `<img src="${RQ.lookPic(l)}" srcset="${RQ.srcset(RQ.lookPic(l))}" sizes="(min-width:900px) 22rem, 90vw" alt="" ${eager ? "" : 'loading="lazy"'} decoding="async" width="1600" height="893">`;
   /* what a look's button does now, by what is already in the cart: buy the look, add the rest (the price is what the cart rises by,
      the discount taken into account), or show the cart. The same words on the Looks cards and the look page */
-  const lookRise = (miss) => miss.reduce((s, h) => s + RQ.byHandle(h).price, 0) - (S.cartDiscount(miss) - S.cartDiscount());
+  const lookRise = (miss) => S.sumOf(miss) - (S.cartDiscount(miss) - S.cartDiscount());
   const lookBtn = (l, cls = "") => {
-    const miss = l.items.filter((h) => !inCart(h));
+    const gone = lookGone(l), miss = lookIds(l).filter((id) => !gone.includes(id) && !inCart(hOf(id))), some = l.items.some(inCart);
+    if (!miss.length && !some) return `<button class="btn ghost${cls}" type="button" disabled data-lookbtn="${l.id}">Slut just nu</button>`;
     if (!miss.length) return `<button class="btn ghost${cls}" type="button" data-open-cart data-lookbtn="${l.id}">Visa varukorgen</button>`;
-    return `<button class="btn${cls}" type="button" data-look-add="${l.id}" data-lookbtn="${l.id}">${miss.length < l.items.length ? `Lägg till resten · +${kr(lookRise(miss))}` : `Handla looken · ${kr(lookRise(miss))}`}</button>`;
+    return `<button class="btn${cls}" type="button" data-look-add="${l.id}" data-lookbtn="${l.id}">${some ? `Lägg till resten · +${kr(lookRise(miss))}` : gone.length ? `Handla det som finns · ${kr(lookRise(miss))}` : `Handla looken · ${kr(lookRise(miss))}`}</button>`;
   };
   // the cards follow the cart (after a tap, once the button has said its "added" moment)
   let lookT = null;
@@ -518,84 +533,89 @@
     if (wait) lookRefresh(); }, $(".lc .done") ? 1700 : 0); };
   S.onChange((w) => { if (w === "cart" || w === "all") lookRefresh(); });
   // a card's price line and button: the struck price goes with the look's own price; once it is all in the cart, it says so
-  const lookRow = (l) => { const cut = lookNet(l) < lookTotal(l), all = l.items.every(inCart);
-    return `<div class="lc-row" data-lookrow="${l.id}"><span class="price">${all ? `${l.items.length} saker i varukorgen` : `${l.items.length} saker${cut ? ` · <s>${kr(lookTotal(l))}</s>` : ""}`}</span>${lookBtn(l, " sm")}</div>`; };
+  const lookRow = (l) => { const cut = lookNet(l) < lookTotal(l), all = l.items.every(inCart), gone = lookGone(l).length;
+    return `<div class="lc-row" data-lookrow="${l.id}"><span class="price">${all ? `${l.items.length} saker i varukorgen` : gone ? `${l.items.length - gone} av ${l.items.length} saker finns nu` : `${l.items.length} saker${cut ? ` · <s>${kr(lookTotal(l))}</s>` : ""}`}</span>${lookBtn(l, " sm")}</div>`; };
   RQ.lookCard = (l) => {
     const room = RQ.roomById(l.room);
     return `<article class="lc"><a class="lc-im" href="#look-${l.id}">${lookImg(l)}<span class="lc-tag">${esc(room.name)}</span></a>
-      <div class="lc-line">${l.items.map((h) => { const p = RQ.byHandle(h); return `<button type="button" data-sheet="${h}" aria-label="${esc(p.name)}"><img src="${RQ.cut(p)}" alt="" loading="lazy"></button>`; }).join("")}</div>
+      <div class="lc-line">${lookIds(l).map((id) => { const h = hOf(id), p = RQ.byHandle(h), out = S.isGone(id); return `<button type="button" data-sheet="${h}"${out ? ' class="out"' : ""} aria-label="${esc(p.name)}${out ? ", slut just nu" : ""}"><img src="${RQ.cut(p, vOf(id))}" alt="" loading="lazy"></button>`; }).join("")}</div>
       <div class="lc-tx"><h3><a href="#look-${l.id}">${esc(l.name)}</a></h3><p>${esc(l.lead)}</p>
         ${lookRow(l)}</div></article>`;
   };
   /* the look that opens the Looks page: the one you can step into, as large as the page. The others follow as cards */
-  const lookLead = () => RQ.LOOKS.find((l) => RQ.djup && RQ.djup.can(l.id)) || RQ.LOOKS[0];
+  const lookLead = () => RQ.LOOKS.find((l) => RQ.djup && RQ.djup.can(l.id) && lookWhole(l)) || RQ.looksNow()[0];
   const lookFeature = (l) => { const deep = !!RQ.djup && RQ.djup.can(l.id);
     return `<article class="lc lf"><a class="lc-im" href="#look-${l.id}" tabindex="-1" aria-hidden="true"><img src="${RQ.lookPic(l, 1600)}" srcset="${RQ.srcset(RQ.lookPic(l))}" sizes="(min-width:1400px) 1320px, (min-width:700px) 94vw, 160vw" alt="" fetchpriority="high" decoding="async" width="1600" height="893"></a>
       <div class="lf-tx"><span class="eyebrow">Look · <span>${esc(RQ.roomById(l.room).name)}</span></span><h2 class="h1"><a href="#look-${l.id}">${esc(l.name)}</a></h2><p class="lead">${esc(l.lead)}</p>
         <div class="lf-act"><a class="btn" href="#look-${l.id}">${deep ? "Kliv in i rummet" : "Se looken"}</a>${lookRow(l)}</div></div></article>`; };
   // the looks you have saved yourself (from Mitt rum or a ready-made one): the same block in Mitt rum and on Looks
   RQ.savedLooksHtml = () => S.looks().map((l) => {
-    const ps = (l.handles || []).map(RQ.byHandle).filter(Boolean), ready = lookOf(ps.map((p) => p.handle));
-    const sum = ps.reduce((s, p) => s + p.price, 0), net = ready ? lookNet(ready) : sum;
-    return `<div class="order mylook"><header><b>${esc(l.name)}</b><span class="price" style="font-family:var(--mono)">${net < sum ? `<s>${kr(sum)}</s> ` : ""}${kr(net)}</span></header>
-      <div class="mylook-line">${ps.map((p) => `<button type="button" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt="" loading="lazy"></button>`).join("")}</div>
-      <div class="ctrl-row"><button class="btn sm" type="button" data-look-buy="${ps.map((p) => p.handle).join(",")}" data-look-name="${esc(l.name)}">Lägg i varukorgen</button><button class="btn ghost sm" type="button" data-room-all="${ps.map((p) => p.handle).join(",")}">Se i Mitt rum</button><button class="chip" type="button" data-dellook="${l.id}">Ta bort</button></div></div>`;
+    /* saved with the size or colour it had ("handle::1"); what has sold out since is said, and never summed */
+    const ids = (l.handles || []).filter((x) => RQ.byHandle(hOf(x))).map((x) => (String(x).includes("::") ? x : S.vid(x))), gone = ids.filter((id) => S.isGone(id)), ready = !gone.length && lookOf(ids.map(hOf));
+    const sum = S.sumOf(ids), net = ready ? sum - Math.round(sum * lookRate()) : sum, can = gone.length < ids.length;
+    return `<div class="order mylook"><header><b>${esc(l.name)}</b><span class="price" style="font-family:var(--mono)">${can ? `${net < sum ? `<s>${kr(sum)}</s> ` : ""}${kr(net)}` : ""}</span></header>
+      ${ids.length ? `<div class="mylook-line">${ids.map((id) => { const p = RQ.byHandle(hOf(id)); return `<button type="button" data-sheet="${p.handle}"${gone.includes(id) ? ' class="out"' : ""} aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p, vOf(id))}" alt="" loading="lazy"></button>`; }).join("")}</div>` : `<p class="small">Sakerna i den här looken finns inte längre i butiken.</p>`}${gone.length ? `<p class="small">${RQ.goneSaid(gone)}</p>` : ""}
+      <div class="ctrl-row">${can ? `<button class="btn sm" type="button" data-look-buy="${ids.join(",")}" data-look-name="${esc(l.name)}">Lägg i varukorgen</button>` : ""}${ids.length ? `<button class="btn ghost sm" type="button" data-room-all="${ids.join(",")}">Se i Mitt rum</button>` : ""}<button class="chip" type="button" data-dellook="${l.id}">Ta bort</button></div></div>`;
   }).join("");
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-look-add]");
-    if (b) { const l = lookById(b.dataset.lookAdd), host = b.closest(".lc, .look-page"); const added = addMissing(l.items, b, l.name, l); if (host && added.length) $$(".lc-line button, .lp-item", host).forEach((el, k) => { if (added.includes(el.dataset.sheet || el.dataset.h)) setTimeout(() => RQ.fly($("img", el)), k * 110); }); return; }
+    if (b) { const l = lookById(b.dataset.lookAdd), host = b.closest(".lc, .look-page"); const added = addMissing(lookIds(l), b, l.name, l); if (host && added.length) $$(".lc-line button, .lp-item", host).forEach((el, k) => { if (added.includes(el.dataset.sheet || el.dataset.h)) setTimeout(() => RQ.fly($("img", el)), k * 110); }); return; }
     const mb = e.target.closest("[data-look-buy]"); if (mb) { addMissing(mb.dataset.lookBuy.split(",").filter(Boolean), mb, mb.dataset.lookName || "Looken"); return; }
     const s = e.target.closest("[data-look-save]");
     if (s && !RQ.needLogin("look")) return;
-    if (s) { const l = lookById(s.dataset.lookSave); if (!S.looks().some((x) => x.name === l.name)) S.saveLook(l.items, l.name); s.disabled = true; s.textContent = "Sparad"; RQ.toast(`Looken är sparad. <a href="#mitt-hem">Se din profil</a>`); }
+    if (s) { const l = lookById(s.dataset.lookSave); if (!S.looks().some((x) => x.name === l.name)) S.saveLook(lookIds(l).map((id) => (S.several(RQ.byHandle(hOf(id))) ? id : hOf(id))), l.name); s.disabled = true; s.textContent = "Sparad"; RQ.toast(`Looken är sparad. <a href="#mitt-hem">Se din profil</a>`); }
   });
   /* the shop's long list gets a pause: a look, across the whole row, with things from the list in it */
-  RQ.lookBreak = (id) => { const l = lookById(id); if (!l) return ""; const net = lookNet(l), sum = lookTotal(l);
+  RQ.lookBreak = (id, n = 0) => { const ok = RQ.LOOKS.filter(lookWhole), l = ok.find((x) => x.id === id) || ok[n]; if (!l) return ""; const net = lookNet(l), sum = lookTotal(l);
     return `<a class="lkb" href="#look-${l.id}"><img src="${RQ.lookPic(l)}" srcset="${RQ.srcset(RQ.lookPic(l))}" sizes="(min-width:900px) 62rem, 100vw" alt="" loading="lazy" decoding="async" width="1600" height="893"><span class="lkb-tx"><small>Look</small><b>${esc(l.name)}</b><span class="lkb-l">${esc(l.lead)}</span><span class="lkb-p">${l.items.length} saker · ${net < sum ? `<s>${kr(sum)}</s> ` : ""}${kr(net)}</span><span class="lkb-go">Se looken</span></span></a>`; };
   V.looks = () => {
     const mine = S.looks(), pct = Math.round(lookRate() * 100), lead = lookLead();
     return {
     title: "Looks · RumIQ",
-    html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Looks"]]), "Looks", !lead ? "Ställ ihop din egen look i ditt rum, eller börja i ett av våra urval." : `Tre till fem saker som hör ihop. Lägg hela looken i varukorgen med ett tryck, eller välj det du vill ha.${pct ? ` <b class="look-off"><span>Hela looken ger</span> ${pct} % <span>rabatt.</span></b>` : ""}`)}
-      <section class="wrap" style="padding-bottom:6rem">${lead ? `${lookFeature(lead)}<h2 class="sr">Alla looks</h2>` : ""}<div class="looks-grid stagger" data-watch>${RQ.LOOKS.filter((l) => l !== lead).map(RQ.lookCard).join("")}
+    html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Looks"]]), "Looks", !lead ? "Ställ ihop din egen look i ditt rum, eller börja i ett av våra urval." : `${RQ.looksSay("Tre till fem saker som hör ihop. Lägg hela looken i varukorgen med ett tryck, eller välj det du vill ha.", "Saker som hör ihop. Lägg hela looken i varukorgen med ett tryck, eller välj det du vill ha.")}${pct ? ` <b class="look-off"><span>Hela looken ger</span> ${pct} % <span>rabatt.</span></b>` : ""}`)}
+      <section class="wrap" style="padding-bottom:6rem">${lead ? `${lookFeature(lead)}<h2 class="sr">Alla looks</h2>` : ""}<div class="looks-grid stagger" data-watch>${RQ.looksNow().filter((l) => l !== lead).map(RQ.lookCard).join("")}
         <a class="own-look" href="#mitt-rum"><span class="ol-plus" aria-hidden="true">+</span><span><b>Bygg din egen look i ditt rum</b><small>Ställ in det du gillar, se totalpriset och hur väl sakerna går ihop.</small></span></a></div>
         ${mine.length ? `<div class="sec-head" style="margin:4rem 0 1.4rem"><h2 class="h2">Dina sparade looks</h2></div><div class="mylooks">${RQ.savedLooksHtml()}</div>` : ""}
-        <div class="sec-head" style="margin:4rem 0 1.4rem"><h2 class="h2">Samlat kring en idé</h2><p>Större urval för den som vill bläddra vidare.</p></div>${RQ.colCards()}</section>`,
+        ${((x) => (x ? `<div class="sec-head" style="margin:4rem 0 1.4rem"><h2 class="h2">Samlat kring en idé</h2><p>Större urval för den som vill bläddra vidare.</p></div>${x}` : ""))(RQ.colCards())}</section>`,
     mount(root) {
       const del = (e) => { const d = e.target.closest("[data-dellook]"); if (d && root.contains(d)) { S.deleteLook(d.dataset.dellook); RQ.router(); } };
       root.addEventListener("click", del); return () => root.removeEventListener("click", del);
     },
   }; };
   // a row of the look: + while the thing is not in the cart, a quiet tick and "I varukorgen" once it is
-  const lpAct = (h) => { const p = RQ.byHandle(h); return inCart(h) ? `<span class="lp-have"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>I varukorgen</span>`
-    : `<button class="iconbtn qadd" type="button" data-add="${S.vid(h)}" aria-label="Lägg ${esc(p.name)} i varukorgen">${RQ.plus}</button>`; };
+  const lpAct = (id) => { const h = hOf(id), p = RQ.byHandle(h); return inCart(h) ? `<span class="lp-have"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>I varukorgen</span>`
+    : S.isGone(id) ? `<a class="lp-gone" href="#produkt-${h}">Slut just nu</a>` : `<button class="iconbtn qadd" type="button" data-add="${id}" aria-label="Lägg ${esc(p.name)} i varukorgen">${RQ.plus}</button>`; };
+  /* a thing in several sizes or colours is chosen here, as in the cart: the row's price, picture and the sum follow */
+  const lpRow = (id) => { const { product: p, variant: v } = S.variantById(id), out = S.isGone(id);
+    return `<li class="lp-item${out ? " out" : ""}" data-h="${p.handle}"><button type="button" data-sheet="${p.handle}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p, vOf(id))}" alt=""></button><div><b>${esc(p.name)}</b><span>${kr(v.price)}</span>${S.several(p) && !S.isSoldOut(p) ? `<select class="line-v" data-look-v="${id}" aria-label="${S.ask(p).label}, ${esc(p.name)}">${S.variantsOf(p).map((x) => `<option value="${x.id}"${x.id === id ? " selected" : ""}${x.soldOut ? " disabled" : ""}>${esc(x.title)}${x.soldOut ? ", slut" : ""}</option>`).join("")}</select>` : ""}</div>${lpAct(id)}</li>`; };
   V.look = (id) => {
     const l = lookById(id); if (!l) return null; const room = RQ.roomById(l.room);
     const own = (RQ.LOOK_SPOTS || {})[id], bare = own ? null : (RQ.SAMPLE_ROOMS.find((x) => x.id === l.room && /-tomt-/.test(x.img)) || null), /* a room that also exists empty: all of the look is placed in that one */ inPhoto = own ? l.items : bare ? [] : RQ.hotspots.handles(l.room);
     // what the photo does not already show is placed in it by the Mitt rum engine, so the picture shows the whole look
-    const comp = !own && RQ.room && RQ.room.compose ? RQ.room.compose(l.room, l.items.filter((h) => !inPhoto.includes(h))) : null;
+    const comp = !own && RQ.room && RQ.room.compose ? RQ.room.compose(l.room, lookIds(l).filter((id) => !inPhoto.includes(hOf(id)))) : null;
     const inPic = inPhoto.filter((h) => l.items.includes(h)).length + (comp ? comp.spots.length : 0);
     // the part of the photo where the look's things are: the picture comes closer to it
     const near = own ? [] : (bare ? [] : (RQ.HOTSPOTS[l.room] || { spots: [] }).spots.filter(([h]) => l.items.includes(h)).map(([, x, y]) => [x - 7, y - 12, x + 7, y + 6])).concat(comp ? [comp.box] : []);
     const focus = near.length ? [Math.min(...near.map((b) => b[0])), Math.min(...near.map((b) => b[1])), Math.max(...near.map((b) => b[2])), Math.max(...near.map((b) => b[3]))] : null;
     const CAP_DOTS = "Bilden är en illustration. Prickarna visar saker ur looken.", CAP_NONE = "Bilden är en illustration av rummet. Sakerna i looken ser du i listan.";
-    const total = lookTotal(l), net = lookNet(l), off = total - net;
     // the buy block follows the cart: nothing in it, some of the look in it, all of it in it
     const buy = () => {
-      const miss = l.items.filter((h) => !inCart(h)), have = l.items.length - miss.length, saved = S.looks().some((x) => x.name === l.name);
+      const miss = l.items.filter((h) => !inCart(h)), have = l.items.length - miss.length, off = lookTotal(l) - lookNet(l), saved = S.looks().some((x) => x.name === l.name);
       const save = `<button class="btn ghost" type="button" data-look-save="${l.id}"${saved ? " disabled" : ""}>${saved ? "Sparad" : "Spara looken"}</button>`;
       if (!miss.length) return `<p class="lp-in" role="status"><span>Hela looken ligger i varukorgen.</span>${off ? ` <span>Rabatten är avdragen:</span> ${kr(off)}.` : ""}</p><div class="ctrl-row"><button class="btn" type="button" data-open-cart>Visa varukorgen</button>${save}</div>`;
       if (have) return `<p class="lp-in" role="status">${have} <span>av</span> ${l.items.length} <span>finns i varukorgen.</span>${off ? ` <span>Lägg till resten så sparar du</span> ${kr(off)}.` : ""}</p><div class="ctrl-row">${lookBtn(l)}${save}</div>`;
       return `<div class="ctrl-row">${lookBtn(l)}${save}</div>`;
     };
-    const list = `<ul class="lp-list">${l.items.map((h) => { const p = RQ.byHandle(h); return `<li class="lp-item" data-h="${h}"><button type="button" data-sheet="${h}" aria-label="Snabbtitt på ${esc(p.name)}"><img src="${RQ.cut(p)}" alt=""></button><div><b>${esc(p.name)}</b><span>${S.priceText(p)}</span></div>${lpAct(h)}</li>`; }).join("")}</ul>`;
-    const sum = `<div class="lp-sum"><span>Hela looken${off ? ` <small><span>Du sparar</span> ${kr(off)}</small>` : ""}</span><b>${off ? `<s>${kr(total)}</s> ` : ""}${kr(net)}</b></div>
+    const list = `<ul class="lp-list">${lookIds(l).map(lpRow).join("")}</ul>`;
+    const sums = () => { const total = lookTotal(l), net = lookNet(l), off = total - net, gone = lookGone(l);
+      return `<div class="lp-sum"><span>${gone.length ? "Det som finns nu" : "Hela looken"}${off ? ` <small><span>Du sparar</span> ${kr(off)}</small>` : ""}</span><b>${off ? `<s>${kr(total)}</s> ` : ""}${kr(net)}</b></div>${gone.length ? `<p class="small lp-out">${RQ.goneSaid(gone)}${lookRate() ? " <span>Rabatten gäller hela looken, så den kommer tillbaka när allt finns.</span>" : ""}</p>` : ""}`; };
+    const sum = `<div id="lpSum">${sums()}</div>
             <div class="lp-buy" id="lpBuy">${buy()}</div>
-            ${RQ.hem ? `<div class="ai-row lp-studio"><button class="btn ghost sm" type="button" data-hem-look="${esc(l.id)}">${RQ.roomIco}<span>Se den i ditt rum</span></button><button class="tlink" type="button" data-board-new data-board-items="${esc(l.items.join(","))}" data-board-name="${esc(l.name)}">Gör en moodboard</button></div>` : ""}
+            ${RQ.hem ? `<div class="ai-row lp-studio"><button class="btn ghost sm" type="button" data-hem-look="${esc(l.id)}">${RQ.roomIco}<span>Se den i ditt rum</span></button><button class="tlink" type="button" data-board-new data-board-items="${esc(lookIds(l).join(","))}" data-board-name="${esc((window.RQ_LANG === "en" && window.RQ_t && window.RQ_t(l.name)) || l.name)}">Gör en moodboard</button></div>` : ""}
             ${window.RQ_WHEN(`<p class="small" style="margin-top:1rem">Produkterna är exempel tills butiken öppnar.</p>`, "")}`;
     /* a look whose picture has depth opens with the room, full width; its things and the price stand under it */
     const deep = !!own && !!RQ.djup && RQ.djup.can(id);
-    const act = () => `${l.items.some((h) => !inCart(h)) ? lookBtn(l) : `<button class="btn" type="button" data-open-cart>Visa varukorgen</button>`}<button class="btn ghost" type="button" data-ld-list>Se sakerna</button>`;
+    const act = () => `${lookIds(l).some((id) => !inCart(hOf(id)) && !S.isGone(id)) || !l.items.some(inCart) ? lookBtn(l) : `<button class="btn" type="button" data-open-cart>Visa varukorgen</button>`}<button class="btn ghost" type="button" data-ld-list>Se sakerna</button>`;
     return {
       title: `${l.name} · RumIQ`,
       html: `${deep ? `${RQ.djup.html(l, room, RQ.hotspots.render(l.room, { eager: true, cls: "lp-stage ld-stage pic", pic: RQ.lookPic(l), sizes: "(min-width:900px) 100vw, 200vw", alt: l.name, spots: own.map(([h, x, y]) => [h, x, y, 1]) }))}
@@ -608,7 +628,7 @@
             ${list}
             ${sum}</div>
         </div></section>`}
-        <section class="sec"><div class="wrap"><div class="sec-head"><h2 class="h2">Fler looks</h2></div><div class="looks-row">${RQ.LOOKS.filter((x) => x.id !== id).map(RQ.lookCard).join("")}</div></div></section>`,
+        ${RQ.LOOKS.length > 1 ? `<section class="sec"><div class="wrap"><div class="sec-head"><h2 class="h2">Fler looks</h2></div><div class="looks-row">${RQ.looksNow().filter((x) => x.id !== id).map(RQ.lookCard).join("")}</div></div></section>` : ""}`,
       mount: (root) => {
         const offHs = RQ.hotspots.mount(root), ldAct = $("#ldAct", root); if (ldAct) ldAct.innerHTML = act();
         const offDeep = deep ? RQ.djup.mount(root) : null;
@@ -616,10 +636,18 @@
         const cap = () => { const c = $("#lpCap", root); if (c && !deep) c.textContent = $$(".lp-stage .hs", root).some((h) => !h.hidden) ? CAP_DOTS : CAP_NONE; };
         cap(); setTimeout(cap, 400); addEventListener("resize", cap);
         // the block is drawn again in place: the page stays where it is (no jump when the pressed button is replaced)
-        const rows = () => $$(".lp-item", root).forEach((li) => { const a = li.lastElementChild, t = document.createElement("template"); t.innerHTML = lpAct(li.dataset.h); const nw = t.content.firstChild;
-          if (a.className.split(" ").includes("lp-have") === nw.classList.contains("lp-have")) return; const had = a.contains(document.activeElement); a.replaceWith(nw); if (had) $("button", li).focus({ preventScroll: true }); });
-        const offCart = S.onChange((w) => { const el = $("#lpBuy", root); if (el && (w === "cart" || w === "all" || w === "looks")) { const had = el.contains(document.activeElement), y = scrollY; el.innerHTML = buy(); rows(); if (had) { const b = $(".btn", el); b && b.focus({ preventScroll: true }); } if (ldAct) { const f = ldAct.contains(document.activeElement); ldAct.innerHTML = act(); if (f) $(".btn", ldAct).focus({ preventScroll: true }); } if (Math.abs(scrollY - y) > 1) scrollTo(scrollX, y); } });
-        return () => { offHs && offHs(); offDeep && offDeep(); offCart && offCart(); removeEventListener("resize", cap); };
+        const rows = () => { const ids = lookIds(l); $$(".lp-item", root).forEach((li, k) => { const t = document.createElement("template"); t.innerHTML = lpRow(ids[k]); const nw = t.content.firstChild, a = li.lastElementChild, b = nw.lastElementChild, s = $(".line-v", li);
+          if (a.classList.contains("lp-have") === b.classList.contains("lp-have") && (!s || s.dataset.lookV === ids[k]) && li.classList.contains("out") === nw.classList.contains("out")) return;
+          const at = li.contains(document.activeElement) ? (document.activeElement === s ? ".line-v" : "button") : ""; li.replaceWith(nw); if (at) ($(at, nw) || $("button", nw)).focus({ preventScroll: true }); }); };
+        /* another size or colour: the one in the cart changes there; otherwise the choice is kept for this look. The picture is drawn again when the things are placed in it */
+        const choose = (e) => { const s = e.target.closest("[data-look-v]"); if (!s) return; const h = hOf(s.value), had = cartId(h);
+          if (had) S.setVariant(had, s.value); else { (lookPick[id] = lookPick[id] || {})[h] = vOf(s.value); redraw(); }
+          const bn = $("[data-board-new]", root); if (bn) bn.dataset.boardItems = lookIds(l).join(",");
+          const st = $(".lp-stage", root); if (comp && st) { const c = RQ.room.compose(l.room, lookIds(l).filter((x) => !inPhoto.includes(hOf(x)))); if (c) { $(".rc-layer", st).outerHTML = c.layer; $(".hs-layer", st).innerHTML = RQ.hotspots.dots(l.room, { ...(bare ? { pic: 1 } : {}), only: l.items, spots: c.spots }); RQ.hotspots.layout(st); } } };
+        root.addEventListener("change", choose);
+        const redraw = () => { const el = $("#lpBuy", root); if (!el) return; $("#lpSum", root).innerHTML = sums(); { const had = el.contains(document.activeElement), y = scrollY; el.innerHTML = buy(); rows(); if (had) { const b = $(".btn", el); b && b.focus({ preventScroll: true }); } if (ldAct) { const f = ldAct.contains(document.activeElement); ldAct.innerHTML = act(); if (f) $(".btn", ldAct).focus({ preventScroll: true }); } if (Math.abs(scrollY - y) > 1) scrollTo(scrollX, y); } };
+        const offCart = S.onChange((w) => { if (w === "cart" || w === "all" || w === "looks") redraw(); });
+        return () => { offHs && offHs(); offDeep && offDeep(); offCart && offCart(); root.removeEventListener("change", choose); removeEventListener("resize", cap); };
       },
     };
   };
@@ -791,10 +819,10 @@
   /* ------------------------------------------------------------------ Upptäck */
   V.upptack = () => ({
     title: "Upptäck · RumIQ",
-    html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Upptäck"]]), "Upptäck", "Gå in i rummen, svep fram din stil eller ta en färdig look. Allt går att handla där du står.")}
+    html: `${RQ.head(RQ.crumbs([["Hem", "hem"], ["Upptäck"]]), "Upptäck", RQ.journey.html() ? "Gå in i rummen, svep fram din stil eller ta en färdig look. Allt går att handla där du står." : "Svep fram din stil eller ta en färdig look. Allt går att handla där du står.")}
       <section class="wrap up-top">${RQ.svepTeaser()}</section>
       ${RQ.journey.html()}
-      ${RQ.LOOKS.length ? `<section class="sec"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Looks</h2><p>Saker som hör ihop, med ett tryck.</p></div><a class="link" href="#looks">Alla looks</a></div><div class="looks-row">${RQ.LOOKS.map(RQ.lookCard).join("")}</div></div></section>` : ""}
+      ${RQ.LOOKS.length ? `<section class="sec"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Looks</h2><p>Saker som hör ihop, med ett tryck.</p></div><a class="link" href="#looks">Alla looks</a></div><div class="looks-row">${RQ.looksNow().map(RQ.lookCard).join("")}</div></div></section>` : ""}
       <section class="wrap">${RQ.voteTeaser()}</section>
       <section class="sec"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Magasin</h2><p>Korta texter om ljus, material, färg och vardag.</p></div><a class="link" href="#magasin">Alla artiklar</a></div><div class="mag-grid">${RQ.ARTICLES.slice(0, 3).map(RQ.magCard).join("")}</div></div></section>`,
     mount: (root) => RQ.journey.mount(root),

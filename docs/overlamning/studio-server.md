@@ -1105,6 +1105,24 @@ kunden läste sajten på, och tar sedan bort adressen. Kommer saken inte tillbak
 Så slås den på, efter grundarens ja: `SHOPIFY_STORE`, `SHOPIFY_STOREFRONT_TOKEN`, samma Resend-hemligheter som avsnitt 25, `SITE_URL`; driftsätt med `verify_jwt` **av** (jobbet visar sin egen nyckel ur
 valvet, som `ai-cleanup`), och kör migrationen. Provad i `test/inkorg.py`, och frågan till Shopify är kontrollerad mot deras schema. Ångra: `select cron.unschedule('lager-mejl');`.
 
+## 28. Uppsagt abonnemang och borttaget konto (förslag 31 dec, inget är deployat)
+
+Tre fel som syns först när Stripe är påslaget. Därför ska det här in **innan** nycklarna läggs in.
+
+- **Kontot tas bort men abonnemanget fortsätter.** `delete_my_account` tar bort kunden här, men Stripe får aldrig veta det och kortet
+  fortsätter att debiteras. Sajten frågar nu servern först och ber kunden säga upp abonnemanget. Servern säger också nej (`subscription_running`).
+- **Den som har sagt upp får läsa "Förnyas".** Stripe låter abonnemanget vara `active` tills perioden är slut. Ny kolumn `subscriptions.ends_at`,
+  som `ai_status` skickar med. Sajten skriver då "Gäller till" och att inga fler pengar dras.
+- **Ett gammalt abonnemang kan skriva över ett nytt.** Stripe skickar ibland besked sent eller en gång till. `stripe-webhook` hoppar nu över
+  besked om ett avslutat abonnemang när kunden har ett nytt som gäller.
+
+Databas: `supabase/migrations/20261231_abonnemang_slut.sql` (en ny kolumn och två funktioner, inga rader ändras). Kod: `stripe-webhook/index.ts`.
+Ordning: kör migrationen först, driftsätt sedan `stripe-webhook` med `verify_jwt` **av**. Provat med låtsad databas i `test/betalning.py`.
+Ångra: driftsätt version 5 av `stripe-webhook`; kolumnen kan ligga kvar.
+
+`SITE_URL` måste vara sajtens hela adress med mapp (`https://adamkajlindberg-22.github.io/rumiq-storefront`, senare den egna domänen).
+Annars skickar Stripe tillbaka kunden till en sida som inte finns.
+
 ## 27. Rätt storlek och färg i AI-bilden (förslag 30 dec, inget är deployat)
 
 Sajten skickar nu vilken storlek eller färg kunden valde (`v`), dess namn, färg och mått, och adressen till bilden av just den (`cut`).

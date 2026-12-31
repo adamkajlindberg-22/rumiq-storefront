@@ -47,6 +47,7 @@ STATES = {
     "kortet nekat": ({**PLUS, "sub_status": "past_due"}, ["Betalningen gick inte igenom.", "Uppdatera kortet", "12 bilder kvar"], ["Förnyas", "Hantera abonnemang"], "12 bilder kvar"),
     "nekat och slut": ({**FREE, "sub_status": "unpaid"}, ["Betalningen gick inte igenom."], ["Välj Studio Plus"], ""),
     "uppsagt": ({**PLUS, "sub_status": "canceled"}, ["Gäller till"], ["Förnyas", "gick inte igenom"], ""),
+    "uppsagt i Stripe": ({**PLUS, "ends_at": "2027-01-14T00:00:00Z"}, ["Gäller till 14 januari 2027", "Du har sagt upp abonnemanget", "Hantera abonnemang"], ["Förnyas", "gick inte igenom"], ""),
     "pro": (PRO, ["Ingen månadsgräns"], ["bilder kvar"], ""),
     "servern svarar inte": (None, ["Vi når inte ditt abonnemang just nu.", "Försök igen"], ["Gratis"], ""),
 }
@@ -126,6 +127,23 @@ def paused(b):
     ok("pausad en stund" in t and "Ingen bild har dragits" in t and pg.locator("#aiSame").count() == 0, f"[paus] {t[:200]!r}"); ok(not pg.errs, f"[paus] no script errors {pg.errs[:2]}"); c.close()
 
 
+def leave(b):
+    """the account can't be deleted under a subscription that goes on being paid for, and never when we do not know"""
+    for name, live, want, armed in (("plus", PLUS, "Säg upp det först", False), ("kortet nekat", {**FREE, "sub_status": "past_due"}, "Säg upp det först", False), ("servern svarar inte", None, "inget är borttaget", False),
+                                    ("uppsagt", {**PLUS, "ends_at": "2027-01-14T00:00:00Z"}, "Det går inte att ångra", True), ("gratis", FREE, "Det går inte att ångra", True)):
+        c, pg = page(b, live); pg.evaluate("RQ.auth.deleteAccount = async () => { window.__gone = 1; }; location.hash = '#mitt-hem'"); pg.wait_for_selector("[data-mh-tab=konto]", timeout=15000); pg.click("[data-mh-tab=konto]")
+        pg.click("#wipe"); pg.wait_for_function("(t) => document.querySelector('#wipeStatus').innerText.includes(t)", arg=want, timeout=8000)
+        ok(("Tryck igen" in pg.inner_text("#wipe")) is armed, f"[ta bort konto, {name}] {'one more press deletes' if armed else 'the button is not armed'}: {pg.inner_text('#wipe')!r}")
+        if not armed:
+            pg.click("#wipe"); pg.wait_for_timeout(400)
+        ok(not pg.evaluate("!!window.__gone"), f"[ta bort konto, {name}] nothing is deleted yet")
+        if name == "plus":
+            pg.click("#wipePlan"); pg.wait_for_timeout(300); ok(pg.evaluate("__calls.some((x) => /stripe-portal/.test(x.u))"), "[ta bort konto] the button opens the page where it is cancelled")
+        if armed:
+            pg.click("#wipe"); pg.wait_for_function("!!window.__gone", timeout=8000); ok(True, f"[ta bort konto, {name}] the second press deletes")
+        ok(not pg.errs, f"[ta bort konto, {name}] no script errors {pg.errs[:2]}"); c.close()
+
+
 def small(b):
     """the search field's words fit a small phone"""
     c, pg = page(b, PLUS, w=320, h=640); pg.evaluate("RQ.openSearch()"); pg.wait_for_timeout(400)
@@ -143,6 +161,6 @@ def run(f):
 
 
 with ThreadPoolExecutor(3) as ex:
-    list(ex.map(run, [states(0), states(1), states(2), card, again, paused, small]))
+    list(ex.map(run, [states(0), states(1), states(2), card, again, paused, small, leave]))
 print(f"{n[0] - len(fails)}/{n[0]} ok")
 sys.exit(1 if fails else 0)

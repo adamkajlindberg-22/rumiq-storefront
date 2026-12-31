@@ -242,13 +242,14 @@
     cartSubtotal: () => S.cartLines().reduce((s, l) => s + l.lineTotal, 0),
     /* A complete look in the cart is 10 % cheaper (RQ_CONFIG.lookDiscount). One unit of each product
        counts towards one look at most; the largest discounts are taken first. extra: handles to count as one more each (what a button would add) */
-    /* what a thing costs in this cart: the size that lies there, otherwise the product's price */
-    unit(h) { const l = S._cart.map((x) => (String(x.v).split("::")[0] === h ? S.variantById(x.v) : null)).find((r) => r && r.variant); return l ? l.variant.price : (RQ.byHandle(h) || { price: 0 }).price; },
+    /* a thing's price in the cart: the size that lies there, else the one about to be added (add: "handle::1"), else the first that can be bought */
+    unit(h, add = []) { const l = S._cart.map((x) => (String(x.v).split("::")[0] === h ? S.variantById(x.v) : null)).find((r) => r && r.variant); if (l) return l.variant.price;
+      const r = RQ.byHandle(h) && S.variantById(add.find((x) => String(x).startsWith(h + "::")) || S.vid(h)); return r && r.variant ? r.variant.price : 0; },
     deadOffers: new Set(), /* offers Shopify has said no to (shopify.js): not promised again on this visit */
     lookDiscounts(extra = []) {
       const rate = +((window.RQ_CONFIG || {}).lookDiscount || 0); if (!rate || !RQ.LOOKS) return [];
-      const left = {}; S.cartLines().forEach((l) => { left[l.product.handle] = (left[l.product.handle] || 0) + l.quantity; }); extra.forEach((h) => { left[h] = (left[h] || 0) + 1; });
-      const price = S.unit;
+      const left = {}; S.cartLines().forEach((l) => { left[l.product.handle] = (left[l.product.handle] || 0) + l.quantity; }); extra.forEach((x) => { const h = String(x).split("::")[0]; left[h] = (left[h] || 0) + 1; });
+      const price = (h) => S.unit(h, extra);
       const cands = RQ.LOOKS.filter((L) => !S.deadOffers.has(L.id)).map((L) => ({ look: L, amount: Math.round(L.items.reduce((s, h) => s + price(h), 0) * rate) })).sort((a, b) => b.amount - a.amount);
       const out = [];
       for (const c of cands) { while (c.look.items.every((h) => left[h] > 0)) { c.look.items.forEach((h) => left[h]--); out.push(c); } }
@@ -268,8 +269,8 @@
        happened to hold a whole look lost its own, larger, discount to the look) */
     allDiscounts(extra = []) {
       const rule = S.bundleRule(); if (!rule || !S._bundles.length) return S.lookDiscounts(extra);
-      const rate = +((window.RQ_CONFIG || {}).lookDiscount || 0), price = S.unit, sum = (hs) => hs.reduce((t, h) => t + price(h), 0);
-      const left = {}; S.cartLines().forEach((l) => { left[l.product.handle] = (left[l.product.handle] || 0) + l.quantity; }); extra.forEach((h) => { left[h] = (left[h] || 0) + 1; });
+      const rate = +((window.RQ_CONFIG || {}).lookDiscount || 0), price = (h) => S.unit(h, extra), sum = (hs) => hs.reduce((t, h) => t + price(h), 0);
+      const left = {}; S.cartLines().forEach((l) => { left[l.product.handle] = (left[l.product.handle] || 0) + l.quantity; }); extra.forEach((x) => { const h = String(x).split("::")[0]; left[h] = (left[h] || 0) + 1; });
       const cands = (rate && RQ.LOOKS ? RQ.LOOKS.filter((L) => !S.deadOffers.has(L.id)).map((L) => ({ look: L, amount: Math.round(sum(L.items) * rate), many: true })) : [])
         .concat(S._bundles.filter((b) => !S.deadOffers.has("b:" + b.id) && b.items.length >= rule.min && b.items.every((h) => RQ.byHandle(h))).map((b) => ({ look: { id: "b:" + b.id, name: b.label, label: b.label, items: b.items }, amount: Math.round(sum(b.items) * rule.rate) })))
         .sort((a, b) => b.amount - a.amount);

@@ -295,6 +295,7 @@
     const chips = () => (nActive() ? FKEYS.flatMap((k) => st[k].map((id) => `<button type="button" class="chip f-chip" data-f-off="${k}:${id}"><span class="sr">Ta bort filtret</span> <span>${esc(label(k, id))}</span>${xIco}</button>`)).join("") + `<button type="button" class="tlink" data-f-clear>Rensa filter</button>` : "");
     /* the end of a list is never a dead end: a quiet closing line, and for short lists a few things that go with them */
     const tail = (list) => {
+      if (!all.length) { const now = RQ.PRODUCTS.filter((p) => !S.isSoldOut(p)).slice(0, 3); return `${RQ.grid([])}${now.length ? `<div class="list-more"><h2 class="h3">Det här finns nu</h2>${RQ.grid(now, "three")}</div>` : ""}`; } /* nothing here yet: not the filter's doing */
       if (!list.length) return `<div class="empty"><h3>Inget matchar dina filter</h3><p>Ta bort ett filter, eller rensa alla och börja om.</p><button class="btn ghost" type="button" data-f-clear>Rensa filter</button></div>`;
       const seen = new Set(list.map((p) => p.handle)), rooms = new Set(list.flatMap((p) => p.rooms));
       const cats = new Set(list.map((p) => p.cat)), more = list.length < 4 && !nActive() ? RQ.PRODUCTS.filter((p) => !seen.has(p.handle) && p.rooms.some((r) => rooms.has(r))).sort((a, b) => (cats.has(b.cat) ? 1 : 0) - (cats.has(a.cat) ? 1 : 0)).slice(0, 3) : [];
@@ -302,7 +303,7 @@
         ${more.length ? `<div class="list-more"><h2 class="h3">Mer som passar</h2>${RQ.grid(more, "three")}</div>` : ""}`;
     };
     /* everything, unfiltered: a look after 12 and after 24 things (12 fills the rows with two, three and four columns) */
-    const pause = (list) => (cat || room || col || only || nActive() || !RQ.lookBreak || list.length < 20 ? null : { 12: RQ.lookBreak("sov-gott"), 24: list.length > 26 ? RQ.lookBreak("vardagsmiddag") : "" });
+    const pause = (list) => (cat || room || col || only || nActive() || !RQ.lookBreak || list.length < 20 ? null : { 12: RQ.lookBreak("sov-gott", 0), 24: list.length > 26 ? RQ.lookBreak("vardagsmiddag", 1) : "" });
     const results = (list) => (list.length ? RQ.grid(list, "three", true, st.sort === "dig" && RQ.why ? RQ.why.shop() : null, pause(list), vOf) : "") + tail(list);
     /* phones have no filter column: the categories lie in a row under the heading, one tap away */
     const rail = room || col || only ? "" : `<nav class="wrap cat-rail" aria-label="Kategorier"><div>${[["butik", "Alla"], ...RQ.CATEGORIES.filter((c) => RQ.PRODUCTS.some((p) => p.cat === c.id)).map((c) => ["kategori-" + c.id, c.name])].map(([h, n]) => { const on = cat ? h === "kategori-" + cat : h === "butik"; return `<a class="chip${on ? " on" : ""}" href="#${h}"${on ? ' aria-current="page"' : ""}>${esc(n)}</a>`; }).join("")}</div></nav>`;
@@ -318,7 +319,7 @@
               <div class="f-foot"><button type="button" class="tlink" data-f-clear>Rensa</button><button class="btn" type="button" data-f-close id="fShow">Visa ${nProd(first.length)}</button></div>
             </aside><div class="f-scrim" data-f-close></div>` : ""}
             <div>
-              <div class="toolbar">
+              <div class="toolbar"${all.length ? "" : " hidden"}>
                 <span class="tb-l"><span class="count" id="count" role="status">${nProd(first.length)}</span></span>
                 <div class="tb-r">
                   ${groups ? `<button class="chip tb-filter" type="button" id="toggleFilters" aria-expanded="false" aria-controls="filters">${fIco}<span>Filter</span><b id="fN"${nActive() ? "" : " hidden"}>${nActive()}</b></button>` : ""}
@@ -391,7 +392,7 @@
   };
   V.rumindex = () => ({
     html: `${head(crumbs([["Hem", "hem"], ["Efter rum"]]), "Handla efter rum", "Välj ett rum och se idéer, tips och produkter som passar där.")}
-      <section class="wrap" style="padding-bottom:6rem"><div class="tiles wide stagger" data-watch>${RQ.ROOMS.map((r) => `<a class="tile" href="#rum-${r.id}"><img src="assets/img/rum/${r.id}-900.webp" srcset="${RQ.srcset(`assets/img/rum/${r.id}-900.webp`)}" sizes="(max-width:640px) 111vw, 56vw" alt="" loading="lazy" decoding="async" width="1600" height="893"><span>${esc(r.name)}<small>${esc(r.lead)}</small></span></a>`).join("")}<a class="tile t-more" href="#inspiration" style="background:#22252A"><img src="assets/img/rum-900.webp" alt="" loading="lazy" decoding="async" width="900" height="506"><span>Rumsinspiration<small>Idéer för varje rum, samlade på ett ställe.</small></span></a></div></section>`,
+      <section class="wrap" style="padding-bottom:6rem"><div class="tiles wide stagger" data-watch>${RQ.roomsNow().map((r) => `<a class="tile" href="#rum-${r.id}"><img src="assets/img/rum/${r.id}-900.webp" srcset="${RQ.srcset(`assets/img/rum/${r.id}-900.webp`)}" sizes="(max-width:640px) 111vw, 56vw" alt="" loading="lazy" decoding="async" width="1600" height="893"><span>${esc(r.name)}<small>${esc(r.lead)}</small></span></a>`).join("")}<a class="tile t-more" href="#inspiration" style="background:#22252A"><img src="assets/img/rum-900.webp" alt="" loading="lazy" decoding="async" width="900" height="506"><span>Rumsinspiration<small>Idéer för varje rum, samlade på ett ställe.</small></span></a></div></section>`,
   });
   V.rum = (id) => {
     const r = RQ.roomById(id); if (!r) return null;
@@ -399,10 +400,12 @@
     const extra = `<section class="wrap rum-more">
         <div class="split" style="align-items:start">
           <div><span class="eyebrow">Tre tips för ${esc(r.name.toLowerCase())}</span><div class="prose" style="margin-top:1.4rem"><ol class="numbered">${r.tips.map((t) => `<li><p>${esc(t)}</p></li>`).join("")}</ol></div>
-            <div class="ctrl-row" style="margin-top:2rem">${r.cats.map((cid) => `<a class="chip" href="#kategori-${cid}">${esc(RQ.catById(cid).name)}</a>`).join("")}<a class="btn sm" href="#mitt-rum">Prova i Mitt rum</a></div></div>
+            <div class="ctrl-row" style="margin-top:2rem">${r.cats.filter((cid) => RQ.PRODUCTS.some((p) => p.cat === cid)).map((cid) => `<a class="chip" href="#kategori-${cid}">${esc(RQ.catById(cid).name)}</a>`).join("")}<a class="btn sm" href="#mitt-rum">Prova i Mitt rum</a></div></div>
           <div>${arts.length ? `<span class="eyebrow">Idéer för det här rummet</span><div style="display:grid;gap:1rem;margin-top:1.2rem">${arts.map((a) => `<a class="mag" href="#artikel-${a.slug}" style="display:grid;grid-template-columns:7rem 1fr;gap:1rem;align-items:center"><div class="im" style="aspect-ratio:1"><img src="${a.img}" srcset="${RQ.srcset(a.img)}" sizes="22rem" alt="" loading="lazy" decoding="async" width="900" height="900"></div><div><h3 class="h3" style="margin:0">${esc(a.title)}</h3><span class="min">${readMin(a)} min läsning</span></div></a>`).join("")}</div>` : ""}</div>
         </div></section>`;
-    const stage = RQ.hotspots ? `<section class="wrap rm-shop">${RQ.hotspots.render(id, { eager: true, cls: "room-stage" })}<div class="rm-shop-bar"><span><b>Allt i bilden</b> <span>${RQ.hotspots.handles(id).length} saker · ${S.kr(RQ.hotspots.total(id))}</span></span><button class="btn sm" type="button" data-shop-room="${id}">Handla rummet · ${S.kr(RQ.hotspots.total(id))}</button></div><p class="small rm-shop-note">Bilden är en illustration. Produkterna nedan är utvalda för rummet, inte exakta kopior av det du ser.</p></section>` : "";
+    /* the picture's dots, when it shows things we sell; otherwise a look for this room, or the picture alone */
+    const nd = RQ.hotspots ? RQ.hotspots.handles(id).length : 0, sum = nd ? RQ.hotspots.total(id) : 0, out = nd ? RQ.hotspots.gone(id) : [], lk = !nd && RQ.lookWhole ? RQ.LOOKS.find((l) => l.room === id && RQ.lookWhole(l)) : null;
+    const stage = nd ? `<section class="wrap rm-shop">${RQ.hotspots.render(id, { eager: true, cls: "room-stage" })}<div class="rm-shop-bar"><span><b>Allt i bilden</b> <span>${nd} ${nd === 1 ? "sak" : "saker"} · ${S.kr(sum)}</span></span>${sum ? `<button class="btn sm" type="button" data-shop-room="${id}">Handla rummet · ${S.kr(sum)}</button>` : ""}</div>${out.length ? `<p class="small rm-shop-note">${RQ.goneSaid(out)}</p>` : ""}<p class="small rm-shop-note">Bilden är en illustration. Produkterna nedan är utvalda för rummet, inte exakta kopior av det du ser.</p></section>` : lk ? `<section class="wrap rm-shop rm-look">${RQ.lookBreak(lk.id)}</section>` : "";
     const v = shopView({ title: r.name, lead: r.lead, room: id, banner: stage ? null : `assets/img/rum/${id}-1600.webp`, extraTop: stage, extraBottom: extra, trail: [["Hem", "hem"], ["Efter rum", "rum"], [r.name]] });
     const m0 = v.mount; v.mount = (root) => { if (m0) m0(root); return RQ.hotspots ? RQ.hotspots.mount(root) : null; };
     return v;
@@ -414,7 +417,7 @@
   /* every collection has a picture of its own (7 dec), on its card and at the top of its page */
   const COL_PIC = { "det-organiserade-hemmet": "assets/img/kol/det-organiserade-hemmet", "skandinaviskt-hemmaliv": "assets/img/rum", "vardagens-favoriter": "assets/img/kol/vardagens-favoriter" };
   const colImg = (id, w) => `${COL_PIC[id] || "assets/img/rum"}-${w >= 1600 ? 1600 : 900}.webp`;
-  const colCards = RQ.colCards = () => `<div class="cols3 stagger" data-watch>${RQ.COLLECTIONS.map((c) => `<a class="colcard" href="#kollektion-${c.id}"><div class="im"><img src="${colImg(c.id, 900)}" srcset="${RQ.srcset(colImg(c.id, 900))}" sizes="(max-width: 700px) 92vw, 30vw" alt="" loading="lazy" decoding="async" width="900" height="506"></div><div class="tx"><span class="eyebrow">${S.list({ col: c.id }).length} produkter</span><h3 style="margin-top:.5rem">${esc(c.name)}</h3><p>${esc(c.lead)}</p></div></a>`).join("")}</div>`;
+  const colCards = RQ.colCards = () => { const cs = RQ.COLLECTIONS.filter((c) => S.list({ col: c.id }).length); return !cs.length ? "" : `<div class="cols3 stagger" data-watch>${cs.map((c) => `<a class="colcard" href="#kollektion-${c.id}"><div class="im"><img src="${colImg(c.id, 900)}" srcset="${RQ.srcset(colImg(c.id, 900))}" sizes="(max-width: 700px) 92vw, 30vw" alt="" loading="lazy" decoding="async" width="900" height="506"></div><div class="tx"><span class="eyebrow">${nProd(S.list({ col: c.id }).length)}</span><h3 style="margin-top:.5rem">${esc(c.name)}</h3><p>${esc(c.lead)}</p></div></a>`).join("")}</div>`; };
   RQ.colCards = colCards;
 
   /* ---------------- product page */
@@ -754,7 +757,7 @@
     };
   };
   V.inspiration = () => ({ html: `${head(crumbs([["Hem", "hem"], ["Rumsinspiration"]]), "Rumsinspiration", "Rum att drömma sig bort i, och idéer att ta med hem. Bilderna är illustrationer.")}
-      <section class="wrap"><div class="tiles stagger" data-watch>${RQ.ROOMS.map((r, i) => `<a class="tile ${i === 0 ? "big" : ""}" href="#rum-${r.id}"><img src="assets/img/rum/${r.id}-${i === 0 ? 1600 : 900}.webp" srcset="${RQ.srcset(`assets/img/rum/${r.id}-900.webp`)}" sizes="${i === 0 ? "(max-width:640px) 100vw, 60vw" : "(max-width:640px) 111vw, 56vw"}" alt="" loading="${i < 2 ? "eager" : "lazy"}" decoding="async" width="1600" height="893"><span>${esc(r.name)}<small>${esc(r.lead)}</small></span></a>`).join("")}</div></section>
+      <section class="wrap"><div class="tiles stagger" data-watch>${RQ.roomsNow().map((r, i) => `<a class="tile ${i === 0 ? "big" : ""}" href="#rum-${r.id}"><img src="assets/img/rum/${r.id}-${i === 0 ? 1600 : 900}.webp" srcset="${RQ.srcset(`assets/img/rum/${r.id}-900.webp`)}" sizes="${i === 0 ? "(max-width:640px) 100vw, 60vw" : "(max-width:640px) 111vw, 56vw"}" alt="" loading="${i < 2 ? "eager" : "lazy"}" decoding="async" width="1600" height="893"><span>${esc(r.name)}<small>${esc(r.lead)}</small></span></a>`).join("")}</div></section>
       <section class="sec"><div class="wrap"><div class="sec-row"><div class="sec-head"><span class="eyebrow">Magasin</span><h2 class="h2">Idéer för ditt hem</h2></div><a class="link arrow" href="#magasin">Alla artiklar</a></div><div class="mag-grid">${RQ.ARTICLES.slice(0, 3).map(RQ.magCard).join("")}</div></div></section>
       <section class="sec kalk"><div class="wrap split"><div><span class="eyebrow">Mitt rum</span><h2 class="h2" style="margin-top:.9rem">Prova idéerna i ditt eget rum</h2><p class="lead" style="margin-top:1rem">Lägg till ett foto av ditt rum och prova produkterna där, eller svep fram din stil först.</p><div class="ctrl-row" style="margin-top:1.6rem"><a class="btn" href="#mitt-rum">Se det i ditt rum</a><a class="btn ghost" href="#svep">Svep fram din stil</a></div></div><div class="im"><img src="assets/img/rum/sovrum-efter-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-efter-900.webp")}" sizes="(max-width:900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" width="1600" height="893"></div></div></section>` });
 
@@ -1335,7 +1338,7 @@
     S.lookDiscounts().forEach((d) => d.look.items.forEach((h) => left[h]--));
     let best = null;
     RQ.LOOKS.filter((L) => !S.deadOffers.has(L.id)).forEach((L) => { const miss = L.items.filter((h) => !(left[h] > 0)); if (miss.length !== 1 || L.items.length < 3) return; const p = RQ.byHandle(miss[0]); if (!p || S.isSoldOut(p)) return;
-      const save = Math.round(L.items.reduce((s, h) => s + S.unit(h), 0) * rate); if (!best || save > best.save) best = { look: L, p, save }; });
+      const save = Math.round(L.items.reduce((s, h) => s + S.unit(h), 0) * rate); /* the missing thing at the price it is added for */ if (!best || save > best.save) best = { look: L, p, save }; });
     return best;
   };
   // the same look twice is one row ("2 × ...")
@@ -1422,9 +1425,9 @@
   };
   // an empty cart or checkout is never a dead end: two looks and what you looked at last
   RQ.emptyCartHtml = (wide) => {
-    const seen = (S.recentlySeen ? S.recentlySeen("") : []).slice(0, wide ? 4 : 2);
-    return `<div class="empty-cart${wide ? " wide" : ""}">${wide ? "<h2>Varukorgen är tom</h2>" : "<h3>Varukorgen är tom</h3>"}<p>Börja med en färdig look. Hela looken ger ${Math.round(((window.RQ_CONFIG || {}).lookDiscount || 0) * 100)} % rabatt.</p>
-      <div class="ec-looks">${RQ.LOOKS.slice(0, 2).map((l) => `<a class="ec-look" href="#look-${l.id}" data-close><span class="ec-imgs">${l.items.slice(0, 3).map((h) => `<img src="${RQ.cut(RQ.byHandle(h))}" alt="" loading="lazy">`).join("")}</span><span><b>${esc(l.name)}</b><small>${l.items.length} saker${RQ.lookNet ? ` · ${S.kr(RQ.lookNet(l))}` : ""}</small></span></a>`).join("")}</div>
+    const seen = (S.recentlySeen ? S.recentlySeen("") : []).slice(0, wide ? 4 : 2), looks = RQ.lookWhole ? RQ.LOOKS.filter(RQ.lookWhole).slice(0, 2) : [], pct = Math.round(((window.RQ_CONFIG || {}).lookDiscount || 0) * 100);
+    return `<div class="empty-cart${wide ? " wide" : ""}">${wide ? "<h2>Varukorgen är tom</h2>" : "<h3>Varukorgen är tom</h3>"}${looks.length ? `<p>Börja med en färdig look.${pct ? ` Hela looken ger ${pct} % rabatt.` : ""}</p>` : "<p>Det du lägger i varukorgen visas här.</p>"}
+      <div class="ec-looks"${looks.length ? "" : " hidden"}>${looks.map((l) => `<a class="ec-look" href="#look-${l.id}" data-close><span class="ec-imgs">${l.items.slice(0, 3).map((h) => `<img src="${RQ.cut(RQ.byHandle(h))}" alt="" loading="lazy">`).join("")}</span><span><b>${esc(l.name)}</b><small>${l.items.length} saker${RQ.lookNet ? ` · ${S.kr(RQ.lookNet(l))}` : ""}</small></span></a>`).join("")}</div>
       ${seen.length ? `<p class="eyebrow" style="margin-top:1.6rem">Senast visade</p><div class="ec-seen">${seen.map((p) => `<a href="#produkt-${p.handle}" data-close><img src="${RQ.img(p, 600)}" alt=""><span>${esc(p.name)}</span></a>`).join("")}</div>` : ""}
       ${RQ.svepNudge ? RQ.svepNudge("Vet du inte var du ska börja?", "Svep tio kort, så hittar vi det som passar dig.").replace('class="sv-nudge"', 'class="sv-nudge" data-close') : ""}
       <a class="btn ghost" href="#butik" data-close style="margin-top:1.6rem">Till butiken</a></div>`;

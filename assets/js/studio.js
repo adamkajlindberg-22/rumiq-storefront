@@ -482,7 +482,7 @@
     const rt = " " + raw.join(" ") + " ", word = (list) => list.some((w) => rt.includes(" " + w + " ")); // whole words only ("rea" is not "realistisk")
     // the shop itself: what the site already says, and the page
     if (word(STORE)) return none(["Vi har ingen fysisk butik just nu. RumIQ finns på nätet.", helpFacts.frakt(true)[0]], { help: { route: "frakt", label: "Frakt & leverans" } });
-    if (word(SALE)) return none([+((window.RQ_CONFIG || {}).lookDiscount || 0) ? "Köper du alla saker i en look får du 10 %, och minst tre saker från Svep ger också 10 %. Rabatten dras av sig själv i varukorgen." : "", "Kampanjer och erbjudanden samlar vi på en egen sida när de finns."].filter(Boolean), { help: { route: "looks", label: "Se våra looks" } });
+    if (word(SALE)) return none([+((window.RQ_CONFIG || {}).lookDiscount || 0) && RQ.LOOKS.length ? "Köper du alla saker i en look får du 10 %, och minst tre saker från Svep ger också 10 %. Rabatten dras av sig själv i varukorgen." : "", "Kampanjer och erbjudanden samlar vi på en egen sida när de finns."].filter(Boolean), { help: { route: "looks", label: "Se våra looks" } });
     if (word(COUNT)) return none([`Just nu har vi ${RQ.PRODUCTS.length} produkter, utvalda för hemmets alla rum.`], { help: { route: "butik", label: "Se alla produkter" } });
     if (word(REAL)) return none([window.RQ_WHEN("Det här är en förhandsversion av RumIQ. Kassan är i testläge, så inga riktiga köp görs än.", "Ja, RumIQ är en riktig butik. Du betalar i Shopifys säkra kassa och har öppet köp på allt.")], { help: { route: "om", label: "Om RumIQ" } });
     if (word(WHO)) return none(["Jag är RumIQs stylist och chatt. Jag svarar med RumIQs egen kunskapsbank om inredning och om allt på RumIQ, inte med en AI-tjänst än. Jag är ingen människa, men du når oss på kontaktsidan."]);
@@ -1112,64 +1112,6 @@
     },
   });
 
-  /* ---------------------------------------------------------------- Sparat (address mitt-hem): everything you saved, in one place */
-  V.myHome = () => {
-    if (RQ.hemPage) return RQ.hemPage(); // Sparat as the customer's home: rooms first (hemsida.js)
-    const projects = S.projects(), wish = S.wishlist(), looks = S.looks(), arts = S.savedArticles().map(RQ.articleBySlug).filter(Boolean);
-    const st0 = S.style(), style = st0 && RQ.STYLES[st0.style] ? st0 : null; // a stored style we do not know is treated as none
-    // an empty part is one quiet line with its way in, not a large empty box: a new visitor sees the whole page on two screens
-    const none = (title, text, href, label) => `<div class="mh-none"><p><b>${title}</b> <span>${text}</span></p><a class="link" href="${href}">${label}</a></div>`;
-    const safeImg = (u) => (/^(data:image\/|assets\/)/.test(String(u || "")) ? esc(u) : ""); // only our own pictures and saved room photos
-    // the parts that hold something come first (Mina rumsbilder first of all when it has pictures), the empty ones after, in their usual order
-    const aiN = RQ.aiLib ? RQ.aiLib.count() : 0, nRooms = RQ.homeRooms ? RQ.homeRooms.list().length : 0;
-    const parts = [
-      ["fav", wish.length > 0, `<a href="#mh-fav">Produkter (${wish.length})</a>`, `<div id="mh-fav"><div class="sec-row"><div class="sec-head"><h2 class="h3">Produkter</h2></div>${wish.length ? `<span class="mh-favacts"><button class="btn ghost sm" type="button" data-share-wish><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6h14v-6"/></svg><span>Dela listan</span></button><a class="link" href="#onskelista">Listor per rum</a></span>` : ""}</div>${wish.length ? RQ.grid(wish) : ""}${wish.length && RQ.priceWatch ? RQ.priceWatch.html(wish.map((p) => p.handle), "mhw") : ""}${wish.length ? "" : `${none("Inget sparat än.", "Tryck på hjärtat på en produkt, så hamnar den här.", "#butik", "Till butiken")}${RQ.svepNudge ? RQ.svepNudge() : ""}`}</div>`],
-      ["matt", nRooms > 0, `<a href="#mh-matt">Mina rum och mått (${RQ.homeRooms ? RQ.homeRooms.list().length : 0})</a>`, `${RQ.homeRooms ? RQ.homeRooms.html() : ""}`],
-      ["stil", !!style, `<a href="#mh-stil">Min stil</a>`, `<div id="mh-stil"><div class="sec-head"><h2 class="h3">Min stil</h2></div>${style ? `<div class="result"><h2>${RQ.STYLES[style.style].name}</h2><p style="margin-top:.5rem">${RQ.STYLES[style.style].text}</p>${RQ.styleProfile && RQ.taste.get().n ? `<div class="sp-mix" style="max-width:30rem;margin-top:1rem">${RQ.styleProfile().mix.map((m) => `<div class="sp-row"><span>${esc(m.name)}</span><span class="sp-bar"><i style="width:${m.pct}%"></i></span><b>${m.pct} %</b></div>`).join("")}</div>` : ""}<p class="small">Uppdaterad ${new Date(style.at).toLocaleDateString("sv-SE")}.</p><div class="ctrl-row"><a class="btn sm" href="#svep">Svep mer</a><a class="btn ghost sm" href="#studio-stil">Fyra snabba val</a></div></div>` : none("Ingen stil än.", "Svep tio kort, så får du din stilprofil.", "#svep", "Svep fram din stil")}</div>`],
-      ["bilder", aiN > 0, `${RQ.aiLib ? `<a href="#mh-bilder" data-ai-count>Mina rumsbilder (${aiN})</a>` : ""}`, `${RQ.aiLib ? RQ.aiLib.html() : ""}`],
-      ["rum", projects.length > 0, `<a href="#mh-rum">Rumsprojekt (${projects.length})</a>`, `<div id="mh-rum"><div class="sec-row"><div class="sec-head"><h2 class="h3">Rumsprojekt</h2></div>${projects.length > 1 ? `<button class="chip" type="button" id="cmpBtn">Jämför två sida vid sida</button>` : ""}</div><p class="small mh-why">Uppställningar du har sparat med Spara i Mitt rum, så att du kan fortsätta senare. AI-bilderna finns under Mina rumsbilder.</p>
-            ${projects.length ? `<div class="cols3" id="projects">${projects.map((p) => `<article class="colcard" style="cursor:default"><div class="im" style="aspect-ratio:4/3"><img src="${safeImg(p.img)}" alt="${esc(p.title)}"></div><div class="tx"><label class="check" style="font-size:.85rem;margin-bottom:.6rem"><input type="checkbox" data-cmp="${esc(p.id)}"> Välj för jämförelse</label><h3 class="h3">${esc(p.title)}</h3><p class="small">${new Date(p.at).toLocaleDateString("sv-SE")}</p>${p.studio ? `<p class="small" data-ai-proj="${esc(p.studio)}" hidden></p>` : ""}<label style="margin-top:.8rem">Anteckning<textarea rows="2" data-note="${esc(p.id)}">${esc(p.note || "")}</textarea></label><div class="ctrl-row"><button class="btn sm" type="button" data-look-buy="${esc((p.handles || []).join(","))}" data-look-name="Rummet">Lägg i varukorgen</button><button class="btn ghost sm" type="button" data-room-all="${esc((p.handles || []).join(","))}">Se i Mitt rum</button><button class="chip" type="button" data-del="${esc(p.id)}">Ta bort</button></div></div></article>`).join("")}</div><div id="cmpOut"></div>` : none("Inga rumsprojekt än.", "Tryck på Spara i Mitt rum, så hamnar rummet här.", "#mitt-rum", "Till Mitt rum")}</div>`],
-      ["looks", looks.length > 0, `<a href="#mh-looks">Looks (${looks.length})</a>`, `<div id="mh-looks"><div class="sec-head"><h2 class="h3">Sparade looks</h2></div>${looks.length ? `<div class="mylooks">${RQ.savedLooksHtml()}</div>` : none("Inga looks än.", "Spara en färdig look, eller bygg en egen i Mitt rum.", "#looks", "Se alla looks")}</div>`],
-      ["art", arts.length > 0, `<a href="#mh-art">Artiklar (${arts.length})</a>`, `<div id="mh-art"><div class="sec-head"><h2 class="h3">Sparade artiklar</h2></div>${arts.length ? `<div class="mag-grid">${arts.map(RQ.magCard).join("")}</div>` : none("Inga sparade artiklar.", "Spara en artikel i magasinet, så hamnar den här.", "#magasin", "Till magasinet")}</div>`],
-    ];
-    const order = [...parts.filter((x) => x[0] === "bilder" && x[1]), ...parts.filter((x) => x[0] !== "bilder" && x[1]), ...parts.filter((x) => !x[1])];
-    return {
-      title: "Mitt rum · RumIQ",
-      html: `<header class="page-head wrap">${RQ.crumbs([["Hem", "hem"], ["Mitt rum"]])}<span class="eyebrow">Ditt privata bibliotek</span><h1 class="h1">Mitt rum</h1><p class="lead">Det du har sparat, dina rum och mått, din stil och dina looks, samlat så att du kan fortsätta där du slutade.</p>
-          <nav class="jump-nav" aria-label="På sidan">${order.map((x) => x[2]).join("")}</nav></header>
-        <section class="wrap mh" style="padding-bottom:5rem;display:grid;gap:3.2rem">
-          ${order.map((x) => x[3]).join("\n          ")}
-          <div class="panel"><h3 class="h3">Dina uppgifter</h3><p class="small" style="margin-top:.5rem">I förhandsversionen finns allt du sparat bara i den här webbläsaren. Inget skickas till oss. Du kan ta bort allt när du vill.</p><button class="btn ghost sm" type="button" id="clearAll" style="margin-top:1rem">Rensa allt sparat</button><p class="small" id="clearNote" role="status" style="margin-top:.6rem"></p></div>
-        </section>`,
-      mount(root) {
-        RQ.homeRooms && RQ.homeRooms.mount(root);
-        RQ.aiLib && RQ.aiLib.mount(root); // Mina rumsbilder (ai.js)
-        root.addEventListener("click", (e) => {
-          const d = e.target.closest("[data-del]"); if (d) { S.deleteProject(d.dataset.del); RQ.router(); return; }
-          const dl = e.target.closest("[data-dellook]"); if (dl) { S.deleteLook(dl.dataset.dellook); RQ.router(); return; }
-        });
-        $$("[data-note]", root).forEach((t) => t.addEventListener("change", () => S.updateProject(t.dataset.note, { note: t.value })));
-        const cb = $("#cmpBtn", root);
-        if (cb) cb.addEventListener("click", () => {
-          const ids = $$("[data-cmp]:checked", root).map((x) => x.dataset.cmp); const ps = S.projects();
-          const pair = (ids.length === 2 ? ids.map((id) => ps.find((p) => p.id === id)) : ps.slice(0, 2)).filter(Boolean);
-          $("#cmpOut", root).innerHTML = `<div class="split" style="margin-top:2rem;align-items:start">${pair.map((p) => `<div><img src="${safeImg(p.img)}" alt="" style="border-radius:var(--r);width:100%"><h3 class="h3" style="margin-top:.7rem">${esc(p.title)}</h3><p class="small">${esc(p.note || "Ingen anteckning")}</p></div>`).join("")}</div>`;
-          $("#cmpOut", root).scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
-        let armed = false;
-        $("#clearAll", root).addEventListener("click", (e) => {
-          // say exactly what goes before it goes: the same button also empties the cart and signs out
-          if (!armed) { armed = true; e.currentTarget.textContent = "Tryck igen för att ta bort allt"; $("#clearNote", root).textContent = "Det du har sparat, dina listor, rum och mått, din stil, ditt rumsfoto och dina rumsbilder, projekten i Skapa fritt, samtalet med stylisten, varukorgen och testbeställningarna tas bort från den här webbläsaren, och du loggas ut. Det går inte att ångra."; return; }
-          S.clearAll();
-          if (RQ.room && RQ.room.clear) RQ.room.clear(); // the room photo and what stands in it
-          if (RQ.aiLib) RQ.aiLib.clear(); // Mina rumsbilder on this device
-          if (RQ.skapa) RQ.skapa.clear();
-          ["rumiq-chat-saved", "rumiq-ai-consent", "rumiq-ai-autosave", "rumiq-ai-proj"].forEach((k) => { try { localStorage.removeItem(k); } catch (er) {} });
-          ["rumiq-chat", "rumiq-svep-result", "rumiq-svep-two", "rumiq-svep-carry", "rumiq-guide", "rumiq-gift", "rumiq-ord", "rumiq-list"].forEach((k) => { try { sessionStorage.removeItem(k); } catch (er) {} });
-          RQ.toast("Allt sparat är borttaget."); RQ.router(); scrollTo(0, 0);
-        });
-        return RQ.jumpSpy($(".jump-nav", root), root);
-      },
-    };
-  };
+  /* Min profil (address mitt-hem) is hemsida.js */
+  V.myHome = () => RQ.hemPage();
 })();

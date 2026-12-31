@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The way in for the real range: from the shop in Shopify to every page.   python3 test/vagen_in.py [hamta|sidor|rum|storlek|ai|svep|varianter|produkt|chatt|matt|bygge]
+"""The way in for the real range: from the shop in Shopify to every page.   python3 test/vagen_in.py [hamta|sidor|rum|storlek|ai|svep|varianter|produkt|chatt|matt|looks|profil|bygge]
 A made-up Shopify shop (test/_butik.py) with sixteen products that have nothing in common with the examples is fetched with
 tools/hamta_produkter.py into a folder of its own. Then the whole site is used with that range and none of the examples:
   hamta   the data: names, texts, variants, measurements, sales, English, the pictures, the looks, what is said to be missing
@@ -15,6 +15,9 @@ tools/hamta_produkter.py into a folder of its own. Then the whole site is used w
           to what is not there, sold-out things said and never summed, and an earlier conversation opened again on a product page
   matt    the size guide, the gallery wall and Måla väggen: every size of a thing is judged, the one that fits is shown and priced, round
           tables, a print in several sizes sold without a frame, and only what is in stock beside a wall colour
+  looks   a look in the sizes and colours the customer chose, its sum and discount when something has sold out, saved looks, the moodboard,
+          the rooms and collections without a single zero, and the empty cart
+  profil  a room in the profile: the sizes that were chosen, what has sold out since, and what is added from the suggestions
   bygge   the built file without the examples, and the addresses the pages get
 Nothing is written in the project. A part given on the line runs alone."""
 import concurrent.futures, http.server, json, os, re, shutil, socketserver, subprocess, sys, tempfile, threading
@@ -25,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "test"), str(ROOT / "tools")]
 import _butik  # noqa: E402
 
-PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt", "matt", "bygge"]
+PARTS = sys.argv[1:] or ["hamta", "sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt", "matt", "looks", "profil", "bygge"]
 fails, n = [], 0
 
 
@@ -155,6 +158,7 @@ def go(g, r, ms=300):
 
 LOOK = """(old) => { const m = document.querySelector('main'), t = m.innerText; return { h: ((m.querySelector('h1') || {}).textContent || '').trim(), odd: (t.match(/undefined|NaN|\\[object|\\bnull\\b/g) || []).length, down: /Något gick snett|kunde inte visas/.test(t), len: t.length,
   old: old.filter((x) => t.includes(x)).slice(0, 3), dead: [...m.querySelectorAll('a[href*="produkt-"], a[href*="look-"]')].map((a) => a.getAttribute('href').replace(/[/]?[?].*$/, '').replace(/^#|\\/$/g, '')).filter((r) => /^produkt-/.test(r) ? !RQ.byHandle(r.slice(8)) : /^look-/.test(r) ? !RQ.LOOKS.some((l) => 'look-' + l.id === r) : false).slice(0, 3),
+  zero: (t.match(/(^|[^\\d,.])0[\\u00a0 ](kr|sak|saker|produkt|produkter)\\b/gm) || []).concat(t.includes('Inget matchar dina filter') ? ['filter'] : []),
   over: document.documentElement.scrollWidth - document.documentElement.clientWidth, empty: [...m.querySelectorAll('section')].filter((s) => s.offsetParent && s.querySelector('h2') && s.innerText.trim().length < 60 && !s.querySelector('img,svg,button,a,canvas')).length }; }"""
 
 
@@ -169,8 +173,8 @@ def part_sidor(b, phone):
         go(g, r)
         v = g.evaluate(LOOK, OLD)
         gone = [x for x in g.gone if re.match(r"img/(p|cut|d|look)/", x)]
-        ok(not g.errs and not v["odd"] and not v["down"] and v["len"] > (190 if r in ("kassa", "delad", "tack") else 230) and not v["old"] and not v["dead"] and v["over"] <= 1 and not v["empty"] and not gone,
-           f"{t} /{r}: {v['h'][:40]!r}, {v['len']} characters, errors {g.errs[:1]}, odd {v['odd']}, old names {v['old']}, dead links {v['dead']}, over {v['over']}, empty {v['empty']}, missing files {gone[:2]}")
+        ok(not g.errs and not v["odd"] and not v["down"] and v["len"] > (190 if r in ("kassa", "delad", "tack") else 230) and not v["old"] and not v["dead"] and v["over"] <= 1 and not v["empty"] and not (v["zero"] and r != "studio-plus") and not gone,
+           f"{t} /{r}: {v['h'][:40]!r}, {v['len']} characters, errors {g.errs[:1]}, odd {v['odd']}, old names {v['old']}, dead links {v['dead']}, over {v['over']}, zeros {v['zero']}, empty {v['empty']}, missing files {gone[:2]}")
     g.context.close()
 
 
@@ -492,6 +496,7 @@ def part_bygge():
     ok(one["@type"] == "Product" and one["offers"]["price"] == "449.00", f"{t} a thing in one kind stays one product")
     rows = [q for p in g.values() for q in (build.picks_of(p) or [p])]
     ok(len(rows) == len(P) + 3 and [q["pick"]["pic"] for q in rows if q["handle"] == "linnekudde-ask"][1].endswith("linnekudde-ask-b2-1400.webp"), f"{t} the feed has a row for each colour and size: {len(rows)}")
+    ok("kollektion-vardagens-favoriter" in rs and "kollektion-skandinaviskt-hemmaliv" not in rs and "kollektion-det-organiserade-hemmet" not in rs and "rum-uteliv" in rs, f"{t} a collection without things gets no page")
     # a category without a single thing: no page, no line in any menu
     shell = (ROOT / "tools/shell.html").read_text(encoding="utf-8")
     ok(build.menus(shell) == shell and "kategori-uteliv" in rs, f"{t} every category has something: the menus are whole {build.EMPTY}")
@@ -499,7 +504,7 @@ def part_bygge():
     build.CATALOG, build.ROUTES = tmp / "mindre.js", None
     build.CATALOG.write_text("window.RQ_CATALOG = " + json.dumps(less, ensure_ascii=False) + ";", encoding="utf-8")
     m = build.menus(shell)
-    ok("kategori-uteliv" not in build.routes() and "kategori-uteliv" not in m and "kategori-badrum-valmaende" in m and m.count("<li>") == shell.count("<li>") - 1 and m.count("<a ") == shell.count("<a ") - 2, f"{t} an empty category leaves the menus: {build.EMPTY}")
+    ok(not {"kategori-uteliv", "rum-uteliv"} & set(build.routes()) and "kategori-uteliv" not in m and "rum-uteliv" not in m and "kategori-badrum-valmaende" in m and "rum-hall" in m, f"{t} an empty category leaves the menus: {build.EMPTY}")
 
 
 # the picture service, made up in the page: it keeps what it was asked and answers with a picture of the shop's own
@@ -845,17 +850,129 @@ def part_matt(b):
         g.context.close()
 
 
+def part_looks(b, phone):
+    t = f"[looks {'phone' if phone else 'computer'}]"
+    X = "(s) => { const e = document.querySelector(s); return e ? e.innerText.replace(/[\\u00a0\\u202f\\s]+/g, ' ').trim() : ''; }"
+    g = page(b, phone)
+    x = lambda s: g.evaluate(X, s)
+    cart = lambda: g.evaluate("RQ.shop.cartLines().map((l) => l.id)")
+    def open_(r, sel, ms=500):
+        g.evaluate("(r) => { RQ.go(r); RQ.router(); }", r)
+        g.wait_for_selector(sel, timeout=20000)
+        g.wait_for_timeout(ms)
+    def tap(sel, ms=400):
+        g.evaluate("(s) => document.querySelector(s).click()", sel)
+        g.wait_for_timeout(ms)
+    g.evaluate("RQ.shop.signIn('kund@example.se', 'Kund', 'email')")
+    # the look in the size the customer chose
+    open_("look-mjukt-horn", ".lp-list")
+    ok("5 137 kr" in x("#lpSum") and "4 623 kr" in x("#lpSum") and "4 623 kr" in x("#lpBuy .btn"), f"{t} the sum of the first sizes: {x('#lpSum')} / {x('#lpBuy .btn')}")
+    g.select_option(".lp-item[data-h=ullmatta-fjord] .line-v", "ullmatta-fjord::1")
+    g.select_option(".lp-item[data-h=linnekudde-ask] .line-v", "linnekudde-ask::1")
+    g.wait_for_timeout(300)
+    ok("6 637 kr" in x("#lpSum") and "5 973 kr" in x("#lpBuy .btn") and "3 990 kr" in x(".lp-item[data-h=ullmatta-fjord]"), f"{t} another size changes the row, the sum and the button: {x('#lpSum')} / {x('#lpBuy .btn')}")
+    ok(g.evaluate("[...document.querySelectorAll('.lp-item[data-h=linnekudde-ask] img, .rc-layer img')].filter((i) => /linnekudde-ask-v1/.test(i.src)).length") == 2, f"{t} the colour follows into the row and the room picture")
+    ok(g.evaluate("document.querySelector('.lp-item[data-h=ullmatta-fjord] option:last-child').disabled"), f"{t} the size that is sold out can't be chosen")
+    # something in it sells out: said, not summed, no discount promised
+    g.evaluate("RQ.byHandle('golvlampa-nord').soldOut = true; RQ.router()")
+    g.wait_for_timeout(700)
+    ok("Det som finns nu" in x("#lpSum") and "5 138 kr" in x("#lpSum") and "Golvlampa Nord" in x("#lpSum") and "Du sparar" not in x("#lpSum") and x("#lpBuy .btn") == "Handla det som finns · 5 138 kr", f"{t} a sold-out thing: {x('#lpSum')} / {x('#lpBuy .btn')}")
+    ok("Slut just nu" in x(".lp-item[data-h=golvlampa-nord]") and not g.evaluate("!!document.querySelector('.lp-item[data-h=golvlampa-nord] .qadd')"), f"{t} its row says so and has no plus")
+    tap("#lpBuy .btn")
+    ok(cart() == ["plad-dis::0", "linnekudde-ask::1", "ullmatta-fjord::1"] and g.evaluate("RQ.shop.cartDiscount()") == 0, f"{t} what is left is bought in the chosen sizes: {cart()}")
+    open_("looks", ".looks-grid")
+    order = g.evaluate("[...document.querySelectorAll('main [data-lookbtn]')].map((e) => e.dataset.lookbtn)")
+    ok(order[:1] == ["lugnt-badrum"], f"{t} a look that can be bought whole comes first: {order}")
+    # back in stock: the rest at its own price, and the discount
+    g.evaluate("RQ.byHandle('golvlampa-nord').soldOut = false; 0")
+    open_("look-mjukt-horn", "#lpBuy .btn")
+    tap("#lpBuy [data-look-add], #lpBuy .btn")
+    ok(len(cart()) == 4 and g.evaluate("RQ.shop.cartDiscount()") == 664, f"{t} the rest makes the look whole: {cart()} {g.evaluate('RQ.shop.cartDiscount()')}")
+    # in the cart the select changes what lies there
+    g.select_option(".lp-item[data-h=ullmatta-fjord] .line-v", "ullmatta-fjord::0")
+    g.wait_for_timeout(300)
+    ok("ullmatta-fjord::0" in cart() and "ullmatta-fjord::1" not in cart(), f"{t} the size is changed in the cart too: {cart()}")
+    g.select_option(".lp-item[data-h=ullmatta-fjord] .line-v", "ullmatta-fjord::1")
+    # saved with its sizes, and an old one without them
+    tap("[data-look-save]")
+    ok(g.evaluate("RQ.shop.looks()[0].handles.join()") == "plad-dis,linnekudde-ask::1,golvlampa-nord,ullmatta-fjord::1", f"{t} the look is saved in the chosen sizes: {g.evaluate('RQ.shop.looks()[0].handles.join()')}")
+    g.evaluate("RQ.shop.clearCart(); RQ.shop.saveLook(['ullmatta-fjord', 'korg-sjogras'], 'Gammal'); 0")
+    open_("looks", ".mylook")
+    mine = g.evaluate("[...document.querySelectorAll('.mylook')].map((e) => e.innerText.replace(/[\\u00a0\\u202f\\s]+/g, ' ').trim())")
+    ok(any("5 973 kr" in m for m in mine) and any("Gammal" in m and "2 490 kr" in m and "Slut just nu" in m for m in mine), f"{t} saved looks are summed in their sizes: {mine}")
+    # the moodboard: made from the look, with colours, a sum and a way to buy
+    open_("look-mjukt-horn", "[data-board-new]")
+    tap("[data-board-new]", 100)
+    g.wait_for_selector("#mbBoard .mb-it", timeout=15000)
+    g.wait_for_timeout(400)
+    ok(g.evaluate("document.querySelectorAll('#mbBoard .mb-it').length") == 4 and "4 saker · 6 637 kr" in x(".mb-sum"), f"{t} the moodboard keeps the sizes: {x('.mb-sum')}")
+    g.evaluate("[...document.querySelectorAll('.mb-it')].find((e) => /kudde/i.test(e.getAttribute('aria-label'))).click()")
+    g.select_option("#mbVar", "0")
+    g.wait_for_timeout(300)
+    ok(not g.evaluate("[...document.querySelectorAll('.mb-it img')].some((i) => /ask-v1/.test(i.src))"), f"{t} another colour on the board")
+    tap("#mbBuy")
+    ok(sorted(cart()) == ["golvlampa-nord::0", "linnekudde-ask::0", "plad-dis::0", "ullmatta-fjord::1"], f"{t} the board is bought as it lies: {cart()}")
+    tap("[data-mb-close]")
+    # rooms and collections: a look or the picture, never a zero
+    open_("rum-vardagsrum", "h1")
+    ok(g.evaluate("!!document.querySelector('.rm-look a[href*=\"look-mjukt-horn\"]')") and "Handla rummet" not in x("main"), f"{t} the living room shows its look")
+    open_("rum-sovrum", "h1")
+    ok("Handla rummet" not in x("main") and g.evaluate("!!document.querySelector('main img[src*=\"rum/sovrum\"]')"), f"{t} a room without a look shows its picture")
+    open_("kollektioner", ".colcard")
+    ok(g.evaluate("[...document.querySelectorAll('.colcard')].map((e) => e.getAttribute('href').replace(/[/]$/, '').split('kollektion-').pop())") == ["vardagens-favoriter"], f"{t} only the collections with things in them")
+    open_("kollektion-skandinaviskt-hemmaliv", ".empty")
+    ok("Inga produkter här än" in x("main") and "Det här finns nu" in x("main") and "Inget matchar" not in x("main") and not g.evaluate("[...document.querySelectorAll('.toolbar')].some((e) => e.offsetParent)"), f"{t} an empty collection says so and shows what there is")
+    open_("upptack", "h1")
+    ok("Gå in i rummen" not in x("main") and not g.evaluate("!!document.querySelector('.journey')"), f"{t} no walk through rooms without things")
+    # the empty cart talks about looks only when one can be bought
+    g.evaluate("RQ.shop.clearCart(); 0")
+    ok("färdig look" in g.evaluate("RQ.emptyCartHtml()"), f"{t} the empty cart suggests a look")
+    g.evaluate("['golvlampa-nord', 'handduk-vag'].forEach((h) => { RQ.byHandle(h).soldOut = true; }); 0")
+    ok("färdig look" not in g.evaluate("RQ.emptyCartHtml()") and "Det du lägger i varukorgen visas här" in g.evaluate("RQ.emptyCartHtml()"), f"{t} and not when none can")
+    ok(not g.errs, f"{t} no errors {g.errs[:2]}")
+    g.context.close()
+
+
+def part_profil(b):
+    t = "[profil]"
+    X = "(s) => { const e = document.querySelector(s); return e ? e.innerText.replace(/[\\u00a0\\u202f\\s]+/g, ' ').trim() : ''; }"
+    for phone in (True, False):
+        g = page(b, phone)
+        x = lambda s: g.evaluate(X, s)
+        g.evaluate("""RQ.shop.signIn('kund@example.se', 'Kund', 'email'); RQ.byHandle('golvlampa-nord').soldOut = true;
+          window.__r = RQ.hem.create({ label: 'Prov', type: 'vardagsrum', style: null, items: [{ h: 'ullmatta-fjord', v: 1 }, { h: 'linnekudde-ask', v: 1 }, { h: 'golvlampa-nord', v: 0 }] }).id; RQ.go('mitt-hem')""")
+        g.wait_for_selector(".mh-next", timeout=20000)
+        ok("3 produkter · 4 339 kr" in x(".mh-next"), f"{t} the overview sums what can be bought: {x('.mh-next')}")
+        g.evaluate("RQ.hem.openRoom(__r)")
+        g.wait_for_selector("#hemList li", timeout=15000)
+        g.wait_for_timeout(500)
+        ok("3 990 kr · 200 × 300" in x("#hemList") and "349 kr · Salvia" in x("#hemList") and "Totalt 4 339 kr" in x("#hemList") and "Köp det som är kvar · 4 339 kr" in x("#hemList"), f"{t} the list keeps the sizes and the sum: {x('#hemList')}")
+        ok("Slut just nu Byt" in x("#hemList li.out") and "Golvlampa Nord" in x("#hemList li.out"), f"{t} what has sold out is said, with a way out: {x('#hemList li.out')}")
+        gaps = g.evaluate("[...document.querySelectorAll('[data-gap-add]')].map((e) => e.dataset.gapAdd)")
+        ok(not {"golvlampa-nord", "korg-sjogras"} & set(gaps), f"{t} nothing sold out is suggested: {gaps}")
+        g.evaluate("document.querySelector('#hemBuyRest').click()")
+        g.wait_for_timeout(400)
+        ok(g.evaluate("RQ.shop.cartLines().map((l) => l.id).sort().join()") == "linnekudde-ask::1,ullmatta-fjord::1", f"{t} the button buys those")
+        for h in ("ullmatta-fjord", "linnekudde-ask"):
+            g.evaluate("(h) => { const c = document.querySelector(`[data-bought=${h}]`); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }", h)
+        ok("Det som är kvar är slut just nu" in x("#hemList") and "Allt i listan är köpt" not in x("#hemList"), f"{t} the rest is sold out, not bought: {x('#hemList')}")
+        g.evaluate("document.querySelector('#hemList [data-fb-byt]').click()")
+        g.wait_for_function("RQ.currentRoute() === 'mitt-rum' || document.querySelector('.pl-in, dialog[open]')", timeout=15000)
+        ok(not g.errs, f"{t} no errors {g.errs[:2]}")
+        g.context.close()
+
+
 if "hamta" in PARTS:
     part_hamta()
 if "bygge" in PARTS:
     part_bygge()
-if {"sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt", "matt"} & set(PARTS):
+if {"sidor", "rum", "storlek", "ai", "svep", "varianter", "produkt", "chatt", "matt", "looks", "profil"} & set(PARTS):
     def run(job):
         with sync_playwright() as p:
             b = p.chromium.launch()
             job(b)
             b.close()
-    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_storlek] if "storlek" in PARTS else []) + ([part_ai] if "ai" in PARTS else []) + ([part_chatt] if "chatt" in PARTS else []) + ([part_matt] if "matt" in PARTS else []) + ([part_svep] if "svep" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
+    jobs = ([lambda b: part_sidor(b, True), lambda b: part_sidor(b, False)] if "sidor" in PARTS else []) + ([part_rum] if "rum" in PARTS else []) + ([part_storlek] if "storlek" in PARTS else []) + ([part_ai] if "ai" in PARTS else []) + ([part_chatt] if "chatt" in PARTS else []) + ([part_matt] if "matt" in PARTS else []) + ([lambda b: part_looks(b, True), lambda b: part_looks(b, False)] if "looks" in PARTS else []) + ([part_profil] if "profil" in PARTS else []) + ([part_svep] if "svep" in PARTS else []) + ([part_varianter] if "varianter" in PARTS else []) + ([part_produkt] if "produkt" in PARTS else [])
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         for f in [pool.submit(run, j) for j in jobs]:
             f.result()

@@ -44,6 +44,8 @@
     quality_limit: "Du har använt dina tre ersättningar den här månaden.",
     not_eligible: "Ångerfristen på 14 dagar har gått ut. Du kan fortfarande säga upp abonnemanget.",
   };
+  /* a plan that goes on being paid for: the account can't be deleted under it, or the card would be charged with nobody to say stop */
+  const running = (st) => !!st && !st.demo && !st.ends_at && /^(active|trialing|past_due|unpaid|incomplete)$/.test(st.sub_status || "");
   const errText = (code) => ERR[code] || "Något gick fel. Försök igen om en stund.";
 
   /* ------------------------------------------------------------------ server calls */
@@ -119,6 +121,8 @@
     createOn: () => live() && !!((window.RQ_CONFIG || {}).studio || {}).createLive,
     async create(body) { const res = await fn("skapa", body); cache = null; return res; },
     async checkout(plan) { const r = await fn("stripe-checkout", { consent: true, plan: plan === "pro" ? "pro" : "plus" }); location.href = r.url; },
+    /* before the account is deleted: "" goes on, "running" the plan has to be cancelled first, "error" we can't know right now */
+    async planNow() { const st = await AI.status(true); return st.error ? "error" : running(st) ? "running" : ""; },
     async portal() { const r = await fn("stripe-portal", {}); location.href = r.url; },
     async withdrawQuote() { return (await fn("ai-withdraw", {})).quote; },
     async withdraw() { const r = await fn("ai-withdraw", { confirm: true }); cache = null; return r; },
@@ -808,7 +812,7 @@
     /* the card was refused (Stripe's own words for it): said here, with the way to put it right, not found out when the pictures stop */
     const unpaid = /^(past_due|unpaid|incomplete)$/.test(st.sub_status || "");
     const canWithdraw = finishing || (paid(st) && st.withdraw_until && new Date(st.withdraw_until) > new Date());
-    node.innerHTML = `<div class="panel ai-acct"><div class="ai-acct-h"><div><span class="eyebrow">${paid(st) ? planName(st) : "Gratis"}</span><b>${esc(balanceLine(st))}</b></div>${st.period_end && !st.demo && !unpaid ? `<span class="small">${paid(st) ? (st.sub_status === "canceled" ? "Gäller till" : "Förnyas") : "Nya bilder"} ${d(st.period_end)}</span>` : ""}</div>
+    node.innerHTML = `<div class="panel ai-acct"><div class="ai-acct-h"><div><span class="eyebrow">${paid(st) ? planName(st) : "Gratis"}</span><b>${esc(balanceLine(st))}</b></div>${st.period_end && !st.demo && !unpaid ? `<span class="small">${paid(st) ? (st.ends_at || st.sub_status === "canceled" ? "Gäller till" : "Förnyas") : "Nya bilder"} ${d((paid(st) && st.ends_at) || st.period_end)}</span>` : ""}</div>${paid(st) && st.ends_at ? `<p class="small">Du har sagt upp abonnemanget. Inga fler pengar dras. Ändrar du dig gör du det under Hantera abonnemang.</p>` : ""}
       ${unpaid ? `<div class="ai-due" role="status"><b>Betalningen gick inte igenom.</b><span>Uppdatera ditt kort, så fortsätter abonnemanget som vanligt.</span><button class="btn sm" type="button" id="aiPortal">Uppdatera kortet</button></div>` : ""}
       <div class="ctrl-row">${paid(st) ? `${unpaid ? "" : `<button class="btn ghost sm" type="button" id="aiPortal">Hantera abonnemang</button>`}${st.plan === "plus" ? `<a class="btn ghost sm" href="#studio-plus">Se Studio Pro</a>` : ""}${canWithdraw && !finishing ? `<button class="btn ghost sm" type="button" id="aiWithdraw">Ångra inom 14 dagar</button>` : ""}` : finishing ? `<button class="btn sm" type="button" id="aiWithdraw" data-q="1">Slutför ångern</button>` : ""}<button class="btn ghost sm" type="button" data-ai-create>Skapa AI-bild</button></div>
       ${!paid(st) && !finishing && !unpaid ? `<div class="ai-up"><a class="ai-up-c plus" href="#studio-plus"><span class="sp-tip">Vårt tips</span><b>Studio Plus · ${PRICE} kr/mån</b><span>${PLUS_IMAGES} AI-bilder i månaden, ${perPic(PRICE, PLUS_IMAGES)} per bild. Prova väggfärg, golv, ljus och stil.</span><span class="btn sm">Välj Studio Plus</span></a><a class="ai-up-c" href="#studio-plus"><b>Studio Pro · ${PRO_PRICE} kr/mån</b><span>Ingen månadsgräns, upp till ${PRO_DAILY} bilder per dygn.</span><span class="btn ghost sm">Välj Studio Pro</span></a><p class="small ai-up-t">Ingen bindningstid. Säg upp med ett klick. 14 dagars ångerrätt.</p></div>` : ""}

@@ -248,7 +248,14 @@
     $("#out", root).addEventListener("click", async (e) => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true; b.textContent = "Loggar ut…"; await RQ.auth.signOut(); RQ.toast("Du är utloggad."); RQ.go("hem"); });
     let armed = false;
     $("#wipe", root).addEventListener("click", async (e) => {
-      if (!armed) { armed = true; e.currentTarget.textContent = "Tryck igen för att ta bort allt"; $("#wipeStatus", root).textContent = "Det går inte att ångra."; return; }
+      const b = e.currentTarget, say = $("#wipeStatus", root); if (b.disabled) return;
+      if (!armed) {
+        /* a subscription is cancelled first: the account is what cancels it, and the card would go on being charged without it */
+        b.disabled = true; say.textContent = "Kontrollerar ditt abonnemang …"; let plan = ""; try { plan = RQ.ai && RQ.ai.planNow ? await RQ.ai.planNow() : ""; } catch (er) { plan = "error"; } b.disabled = false; if (!b.isConnected) return;
+        if (plan === "running") { say.innerHTML = `<span>Du har ett abonnemang som förnyas. Säg upp det först, så dras inga fler pengar. Sedan kan du ta bort kontot.</span> <button class="tlink" type="button" id="wipePlan">Säg upp abonnemanget</button>`;
+          $("#wipePlan", say).addEventListener("click", async () => { try { await RQ.ai.portal(); } catch (er) { say.textContent = "Betalsidan svarar inte just nu. Försök igen om en stund."; } }); return; }
+        if (plan === "error") { say.textContent = "Vi når inte ditt konto på servern just nu, så inget är borttaget. Försök igen om en stund."; return; }
+        armed = true; b.textContent = "Tryck igen för att ta bort allt"; say.textContent = "Det går inte att ångra."; return; }
       const who = (S.customer() || {}).email || null; try { await RQ.auth.deleteAccount(); } catch (er) { $("#wipeStatus", root).textContent = "Kontot kunde inte tas bort just nu. Försök igen eller kontakta oss."; return; }
       S.clearAll(!!who); if (RQ.aiLib) RQ.aiLib.clear(who); if (RQ.skapa) RQ.skapa.clear(who); RQ.toast("Kontot och all sparad data är borttagna."); location.hash = "#hem";
     });

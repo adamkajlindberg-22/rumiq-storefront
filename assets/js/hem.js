@@ -102,7 +102,7 @@
     H.patch(r.id, { items, scene, pkey: key, saved: { project: p.id, at: now() } }); H.setActive(r.id); return ok;
   };
   const migrate = () => { const had = new Set(H.rooms().map((r) => r.saved && r.saved.project).filter(Boolean)), old = S.projects().filter((p) => !p.hem && !had.has(p.id)); if (!old.length) { if (S.projects().some((p) => !p.hem)) S.store.set("rumiq-projects", S.projects().map((p) => ({ ...p, hem: true }))); return; }
-    old.slice().reverse().forEach((p) => { const items = (p.handles || []).filter((h) => RQ.byHandle(h)).map((h) => ({ h, v: 0 })); const t = (RQ.byHandle((items[0] || {}).h) || { rooms: ["vardagsrum"] }).rooms[0];
+    old.slice().reverse().forEach((p) => { const items = (p.handles || []).filter((h) => RQ.byHandle(h)).map((h) => ({ h, v: S.firstOf(h) })); const t = (RQ.byHandle((items[0] || {}).h) || { rooms: ["vardagsrum"] }).rooms[0];
       if (H.sameSet(t, items)) return;
       const r = H.create({ label: String(p.title || "").replace(/^(Mitt rum|AI-bild) med .*/, "") || typeName(t), type: t, items }); H.patch(r.id, { notes: p.note || "", pkey: p.studio || null, saved: { project: p.id, at: p.at } }); });
     S.store.set("rumiq-projects", S.projects().map((p) => ({ ...p, hem: true }))); };
@@ -239,14 +239,14 @@
 
   // a look opened in the room: its products, in a sample room of the look's kind (or the room you have), placed by the editor
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-hem-look]"); if (!b) return; const l = (RQ.LOOKS || []).find((x) => x.id === b.dataset.hemLook); if (!l) return;
-    const t = (RQ.byHandle(l.items[0]) || { rooms: ["vardagsrum"] }).rooms[0]; H.openInRoom({ room: l.room || t, items: l.items.map((h) => ({ h, v: 0 })) }); });
+    const t = (RQ.byHandle(l.items[0]) || { rooms: ["vardagsrum"] }).rooms[0]; H.openInRoom({ room: l.room || t, items: (RQ.lookIds ? RQ.lookIds(l) : l.items).map((x) => { const [h, v] = String(x).split("::"); return { h, v: +v || 0 }; }) }); });
 
   // "Öppna rummet" from an answer link: Sparat opens that room when it is drawn
 
   /* the moodboard lives with the Sparat page (site-tools); any page can open it */
   H.openBoard = (id, preset) => (RQ.loadTools ? RQ.loadTools() : Promise.resolve()).then(() => H._openBoard && H._openBoard(id, preset));
   document.addEventListener("click", (e) => {
-    const n = e.target.closest("[data-board-new]"); if (n) { e.preventDefault(); H.openBoard(null, { room: n.dataset.boardNew || null, items: (n.dataset.boardItems || "").split(",").filter((h) => RQ.byHandle(h)), name: n.dataset.boardName || "" }); return; }
+    const n = e.target.closest("[data-board-new]"); if (n) { e.preventDefault(); H.openBoard(null, { room: n.dataset.boardNew || null, items: (n.dataset.boardItems || "").split(",").filter((h) => RQ.byHandle(h.split("::")[0])), name: n.dataset.boardName || "" }); return; }
     const o = e.target.closest("[data-board-open]"); if (o) { e.preventDefault(); H.openBoard(o.dataset.boardOpen); }
   });
 
@@ -327,7 +327,7 @@
           <p class="small" id="askNote" role="status">Svara på minst en sak. Svaret finns bara i länken du skickar, vi sparar inget.</p><p class="small hem-promise">${PROMISE}</p></section>`,
       mount(root) {
         const ans = {}, alt = {}, send = $("#askSend", root), pic = $("#askPic .hem-ask-im > img", root);
-        const now = () => A.items.map((it) => (alt[it.h] ? { h: alt[it.h], v: 0 } : it)); // the set as you would have it
+        const now = () => A.items.map((it) => (alt[it.h] ? { h: alt[it.h], v: S.firstOf(alt[it.h]) } : it)); // the set as you would have it
         let n = 0; const draw = () => { const k = ++n; H.pictureOf(A.type, now()).then((u) => { if (!u || k !== n || !pic.isConnected) return; pic.src = u; pic.closest("figure").classList.add("snap"); $("#askCap", root).textContent = Object.keys(alt).length ? "Så här blir det med det du föreslår. Ungefärlig bild." : "Förslaget i ett exempelrum. Ungefärlig bild."; }); };
         draw();
         root.addEventListener("click", (e) => {

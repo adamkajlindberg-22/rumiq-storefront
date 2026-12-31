@@ -5296,3 +5296,16 @@ h1,h2,h3{text-wrap:balance}
 .starters .st-h{flex-basis:100%;margin:0 0 .1rem;color:var(--ink2)}
 .tv-buyn{margin:.6rem 0 0;color:var(--ink2)}
 .tv-er .chip.slut{color:var(--ink2)}.tv-er .chip small{font-size:.78em;opacity:.8}
+.lc-line button.out img,.mylook-line button.out img,.lp-item.out > button img{opacity:.42}
+.lp-item .lp-gone{font-size:.84rem;color:var(--ink2);padding:.8rem .4rem;margin:-.8rem 0;white-space:nowrap;text-decoration:underline;text-underline-offset:.2em}
+.lp-item .line-v{font-size:.9rem;margin:.4rem 0 0;justify-self:start;min-height:2.75rem}
+.lp-out{margin:.7rem 0 0;color:var(--ink2)}
+.rm-look .lkb{margin-top:1.2rem}
+.mb-sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;padding:.8rem 0;border-top:1px solid var(--line2)}
+.mb-sum p{margin:0}
+.mb-tools .line-v{margin:0;min-height:2.75rem}
+.hem-list li.out > img{opacity:.42}
+.hem-list .hem-out{display:flex;flex-wrap:wrap;align-items:center;gap:0 .6rem;color:var(--ink2)}
+.hem-list .hem-out .tlink{min-height:2.75rem;margin:-.7rem 0}
+.hem-list + .hem-money{margin-top:.9rem}
+.hem-money + .btn,.hem-money + .small{margin-top:.9rem}

@@ -114,13 +114,13 @@
       </section>
 
       <section class="hrooms" aria-label="Handla efter rum"><div class="wrap hrooms-in">
-        ${RQ.ROOMS.map((r) => `<a class="hroom" href="#rum-${r.id}"><span class="hroom-im"><img src="assets/img/rum/${r.id}-600.webp" srcset="${RQ.srcset(`assets/img/rum/${r.id}-600.webp`)}" sizes="(max-width: 640px) 94vw, 31rem" alt="" loading="lazy" decoding="async" width="600" height="750"></span><span>${esc(r.name)}</span></a>`).join("")}
+        ${RQ.roomsNow().map((r) => `<a class="hroom" href="#rum-${r.id}"><span class="hroom-im"><img src="assets/img/rum/${r.id}-600.webp" srcset="${RQ.srcset(`assets/img/rum/${r.id}-600.webp`)}" sizes="(max-width: 640px) 94vw, 31rem" alt="" loading="lazy" decoding="async" width="600" height="750"></span><span>${esc(r.name)}</span></a>`).join("")}
         <a class="hroom all" href="#butik"><span class="hroom-im"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></span><span>Alla produkter</span></a>
       </div></section>
 
       ${RQ.LOOKS.length ? `<section class="sec looks-sec" id="looks-hem">
-        <div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Looks</h2><p>Tre till fem saker som hör ihop. Ett tryck, så ligger allt i varukorgen.</p></div><span class="sec-end">${RQ.rowNav("homeLooks", "looks")}<a class="link" href="#looks">Alla looks</a></span></div>
-          <div class="looks-row" id="homeLooks">${/* a phone (16 dec): Veckans rum is the first card here instead of a part of its own further down, so the page is shorter; the stylesheet shows it on a phone only */ RQ.LOOKS.length ? RQ.lookCard(RQ.LOOKS[isoWeek() % RQ.LOOKS.length]).replace('<article class="lc">', '<article class="lc lc-wk">').replace(/<span class="lc-tag">[^<]*<\/span>/, '<span class="lc-tag">Veckans rum</span>') : ""}${RQ.LOOKS.filter((x, i, L) => i !== isoWeek() % L.length).map(RQ.lookCard).join("")}</div></div>
+        <div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Looks</h2><p>${RQ.looksSay("Tre till fem saker som hör ihop. Ett tryck, så ligger allt i varukorgen.", "Saker som hör ihop. Ett tryck, så ligger allt i varukorgen.")}</p></div><span class="sec-end">${RQ.rowNav("homeLooks", "looks")}<a class="link" href="#looks">Alla looks</a></span></div>
+          <div class="looks-row" id="homeLooks">${/* a phone (16 dec): Veckans rum is the first card here instead of a part of its own further down, so the page is shorter; the stylesheet shows it on a phone only */ weekLook() ? RQ.lookCard(weekLook()).replace('<article class="lc">', '<article class="lc lc-wk">').replace(/<span class="lc-tag">[^<]*<\/span>/, '<span class="lc-tag">Veckans rum</span>') : ""}${RQ.looksNow().filter((x) => x !== weekLook()).map(RQ.lookCard).join("")}</div></div>
       </section>` : ""}
 
       ${RQ.svepHome ? RQ.svepHome.html() : ""}
@@ -190,8 +190,10 @@
 
   /* evaluation 27 nov, "Ett skäl att komma tillbaka": Veckans rum, one of the looks each ISO week, in its own sample room */
   const isoWeek = (d = new Date()) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7); };
-  const weekly = () => { const L = RQ.LOOKS || []; if (!L.length) return ""; const w = isoWeek(), l = L[w % L.length], ps = l.items.map((h) => RQ.byHandle(h)).filter(Boolean); if (!ps.length) return "";
-    const rate = +((window.RQ_CONFIG || {}).lookDiscount || 0), sum = ps.reduce((a, p) => a + p.price, 0);
+  /* the week's look is one that can be bought whole, when there is one */
+  const weekLook = () => { const all = RQ.LOOKS || [], ok = RQ.lookWhole ? all.filter(RQ.lookWhole) : all, L = ok.length ? ok : all; return L[isoWeek() % L.length] || null; };
+  const weekly = () => { const l = weekLook(); if (!l) return ""; const w = isoWeek(), ps = l.items.map((h) => RQ.byHandle(h)).filter(Boolean); if (!ps.length) return "";
+    const rate = !RQ.lookWhole || RQ.lookWhole(l) ? +((window.RQ_CONFIG || {}).lookDiscount || 0) : 0, sum = S.sumOf(l.items);
     return `<section class="sec wk" id="veckans-rum" aria-labelledby="wkH"><div class="wrap wk-in">
         <a class="wk-im" href="#look-${l.id}" tabindex="-1" aria-hidden="true"><img src="${RQ.lookPic(l)}" srcset="${RQ.srcset(RQ.lookPic(l))}" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" width="1600" height="893"></a>
         <div class="wk-tx"><span class="eyebrow">Veckans rum · vecka ${w}</span><h2 class="h2" id="wkH">${esc(l.name)}</h2><p class="lead">${esc(l.lead)}</p>

@@ -223,7 +223,7 @@ def routes():
         ROUTES = [""] + [r.strip() for r in (ROOT / "routes.txt").read_text().split() if r.strip()]
         if real_range():
             js = ("global.window = global; const fs = require('fs'); for (const f of process.argv.slice(1)) (0, eval)(fs.readFileSync(f, 'utf8'));"
-                  "console.log(JSON.stringify({ p: RQ.PRODUCTS.map((p) => p.handle), l: RQ.LOOKS.map((l) => l.id), r: RQ.ROOMS.map((r) => r.id), c: RQ.CATEGORIES.filter((c) => !RQ.PRODUCTS.some((p) => p.cat === c.id)).map((c) => 'kategori-' + c.id) }))")
+                  "console.log(JSON.stringify({ p: RQ.PRODUCTS.map((p) => p.handle), l: RQ.LOOKS.map((l) => l.id), r: RQ.ROOMS.map((r) => r.id), c: RQ.CATEGORIES.filter((c) => !RQ.PRODUCTS.some((p) => p.cat === c.id)).map((c) => 'kategori-' + c.id).concat(RQ.ROOMS.filter((r) => !RQ.PRODUCTS.some((p) => p.rooms.includes(r.id))).map((r) => 'rum-' + r.id), RQ.COLLECTIONS.filter((c) => !RQ.PRODUCTS.some((p) => (p.collections || []).includes(c.id))).map((c) => 'kollektion-' + c.id)) }))")
             k = json.loads(subprocess.run(["node", "-e", js, str(CATALOG), str(JS / "data.js")], capture_output=True, text=True, check=True).stdout)
             rooms = {"mitt-rum-" + r for r in k["r"]}
             ROUTES = [r for r in ROUTES if not r.startswith(("produkt-", "look-")) and not (r.startswith("mitt-rum-") and r not in rooms) and r not in k["c"]]

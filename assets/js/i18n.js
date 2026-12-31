@@ -20,8 +20,8 @@
     // the dictionary's own list is only for names data.js does not have
     const own = [...((window.RQ && window.RQ.PRODUCTS) || []), ...((window.RQ && window.RQ.LOOKS) || [])].filter((p) => p.en).map((p) => [p.name, p.en]);
     const had = new Set(own.map((o) => o[0])), rest = EN.prods.filter(([sv]) => !had.has(sv)); rest.forEach(([sv]) => had.add(sv));
-    /* a thing from the shop without an English name keeps its own name, inside an English sentence */
-    const bare = [...((window.RQ && window.RQ.PRODUCTS) || []), ...((window.RQ && window.RQ.LOOKS) || [])].filter((p) => p.name && !had.has(p.name)).map((p) => [p.name, p.name]);
+    /* a thing from the shop without an English name of its own: the dictionary's, else it keeps its name inside an English sentence */
+    const bare = [...((window.RQ && window.RQ.PRODUCTS) || []), ...((window.RQ && window.RQ.LOOKS) || [])].filter((p) => p.name && !had.has(p.name)).map((p) => [p.name, D[p.name] || p.name]);
     const ALL = [...own, ...rest, ...bare];
     const PRODS = ALL.slice().sort((a, b) => b[0].length - a[0].length);
     const PROD_EN = Object.fromEntries(ALL);

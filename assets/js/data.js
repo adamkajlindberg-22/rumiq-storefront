@@ -325,6 +325,8 @@
 
   RQ.byHandle = (h) => RQ.PRODUCTS.find((p) => p.handle === h) || null;
   RQ.catById = (id) => RQ.CATEGORIES.find((c) => c.id === id) || null;
+  /* the rooms there is something for: a room without a single thing is not offered as a place to shop */
+  RQ.roomsNow = () => RQ.ROOMS.filter((r) => RQ.PRODUCTS.some((p) => p.rooms.includes(r.id)));
   RQ.roomById = (id) => RQ.ROOMS.find((r) => r.id === id) || null;
   RQ.colById = (id) => RQ.COLLECTIONS.find((c) => c.id === id) || null;
   RQ.img = (p, size) => `assets/img/p/${p.handle}-${size || 900}.webp`;

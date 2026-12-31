@@ -577,7 +577,7 @@
     compose(id, handles) {
       const M = MAPS[id], ar = 1600 / 893; if (!M) return null; // every sample photo is 1600 x 893
       const list = [];
-      lampFirst(handles.map((h) => ({ h }))).forEach(({ h }) => { const p = RQ.byHandle(h); if (!p) return; const sp = spotFor(p, list, true, M); list.push({ h, x: sp.x, y: sp.y, w: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}) }); });
+      lampFirst(handles.map((x) => { const [h, v] = String(x).split("::"); return { h, v: +v || 0 }; })).forEach(({ h, v }) => { if (!RQ.byHandle(h)) return; const p = itemOf({ h, v }); const sp = spotFor(p, list, true, M); list.push({ h, ...(v ? { v } : {}), x: sp.x, y: sp.y, w: sp.w, ...(sp.sy && sp.sy !== 1 ? { sy: sp.sy } : {}), ...(sp.moved ? { on: sp.moved } : {}) }); });
       if (!list.length) return null;
       return inMap(M, () => { const items = layers(orderOf(list), (it, i) => { const p = itemOf(it), r = meta(p)[2];
         return `<div class="rm-item k-${kindOf(p)}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${i + 1}"><img src="${cutIn(p)}" alt="" decoding="async" style="${it.sy ? `aspect-ratio:1 / ${(r * it.sy).toFixed(3)};` : ""}"></div>`; });
@@ -1859,7 +1859,7 @@
         if (RQ.ss && RQ.ss.get("rumiq-room-measure") === "1") { RQ.ss.set("rumiq-room-measure", ""); if (!sampleMap()) setTimeout(() => measure(true), 300); } // from Placera och skapa: "Ange en känd längd"
         $("#rmSuggest", root).addEventListener("click", () => suggest()); $("#rmSuggest0", root).addEventListener("click", () => suggest());
         $("#rmAdd", root).addEventListener("click", () => { select(null); if (view.on) scrollTo({ top: Math.max(0, stage.getBoundingClientRect().top + scrollY - ((document.querySelector("header") || {}).offsetHeight || 58) - 8) }); RQ.room.openPicker(); });
-        $("#rmLook", root).addEventListener("click", () => { const hs = R.scene().map((it) => it.h); if (hs.length < 2) return;
+        $("#rmLook", root).addEventListener("click", () => { const hs = R.scene().map((it) => (S.several(RQ.byHandle(it.h)) ? `${it.h}::${it.v || 0}` : it.h)); if (hs.length < 2) return;
           if (S.looks().some((l) => l.handles.join() === hs.join())) { RQ.toast('Den looken är redan sparad. <a href="#mitt-hem">Se dina rum</a>'); return; }
           S.saveLook(hs, "Mitt rum " + new Date().toLocaleDateString("sv-SE")); RQ.toast('Looken är sparad. <a href="#mitt-hem">Se dina rum</a>'); });
         $("#rmCart", root).addEventListener("click", (e) => R.cartAll(e.currentTarget)); $("#rmCart2", root).addEventListener("click", (e) => R.cartAll(e.currentTarget));

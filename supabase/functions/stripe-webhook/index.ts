@@ -15,16 +15,21 @@ async function planOf(db: any, sub: any) {
 }
 
 async function saveSub(db: any, sub: any, userId?: string | null) {
-  const { data: row } = await db.from("subscriptions").select("user_id,status").or(`stripe_subscription_id.eq.${sub.id},stripe_customer_id.eq.${sub.customer}`).limit(1).maybeSingle();
+  const { data: row } = await db.from("subscriptions").select("user_id,status,stripe_subscription_id").or(`stripe_subscription_id.eq.${sub.id},stripe_customer_id.eq.${sub.customer}`).limit(1).maybeSingle();
   const uid = userId || sub.metadata?.user_id || row?.user_id;
   if (!uid) return null;
+  // News about an older subscription (it ended, and Stripe says so late or again) never writes over the one that runs now.
+  const live = (s?: string | null) => ["active", "trialing", "past_due"].includes(s || "");
+  if (row?.stripe_subscription_id && row.stripe_subscription_id !== sub.id && live(row.status) && !live(sub.status)) return null;
   const p = subPeriod(sub), plan = await planOf(db, sub);
   // A withdrawal in progress owns the row until Stripe reports the subscription as cancelled.
   if (row?.status === "withdrawing" && sub.status !== "canceled") return { uid, plan };
   await db.from("subscriptions").upsert({
     user_id: uid, stripe_customer_id: sub.customer, stripe_subscription_id: sub.id, plan_id: plan.id, status: sub.status,
     started_at: sub.start_date ? new Date(sub.start_date * 1000).toISOString() : null,
-    current_period_start: p.start, current_period_end: p.end, updated_at: new Date().toISOString(),
+    current_period_start: p.start, current_period_end: p.end,
+    // Cancelled in Stripe's portal: it stays "active" until the period is over, and this is the day it ends. null = it renews.
+    ends_at: sub.cancel_at ? new Date(sub.cancel_at * 1000).toISOString() : sub.cancel_at_period_end ? p.end : null, updated_at: new Date().toISOString(),
   });
   return { uid, plan };
 }

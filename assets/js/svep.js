@@ -135,7 +135,7 @@
     const mix = sum ? pos.map(([k, v]) => ({ id: k, name: RQ.STYLES[k].name, pct: Math.round((v / sum) * 100) })).sort((a, b) => b.pct - a.pct) : [];
     const likedH = Object.keys(t.seen).filter((h) => t.seen[h] > 0 && RQ.byHandle(h));
     const tones = []; likedH.forEach((h) => { const n = nearestTone(RQ.byHandle(h).tone[0]); if (!tones.some((x) => x.id === n.id)) tones.push(n); });
-    const look = RQ.LOOKS.map((l) => ({ l, s: l.items.reduce((a, h) => a + RQ.taste.score(RQ.byHandle(h), t), 0) / l.items.length })).sort((a, b) => b.s - a.s)[0];
+    const look = (RQ.lookWhole ? RQ.LOOKS.filter(RQ.lookWhole) : RQ.LOOKS).map((l) => ({ l, s: l.items.reduce((a, h) => a + RQ.taste.score(RQ.byHandle(h), t), 0) / l.items.length })).sort((a, b) => b.s - a.s)[0];
     return { mix, tones: tones.slice(0, 6), look: sum && look ? look.l : null, liked: likedH };
   };
   // "Din stil över tid": the style mix after each finished round, the newest first (rumiq-style-log, synced with the account)
@@ -175,7 +175,7 @@
     missing(r, p) { if (!r || !p || !p.rooms.includes(r.type)) return false; const k = kindOf(p), its = (r.items || []).map((it) => RQ.byHandle(it.h)).filter(Boolean); return (ROOM_KINDS[r.type] || []).includes(k) && !its.some((q) => kindOf(q) === k); },
     // what a room lacks: the kinds that belong in that kind of room that it has nothing of, each with the best thing for it
     gaps(r) { if (!r) return []; const its = (r.items || []).map((it) => RQ.byHandle(it.h)).filter(Boolean), t = RQ.taste.get();
-      return (ROOM_KINDS[r.type] || []).filter((k) => !its.some((q) => kindOf(q) === k)).map((k) => RQ.PRODUCTS.filter((p) => kindOf(p) === k && p.rooms.includes(r.type) && !rejected(t, p.handle))
+      return (ROOM_KINDS[r.type] || []).filter((k) => !its.some((q) => kindOf(q) === k)).map((k) => RQ.PRODUCTS.filter((p) => kindOf(p) === k && p.rooms.includes(r.type) && !rejected(t, p.handle) && !S.isSoldOut(p))
         .sort((a, b) => (r.style ? (b.styles.includes(r.style) ? 1 : 0) - (a.styles.includes(r.style) ? 1 : 0) : 0) || RQ.taste.score(b, t) - RQ.taste.score(a, t))[0]).filter(Boolean); },
     of(p, ctx = {}) {
       if (!p) return ""; const t = ctx.t || RQ.taste.get(), r = ctx.room, ours = !!(r && r.group), gp = ctx.group;
@@ -569,7 +569,7 @@
     const sum = STYLE_KEYS.reduce((a, x) => a + (t.styles[x] || 0), 0);
     const mix = sum ? STYLE_KEYS.map((x) => ({ id: x, name: RQ.STYLES[x].name, pct: Math.round(((t.styles[x] || 0) / sum) * 100) })).sort((a, b) => b.pct - a.pct) : [];
     const tones = []; (all.length + most.length ? [...all, ...most] : per.flat()).forEach((h) => { const x = nearestTone(RQ.byHandle(h).tone[0]); if (!tones.some((y) => y.id === x.id)) tones.push(x); });
-    const look = sum && RQ.LOOKS.length ? RQ.LOOKS.map((l) => ({ l, s: l.items.reduce((a, h) => a + RQ.taste.score(RQ.byHandle(h), t), 0) / l.items.length })).sort((a, b) => b.s - a.s)[0].l : null;
+    const okL = sum ? (RQ.lookWhole ? RQ.LOOKS.filter(RQ.lookWhole) : RQ.LOOKS) : [], look = okL.length ? okL.map((l) => ({ l, s: l.items.reduce((a, h) => a + RQ.taste.score(RQ.byHandle(h), t), 0) / l.items.length })).sort((a, b) => b.s - a.s)[0].l : null;
     return { n, likes, all, most, per, pct: k ? Math.round((s / k) * 100) : 0, mix, top: mix.filter((m) => m.pct >= 25).slice(0, 2), tones: tones.slice(0, 5), look };
   };
   // "skandinavisk och klassisk", "skandinavisk, mjuk och ombonad": the group style in running text
@@ -755,7 +755,7 @@
         ${more ? `<a class="tlink" href="#for-dig">Butiken för dig</a>` : ""}${top.length ? `<button class="tlink" type="button" id="svShare">Dela min stil</button>` : ""}<button class="tlink" type="button" id="svAgain">Börja om från början</button></div></details>
       <p class="small" id="svAgainNote" role="status"></p></div>` }; // few actions: two buttons, two quiet links
   };
-  const scopeNav = (scope) => `<nav class="sv-scope" aria-label="Vad vill du svepa?">${scope ? "" : dayChip()}<a class="chip" href="#svep"${scope ? "" : ' aria-current="true"'}>Hela butiken</a>${RQ.ROOMS.map((r) => `<a class="chip" href="#svep-rum-${r.id}"${scope === r.id ? ' aria-current="true"' : ""}>${esc(r.name)}</a>`).join("")}</nav>`;
+  const scopeNav = (scope) => `<nav class="sv-scope" aria-label="Vad vill du svepa?">${scope ? "" : dayChip()}<a class="chip" href="#svep"${scope ? "" : ' aria-current="true"'}>Hela butiken</a>${RQ.roomsNow().map((r) => `<a class="chip" href="#svep-rum-${r.id}"${scope === r.id ? ' aria-current="true"' : ""}>${esc(r.name)}</a>`).join("")}</nav>`;
   // keys where there is a keyboard and a mouse; on touch screens the same rows show the gesture and the button's own icon
   const legend = `<ul class="sv-legend">
       <li><kbd aria-hidden="true">→</kbd><i class="sv-ti" aria-hidden="true">${ICO.heart}</i><div><b>Spara</b><span><em class="sv-tc">Svep åt höger. </em>Hamnar i din profil och lär oss din stil.</span></div></li>
