@@ -19,7 +19,7 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
-## 2ak. Lanseringskollen: allt, en sak i taget (29–31 dec, inte publicerad än)
+## 2ak. Lanseringskollen: allt, en sak i taget (29–31 dec, publicerad 31 dec, commit 10f2271)
 Hela projektet gicks igenom i 18 delar. Varje del har samma sju krav och ett eget bevis: `lanseringskoll.md`. Det viktigaste att känna till:
 
 - **En brytare för öppen butik.** `open` i `config.js` styr texter, kassa, sökmotorer och besked. `tools/redo.py` säger vad som saknas.
