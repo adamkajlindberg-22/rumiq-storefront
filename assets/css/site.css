@@ -5317,3 +5317,11 @@ h1,h2,h3{text-wrap:balance}
 .prose .blankett summary{cursor:pointer;padding:1rem 0;font-weight:540;color:var(--ink)}
 .prose .blankett > div{display:grid;gap:.9rem;padding-bottom:1.2rem}
 .prose a[href^="tel:"],.contact-side a[href^="tel:"]{white-space:nowrap}
+/* the installed app on an iPhone: a Back button beside the logo, not on the start page */
+.app-lead{display:flex;align-items:center;justify-self:start;gap:.1rem;min-width:0}
+.app-back{margin-left:-.65rem;flex:none}
+.on-home .app-back{display:none}
+@media (max-width:359px){body:not(.on-home) .app-lead .nav-logo{display:none}}
+/* four things on a tablet: one row of four instead of three and one alone */
+@media (min-width:780px) and (max-width:1100px){.grid:not(.three):has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mnav a[hidden]{display:none}

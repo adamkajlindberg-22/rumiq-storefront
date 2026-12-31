@@ -52,6 +52,12 @@ with sync_playwright() as pw:
     ok(p.evaluate(KEPT), "one visit keeps the start page, the scripts and the styles")
     p.wait_for_timeout(600)
     p.evaluate("RQ.shop.addToCart('lysa-keramiklampa::0')")
+    # a long visit: hundreds of pictures are seen, and the app must not throw out its own scripts to make room for them
+    p.evaluate("(async () => { for (let i = 0; i < 12; i++) await Promise.all([...Array(25)].map((_, k) => fetch('assets/brand/favicon.png?v=x' + i + '-' + k).then((r) => r.blob()))); })()")
+    p.wait_for_timeout(1500)
+    ok(p.evaluate(KEPT), "after 300 pictures the start page, the scripts and the styles are still kept")
+    many = p.evaluate("(async () => { let n = 0; for (const k of await caches.keys()) n += (await (await caches.open(k)).keys()).filter((r) => /favicon\\.png/.test(r.url)).length; return n; })()")
+    ok(50 <= many <= 200, f"the pictures kept have a limit: {many}")
     c.set_offline(True)
     p.evaluate("window.dispatchEvent(new Event('offline'))"); p.wait_for_timeout(300)
     ok("Du är utan nät" in p.evaluate("document.querySelector('#toast').innerText"), "it says that the network is gone")

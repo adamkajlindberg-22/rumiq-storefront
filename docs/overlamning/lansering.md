@@ -12,7 +12,7 @@ Vad som är genomgånget på sajten, del för del, står i `lanseringskoll.md`. 
   - Uppgifterna om produktsäkerhet (`rumiq.maker`, `rumiq.eu_responsible`, `rumiq.safety`). Lampor ska vara CE-märkta.
 - [ ] **Du:** Provbeställ från leverantören och kontrollera att varan ser ut som bilden och att paketet är neutralt.
 - [ ] **Du:** Taggar, metafält, minst fyra looks och en publik Storefront-nyckel enligt `produkter.md`.
-- [ ] **Claude:** Fyller i `shopify` i `config.js` och kör `tools/hamta_produkter.py`. Produkter, bilder, looks och engelska kommer då på plats av sig själva. Tittar igenom startsidans film, exempelrummen och artiklarna mot de riktiga sakerna.
+- [ ] **Claude:** Fyller i `shopify` i `config.js` och kör `tools/hamta_produkter.py`. Produkter, bilder, looks och engelska kommer då på plats av sig själva. Tittar igenom startsidans film, exempelrummen och artiklarna mot de riktiga sakerna. Tar nya bilder av appen med `tools/appbilder.py`.
 
 ## 2. Betalning och frakt
 - [ ] **Du:** Slå på betalsätten i Shopify (kort, Klarna, Swish, Apple Pay, Google Pay).

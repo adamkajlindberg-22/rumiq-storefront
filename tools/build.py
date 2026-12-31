@@ -188,6 +188,8 @@ def bundle():
     for name, text in (("site.min.js", site), ("site-tools.min.js", tools), ("i18n.min.js", i18n), ("i18n-en.min.js", en)):
         (JS / name).write_text(text, encoding="utf-8")
     (ROOT / "assets/css/site.min.css").write_text(css, encoding="utf-8")
+    # an app that has been open for days asks this file whether it is still the latest (app.js, RQ.version)
+    (ROOT / "assets/version.json").write_text(json.dumps({n: v[p] for n, p in (("site.min.js", "assets/js/site.min.js"), ("site-tools.min.js", "assets/js/site-tools.min.js"), ("site.min.css", "assets/css/site.min.css"))}) + "\n", encoding="utf-8")
     print(f"bundled: site {len(site)//1024} kB, tools {len(tools)//1024} kB, css {len(css)//1024} kB, English +{added} phrases")
     for sv, a, b in clashes:
         print(f"  NOTE two English texts for the same Swedish phrase ({a} and {b}, the last one wins): {sv[:70]}")
@@ -686,6 +688,13 @@ def write_manifest():
            "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "background_color": "#EDEDEA", "theme_color": "#EDEDEA",
            "categories": ["shopping", "lifestyle"], "icons": icons,
            "shortcuts": [{"name": n, "url": u} for n, u in (("Butik", "butik/"), ("Studio", "studio/"), ("Svep", "svep/"), ("Mitt rum", "mitt-rum/"))]}
+    # what Android and Chrome show when somebody installs the app (tools/appbilder.py)
+    shots = [{"src": f"assets/brand/app/{n}.webp", "sizes": s, "type": "image/webp", "form_factor": f, "label": t} for n, s, f, t in (
+        ("mitt-rum", "780x1560", "narrow", "Se sakerna på plats i ditt eget rum"), ("svep", "780x1560", "narrow", "Svep fram din stil"),
+        ("looks", "780x1560", "narrow", "Färdiga looks, saker som hör ihop"), ("hem", "780x1560", "narrow", "Ditt hem. Din vision. Din stil."),
+        ("hem-bred", "1920x1200", "wide", "RumIQ på datorn")) if (ROOT / "assets/brand/app" / f"{n}.webp").exists()]
+    if shots:
+        man["screenshots"] = shots
     (ROOT / "manifest.webmanifest").write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

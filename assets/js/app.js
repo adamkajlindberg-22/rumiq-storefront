@@ -786,10 +786,26 @@
     const set = () => { cols.forEach((col) => { const b = $("h2 button", col); if (!b) return; if (mq.matches) { b.disabled = false; b.setAttribute("aria-expanded", col.classList.contains("open")); } else { b.disabled = true; b.removeAttribute("aria-expanded"); } }); };
     set(); if (mq.addEventListener) mq.addEventListener("change", set); else if (mq.addListener) mq.addListener(set);
   })();
+  { const y = $("#yr"), n = new Date().getFullYear(); if (y && n > +y.textContent) y.textContent = n; }
   /* ---------------- the site as an app: installed from the browser, no app store */
   const PWA = (RQ.pwa = { ev: null, standalone: () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } } });
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); PWA.ev = e; document.documentElement.classList.add("can-install"); const b = $("#appInstall"); if (b) b.hidden = false; });
   addEventListener("appinstalled", () => { PWA.ev = null; document.documentElement.classList.remove("can-install"); RQ.toast && RQ.toast("RumIQ finns nu på din hemskärm."); const b = $("#appInstall"); if (b) b.hidden = true; });
+  /* the installed app on an iPhone has no Back button of its own: it gets one beside the logo (a swipe from the edge works too) */
+  if (navigator.standalone === true) (() => {
+    const logo = $("#nav .nav-logo"), box = document.createElement("div"), b = document.createElement("button"); box.className = "app-lead";
+    b.type = "button"; b.className = "iconbtn app-back"; b.setAttribute("aria-label", "Tillbaka"); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>';
+    logo.replaceWith(box); box.append(b, logo);
+    b.addEventListener("click", () => { const was = location.href; history.back(); setTimeout(() => { if (location.href === was) RQ.go("hem"); }, 450); });
+  })();
+  /* An app can lie open for days. If RumIQ has been published again meanwhile, the next link loads the page anew instead of
+     drawing it with the old code (tools/build.py writes assets/version.json). Asked at most every 30 minutes. */
+  const VER = (RQ.version = { at: Date.now(), old: false,
+    mine: () => [...document.querySelectorAll('script[src],link[rel=stylesheet]')].map((n) => n.src || n.href).concat(window.RQ_TOOLS_SRC || "").join(" "),
+    look() { if (VER.old || Date.now() - VER.at < 18e5 || navigator.onLine === false) return Promise.resolve(); VER.at = Date.now();
+      return fetch("assets/version.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).then((j) => { const m = VER.mine(); VER.old = Object.keys(j).some((n) => m.includes(n + "?v=") && !m.includes(n + "?v=" + j[n])); }).catch(() => {}); },
+    now: () => VER.old && navigator.onLine !== false && !(RQ.skapa && RQ.skapa.busy && RQ.skapa.busy()) });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") VER.look(); });
   if ("serviceWorker" in navigator && !navigator.webdriver && window.isSecureContext) {
     addEventListener("load", () => { try { navigator.serviceWorker.register("sw.js").catch(() => {});
       /* the files of this first visit, and the start page, are kept as well (sw.js) */
@@ -1229,7 +1245,9 @@
       e.preventDefault();
       if (a.dataset.after) RQ.ss.set("rumiq-after-login", "#" + a.dataset.after);
       if (h[0] !== "#" && RQ.closeAll) RQ.closeAll(); // "#route" links are closed by the shell's own click handler
-      RQ.go(raw, false, /[?&]val=/.test(h) ? new URL(a.href).search : ""); return;
+      const q = /[?&]val=/.test(h) ? new URL(a.href).search : "";
+      if (RQ.version.now() && pathable(raw) && raw !== current) { location.assign(pathFor(raw) + q); return; }
+      RQ.go(raw, false, q); return;
     }
     if (h[0] !== "#") return; // a file, a mail address or another site: the browser takes it
     e.preventDefault();
@@ -1247,6 +1265,7 @@
   window.addEventListener("popstate", onNav);
   const COARSE = matchMedia("(pointer: coarse), (max-width: 900px)").matches;
   RQ.router = () => {
+    RQ.version.look();
     const raw = currentRaw(); routing = raw;
     if (current != null && raw !== current) scrolls.set(current, window.scrollY);
     // a toast about the page you leave does not follow you to the next one (one said on the way there, just now, stays)
@@ -1685,6 +1704,7 @@
       e.preventDefault(); closeAll();
       const home = (r) => /^(hem)?$/.test(r || "");
       if (raw === RQ.currentRoute() || (home(raw) && home(RQ.currentRoute()))) return; // same page: the layer just closes (sync steps back)
+      if (RQ.version.now()) { hold = true; location.replace(RQ.pathFor(raw)); return; }
       hold = true; try { history.replaceState(null, "", RQ.pathFor(raw)); } catch (x) {} RQ.router(); Promise.resolve().then(() => { hold = false; });
     }, true);
     document.addEventListener("DOMContentLoaded", () => {

@@ -183,7 +183,7 @@
   /* the phone menu follows the sign-in (review 3 dec): signed in it says Min profil and Logga ut, not Logga in and Skapa konto */
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".seg[role=\"tablist\"] a[role=\"tab\"]")) RQ.stayPut = true; }, true);
   const acctLinks = () => { const a = document.querySelector('#mnav [data-acct="in"]'), b = document.querySelector('#mnav [data-acct="up"]'), inn = !!S.customer(); if (!a || !b) return;
-    a.textContent = inn ? "Min profil" : "Logga in"; a.setAttribute("href", inn ? "mitt-hem/" : "konto/"); b.textContent = inn ? "Logga ut" : "Skapa konto"; b.setAttribute("href", inn ? "konto/" : "skapa-konto/"); if (inn) b.setAttribute("data-acct-out", ""); else b.removeAttribute("data-acct-out"); };
+    a.hidden = inn; /* Min profil stands above */ b.textContent = inn ? "Logga ut" : "Skapa konto"; b.setAttribute("href", inn ? "konto/" : "skapa-konto/"); if (inn) b.setAttribute("data-acct-out", ""); else b.removeAttribute("data-acct-out"); };
   document.addEventListener("click", (e) => {
     if (e.target.closest("#burger")) { acctLinks(); return; }
     const out = e.target.closest("[data-acct-out]"); if (!out) return;

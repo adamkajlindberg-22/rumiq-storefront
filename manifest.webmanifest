@@ -59,5 +59,42 @@
    "name": "Mitt rum",
    "url": "mitt-rum/"
   }
+ ],
+ "screenshots": [
+  {
+   "src": "assets/brand/app/mitt-rum.webp",
+   "sizes": "780x1560",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Se sakerna på plats i ditt eget rum"
+  },
+  {
+   "src": "assets/brand/app/svep.webp",
+   "sizes": "780x1560",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Svep fram din stil"
+  },
+  {
+   "src": "assets/brand/app/looks.webp",
+   "sizes": "780x1560",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Färdiga looks, saker som hör ihop"
+  },
+  {
+   "src": "assets/brand/app/hem.webp",
+   "sizes": "780x1560",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Ditt hem. Din vision. Din stil."
+  },
+  {
+   "src": "assets/brand/app/hem-bred.webp",
+   "sizes": "1920x1200",
+   "type": "image/webp",
+   "form_factor": "wide",
+   "label": "RumIQ på datorn"
+  }
  ]
 }

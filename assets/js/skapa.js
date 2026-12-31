@@ -391,6 +391,7 @@
 
   /* ------------------------------------------------------------------ profilen */
   RQ.skapa = {
+    busy: () => busy,
     count,
     html: () => `<div id="mh-skapa"><div class="sec-row"><div class="sec-head"><h2 class="h3">Skapa fritt</h2></div><a class="btn ghost sm" href="#skapa" data-sk-fresh>Nytt projekt</a></div><p class="small">${C.on() ? "Dina projekt i Skapa fritt. Bilderna finns på alla dina enheter. Samtalet finns bara på enheten där du skrev det." : "Dina projekt i Skapa fritt. De finns bara på den här enheten."}</p><div class="sk-mine2" id="skMine"></div></div>`,
     async mount(root) { const h = $("#skMine", root); if (!h) return; await readCards(); if (!h.isConnected) return;

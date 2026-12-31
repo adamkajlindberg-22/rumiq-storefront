@@ -57,7 +57,7 @@ d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e
 ["wheel","touchmove","keydown"].forEach(function(t){addEventListener(t,function(){if(q.on)q.moved=true},{passive:true})});
 addEventListener("scroll",function(){if(!q.app&&d.body.classList.contains("on-home"))d.getElementById("nav").classList.toggle("solid",scrollY>innerHeight*.35)},{passive:true});
 q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=1e081d7a">
+<link rel="stylesheet" href="assets/css/site.min.css?v=75df0c8e">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -112,9 +112,11 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
   <div class="mnav-set"><button type="button" class="lang mnav-lang" translate="no" data-lang-long lang="en">English</button><button type="button" class="mnav-light" data-light-cycle>Ljus: <span data-light-label>Dag</span></button></div>
   <h4>Butik</h4><a href="butik/">Alla produkter</a>
   <div class="mnav-grid"><a href="kategori-belysning-atmosfar/">Belysning</a><a href="kategori-hem-inredning/">Hem & inredning</a><a href="kategori-sovrum-komfort/">Sovrum & komfort</a><a href="kategori-kok-matplats/">Dukning & kök</a><a href="kategori-forvaring-organisering/">Förvaring</a><a href="kategori-tavlor-vaggar/">Tavlor & väggar</a><a href="kategori-badrum-valmaende/">Badrum & välmående</a><a href="kategori-uteliv/">Uteliv</a><a href="rum/">Handla efter rum</a><a href="presentkort/">Presentkort</a></div>
-  <h4>Upptäck</h4><a href="studio/">Studio</a><a href="skapa/">Skapa fritt</a><a href="mala-vaggen/">Måla väggen</a><a href="tavelvaggen/">Tavelväggen</a><a href="matthjalpen/">Måtthjälpen</a><a href="looks/">Looks</a><a href="for-dig/">För dig</a><a href="svep/">Svep</a><a href="hitta-ratt/">Hitta rätt</a><a href="onska/">Önska</a>
-  <h4>Ditt hem</h4><a href="mitt-rum/">Mitt rum</a><a href="mitt-hem/">Min profil</a><a href="varukorg/" data-open-cart>Varukorg<span class="badge" data-count="cart"></span></a><a href="studio-plus/">Studio Plus</a>
-  <h4>Konto och hjälp</h4>
+  <h4>Studio</h4><a href="studio/">Alla verktyg</a>
+  <div class="mnav-grid"><a href="mitt-rum/">Mitt rum</a><a href="skapa/">Skapa fritt</a><a href="mala-vaggen/">Måla väggen</a><a href="tavelvaggen/">Tavelväggen</a><a href="matthjalpen/">Måtthjälpen</a><a href="svep/">Svep</a><a href="hitta-ratt/">Hitta rätt</a><a href="studio-plus/">Studio Plus</a></div>
+  <h4>Upptäck</h4><a href="looks/">Looks</a>
+  <div class="mnav-grid"><a href="for-dig/">För dig</a><a href="onska/">Önska</a></div>
+  <h4>Konto och hjälp</h4><a href="mitt-hem/">Min profil</a><a href="varukorg/" data-open-cart>Varukorg<span class="badge" data-count="cart"></span></a>
   <div class="mnav-grid"><a href="konto/" data-acct="in">Logga in</a><a href="skapa-konto/" data-acct="up">Skapa konto</a><a href="spara-order/">Spåra min beställning</a><a href="frakt/">Frakt & leverans</a><a href="returer/">Returer</a><a href="faq/">Vanliga frågor</a><a href="kontakt/">Kontakt</a></div>
 </nav>
 
@@ -170,7 +172,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
     </div>
     <p class="co" id="coInfo"></p>
     <p class="ai">Bilderna på produkter och rum är skapade med AI medan vi väntar på de första produkterna. Produkterna är exempel och går inte att köpa än.</p>
-    <div class="bottom"><span>© 2026 RumIQ · <a href="mailto:support@rumiq.se">support@rumiq.se</a></span><span style="display:flex;gap:1.2rem;flex-wrap:wrap"><button type="button" data-action="cookies" hidden>Cookieinställningar</button><a class="bottom-link" href="angra/">Ångra avtalet här</a><button type="button" class="lang" translate="no" data-lang-long lang="en">English</button></span></div>
+    <div class="bottom"><span>© <span id="yr" translate="no">2026</span> RumIQ · <a href="mailto:support@rumiq.se">support@rumiq.se</a></span><span style="display:flex;gap:1.2rem;flex-wrap:wrap"><button type="button" data-action="cookies" hidden>Cookieinställningar</button><a class="bottom-link" href="angra/">Ångra avtalet här</a><button type="button" class="lang" translate="no" data-lang-long lang="en">English</button></span></div>
   </div>
 </footer>
 <div class="scrim-all" id="scrimAll"></div>
@@ -197,8 +199,8 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=26b9c7d4"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=24eb0c2b"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=0ce942a1"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=8a5d905f"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=0ce942a1"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
 <script src="assets/js/i18n.min.js?v=ace149b1"></script>
-<script src="assets/js/site.min.js?v=c0cdd209" onerror="RQ_EARLY.fail()"></script>
+<script src="assets/js/site.min.js?v=3c9cfb03" onerror="RQ_EARLY.fail()"></script>
 </body>
 </html>
