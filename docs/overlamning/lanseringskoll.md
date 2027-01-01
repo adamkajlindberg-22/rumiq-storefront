@@ -47,7 +47,7 @@ Samma krav, men letat på sätt som inte användes i första varvet.
 | 5 | Språket: ordbok på all svensk och engelsk text, och mejlen | klar | Rättat. Mejlen tar uppgifterna från `config.js`. Nytt mejl för presentkort. |
 | 6 | Uthållighet: slumpade tryck i varje verktyg | klar | Filterpanelen fungerar med tangentbord. |
 | 7 | Sidornas kod, sökuppgifterna och Google-flödet mot reglerna | klar | Flödet inom Googles gränser. `sidkod.py` vaktar varje byggd sida. |
-| 8 | Som ny kund, och med 594 produkter | klar | Butiken blev 123 skärmar lång: listor visas nu i omgångar. Sökordet "constructor" fällde sökningen. Söktexterna var osanna om konto och Svep tillsammans. Ett rum som ställts ut före inloggning är nästa steg i profilen. `manga.py` |
+| 8 | Som ny kund, och med 594 produkter | klar | Butiken blev 123 skärmar lång: listor visas nu i omgångar. Sökordet "constructor" fällde sökningen. Söktexterna var osanna om konto och Svep tillsammans. Ett rum som ställts ut före inloggning är nästa steg i profilen. I Mitt rums huvudvy gick rummet inte att spara: nu finns Spara rummet där, och ett sparat rum följer med av sig självt. `manga.py`, `spara_rum.py` |
 
 ## Väntar på grundaren
 - Riktiga telefoner: BrowserStack behöver loggas in igen.

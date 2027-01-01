@@ -5173,3 +5173,5 @@ h1,h2,h3{text-wrap:balance}
 .more-bar i{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .5s cubic-bezier(.2,.7,.2,1)}
 .more .btn{min-width:11rem;justify-content:center}
 .sk-grid2 .sk-more,.mb-add-list .mb-more{grid-column:1/-1;justify-self:center;display:inline-flex;padding:.7rem 1.3rem;margin-top:.6rem}
+/* Spara rummet i Placera och skapa: när rummet är sparat fylls märket, och rummet följer med av sig självt (1 jan 2027) */
+.pl-show.on svg{fill:var(--accent);stroke:var(--accent)}

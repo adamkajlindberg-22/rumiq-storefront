@@ -75,6 +75,7 @@ Playwright-tester i `test/*.py` (cirka 27 filer). De startar en egen lokal serve
   - Appen (ny version i en öppen app, tillbaka på iPhone, bilderna vid installation), telefonmenyn, sidfotens årtal och 404: `appen.py`
   - Kontolägen (nekat kort, slut på bilder, uppsagt, servern svarar inte): `kontolagen.py`
   - Följsamhet: scrollfilmerna, dragning i rummet, Kliv in i rummet och snabb skroll: `foljsam.py`
+  - Spara rummet i Mitt rum, och det sparade rummet som följer med: `spara_rum.py`
   - Eget foto i Mitt rum: `eget_foto.py`. Måla väggen: `mala.py`. Måtthjälpen och storleken på produktsidan: `matt.py`. Tavelväggen: `tavla.py`. Sök, chattens svar och bred skärm: `sok_chatt.py`. Det en länk skickar med till nästa sida: `skicka_med.py`
   - Tryck och skroll innan koden har kommit, formulär som minns, fullt minne och vriden telefon: `tidiga_tryck.py`
   - Nyår, datum och kund som kommer tillbaka sent: `tiden.py`. Främmande kod i länkar, fält och sparat innehåll: `sakerhet.py`. Bildernas skärpa i alla webbläsare: `forminska.py`. Varje byggd sidas kod och uppgifter: `sidkod.py`. Hundratals produkter i alla listor och väljare: `manga.py`

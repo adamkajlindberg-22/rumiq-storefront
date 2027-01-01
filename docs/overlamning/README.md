@@ -31,7 +31,9 @@ Tabellen står i `lanseringskoll.md`. Det viktigaste att känna till:
 - **Kategoriernas texter** blir allmänna när det riktiga sortimentet är inne och kan skrivas i Shopify, se `produkter.md`. Dukningsfilmen visas bara medan sakerna i den säljs (`RQ.tableSold`).
 - **Byggda sidor innehåller inga datum.** Webbläsaren räknar ut dagens.
 - **Mejlen** följer `config.js`. När företagsuppgifterna är ifyllda ska alla nio klistras in i Shopify en gång till.
-- **Nya tester**: `tiden`, `sakerhet`, `forminska`, `sidkod` och `manga`.
+- **Spara rummet** finns nu i Mitt rums huvudvy, även för gäst. Ett sparat rum följer med av sig självt: sakerna i `hem.js`, bilden i `room.js` (`R.saveRoom`, `R.kept`, `freshen`).
+  Samma rum tar bara en plats, hur många gånger man än sparar.
+- **Nya tester**: `tiden`, `sakerhet`, `forminska`, `sidkod`, `manga` och `spara_rum`.
 
 ## 2ak. Lanseringskollen: allt, en sak i taget (29–31 dec, publicerad 31 dec, commit 10f2271)
 Hela projektet gicks igenom i 18 delar. Varje del har samma sju krav och ett eget bevis: `lanseringskoll.md`. Det viktigaste att känna till:

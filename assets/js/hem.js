@@ -99,7 +99,9 @@
     const scene = RQ.room.scene(), chosen = Object.fromEntries(scene.map((it) => [it.h, it.v || 0])), items = (p.handles || scene.map((it) => it.h)).filter((h) => RQ.byHandle(h)).map((h) => ({ h, v: h in chosen ? chosen[h] : S.firstOf(h) })); /* the size and colour chosen in the room */
     const g = RQ.room.get(), sameSample = act && g.sample && (act.sceneMap || act.type) === g.map; // the same sample room, opened again: still that room
     const r = act && (!act.pkey || act.pkey === key || sameSample) ? act : H.rooms().find((x) => x.pkey && x.pkey === key) || H.create({ label: g.sample || g.type ? typeName(g.type || "vardagsrum") : "Mitt rum", type: RQ.room.get().type || "vardagsrum" });
-    H.patch(r.id, { items, scene, pkey: key, saved: { project: p.id, at: now() } }); H.setActive(r.id); return ok;
+    const was = r.saved && r.saved.project; H.patch(r.id, { items, scene, pkey: key, saved: { project: p.id, at: now() } }); H.setActive(r.id);
+    if (was && was !== p.id) S.deleteProject(was); /* the same room saved again: its new picture takes the old one's place (twelve are kept, and an old one pushed another room's out) */
+    return ok;
   };
   const migrate = () => { const had = new Set(H.rooms().map((r) => r.saved && r.saved.project).filter(Boolean)), old = S.projects().filter((p) => !p.hem && !had.has(p.id)); if (!old.length) { if (S.projects().some((p) => !p.hem)) S.store.set("rumiq-projects", S.projects().map((p) => ({ ...p, hem: true }))); return; }
     old.slice().reverse().forEach((p) => { const items = (p.handles || []).filter((h) => RQ.byHandle(h)).map((h) => ({ h, v: S.firstOf(h) })); const t = (RQ.byHandle((items[0] || {}).h) || { rooms: ["vardagsrum"] }).rooms[0];

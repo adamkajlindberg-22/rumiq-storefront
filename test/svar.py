@@ -116,7 +116,8 @@ with sync_playwright() as p:
     go(pg, "butik/"); pg.evaluate("RQ.loadTools()"); pg.wait_for_function("() => window.RQ.stylistAnswer && RQ.KB", timeout=8000)
     OWN = [("Mitt paket är försenat", "forsenad"), ("Jag fick fel vara", "fel-vara"), ("Hur byter jag från Plus till Pro?", "byta-plan"), ("Vad händer när bilderna tar slut?", "bilder-slut"),
            ("Vilket organisationsnummer har ni?", "foretag"), ("Kan man måla på tapet?", "mala-tapet"), ("Hur får jag bort kalk i duschen?", "kalk"), ("Hur belyser jag en tavla?", "tavelbelysning"),
-           ("Kan jag ha matta i köket?", "matta-kok"), ("How do I cancel?", "saga-upp"), ("Vad kostar frakten?", "frakt-pris")]
+           ("Kan jag ha matta i köket?", "matta-kok"), ("How do I cancel?", "saga-upp"), ("Vad kostar frakten?", "frakt-pris"),
+           ("Hur sparar jag mitt rum?", "spara-rum"), ("Kan jag spara rummet utan konto?", "konto-kravs"), ("How do I save my room?", "spara-rum"), ("Hur delar jag mitt rum med min sambo?", "dela-med"), ("Sparas bilden på mitt rum?", "foto-integritet")]
     for q, want in OWN:
         got = pg.evaluate("(q) => { const k = RQ.kbAnswer(q); return k && k.e.id; }", q)
         ok(got == want, f"[chatt] {q!r} -> {want}: {got}")

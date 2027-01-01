@@ -1002,6 +1002,20 @@
         <a class="rm-way" href="#studio-stylist"><span class="rm-way-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 6.5h15v9h-8l-4 3.5v-3.5h-3z"/></svg></span><span><b>Fråga stylisten</b><small>Beskriv rummet och vad du vill ändra. Du får råd och saker ur sortimentet.</small><em>Med egna ord</em></span></a>
       </div></section>`;
 
+  /* Spara rummet: one maker for Justera själv and for Placera och skapa (1 jan 2027; before that only the first could save).
+     A saved room follows along by itself: hem.js keeps its things up to date, _freshen its picture */
+  R.mine = () => { const H = RQ.hem, k = keyNow(); return (k && H && H.rooms && H.rooms().find((r) => r.pkey === k)) || null; }; /* the profile's room that this is, if any */
+  R.kept = () => { const r = R.mine(); return r && r.saved && S.projects().some((p) => p.id === r.saved.project) ? r : null; }; /* ... and it has its picture */
+  const shots = async () => { const cv = await R.picture(1100), bg = await imgOf(R.url()), b = document.createElement("canvas"); b.width = 480; b.height = Math.round(480 * cv.height / cv.width); RQ.draw(b.getContext("2d"), bg, 0, 0, b.width, b.height);
+    return { cv, img: cv.toDataURL("image/jpeg", 0.74), before: b.toDataURL("image/jpeg", 0.6) }; };
+  R.saveRoom = async () => {
+    const handles = R.scene().map((it) => it.h), pic = await shots();
+    if (!S.saveProject({ title: "Mitt rum med " + handles.map((h) => RQ.byHandle(h).name.split(" ")[0]).join(", "), img: pic.img, before: pic.before, handles })) { RQ.toast("Webbläsarens lagring är full. Ta bort ett gammalt projekt i din profil."); return null; }
+    document.dispatchEvent(new CustomEvent("rq-room-saved", { detail: { project: (S.projects()[0] || {}).id || null, active: RQ.hem && RQ.hem.activeId ? RQ.hem.activeId() : null, handles, img: pic.img } }));
+    return pic.cv; };
+  const freshen = async () => { const r = R.kept(); if (!r || !R.scene().length) return; try { const pic = await shots(), now = R.kept(); if (now && now.id === r.id) S.updateProject(now.saved.project, { img: pic.img, before: pic.before }); } catch (e) {} };
+  const savedSay = () => RQ.toast(S.customer() ? 'Rummet är sparat. <a href="#mitt-hem" data-hem-jump="mh-rum">Se dina rum</a>' : 'Rummet är sparat i webbläsaren. Med ett konto finns det i din profil. <a href="#logga-in" data-after="mitt-hem">Logga in</a>');
+
   /* "Visa någon": before and after side by side (or one above the other for an upright photo), to share or keep. One maker
      for Justera själv and for Placera och skapa (16 dec: the room can be shown to someone without an AI picture or a login) */
   const showSomeone = async (bg, after) => {
@@ -1112,7 +1126,7 @@
             <button type="button" class="tlink pl-zoom" id="plZoom" aria-pressed="false">Förstora bilden</button>
             <div class="pl-hintrow"><p class="pl-hint" id="plHint" role="status"></p><button type="button" class="tlink pl-undo" id="plUndo" hidden>Ångra</button></div>
           </div><div class="pl-right">
-            <div class="pl-list"><div class="pl-list-h"><h2 class="h3" id="plListT">Dina saker</h2><span class="small" id="plCount"></span></div><ol id="plList" aria-labelledby="plListT"></ol><p class="pl-sum" id="plSum" hidden></p><p class="small pl-out" id="plOut" hidden></p><div class="pl-addrow"><button type="button" class="btn ghost sm" id="plAdd">${ICO.plus}<span>Lägg till en sak</span></button><button type="button" class="btn ghost sm" id="plAgain" hidden>${ICO.wand}<span>Ett annat förslag</span></button></div><p class="small pl-scale" id="plScale" hidden>Saker utan mått visas i ungefärlig storlek.</p><div class="pl-more"><button type="button" class="tlink pl-show" id="plShow" hidden>${ICO.share}<span>Visa någon</span></button><button type="button" class="tlink pl-edit" id="plEdit" hidden>Justera storlek och läge själv</button></div></div>
+            <div class="pl-list"><div class="pl-list-h"><h2 class="h3" id="plListT">Dina saker</h2><span class="small" id="plCount"></span></div><ol id="plList" aria-labelledby="plListT"></ol><p class="pl-sum" id="plSum" hidden></p><p class="small pl-out" id="plOut" hidden></p><div class="pl-addrow"><button type="button" class="btn ghost sm" id="plAdd">${ICO.plus}<span>Lägg till en sak</span></button><button type="button" class="btn ghost sm" id="plAgain" hidden>${ICO.wand}<span>Ett annat förslag</span></button></div><p class="small pl-scale" id="plScale" hidden>Saker utan mått visas i ungefärlig storlek.</p><div class="pl-more"><button type="button" class="tlink pl-show" id="plSave" hidden>${ICO.save}<span>Spara rummet</span></button><button type="button" class="tlink pl-show" id="plShow" hidden>${ICO.share}<span>Visa någon</span></button><button type="button" class="tlink pl-edit" id="plEdit" hidden>Justera storlek och läge själv</button></div></div>
             <div class="pl-go" data-toast-above><div class="pl-go-b"><button type="button" class="btn block pl-create" id="plCreate">${ICO.spark}<span>Skapa bilden</span></button><button type="button" class="btn ghost pl-buyall" id="plBuyAll"><span>Köp allt</span><b id="plBuyKr"></b></button></div><p class="small" id="plGoNote"></p></div>
           </div></div>
           <div class="pl-result" id="plResult" role="region" aria-label="Bilden" hidden></div>
@@ -1122,6 +1136,8 @@
         let lastN = -1, sugKey = "", sugSeen = []; const panTo = (pins) => { if (!pins.length || stage.scrollWidth <= stage.clientWidth + 2) return; const mid = pins.reduce((t, x) => t + x.x, 0) / pins.length; stage.scrollTo({ left: Math.max(0, inner.offsetWidth * mid / 100 - stage.clientWidth / 2), behavior: calmNow() ? "auto" : "smooth" }); };
         let undoKey = null; /* the things as they were right after the removal: Ångra is only offered while nothing else has changed (review 3 dec) */
         const pinKey = () => R.pins().map((x) => x.h + ":" + (x.v || "")).join();
+        let keptT = 0; const paintKept = () => { const on = !!R.kept(), b = $("#plSave", root); b.classList.toggle("on", on); const t = on ? "Rummet är sparat" : "Spara rummet"; if ($("span", b).textContent !== t && !(window.RQ_LANG === "en" && b.dataset.sv === t)) $("span", b).textContent = t; b.dataset.sv = t; };
+        const follow = () => { clearTimeout(keptT); if (R.kept()) keptT = setTimeout(() => { keptT = 0; freshen(); }, 1500); }; /* the picture in the profile shows the room as it stands now */
         const undoB = $("#plUndo", root), say = (t, undo) => { hint.textContent = ""; undoB.hidden = !undo; undoKey = undo ? pinKey() : null; setTimeout(() => { hint.textContent = t; }, 30); };
         const stepNow = (n) => ($(".pl-steps", root).dataset.now = n, root).querySelectorAll("[data-step]").forEach((li) => { const on = +li.dataset.step === n; li.classList.toggle("now", on); li.classList.toggle("done", +li.dataset.step < n); if (on) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
         const name = (h) => RQ.byHandle(h).name;
@@ -1172,7 +1188,7 @@
             + (lt.length ? row(mapOf() ? `Vi ser ingen plats för ${lt.length === 1 ? "den" : "dem"} i bilden.` : "Väntar, så att bilden börjar lugnt.", lt, "plLater") : "");
           if (undoKey != null && !undoB.hidden && undoKey !== pinKey()) { undoKey = null; undoB.hidden = true; hint.textContent = ""; }
           if (sugKey && sugKey !== pins.map((x) => x.h).join()) { sugKey = ""; hint.textContent = ""; undoB.hidden = true; } $("#plAgain", root).hidden = !sugKey; /* the suggestion's sum no longer tells the truth once the things change (QA) */
-          stepNow(pins.length ? 3 : 2); $("#plZoom", root).hidden = !pins.length; $("#plEdit", root).hidden = !pins.length; $("#plShow", root).hidden = !pins.length; $("#plScale", root).hidden = !pins.length || R.pins().every((x) => x.scale.sure);
+          stepNow(pins.length ? 3 : 2); $("#plZoom", root).hidden = !pins.length; $("#plEdit", root).hidden = !pins.length; $("#plShow", root).hidden = !pins.length; $("#plSave", root).hidden = !pins.length; paintKept(); $("#plScale", root).hidden = !pins.length || R.pins().every((x) => x.scale.sure);
           $("#plCreate", root).disabled = !pins.length; $("#plBuyAll", root).disabled = pins.every(R.gone); $("#plBuyKr", root).textContent = pins.length ? kr(sumOf(pins)) : ""; $("#plAdd", root).disabled = false; $(".pl-go", root).classList.toggle("none", !pins.length); $("#pl", root).classList.toggle("none", !pins.length);
           $("#plEmpty", root).hidden = !!pins.length;
           if (pins.length !== lastN) { const was = lastN; lastN = pins.length; if (was >= 0 || pins.length) requestAnimationFrame(() => panTo(pins)); } /* new things: the picture pans to them (review N3) */
@@ -1211,6 +1227,8 @@
           { const l = R.scene(), i = l.findIndex((x) => x.h === b.dataset.pick); if (i >= PLACE_MAX) { const out = l[PLACE_MAX - 1]; const [it] = l.splice(i, 1); l.splice(PLACE_MAX - 1, 0, it); R.saveScene(l, true); sel = it.h; paint(); say(`${name(it.h)} är med i bilden nu. ${name(out.h)} väntar.`); const f = $(`[data-pick="${it.h}"]`, root); if (f) f.focus({ preventScroll: true }); return; } }
           select(b.dataset.pick, false, true); if (innerWidth <= 900) stage.scrollIntoView({ block: "nearest", behavior: calmNow() ? "auto" : "smooth" }); });
         $("#plAdd", root).addEventListener("click", () => R.openPicker());
+        $("#plSave", root).addEventListener("click", async (e) => { const b = e.currentTarget; if (b.disabled) return; if (R.kept()) { savedSay(); return; } b.disabled = true;
+          try { if (await R.saveRoom()) savedSay(); } catch (x) { RQ.toast("Bilden gick inte att spara i den här webbläsaren."); } b.disabled = false; paintKept(); });
         $("#plShow", root).addEventListener("click", async (e) => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
           try { const bg = await imgOf(R.url()); await showSomeone(bg, await drawScene(bg, R.scene().slice(0, PLACE_MAX), 1200, lightFilter, true)); }
           catch (x) { RQ.toast("Bilden gick inte att göra i den här webbläsaren."); } b.disabled = false; });
@@ -1262,14 +1280,14 @@
           $("#plAgain", res).addEventListener("click", () => { res.hidden = true; stage.scrollIntoView({ block: "nearest", behavior: calmNow() ? "auto" : "smooth" }); const f = $("[data-pin]", marks); if (f) f.focus({ preventScroll: true }); });
           res.scrollIntoView({ block: "start", behavior: calmNow() ? "auto" : "smooth" }); const h2 = $("figcaption b", res); if (h2) { h2.tabIndex = -1; h2.focus({ preventScroll: true }); } });
         let rw = 0; const ro = window.ResizeObserver ? new ResizeObserver(() => { const w = inner.offsetWidth; if (w && Math.abs(w - rw) > 1 && !drag) { const turned = rw; rw = w; paint(); if (turned) middle(); } }) : null; if (ro) ro.observe(inner); /* pins pushed apart in pixels: again when the picture changes size */
-        const onRoom = (e) => { if (e.detail === "scene" && R._quiet) return; if (e.detail === "scene") paint(); else if (e.detail === "room") RQ.router(); };
+        const onRoom = (e) => { if (e.detail === "scene" && R._quiet) return; if (e.detail === "scene") { paint(); follow(); } else if (e.detail === "room") RQ.router(); };
         document.addEventListener("rq-room", onRoom); R._readOld();
         // a thing that just came (a product page, the picker) is chosen, so the next tap in the picture puts it there
         const nw = RQ.ss && RQ.ss.get("rumiq-room-new"); if (nw && R.inScene(nw)) { RQ.ss.set("rumiq-room-new", ""); sel = nw;
           const l = R.scene(), i = l.findIndex((x) => x.h === nw); if (i >= PLACE_MAX) { const [it] = l.splice(i, 1); l.splice(PLACE_MAX - 1, 0, it); R.saveScene(l, true); } } // the five are full: the one you came with takes the fifth place
         paint(); requestAnimationFrame(() => { if (sel && R.scene().length && stage.scrollWidth > stage.clientWidth + 2) return zoomTo(sel, true); middle(); });
         if (sel) say(`Punkt ${R.scene().findIndex((x) => x.h === sel) + 1} är vald. Tryck i bilden där saken ska vara.`); else if (R.scene().length) say(narrow.matches && inner.offsetWidth > stage.clientWidth + 2 ? "Tryck på en sak och sedan där du vill ha den, eller dra i punkten. Svep för att se hela rummet." : "Dra en sak dit du vill ha den, eller tryck på den och sedan i bilden."); /* a first instruction (review P5, N3) */
-        return () => { document.removeEventListener("rq-room", onRoom); if (ro) ro.disconnect(); };
+        return () => { document.removeEventListener("rq-room", onRoom); if (ro) ro.disconnect(); if (keptT) { clearTimeout(keptT); freshen(); } };
       },
     };
   };
@@ -1867,12 +1885,7 @@
           try {
             const key = JSON.stringify(R.scene()) + room.at;
             if (key === lastSave) { RQ.toast('Det här är redan sparat. <a href="#mitt-hem">Se dina rum</a>'); return; }
-            const cv = await picture(1100), W = cv.width, H = cv.height, bg = $(".rm-bg", root);
-            const before = document.createElement("canvas"); before.width = 480; before.height = Math.round(480 * H / W); RQ.draw(before.getContext("2d"), bg, 0, 0, before.width, before.height);
-            const handles = R.scene().map((it) => it.h);
-            const ok = S.saveProject({ title: "Mitt rum med " + handles.map((h) => RQ.byHandle(h).name.split(" ")[0]).join(", "), img: cv.toDataURL("image/jpeg", 0.74), before: before.toDataURL("image/jpeg", 0.6), handles });
-            if (!ok) { RQ.toast("Webbläsarens lagring är full. Ta bort ett gammalt projekt i din profil."); return; }
-            lastSave = key; document.dispatchEvent(new CustomEvent("rq-room-saved", { detail: { project: (S.projects()[0] || {}).id || null, active: RQ.hem && RQ.hem.activeId ? RQ.hem.activeId() : null, handles, img: cv.toDataURL("image/jpeg", 0.74) } })); // Spara happened
+            const cv = await R.saveRoom(); if (!cv) return; lastSave = key;
             if (navigator.canShare && window.isSecureContext) {
               const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.86)); const file = new File([blob], "mitt-rum.jpg", { type: "image/jpeg" });
               if (navigator.canShare({ files: [file] })) { RQ.toast('Rummet är sparat. <a href="#" data-share-room>Dela bilden</a>'); R._share = file; return; }

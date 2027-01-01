@@ -18,7 +18,6 @@
  "Jag svarar på frågor om inredning, som material, ljus, färger, mått och skötsel, och om allt på RumIQ: verktygen, abonnemangen, frakt och returer. När det passar visar jag produkter ur sortimentet.": "I answer questions about interiors, such as materials, light, colours, sizes and care, and about everything on RumIQ: the tools, the subscriptions, delivery and returns. When it fits I show products from the range.",
  "Svaren kommer ur RumIQs egen kunskapsbank, inte från en AI-tjänst. Är du osäker på något om en viss produkt, kontrollera produktsidan.": "The answers come from RumIQ's own knowledge bank, not from an AI service. If you are unsure about a certain product, check the product page.",
  "Du loggar in med Google eller med e-post och lösenord. Under Min profil samlas allt: dina rum och bilder, det du sparat, din stil, abonnemanget, beställningar och dina uppgifter.": "You sign in with Google or with e-mail and a password. My profile keeps everything together: your rooms and pictures, what you saved, your style, the subscription, your orders and your details.",
- "Kontot är gratis och behövs för AI-bilder, för att spara rum och för Svep tillsammans.": "The account is free and is needed for AI images, to save rooms and for Swipe together.",
  "Under Min profil, Inställningar, finns Ta bort konto och sparad data. Det går inte att ångra, och allt du sparat försvinner.": "Under My profile, Settings, you will find Delete account and saved data. It cannot be undone, and everything you saved disappears.",
  "Fotot stannar i din webbläsare medan du ställer in produkterna. Först när du själv godkänner en AI-bild skickas fotot till vår server, och där raderas det efter {0} dagar. Ingen annan ser dina rum.": "The photo stays in your browser while you place the products. Only when you approve an AI image yourself is the photo sent to our server, and there it is deleted after {0} days. Nobody else sees your rooms.",
  "RumIQ fungerar som en app utan att du laddar ner något. Öppna sajten i telefonens webbläsare och välj Lägg till på hemskärmen, så får du en egen ikon.": "RumIQ works as an app without a download. Open the site in your phone's browser and choose Add to Home Screen, and you get your own icon.",
@@ -71,7 +70,6 @@
  "Se alla verktyg": "See all tools",
  "Tryck på lampan högst upp på datorn. På mobilen öppnar du menyn och väljer Ljus. Valet sparas till nästa gång.": "Press the lamp at the top on a computer. On a phone, open the menu and choose Light. Your choice is kept for next time.",
  "Tryck på EN högst upp på datorn, eller English högst upp i menyn på mobilen. Tillbaka till svenska kommer du på samma ställe.": "Press SV at the top on a computer, or Svenska at the top of the menu on a phone. You switch back in the same place.",
- "Nej. Du kan handla som gäst, prova saker i Mitt rum med ditt eget foto, svepa och spara favoriter utan konto.": "No. You can shop as a guest, try things in My room with your own photo, swipe and save favourites without an account.",
  "Ett gratis konto behövs för AI-bilder, och för att det du sparar ska finnas både på mobilen och datorn.": "A free account is needed for AI images, and for having what you save on both your phone and your computer.",
  "Skapa ett gratis konto": "Create a free account",
  "Öppna Mitt rum och välj Lägg in ditt rum. På mobilen kan du ta en bild direkt eller välja en du redan har. På datorn kan du också dra dit den.": "Open My room and choose Add your room. On a phone you can take a picture straight away or choose one you already have. On a computer you can also drag it in.",
@@ -170,5 +168,7 @@
  "Inget med måttet {0} cm just nu. Det här har vi.": "Nothing at {0} cm right now. This is what we have.",
  "Inget med måttet {0}x{1} cm just nu. Det här har vi.": "Nothing at {0}x{1} cm right now. This is what we have.",
  "Inget med måttet {0} x {1} cm just nu. Det här har vi.": "Nothing at {0} x {1} cm right now. This is what we have.",
- "Inget med måttet {0} just nu. Det här har vi.": "Nothing at {0} right now. This is what we have."
+ "Inget med måttet {0} just nu. Det här har vi.": "Nothing at {0} right now. This is what we have.",
+ "Kontot är gratis och behövs för AI-bilder, för Svep tillsammans och för att ha dina rum på alla dina enheter.": "The account is free and is needed for AI images, for Swipe together and to have your rooms on all your devices.",
+ "Nej. Du kan handla som gäst, prova saker i Mitt rum med ditt eget foto, svepa och spara både rum och favoriter utan konto.": "No. You can shop as a guest, try things in My room with your own photo, swipe and save both rooms and favourites without an account."
 }

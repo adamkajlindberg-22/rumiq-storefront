@@ -607,5 +607,9 @@
  "1 sak på plats, {0} kr.": "1 thing in place, {0} kr.",
  "{0} saker på plats.": "{0} things in place.",
  "1 sak på plats.": "1 thing in place.",
- "Till en eller flera, i ett vanligt meddelande. De behöver inget konto.": "To one or more people, in an ordinary message. They need no account."
+ "Till en eller flera, i ett vanligt meddelande. De behöver inget konto.": "To one or more people, in an ordinary message. They need no account.",
+ "Rummet är sparat": "The room is saved",
+ "Rummet är sparat i webbläsaren. Med ett konto finns det i din profil.": "The room is saved in this browser. With an account you will find it in your profile.",
+ "Ställ in sakerna i Mitt rum och tryck på Spara rummet under listan. Ändrar du något efteråt följer det sparade rummet med av sig självt.": "Place the things in My room and press Save the room below the list. If you change something later, the saved room follows along by itself.",
+ "Utan konto finns rummet i den webbläsare du använder. Med ett konto finns det i din profil, på alla dina enheter.": "Without an account the room is kept in the browser you are using. With an account it is in your profile, on all your devices."
 }
