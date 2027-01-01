@@ -19,10 +19,10 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
-## 2al. Varv 2: hela vägen en gång till, på andra sätt (1 jan 2027, inte publicerad)
+## 2al. Varv 2: hela vägen en gång till, på andra sätt (1 jan 2027, publicerad 1 jan, commit e90c448)
 Tabellen står i `lanseringskoll.md`. Det viktigaste att känna till:
 
-- **Ett säkerhetshål är stängt.** En gjord länk till butikens filter kunde köra främmande kod (sedan 19 dec). Felet finns på den publicerade sajten tills den här rundan är ute.
+- **Ett säkerhetshål är stängt.** En gjord länk till butikens filter kunde köra främmande kod (sedan 19 dec). Rättningen är publicerad och provad på den publicerade sajten.
 - **Sidornas lås** (Content-Security-Policy) skrivs av `lock()` i `tools/build.py`. En ny tjänst utifrån måste in i listorna där (skript: `SCRIPT_HOSTS`), annars stoppas den.
   Skriv aldrig `onclick="…"` eller annan kod i attribut: låset stoppar det.
 - **Uppslag med kundens ord** (sök, filter, adresser) görs i objekt som börjar med `__proto__: null`. Annars svarar de på ord som "constructor".

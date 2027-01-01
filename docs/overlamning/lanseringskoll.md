@@ -49,6 +49,9 @@ Samma krav, men letat på sätt som inte användes i första varvet.
 | 7 | Sidornas kod, sökuppgifterna och Google-flödet mot reglerna | klar | Flödet inom Googles gränser. `sidkod.py` vaktar varje byggd sida. |
 | 8 | Som ny kund, och med 594 produkter | klar | Butiken blev 123 skärmar lång: listor visas nu i omgångar. Sökordet "constructor" fällde sökningen. Söktexterna var osanna om konto och Svep tillsammans. Ett rum som ställts ut före inloggning är nästa steg i profilen. I Mitt rums huvudvy gick rummet inte att spara: nu finns Spara rummet där, och ett sparat rum följer med av sig självt. `manga.py`, `spara_rum.py` |
 
+Slutkontroll: 84 av 84 testfiler gröna på commit e90c448, 178 av 178 byggda sidor, och den publicerade sajten använd som kund samma dag.
+Googles riktiga inloggningskod kördes på den publicerade sidan: låset stoppar den inte. Själva inloggningsfönstret hos Google går inte att öppna från byggmiljön och behöver provas på en riktig telefon.
+
 ## Väntar på grundaren
 - Riktiga telefoner: BrowserStack behöver loggas in igen.
 - fal behöver fyllas på innan en riktig AI-bild kan göras.
