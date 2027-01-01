@@ -32,6 +32,8 @@ Läs `docs/overlamning/README.md` först. Där står var arbetet står, vad som 
   - procentfallback före containerenheter (`cqw`)
   - fokusringar med box-shadow
   - globala variabler läses som `window.X`
+- Sidorna har ett lås mot främmande kod (`lock()` i `tools/build.py`): ingen kod i attribut (`onclick="…"`), och en ny extern tjänst läggs till i listorna där.
+- Slå aldrig upp kundens ord i ett vanligt objekt: börja det med `__proto__: null`. Långa listor ritas med `RQ.gridMore`.
 
 ## Bygga
 Källor: `assets/js/*.js` (inte `*.min.js`), `assets/css/site.css` och `tools/shell.html`.
@@ -75,6 +77,7 @@ Playwright-tester i `test/*.py` (cirka 27 filer). De startar en egen lokal serve
   - Följsamhet: scrollfilmerna, dragning i rummet, Kliv in i rummet och snabb skroll: `foljsam.py`
   - Eget foto i Mitt rum: `eget_foto.py`. Måla väggen: `mala.py`. Måtthjälpen och storleken på produktsidan: `matt.py`. Tavelväggen: `tavla.py`. Sök, chattens svar och bred skärm: `sok_chatt.py`. Det en länk skickar med till nästa sida: `skicka_med.py`
   - Tryck och skroll innan koden har kommit, formulär som minns, fullt minne och vriden telefon: `tidiga_tryck.py`
+  - Nyår, datum och kund som kommer tillbaka sent: `tiden.py`. Främmande kod i länkar, fält och sparat innehåll: `sakerhet.py`. Bildernas skärpa i alla webbläsare: `forminska.py`. Varje byggd sidas kod och uppgifter: `sidkod.py`. Hundratals produkter i alla listor och väljare: `manga.py`
 - Riktiga enheter testas med BrowserStack (MCP, produkten "devicecontrol"). Fungerande enheter:
   - "iPhone 18 Pro" (iOS 27)
   - "iPhone SE 2022" (iOS 15)

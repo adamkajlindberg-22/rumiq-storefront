@@ -19,6 +19,20 @@ Bekräftat på riktiga enheter (BrowserStack, iPhone 18 Pro, iPhone SE iOS 15 oc
 - lampan från produktsidan hamnar på bordet
 - iPhone SE-sidorna fungerar
 
+## 2al. Varv 2: hela vägen en gång till, på andra sätt (1 jan 2027, inte publicerad)
+Tabellen står i `lanseringskoll.md`. Det viktigaste att känna till:
+
+- **Ett säkerhetshål är stängt.** En gjord länk till butikens filter kunde köra främmande kod (sedan 19 dec). Felet finns på den publicerade sajten tills den här rundan är ute.
+- **Sidornas lås** (Content-Security-Policy) skrivs av `lock()` i `tools/build.py`. En ny tjänst utifrån måste in i listorna där (skript: `SCRIPT_HOSTS`), annars stoppas den.
+  Skriv aldrig `onclick="…"` eller annan kod i attribut: låset stoppar det.
+- **Uppslag med kundens ord** (sök, filter, adresser) görs i objekt som börjar med `__proto__: null`. Annars svarar de på ord som "constructor".
+- **Långa listor** ritas med `RQ.gridMore` (`app.js`): en omgång i taget, "Visa fler (N till)", och Bakåt visar lika många på samma ställe.
+- **Texterna i Google** ligger i `tools/seo.json`. En sida kan ha `"catalog": {…}` (gäller när det riktiga sortimentet är inne) och `"open": {…}` (gäller när butiken är öppen). Bygget väljer.
+- **Kategoriernas texter** blir allmänna när det riktiga sortimentet är inne och kan skrivas i Shopify, se `produkter.md`. Dukningsfilmen visas bara medan sakerna i den säljs (`RQ.tableSold`).
+- **Byggda sidor innehåller inga datum.** Webbläsaren räknar ut dagens.
+- **Mejlen** följer `config.js`. När företagsuppgifterna är ifyllda ska alla nio klistras in i Shopify en gång till.
+- **Nya tester**: `tiden`, `sakerhet`, `forminska`, `sidkod` och `manga`.
+
 ## 2ak. Lanseringskollen: allt, en sak i taget (29–31 dec, publicerad 31 dec, commit 10f2271)
 Hela projektet gicks igenom i 18 delar. Varje del har samma sju krav och ett eget bevis: `lanseringskoll.md`. Det viktigaste att känna till:
 

@@ -35,6 +35,20 @@ Varje del nedan tas för sig och bockas av först när **alla** krav är uppfyll
 | 17 | Tvärs över allt: engelska, tillgänglighet, mörkt läge, äldre iPhone och fart | klar | Alla 176 sidor lästa på engelska och kontrollerade för tillgänglighet i ljust och mörkt, och allt som går att trycka på provat på 41 sidtyper. Samma sak med öppen butik och påhittade riktiga varor. Rättat: de sista svenska orden för skärmläsare, ett ord för AI-bilder på engelska, fältens ring och felens kant på äldre iPhone, skarpare omslagsbilder. Laddar lika snabbt som den publicerade versionen, utan att något hoppar. `skarmar.py` 48/48, `device1.py`. Väntar: riktiga telefoner (BrowserStack-inloggning). |
 | 18 | Slutkontroll: fullt bygge, hela testomgången, köpresan från början till slut | klar | 78 testfiler körda den 31 december. 76 gröna direkt, två väntade sig det gamla (cookierutan och hjärtknappens namn) och är gröna efter rättning. Köpresan gången som kund på telefon och dator med öppen butik och påhittade varor: start, butik, produkt, storlek, varukorg, kassa, betalat, tack, spåra och ångra. Rättat: rutorna i kassan börjar på samma rad. Publicerat 31 december (10f2271) och kontrollerat på den riktiga adressen: 107 adresser, köpet på telefon och dator, verktygen, engelska och utan nät. |
 
+## Varv 2 (1 jan 2027): hela vägen en gång till, på andra sätt
+Samma krav, men letat på sätt som inte användes i första varvet.
+
+| # | Sätt att leta | Läge | Hittat och rättat |
+|---|---|---|---|
+| 1 | Tiden: nyår, månadsskiften, sommartid, kund som kommer tillbaka efter månader | klar | Byggda sidor bar på gårdagens datum; nu räknar webbläsaren ut dagens. Beställningar: ångra medan det går, "Är något fel?" i tre år. `tiden.py` |
+| 2 | Safaris motor och Firefox, telefon och dator | klar | Alla 110 sidtyper utan fel, köpet och varje verktyg använt i båda, även eget foto. Bilder förminskas i steg, så att alla webbläsare ger samma skärpa. `forminska.py`. Startfilmen går inte att spela i den motorn här (datorn saknar filmformatet); stillbilderna tar över som de ska |
+| 3 | Säkerhet: allt en länk, ett fält eller sparat innehåll kan skicka in | klar | **En gjord filterlänk kunde köra främmande kod på sajten (sedan 19 dec).** Nu släpps bara butikens egna filter in, och alla sidor har ett lås (CSP). `sakerhet.py` |
+| 4 | Koden: odefinierat, oanvänt, döda stilar | klar | Städat. Stilmallen mindre. |
+| 5 | Språket: ordbok på all svensk och engelsk text, och mejlen | klar | Rättat. Mejlen tar uppgifterna från `config.js`. Nytt mejl för presentkort. |
+| 6 | Uthållighet: slumpade tryck i varje verktyg | klar | Filterpanelen fungerar med tangentbord. |
+| 7 | Sidornas kod, sökuppgifterna och Google-flödet mot reglerna | klar | Flödet inom Googles gränser. `sidkod.py` vaktar varje byggd sida. |
+| 8 | Som ny kund, och med 594 produkter | klar | Butiken blev 123 skärmar lång: listor visas nu i omgångar. Sökordet "constructor" fällde sökningen. Söktexterna var osanna om konto och Svep tillsammans. Ett rum som ställts ut före inloggning är nästa steg i profilen. `manga.py` |
+
 ## Väntar på grundaren
 - Riktiga telefoner: BrowserStack behöver loggas in igen.
 - fal behöver fyllas på innan en riktig AI-bild kan göras.
