@@ -1137,7 +1137,7 @@
         let undoKey = null; /* the things as they were right after the removal: Ångra is only offered while nothing else has changed (review 3 dec) */
         const pinKey = () => R.pins().map((x) => x.h + ":" + (x.v || "")).join();
         let keptT = 0; const paintKept = () => { const on = !!R.kept(), b = $("#plSave", root); b.classList.toggle("on", on); const t = on ? "Rummet är sparat" : "Spara rummet"; if ($("span", b).textContent !== t && !(window.RQ_LANG === "en" && b.dataset.sv === t)) $("span", b).textContent = t; b.dataset.sv = t; };
-        const follow = () => { clearTimeout(keptT); if (R.kept()) keptT = setTimeout(() => { keptT = 0; freshen(); }, 1500); }; /* the picture in the profile shows the room as it stands now */
+        const follow = () => { clearTimeout(keptT); if (R.kept()) keptT = setTimeout(() => { if (drag) { follow(); return; } keptT = 0; freshen(); }, 1500); }; /* never in the middle of a drag */ /* the picture in the profile shows the room as it stands now */
         const undoB = $("#plUndo", root), say = (t, undo) => { hint.textContent = ""; undoB.hidden = !undo; undoKey = undo ? pinKey() : null; setTimeout(() => { hint.textContent = t; }, 30); };
         const stepNow = (n) => ($(".pl-steps", root).dataset.now = n, root).querySelectorAll("[data-step]").forEach((li) => { const on = +li.dataset.step === n; li.classList.toggle("now", on); li.classList.toggle("done", +li.dataset.step < n); if (on) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
         const name = (h) => RQ.byHandle(h).name;

@@ -101,6 +101,22 @@ with sync_playwright() as p:
         ok(g.evaluate("RQ.hem.items(RQ.hem.rooms()[0]).length") == had - 1, f"[{tag}] the saved room has the things that stand there now")
         now = g.evaluate(PIC)
         ok(now.startswith("data:image/jpeg") and now != was, f"[{tag}] and the picture in the profile is the room as it is now")
+        # the new picture takes a moment to make: never while a dot is being dragged
+        g.evaluate("document.getElementById('plStage').scrollIntoView({ block: 'center' })")
+        g.wait_for_timeout(300)
+        r = g.evaluate("(() => { const s = document.getElementById('plStage').getBoundingClientRect(), b = [...document.querySelectorAll('#plMarks [data-pin]')].map((e) => e.getBoundingClientRect()).find((r) => r.left > Math.max(0, s.left) + 30 && r.right < Math.min(innerWidth, s.right) - 60); return [b.left + b.width / 2, b.top + b.height / 2]; })()")
+        for hold in (0, 2300):
+            g.mouse.move(*r)
+            g.mouse.down()
+            g.mouse.move(r[0] + 14, r[1], steps=3)
+            g.wait_for_timeout(hold)
+            if hold:
+                ok(g.evaluate(PIC) == now, f"[{tag}] nothing is redrawn in the middle of a drag")
+            g.mouse.up()
+            r[0] += 14
+        g.wait_for_timeout(2400)
+        ok(g.evaluate(PIC) != now, f"[{tag}] the picture is renewed when you have let go")
+        now = g.evaluate(PIC)
         g.evaluate("RQ.room.remove(RQ.room.scene()[0].h)")
         g.wait_for_timeout(600)
         g.evaluate("location.hash = '#om'")
