@@ -11,7 +11,7 @@
       if (q.length >= min) out.push({ n: q.length, x0, x1, y0, y1, cells: q }); }
     return out.sort((a, b) => b.n - a.n); }
   function box(s, W, H, r, t, o) { const n = W * H, k = 1 / (2 * r + 1); t = t || new Float32Array(n); o = o || new Float32Array(n);
-    for (let y = 0; y < H; y++) { const b = y * W; let q = s[b] * (r + 1); for (let x = 1; x <= r; x++) q += s[b + Math.min(W - 1, x)]; q += 0; let sum = s[b] * r; for (let x = 0; x <= r; x++) sum += s[b + Math.min(W - 1, x)]; for (let x = 0; x < W; x++) { t[b + x] = sum * k; sum += s[b + (x + r + 1 < W ? x + r + 1 : W - 1)] - s[b + (x - r > 0 ? x - r : 0)]; } }
+    for (let y = 0; y < H; y++) { const b = y * W; let sum = s[b] * r; for (let x = 0; x <= r; x++) sum += s[b + Math.min(W - 1, x)]; for (let x = 0; x < W; x++) { t[b + x] = sum * k; sum += s[b + (x + r + 1 < W ? x + r + 1 : W - 1)] - s[b + (x - r > 0 ? x - r : 0)]; } }
     const c = new Float32Array(W); for (let x = 0; x < W; x++) c[x] = t[x] * r; for (let y = 0; y <= r; y++) { const b = Math.min(H - 1, y) * W; for (let x = 0; x < W; x++) c[x] += t[b + x]; }
     for (let y = 0; y < H; y++) { const b = y * W, u = (y + r + 1 < H ? y + r + 1 : H - 1) * W, v = (y - r > 0 ? y - r : 0) * W; for (let x = 0; x < W; x++) { o[b + x] = c[x] * k; c[x] += t[u + x] - t[v + x]; } }
     return o; }

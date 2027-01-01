@@ -367,8 +367,13 @@
         if (form) form.addEventListener("change", (e) => { const i = e.target; if (!i.name || !st[i.name]) return; st[i.name] = $$(`input[name=${i.name}]:checked`, form).map((x) => x.value); paint(); });
         /* phones: the filter is a sheet from the bottom, opened by the Filter button and closed by "Visa N produkter" */
         const open = (on, fromBack) => { if (!aside) return; const was = aside.classList.contains("show"); aside.classList.toggle("show", on); tf.setAttribute("aria-expanded", on); document.documentElement.classList.toggle("f-open", on); if (on) setTimeout(() => $("[data-f-close]", aside).focus({ preventScroll: true }), 60); else tf.focus({ preventScroll: true });
+          /* on a phone it lies over the page: a screen reader is told so, and the keyboard stays in it (below) */
+          const over = on && getComputedStyle(aside).position === "fixed"; if (over) { aside.setAttribute("role", "dialog"); aside.setAttribute("aria-modal", "true"); } else ["role", "aria-modal"].forEach((k) => aside.removeAttribute(k));
           /* Back on the phone closes the sheet instead of leaving the shop (review 3 dec) */
           try { if (on && !was) history.pushState({ rqFilter: 1 }, "", location.href); else if (!on && was && !fromBack && history.state && history.state.rqFilter) history.back(); } catch (x) {} };
+        if (aside) aside.addEventListener("keydown", (e) => { if (e.key !== "Tab" || !aside.hasAttribute("aria-modal")) return;
+          const f = $$("button, input, select, summary, a[href]", aside).filter((x) => x.getClientRects().length && !x.disabled), a = document.activeElement; if (!f.length) return;
+          if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } });
         const onBack = () => { if (!aside || !aside.isConnected) { window.removeEventListener("popstate", onBack); return; } if (aside.classList.contains("show")) open(false, true); toUrl(); /* the sheet's own step in the history is gone: the filters go on the address that is left */ };
         window.addEventListener("popstate", onBack);
         const onClick = (e) => {
@@ -707,7 +712,7 @@
         });
         part("buybar", () => {
         // sticky buy bar once the buy button scrolls away (desktop); always on phones
-        const bar = $("#buybar", root), buy = $(".buy", root);
+        const bar = $("#buybar", root);
         /* on a phone it comes once the customer has started to scroll: on a short screen, at first load it would lie over the name and the price (D9) */
         let lastE = null; const showBar = () => { const e = lastE; if (e) bar.classList.toggle("show", e.intersectionRatio < 0.9 && (e.boundingClientRect.top < 0 || (matchMedia("(max-width:900px)").matches && (scrollY > 40 || (innerHeight >= 700 && e.boundingClientRect.bottom > innerHeight - 4))))); /* a phone where the buy button starts below the first screen: the bar from the start (review); not on a short screen, where it would lie over the name (D9) */ };
         io2 = new IntersectionObserver(([e]) => { lastE = e; showBar(); }, { threshold: [0, 0.9] });
@@ -963,7 +968,7 @@
   /* Studio: one page that gathers the tools. The two you use a photo in come first, each with a picture and its three steps */
   V.studio = () => {
     const big = (k, pic, steps, btn) => { const [href, name, want] = GOALS[k];
-      return `<a class="st-big" href="#${href}">${pic}<span class="st-big-tx"><small>${name}</small><b>${want}</b>${RQ.how(steps)}<span class="btn">${btn}</span></span></a>`; };
+      return `<a class="st-big" href="#${href}">${pic}<div class="st-big-tx"><small>${name}</small><b>${want}</b>${RQ.how(steps)}<span class="btn">${btn}</span></div></a>`; };
     const im = (f, w) => `<img src="assets/img/rum/${f}-900.webp" srcset="assets/img/rum/${f}-600.webp 600w, assets/img/rum/${f}-900.webp 900w, assets/img/rum/${f}-${w}.webp ${w}w" sizes="(max-width:760px) 92vw, 46vw" alt="" width="900" height="504" decoding="async">`;
     return {
       title: "Studio · RumIQ",

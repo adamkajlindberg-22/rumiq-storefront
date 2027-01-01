@@ -32,6 +32,10 @@
   "amne": "Din varukorg väntar på dig"
  },
  {
+  "fil": "shopify/presentkort.liquid",
+  "amne": "{% if gift_card.recipient %}Du har fått ett presentkort{% else %}Ditt presentkort{% endif %} på {{ gift_card.initial_value | money }}"
+ },
+ {
   "fil": "utskick/valkommen.liquid",
   "amne": "Välkommen till RumIQ",
   "forhandstext": "Här är 10 % på ditt första köp."

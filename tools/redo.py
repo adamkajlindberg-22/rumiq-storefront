@@ -58,6 +58,9 @@ def check(d=None):
         stop.append("Vart ni levererar är inte bestämt (delivery.deliveryArea).")
     if not (c.get("inbox") or {}).get("live"):
         stop.append("Ångra avtalet tar inte emot något på servern än. Lagen kräver att ångran tas emot direkt och bekräftas: driftsätt inkorg (studio-server.md 25) och sätt inbox.live till true.")
+    om = ROOT / "docs/overlamning/mejl/shopify/orderbekraftelse.liquid"
+    if co.get("name") and om.is_file() and co["name"].replace("'", "’") not in om.read_text(encoding="utf-8"):
+        soft.append("Mejlen har inte företagsuppgifterna: kör tools/mejl/build_mejl.py och klistra in mejlen i Shopify igen (docs/overlamning/mejl.md).")
     if not shop.get("account"):
         soft.append("Spåra min beställning saknar knappen till kundens beställningar: fyll i shopify.account med adressen till kundkontona i Shopify.")
     if dl.get("fromCountry"):

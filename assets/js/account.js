@@ -32,9 +32,6 @@
     RQ.toast(`<span>${ids.length === 1 ? "Den" : ids.length === o.lines.length ? "Allt" : "Det som finns"} ligger i varukorgen igen.</span> <a href="#" data-open-cart>Visa</a>`); });
 
   /* ---------------- Konto: sign in, create account, account pages */
-  const BENEFITS = `<div class="auth-aside"><span class="eyebrow">Med ett gratis konto kan du</span>
-    <ul class="rules" style="margin-top:1.2rem"><li>Skapa AI-bilder av ditt eget rum och spara dem</li><li>Ha det du sparat med dig på mobilen och datorn</li><li>Spara dina looks, din stil och dina samtal med stylisten</li><li>Följa och ångra beställningar med ett klick</li><li>Gå snabbare genom kassan nästa gång</li></ul>
-    <p class="small" style="margin-top:1.6rem">Du kan alltid handla som gäst. Kassan kräver inget konto.</p></div>`;
   const demoNote = () => (RQ.auth.mode === "demo" ? `<p class="note" style="margin:0 0 1.2rem">Förhandsversion: inloggningen är inte kopplad än. Knapparna skapar ett testkonto som bara finns i den här webbläsaren. Inga uppgifter skickas till Google eller oss.</p>` : "");
 
   /* The login page (founder 28 nov, after Skål & Co's "Mitt glasskåp"): one place for Mitt rum, signing in with Google first.
@@ -84,7 +81,7 @@
                 ${down ? "" : ask}
                 <p class="small lg-new">Ny här? Kontot skapas när du fortsätter. Gratis, och bara du ser det du sparar. Genom att fortsätta godkänner du <a href="#juridik-villkor">villkoren</a> och har läst <a href="#juridik-integritet">integritetspolicyn</a>.</p>
                 <div class="lg-mailbox" id="authEmail"${signup ? "" : " hidden"}>
-                  <div class="seg" role="tablist"><a role="tab" href="#logga-in" aria-selected="${!signup}">Logga in</a><a role="tab" href="#skapa-konto" aria-selected="${signup}">Skapa konto</a></div>
+                  <nav class="seg" aria-label="Logga in eller skapa konto"><a href="#logga-in"${signup ? "" : ' aria-current="page"'}>Logga in</a><a href="#skapa-konto"${signup ? ' aria-current="page"' : ""}>Skapa konto</a></nav>
                   ${RQ.auth.usesPassword() ? `<form id="pwForm" novalidate>
                     ${signup ? `<label>Förnamn<input name="name" autocomplete="given-name"></label>` : ""}
                     <label>E-post<input type="email" name="email" autocomplete="email" required></label>

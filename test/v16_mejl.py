@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Mejl och nyhetsbrev (founder 19 dec: "snygga och fina mejl ... lyxigt och enkelt").
-1. tools/mejl/build_mejl.py writes eight Shopify notifications and three mailings that parse as Liquid and render.
+1. tools/mejl/build_mejl.py writes nine Shopify notifications and three mailings that parse as Liquid and render.
 2. The footer form keeps the address as before (waitlist), and with RQ_CONFIG.newsletter.live it goes to the newsletter
    server instead, with the list, the language and the Svep style. The consent line sits under the form, also in English.
 3. Creating an account with e-mail and password has an empty newsletter box.
@@ -28,7 +28,7 @@ ok(r.returncode == 0, f"the mail builder runs ({r.stderr[-300:]})")
 M = ROOT / "docs/overlamning/mejl"
 notes = sorted((M / "shopify").glob("*.liquid"))
 mails = sorted((M / "utskick").glob("*.liquid"))
-ok(len(notes) == 8, f"eight Shopify notifications ({len(notes)})")
+ok(len(notes) == 9, f"nine Shopify notifications ({len(notes)})")
 ok(len(mails) == 3, f"three mailings ({len(mails)})")
 from liquid import Environment
 env = Environment()
@@ -46,17 +46,46 @@ for f in notes + mails:
 for f in notes:
     src = f.read_text()
     ok("shop.email_logo_url" in src and "rumiq-logo.png" in src, f"{f.name}: logo from Shopify, else the PNG")
-    ok("assign bolag = ''" in src and "{% if bolag != blank %}" in src, f"{f.name}: the company line, shown when filled in")
+    ok("assign bolag = '" in src and "{% if bolag != blank %}" in src, f"{f.name}: the company line, shown when filled in")
+subj_all = json.loads((M / "amnesrader.json").read_text())
 ob = (M / "forhandsvisning/orderbekraftelse.html").read_text()
 ok("Tack, Anna." in ob and "3\u00a0579 kr" in ob and "Varav moms" in ob, "order confirmation preview: name, total and VAT")
 ok("{{" not in ob and "{%" not in ob, "order confirmation preview: all Liquid rendered")
 ok("Fri frakt" in ob and "Storgatan 12" in ob, "order confirmation preview: shipping and address")
 lb = (M / "forhandsvisning/leveransbekraftelse.html").read_text()
 ok("Följ paketet" in lb and "postnord" in lb.lower(), "shipping preview: tracking button")
+ok("14 dagars ångerrätt" in ob and "svara på det här mejlet" in ob and "reklamera i tre år" in ob and "kvitto" in ob, "order confirmation: the right to withdraw and to complain is written in the mail itself")
+ok(all("samma kort" not in f.read_text() and "ditt kort" not in f.read_text() and "inom en vardag" not in f.read_text() for f in notes), "no mail says the money goes back to a card (it can be Swish or Klarna) or promises an answer in a day")
+
+# 1 b. orders that are not like the example: only a gift card, a customer without a name, code in the texts, no message
+sys.path.insert(0, str(ROOT / "tools/mejl"))
+import copy
+import build_mejl as B
+benv, src_of = B.preview_env(), {x["name"]: x["src"] for x in B.N}
+
+
+def mail(name, **ch):
+    d = copy.deepcopy(B.sample())
+    d.update(ch)
+    return benv.parse(src_of[name]).render(d)
+
+
+g = mail("orderbekraftelse", requires_shipping=False, shipping_address=None, shipping_method=None, customer=None, billing_address=None)
+ok("Presentkortet kommer i ett eget mejl" in g and "spårning" not in g and "Fri frakt" not in g and "Levereras till" not in g and "Tack." in g, "an order with only a gift card: nothing about a parcel, and no comma without a name")
+x = mail("orderbekraftelse", customer={"first_name": "<script>alert(1)</script>"})
+ok("<script>" not in x and "&lt;script&gt;" in x, "code in a customer's name is shown as text")
+pk = mail("presentkort")
+ok("En present till dig, Maja." in pk and "Anna har gett dig" in pk and "Grattis till nya hemmet!" in pk and "RQ7K 4M2P 9XTB 6HWD" in pk and "31 december 2027" in pk, "the gift card: to whom, from whom, the words, the code and the day in Swedish")
+eg = copy.deepcopy(B.sample()["gift_card"])
+eg.update(recipient=None, message=None, expires_on=None)
+pe = mail("presentkort", gift_card=eg)
+ok("Här är ditt presentkort" in pe and "Den gäller till och med" not in pe and "har gett dig" not in pe, "the gift card to the buyer: no recipient, no day")
+ok(benv.parse(next(s["amne"] for s in subj_all if "presentkort" in s["fil"])).render(B.sample()) == "Du har fått ett presentkort på 500 kr", "the gift card's subject line")
+ok(B.DAYS == "2–5 arbetsdagar" and B.DAYS in (M / "shopify/leveransbekraftelse.liquid").read_text(), "the delivery days come from config.js")
 vk = (M / "forhandsvisning/utskick-valkommen.html").read_text()
 ok("VALKOMMEN10" in vk and "Mitt rum" in vk and "Svep" in vk, "welcome mail: code and the three tools")
 subj = json.loads((M / "amnesrader.json").read_text())
-ok(len(subj) == 11 and all(x.get("amne") for x in subj), "a subject line for every mail")
+ok(len(subj) == 12 and all(x.get("amne") for x in subj), "a subject line for every mail")
 for img in ("rumiq-logo.png", "rum-hero.jpg", "sovrum.jpg", "kok.jpg"):
     ok((ROOT / "assets/brand/mejl" / img).is_file(), f"mail picture {img} (PNG/JPG, mail programs do not show webp)")
 

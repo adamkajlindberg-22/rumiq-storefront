@@ -90,7 +90,10 @@ def url(route=""):
 # ------------------------------------------------------------------------------------ bundles
 def minify(path):
     cmd = ESBUILD + [str(path), "--minify", "--charset=ascii" if str(path).endswith(".js") else "--log-level=warning"]
-    return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.strip()
+    r = subprocess.run(cmd, check=True, capture_output=True, text=True)
+    if str(path).endswith(".css") and "WARNING" in r.stderr:  # a brace too many: every browser skips the rule after it, and nothing else tells
+        sys.exit("stilmallen har ett fel:\n" + r.stderr)
+    return r.stdout.strip()
 
 
 def spread_is(css):
@@ -304,9 +307,9 @@ DATA = """() => {
              minDays: d.minDays || 0, maxDays: d.maxDays || 0, deliveryConfirmed: d.confirmed === true, lookDiscount: C.lookDiscount || 0,
              email: (C.company || {}).email || 'support@rumiq.se', company: C.company || {} },
     products: RQ.PRODUCTS.map((p) => ({ handle: p.handle, name: p.name, short: p.short, story: p.story || '', price: S.priceRange(p).min, cat: p.cat,
-      out: S.isSoldOut(p), was: p.was || 0, maker: (p.maker || '').split(',')[0], real: !!RQ.CATALOG, off: !!p.off, pics: p.pics || 1, option: p.option || '',
+      out: S.isSoldOut(p), was: p.was || 0, low30: p.low30 || p.was || 0, maker: (p.maker || '').split(',')[0], real: !!RQ.CATALOG, off: !!p.off, pics: p.pics || 1, option: p.option || '',
       codes: (p.vinfo || []).map((v) => v.ean).filter(Boolean),
-      rating: RQ.rating && RQ.rating(p), kind: S.kind(p), vs: S.several(p) ? S.variantsOf(p).map((v, i) => { const g = RQ.varPic(p, i); return { title: v.title, slug: S.slug(v.title), price: v.price, out: v.soldOut, sku: v.sku, ean: ((p.vinfo || [])[i] || {}).ean || '', pic: g ? g.src : '' }; }) : [],
+      rating: RQ.rating && RQ.rating(p), kind: S.kind(p), vs: S.several(p) ? S.variantsOf(p).map((v, i) => { const g = RQ.varPic(p, i); return { title: v.title, slug: S.slug(v.title), price: v.price, low30: v.was ? v.low30 || v.was : 0, out: v.soldOut, sku: v.sku, ean: ((p.vinfo || [])[i] || {}).ean || '', pic: g ? g.src : '' }; }) : [],
       material: p.material || '', variants: p.variants || null, rooms: p.rooms || [] })),
     categories: RQ.CATEGORIES.map((c) => ({ id: c.id, name: c.name, lead: c.lead, items: handles({ cat: c.id }) })),
     rooms: RQ.ROOMS.map((r) => ({ id: r.id, name: r.name, lead: r.lead, tips: r.tips || [], items: handles({ room: r.id }) })),
@@ -422,7 +425,7 @@ def stock(p, before, out, there):
 def picks_of(p):
     """A real product that comes in several colours or sizes is told to search engines and Google Shopping one by one: each with its own
     price, picture and address (?val=...), held together by the product they belong to. The examples stay one row each."""
-    return [dict(p, vs=[], pick=v, price=v["price"], out=v["out"] or p["out"], codes=[v["ean"]] if v["ean"] else []) for v in p["vs"]] if p["real"] else []
+    return [dict(p, vs=[], pick=v, price=v["price"], low30=v.get("low30") or 0, out=v["out"] or p["out"], codes=[v["ean"]] if v["ean"] else []) for v in p["vs"]] if p["real"] else []
 
 
 def ld_product(p, cat, f):
@@ -624,38 +627,49 @@ def write_robots():
     (ROOT / "robots.txt").write_text(text, encoding="utf-8")
 
 
+def feed_id(own):
+    """Google Shopping takes at most 50 signs in an id and drops the product otherwise. A longer name keeps its beginning and gets a
+    short mark made from the whole name: the same one every time, and never the same for two products."""
+    return own if len(own) <= 50 else own[:41].rstrip("-") + "-" + hashlib.sha1(own.encode()).hexdigest()[:8]
+
+
 def write_feed(data):
+    (ROOT / "feed").mkdir(exist_ok=True)
+    (ROOT / "feed/products.xml").write_text(feed_text(data), encoding="utf-8")
+
+
+def feed_text(data):
     f = data["facts"]
-    x = lambda s: html.escape(s, quote=False)
+    x = lambda s, most=5000: html.escape(s if len(s) <= most else clip(s, most), quote=False)  # the lengths are Google's
     cats = {c["id"]: c for c in data["categories"]}
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">', "<channel>", "  <title>RumIQ</title>",
            f"  <link>{SITE}</link>", "  <description>Skandinavisk inredning från RumIQ</description>"]
     for p in [q for p in data["products"] for q in (picks_of(p) or [p])]:
         h, v = p["handle"], p.get("pick")
         own = f"{h}-{v['slug']}" if v else h
-        out += ["  <item>", f"    <g:id>{own}</g:id>", *([f"    <g:item_group_id>{h}</g:item_group_id>"] if v else []), f"    <title>{x(p['name'] + (', ' + v['title'] if v else ''))}</title>", f"    <description>{x((p['short'] + ' ' + p['story']).strip())}</description>",
+        out += ["  <item>", f"    <g:id>{feed_id(own)}</g:id>", *([f"    <g:item_group_id>{feed_id(h)}</g:item_group_id>"] if v else []), f"    <title>{x(p['name'] + (', ' + v['title'] if v else ''), 150)}</title>", f"    <description>{x((p['short'] + ' ' + p['story']).strip())}</description>",
                 f"    <link>{url('produkt-' + h)}{'?val=' + v['slug'] if v else ''}</link>", f"    <g:image_link>{SITE}{v['pic'] if v and v['pic'] else f'assets/img/p/{h}-1400.webp'}</g:image_link>"]
         if (ROOT / f"assets/img/d/{h}-1200.webp").exists():
             out.append(f"    <g:additional_image_link>{SITE}assets/img/d/{h}-1200.webp</g:additional_image_link>")
-        out += [f"    <g:price>{p['price']:.2f} SEK</g:price>", f"    <g:availability>{stock(p, 'preorder', 'out_of_stock', 'in_stock')}</g:availability>", "    <g:condition>new</g:condition>",
-                f"    <g:brand>{x(p['maker'] or 'RumIQ')}</g:brand>", f"    <g:gtin>{x(p['codes'][0])}</g:gtin>" if len(p["codes"]) == 1 else "    <g:identifier_exists>no</g:identifier_exists>"]
+        low = p.get("low30") or 0  # a reduced price: the lowest one of the 30 days before it is the price, as the page says too
+        out += [f"    <g:price>{max(low, p['price']):.2f} SEK</g:price>", *([f"    <g:sale_price>{p['price']:.2f} SEK</g:sale_price>"] if low > p["price"] else []), f"    <g:availability>{stock(p, 'preorder', 'out_of_stock', 'in_stock')}</g:availability>", "    <g:condition>new</g:condition>",
+                f"    <g:brand>{x(p['maker'] or 'RumIQ', 70)}</g:brand>", f"    <g:gtin>{x(p['codes'][0])}</g:gtin>" if len(p["codes"]) == 1 else "    <g:identifier_exists>no</g:identifier_exists>"]
         if p["cat"] in cats:
             out.append(f"    <g:product_type>{x(cats[p['cat']]['name'])}</g:product_type>")
         if p["cat"] in GOOGLE_CATEGORY:
             out.append(f"    <g:google_product_category>{x(GOOGLE_CATEGORY[p['cat']])}</g:google_product_category>")
         if p["material"]:
-            out.append(f"    <g:material>{x(p['material'])}</g:material>")
+            out.append(f"    <g:material>{x(p['material'], 200)}</g:material>")
         if v and p["kind"] in ("farg", "storlek"):
             tag = "color" if p["kind"] == "farg" else "size"
-            out.append(f"    <g:{tag}>{x(v['title'])}</g:{tag}>")
+            out.append(f"    <g:{tag}>{x(v['title'], 100)}</g:{tag}>")
         elif p["variants"] and not p["real"]:
             out.append(f"    <g:color>{x(p['variants'][0])}</g:color>")
         if f["pickup"]:
             out.append(f"    <g:shipping><g:country>SE</g:country><g:service>Ombud</g:service><g:price>{ship_price(p['price'], f):.2f} SEK</g:price></g:shipping>")
         out.append("  </item>")
     out += ["</channel>", "</rss>"]
-    (ROOT / "feed").mkdir(exist_ok=True)
-    (ROOT / "feed/products.xml").write_text("\n".join(out) + "\n", encoding="utf-8")
+    return "\n".join(out) + "\n"
 
 
 def write_llms(data, metas):

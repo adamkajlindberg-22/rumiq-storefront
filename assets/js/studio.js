@@ -3,7 +3,6 @@
 (function () {
   const RQ = window.RQ, S = RQ.shop, V = RQ.views, $ = RQ.$, $$ = RQ.$$, esc = RQ.esc, I = RQ.I, kr = S.kr;
   const crumbs = (last, parent = ["Mitt rum", "mitt-rum"]) => RQ.crumbs([["Hem", "hem"], parent, [last]]);
-  const icon = (k) => `<span class="ic">${I[k]}</span>`;
   /* the lowest price one can pay for a thing right now, in numbers and in the middle of a sentence ("från 2 490 kr") */
   const P0 = (p) => (p.vinfo ? S.priceRange(p).min : p.price), cost = (p) => `${p.vinfo && S.priceRange(p).varies ? "från " : ""}${kr(P0(p))}`;
   const live = (l) => l.filter((p) => !S.isSoldOut(p));
@@ -12,7 +11,6 @@
 
   /* colour helpers */
   const hex2rgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-  const rgb2hex = (r, g, b) => "#" + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   const toHsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0; const l = (mx + mn) / 2; if (mx !== mn) { const d = mx - mn; s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return [h, s, l]; };
 
@@ -31,7 +29,6 @@
   const press = (root, q, v) => { const g = $(`[data-q="${q}"]`, root); if (g) $$("[data-v]", g).forEach((x) => x.setAttribute("aria-pressed", x.dataset.v === v)); };
   const maxOf = (el) => { const n = Math.floor(+String(el.value).replace(",", ".")); return n > 0 ? n : null; };
   const byPrice = (list) => [...list].sort((a, b) => P0(a) - P0(b));
-  const cheapest = (list) => (list.length ? Math.min(...list.map(P0)) : 0);
   const toneName = (hex) => { const c = hex2rgb(hex); return RQ.TONES.reduce((b, x) => (dist(hex2rgb(x.hex), c) < dist(hex2rgb(b.hex), c) ? x : b)).name; };
 
   /* ---------------------------------------------------------------- Hitta rätt
@@ -251,7 +248,6 @@
   const SAYS = /^(är|känns|ser|blir|is|feels|looks|are)$/;
   const colorIn = (words) => { const found = []; words.forEach((w, i) => Object.entries(COLOR_WORDS).forEach(([k, list]) => { const glued = list.some((c) => c.length >= 2 && w.startsWith(c) && BASE.includes(w.slice(c.length))); if ((list.includes(w) || glued) && !found.some((f) => f.k === k)) found.push({ k, base: glued || (!/^(i|in|av|of)$/.test(words[i - 1] || "") && (BASE.includes(words[i + 1] || "") || BASE.includes(words[i + 2] || "") || words.slice(Math.max(0, i - 3), i).some((x) => SAYS.test(x)))) }); })); return found; };
   // furniture the shop does not sell, when you ask for it ("jag vill ha en soffa", "har ni soffor"), not when it is what you decorate around
-  const FURN = /(?:^| )(?:vill ha|söker|letar efter|har ni|säljer ni|köpa|behöver|want|looking for|do you have|do you sell|buy|need)(?: (?:en|ett|nya?|nytt|a|an|some|new))? (?:soffa|soffor|stol|stolar|bord|säng|sängar|fåtölj|fåtöljer|hylla|hyllor|byrå|möbler|sofa|sofas|couch|chair|chairs|table|tables|bed|beds|armchair|shelf|furniture) /;
   const LISTQ = /^ ?(?:visa|visa mig|show|show me|vilka|vad har ni|what .* do you have|which .* do you have|jag vill (?:köpa|ha)|jag söker|jag letar efter|i want|i am looking for) /;
   const HAVE = /^ ?(?:har ni|finns det|säljer ni|do you have|do you sell|have you got) /;
   // things the shop does not sell. Asked for ("har ni soffbord?", "do you have coffee tables?"): a plain no and what we do have for it.

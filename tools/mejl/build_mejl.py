@@ -22,6 +22,25 @@ def _site():
 
 SITE = _site()
 
+
+def _conf():
+    """The facts the site goes by (assets/js/config.js): delivery days, open purchase, return freight and the company. The mails say the same."""
+    import subprocess
+    js = ("const fs=require('fs');global.window={};global.location={search:''};global.localStorage={getItem(){return null}};"
+          "(0,eval)(fs.readFileSync(process.argv[1],'utf8'));const C=window.RQ_CONFIG;"
+          "console.log(JSON.stringify({d:C.delivery||{},c:C.company||{}}))")
+    r = subprocess.run(["node", "-e", js, os.path.join(ROOT, "assets", "js", "config.js")], capture_output=True, text=True, check=True)
+    return json.loads(r.stdout)
+
+
+CONF = _conf()
+DAYS = "%s–%s arbetsdagar" % (CONF["d"].get("minDays", 2), CONF["d"].get("maxDays", 5))
+OPEN = CONF["d"].get("openPurchaseDays") or 0
+REGRET = CONF["d"].get("withdrawalDays") or 14
+RIGHT = "%s dagars ångerrätt" % REGRET + (" och %s dagars öppet köp" % OPEN if OPEN else "")
+COMPANY = " · ".join(x for x in [CONF["c"].get("name"), "Org.nr " + CONF["c"]["orgnr"] if CONF["c"].get("orgnr") else "",
+                                 CONF["c"].get("address")] if x).replace("'", "’")
+
 C = {"bg": "#EDEDEA", "paper": "#F7F7F4", "sunk": "#E3E3DF", "ink": "#22252A", "ink2": "#3D4045", "muted": "#696B68",
      "line": "#D5D4CE", "accent": "#2C4A3E", "glow": "#E8C688"}
 FONT = "'Familjen Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif"
@@ -98,9 +117,9 @@ def items(loop, qty="line.quantity", line="line", price=True):
             'style="display:block;width:60px;height:60px;border-radius:6px;background:[[sunk]];object-fit:cover">'
             '{% else %}<div style="width:60px;height:60px;border-radius:6px;background:[[sunk]]"></div>{% endif %}</td>'
             '<td valign="top" style="padding:18px 12px 16px 0;border-top:1px solid [[line]]">'
-            '<p style="margin:0;font:600 15px/1.4 [[font]];color:[[ink]]">{{ line.product.title | default: line.title }}</p>'
+            '<p style="margin:0;font:600 15px/1.4 [[font]];color:[[ink]]">{{ line.product.title | default: line.title | escape_once }}</p>'
             '{% if line.variant.title and line.variant.title != \'Default Title\' %}'
-            '<p style="margin:2px 0 0;font:400 14px/1.5 [[font]];color:[[muted]]">{{ line.variant.title }}</p>{% endif %}'
+            '<p style="margin:2px 0 0;font:400 14px/1.5 [[font]];color:[[muted]]">{{ line.variant.title | escape_once }}</p>{% endif %}'
             '<p style="margin:2px 0 0;font:400 14px/1.5 [[font]];color:[[muted]]">Antal: {{ ' + qty + ' }}</p></td>'
             + ('<td valign="top" align="right" style="padding:18px 0 16px;border-top:1px solid [[line]];white-space:nowrap;'
                'font:500 15px/1.4 [[font]];color:[[ink]]">{{ line.final_line_price | money }}</td>' if price else '') +
@@ -120,8 +139,8 @@ def totals():
     return ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:6px">'
             + row("Delsumma", "{{ subtotal_price | money }}", top=True)
             + '{% if discounts.size > 0 %}' + row("Rabatt", "{{ discounts_savings | money }}") + '{% endif %}'
-            + row("Frakt{% if shipping_method.title %} · {{ shipping_method.title }}{% endif %}",
-                  "{% if shipping_price > 0 %}{{ shipping_price | money }}{% else %}Fri frakt{% endif %}")
+            + "{% if skickas %}" + row("Frakt{% if shipping_method.title %} · {{ shipping_method.title }}{% endif %}",
+                                       "{% if shipping_price > 0 %}{{ shipping_price | money }}{% else %}Fri frakt{% endif %}") + "{% endif %}"
             + row("Totalt", "{{ total_price | money }}", strong=True, top=True)
             + '{% if tax_price > 0 %}<tr><td colspan="2" style="font:400 13px/1.5 [[font]];color:[[muted]]">'
               'Varav moms {{ tax_price | money }}</td></tr>{% endif %}'
@@ -129,13 +148,13 @@ def totals():
 
 
 def address():
-    return ('{% if shipping_address %}' + rule() +
+    return ('{% if skickas and shipping_address %}' + rule() +
             '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
             '<td class="col" valign="top" width="50%" style="padding:0 12px 18px 0">' + title("Levereras till") +
             '<p style="margin:6px 0 0;font:400 15px/1.6 [[font]];color:[[ink2]]">{{ shipping_address | format_address }}</p></td>'
             '<td class="col" valign="top" width="50%" style="padding:0 0 18px">' + title("Leverans") +
             '<p style="margin:6px 0 0;font:400 15px/1.6 [[font]];color:[[ink2]]">{{ shipping_method.title | default: \'Med bud\' }}'
-            '<br>Normalt 2–5 vardagar</p></td>'
+            '<br>Normalt ' + DAYS + '</p></td>'
             '</tr></table>{% endif %}')
 
 
@@ -143,7 +162,7 @@ def shop_footer():
     """Below the card: help, the four pages a customer looks for, and the company line."""
     lk = 'style="color:[[muted]];text-decoration:underline;text-underline-offset:2px"'
     return ('<p style="margin:0 0 10px;font:400 14px/1.6 [[font]];color:[[ink2]]">Frågor? Svara på det här mejlet, '
-            'så hör vi av oss inom en vardag.</p>'
+            'så svarar vi så snart vi kan.</p>'
             '<p style="margin:0 0 18px;font:400 13px/1.8 [[font]];color:[[muted]]">'
             '<a href="{{ site }}/kontakt/" ' + lk + '>Kontakt</a> &nbsp;·&nbsp; '
             '<a href="{{ site }}/frakt/" ' + lk + '>Frakt</a> &nbsp;·&nbsp; '
@@ -197,9 +216,10 @@ HEAD = ('{%- comment -%} RumIQ, ' + '{name}' + '. Klistras in under Inställning
         'Ändra bara de två raderna nedan: sajtens adress och företagsuppgifterna (visas längst ner när de är ifyllda). '
         '{%- endcomment -%}\n'
         "{%- assign site = '" + SITE + "' -%}\n"
-        "{%- assign bolag = '' -%}\n"
+        "{%- assign bolag = '" + COMPANY + "' -%}\n"
         '{%- comment -%} Exempel: RumIQ AB · Org.nr 559000-0000 · Gatan 1, 123 45 Ort {%- endcomment -%}\n'
-        "{%- assign namn = customer.first_name | default: billing_address.first_name | default: shipping_address.first_name -%}\n")
+        "{%- assign namn = customer.first_name | default: billing_address.first_name | default: shipping_address.first_name -%}\n"
+        "{%- assign skickas = true -%}{%- if requires_shipping == false -%}{%- assign skickas = false -%}{%- endif -%}\n")
 
 
 def notification(name, subject, preheader, body):
@@ -207,27 +227,39 @@ def notification(name, subject, preheader, body):
             "src": HEAD.replace("{name}", name) + fill(page(preheader, body, shop_footer(), logo_liquid()))}
 
 
-hej = "{% if namn != blank %}, {{ namn }}{% endif %}"
+hej = "{% if namn != blank %}, {{ namn | escape_once }}{% endif %}"
+BACK = "på samma sätt som du betalade"
+
+
+def rights():
+    """The customer is to have the right to withdraw in the mail itself, not only behind a link (it can change afterwards)."""
+    cost = (" " + CONF["d"]["returnCost"]) if CONF["d"].get("returnCost") else ""
+    return ('{% if skickas %}' + rule(18, 22) + title("Bra att spara") + '<div style="height:8px"></div>' +
+            p("Du har " + RIGHT + " från att du fått varan. Ångra på " + link("sidan Ångra köp", "{{ site }}/angra/") +
+              " eller svara på det här mejlet och skriv vad du vill ångra. Du behöver inte säga varför. Skicka tillbaka varan inom 14 dagar "
+              "från att du ångrade dig, så betalar vi tillbaka varan och vanlig frakt hit " + BACK + "." + cost, 10, 14, "muted") +
+            p("Är något fel på varan har du rätt att reklamera i tre år. " + link("Alla villkor", "{{ site }}/juridik-villkor/") +
+              " finns på sajten. Det här mejlet är ditt kvitto.", 0, 14, "muted") +
+            '{% else %}' + rule(18, 22) + p("Det här mejlet är ditt kvitto.", 0, 14, "muted") + '{% endif %}')
 
 N = []
 N.append(notification(
     "orderbekraftelse", "Tack för din beställning {{ order_name }}",
     "Vi har tagit emot din beställning och gör den redo.",
-    eyebrow("Beställning {{ order_name }}") + h1("Tack" + hej + ".<br>Nu gör vi den redo.") +
-    p("Vi har tagit emot din beställning. Du får ett nytt mejl med spårning så fort den lämnar lagret.") +
-    steps(1) + button("Se din beställning", "{{ order_status_url }}") + rule() +
-    title("Din beställning") + '<div style="height:8px"></div>' + items("line in subtotal_line_items") + totals() + address() +
-    rule(18, 22) + p("Du har 14 dagars ångerrätt och 30 dagars öppet köp från att du fått varan. Kvittot är det här mejlet.",
-                     0, 14, "muted")))
+    eyebrow("Beställning {{ order_name }}") +
+    h1("Tack" + hej + ".{% if skickas %}<br>Nu gör vi den redo.{% endif %}") +
+    "{% if skickas %}" + p("Vi har tagit emot din beställning. Du får ett nytt mejl med spårning så fort den lämnar lagret.") +
+    steps(1) + "{% else %}" + p("Vi har tagit emot din beställning. Presentkortet kommer i ett eget mejl.") + "{% endif %}" + button("Se din beställning", "{{ order_status_url }}") + rule() +
+    title("Din beställning") + '<div style="height:8px"></div>' + items("line in subtotal_line_items") + totals() + address() + rights()))
 
 N.append(notification(
     "leveransbekraftelse", "Din beställning {{ order_name }} är på väg",
     "Paketet har lämnat lagret. Här kan du följa det.",
     eyebrow("Beställning {{ order_name }}") + h1("Den är på väg" + hej + ".") +
     p("Paketet har lämnat lagret{% if fulfillment.tracking_company %} med {{ fulfillment.tracking_company }}{% endif %}. "
-      "Normalt är det framme inom 2–5 vardagar.") + steps(2) +
+      "Normalt är det framme inom " + DAYS + ".") + steps(2) +
     '{% if fulfillment.tracking_urls.size > 0 %}' + button("Följ paketet", "{{ fulfillment.tracking_urls.first }}") +
-    '{% if fulfillment.tracking_numbers.size > 0 %}' + p("Spårningsnummer: {{ fulfillment.tracking_numbers | join: ', ' }}", 0, 14, "muted") +
+    '{% if fulfillment.tracking_numbers.size > 0 %}<div style="height:14px"></div>' + p("Spårningsnummer: {{ fulfillment.tracking_numbers | join: ', ' }}", 0, 14, "muted") +
     '{% endif %}{% else %}' + button("Se din beställning", "{{ order_status_url }}") + '{% endif %}' + rule() +
     title("I paketet") + '<div style="height:8px"></div>' +
     items("fulfillment_line in fulfillment.fulfillment_line_items", qty="fulfillment_line.quantity",
@@ -259,7 +291,7 @@ N.append(notification(
     p("Paketet har kommit fram. Vi hoppas att det du valt trivs där det står.") + steps(3) +
     p("Vill du se vad som passar till? Ställ in sakerna i ditt eget rum i Mitt rum.") +
     button("Öppna Mitt rum", "{{ site }}/mitt-rum/") + rule() +
-    p("Blev något fel? Du har 30 dagars öppet köp. Läs hur en " + link("retur", "{{ site }}/returer/") + " går till.",
+    p("Blev något fel? Du har " + ("%s dagars öppet köp" % OPEN if OPEN else "%s dagars ångerrätt" % REGRET) + ". Läs hur en " + link("retur", "{{ site }}/returer/") + " går till.",
       0, 14, "muted")))
 
 N.append(notification(
@@ -270,16 +302,16 @@ N.append(notification(
       "{% when 'inventory' %}Tyvärr tog en vara slut innan vi hann skicka den, så vi har avbrutit beställningen. Förlåt. "
       "{% when 'declined' %}Betalningen gick inte igenom, så beställningen är avbruten. "
       "{% else %}Din beställning är avbruten. {% endcase %}"
-      "{% if financial_status == 'voided' %}Ingenting har dragits från ditt kort.{% else %}"
-      "Har du betalat får du pengarna tillbaka till samma kort inom några bankdagar.{% endif %}") +
+      "{% if financial_status == 'voided' %}Inga pengar har dragits.{% else %}"
+      "Har du betalat får du pengarna tillbaka " + BACK + ", oftast inom några bankdagar.{% endif %}") +
     button("Till butiken", "{{ site }}/butik/") + rule() +
     title("Det här var beställt") + '<div style="height:8px"></div>' + items("line in subtotal_line_items")))
 
 N.append(notification(
     "aterbetalning", "Vi har betalat tillbaka {{ amount | money }}",
-    "Återbetalningen är gjord till samma kort som du betalade med.",
+    "Återbetalningen är gjord " + BACK + ".",
     eyebrow("Beställning {{ order_name }}") + h1("Pengarna är på väg tillbaka.") +
-    p("Vi har betalat tillbaka <strong style=\"color:[[ink]]\">{{ amount | money }}</strong> till samma kort som du betalade med. "
+    p("Vi har betalat tillbaka <strong style=\"color:[[ink]]\">{{ amount | money }}</strong> " + BACK + ". "
       "Det syns oftast på kontot inom 3–5 bankdagar.") +
     button("Se din beställning", "{{ order_status_url }}") +
     '{% if refund_line_items.size > 0 %}' + rule() + title("Återbetalt") + '<div style="height:8px"></div>' +
@@ -312,11 +344,11 @@ def tool(t, d, href):
             '<p style="margin:3px 0 0;font:400 15px/1.55 [[font]];color:[[muted]]">' + d + '</p></a></td></tr>')
 
 
-def code_box(code, text):
-    return ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:30px 0 6px">'
+def code_box(code, text, size=26):
+    return ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:30px 0 16px">'
             '<tr><td align="center" bgcolor="[[sunk]]" style="padding:26px 20px;border-radius:6px;background:[[sunk]]">'
             '<p style="margin:0 0 8px;font:600 12px/1.4 [[font]];letter-spacing:.14em;text-transform:uppercase;color:[[muted]]">'
-            + text + '</p><p style="margin:0;font:600 26px/1.2 [[font]];letter-spacing:.12em;color:[[ink]]">' + code + '</p>'
+            + text + '</p><p style="margin:0;font:600 ' + str(size) + 'px/1.2 [[font]];letter-spacing:' + (".12em" if size > 22 else ".05em") + ';white-space:nowrap;color:[[ink]]">' + code + '</p>'
             '</td></tr></table>')
 
 
@@ -328,6 +360,29 @@ def pair(a, b):
                 'color:[[ink]]">' + name + '</p></a></td>')
     return ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
             + cell(*a, pad="12px") + cell(*b, pad="0") + '</tr></table>')
+
+
+# the gift card itself: Shopify sends it to the recipient (their name and the giver's words come along) or to the buyer, who passes it on
+N.append(notification(
+    "presentkort", "{% if gift_card.recipient %}Du har fått ett presentkort{% else %}Ditt presentkort{% endif %} på {{ gift_card.initial_value | money }}",
+    "Välj det som passar hemma hos dig.",
+    "{%- assign till = gift_card.recipient.nickname | default: gift_card.recipient.name | split: ' ' | first -%}{%- assign fran = gift_card.customer.first_name -%}"
+    "{%- assign manader = 'januari,februari,mars,april,maj,juni,juli,augusti,september,oktober,november,december' | split: ',' -%}" +
+    eyebrow("Presentkort") +
+    h1("{% if gift_card.recipient %}En present till dig{% if till != blank %}, {{ till | escape_once }}{% endif %}."
+       "{% else %}Här är ditt presentkort.{% endif %}") +
+    "{% if gift_card.recipient %}" + p("{% if fran != blank %}{{ fran | escape_once }} har gett dig{% else %}Du har fått{% endif %} ett presentkort på RumIQ. "
+      "Välj något till hemmet, och se det i ditt eget rum innan du bestämmer dig.") +
+    "{% else %}" + p("Spara det, eller skicka mejlet vidare till den som ska få det.") + "{% endif %}" +
+    '{% if gift_card.message != blank %}<p style="margin:0 0 6px;padding:2px 0 2px 18px;border-left:2px solid [[accent]];'
+    'font:400 17px/1.6 [[font]];color:[[ink]]">{{ gift_card.message | escape_once | newline_to_br }}</p>{% endif %}' +
+    code_box("{{ gift_card.code }}", "{{ gift_card.initial_value | money }}", 20) +
+    "{% if gift_card.expires_on %}{%- assign nr = gift_card.expires_on | date: '%m' | plus: 0 | minus: 1 -%}" +
+    p("Skriv koden i kassan. Den gäller till och med {{ gift_card.expires_on | date: '%d' | plus: 0 }} {{ manader[nr] }} "
+      "{{ gift_card.expires_on | date: '%Y' }}, och du kan använda den flera gånger tills den är slut.", 0, 14, "muted") +
+    "{% else %}" + p("Skriv koden i kassan. Du kan använda den flera gånger tills den är slut.", 0, 14, "muted") + "{% endif %}" +
+    button("Välj något fint", "{{ site }}/butik/", 26) + rule() +
+    p("Vill du ha det på papper eller se saldot? " + link("Öppna presentkortet", "{{ gift_card.url }}") + ".", 0, 14, "muted")))
 
 
 U = []
@@ -433,7 +488,11 @@ def sample():
             "fulfillment": {"tracking_company": "PostNord", "tracking_numbers": ["00370712345678901234"],
                             "tracking_urls": ["https://www.postnord.se/"],
                             "fulfillment_line_items": [{"line_item": x, "quantity": x["quantity"]} for x in lines]},
-            "shop": {"name": "RumIQ"}}
+            "shop": {"name": "RumIQ"}, "requires_shipping": True,
+            "gift_card": {"initial_value": 50000, "balance": 50000, "code": "RQ7K 4M2P 9XTB 6HWD", "expires_on": "2027-12-31",
+                          "url": SITE + "/presentkort/", "customer": {"first_name": "Anna"},
+                          "recipient": {"name": "Maja Ek", "nickname": None, "email": "maja@exempel.se"},
+                          "message": "Grattis till nya hemmet!"}}
 
 
 def check(src, name):

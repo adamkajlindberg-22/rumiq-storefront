@@ -438,10 +438,7 @@
         (window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 200))(() => requestAnimationFrame(() => setTimeout(run, 0))); }
       return true;
     },
-    setType(t) { if (!room) return; room.type = t; delete room.gt; ls.set(KEY, room); emit("type");
-      // (no longer: things for a table went up to a guessed table here; studio3 review N1, nothing may float)
-      if (false) { const list = R.scene(); let n = 0; list.forEach((it) => { const p = itemOf(it); if (it.row && it.on === "golv" && p && kindOf(p) === "surface") { it.y = TABLE_Y; it.on = "bord"; it.w = +clamp(meta(p)[1] * 0.3 * (ls.get(LEARN, {}).k || 1), 4, 36).toFixed(1); n++; } });
-        if (n) { spreadRows(list); R.saveScene(list, true); } } },
+    setType(t) { if (!room) return; room.type = t; delete room.gt; ls.set(KEY, room); emit("type"); },
     /* forget the room: the photo, what stands in it and everything the editor remembers */
     /* signed in or out: the room in the tool is another one now */
     reload() { room = ls.get(KEY, null); ownFloor = ls.get(GOLV, null) || {}; if (blobUrl && blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl); blobUrl = null; hist = []; emit("room"); emit("scene"); },
@@ -1069,17 +1066,8 @@
   /* founder 29 nov: the AI should know how each thing is to lie or stand and which way it faces. Per kind, the ways it can
      be ("" = the AI chooses, as before); the codes go to the server with the pin (R.pins: pose, face), which turns them into
      words for the picture (studio-server.md 12.6). Things that look the same from every side are not asked which way. */
-  const POSES = { throw: [["vikt", "Vikt"], ["kant", "Över kanten"], ["utbredd", "Utbredd"]], cushion: [["lutad", "Lutad mot ryggen"], ["liggande", "Liggande"]],
-    bedding: [["baddad", "Bäddad"], ["vikt", "Vikt vid fotänden"]], rug: [["lang", "Långsidan mot väggen"], ["kort", "Kortsidan mot väggen"]] };
-  const POSE_Q = { throw: "Hur ska den ligga?", cushion: "Hur ska den stå?", bedding: "Hur ska den ligga?", rug: "Hur ska den ligga?" };
-  const FACES = [["vanster", "Åt vänster"], ["fram", "Rakt fram"], ["hoger", "Åt höger"]];
-  const ROUND = new Set(["glob-bordslampa-opalglas", "svamp-uppladdningsbar-lampa", "sand-keramikvas", "glod-doftljus-keramik", "stilla-ljusstake-massing-2-pack", "terrakottakruka-rafflad", "lysa-keramiklampa"]);
-  const facesFor = (p) => { const k = kindOf(p); return (k === "surface" || k === "floor") && !ROUND.has(p.handle); };
-  const poseLabel = (it) => { const p = itemOf(it), k = kindOf(p), a = (POSES[k] || []).find((x) => x[0] === it.pose), f = FACES.find((x) => x[0] === it.face);
-    return [a && a[1].toLowerCase(), f && facesFor(p) && f[1].toLowerCase()].filter(Boolean).join(", "); };
   R.setPose = (h, key, val) => { if (key !== "pose" && key !== "face") return false; const l = R.scene(), it = l.find((x) => x.h === h); if (!it) return false;
     if (val) it[key] = val; else Reflect.deleteProperty(it, key); return R.saveScene(l); };
-  const SURF_DEF = { golv: "golvet", bord: "bordet", vagg: "väggen", sang: "sängen", soffa: "soffan" }, INF = { "står på": "stå på", "ligger på": "ligga på", "hänger på": "hänga på", "hänger vid": "hänga vid" };
   /* the order of the pins: one step earlier or later (the number on the pin follows) */
   R.pinOrder = (h, d) => { const list = R.scene(), i = list.findIndex((it) => it.h === h), j = i + d; if (i < 0 || j < 0 || j >= list.length) return false; [list[i], list[j]] = [list[j], list[i]]; return R.saveScene(list); };
   /* the preview while the AI is not switched on: the photo with the pinned things drawn where they stand, at their width */
@@ -1113,7 +1101,7 @@
   /* "står på bordet", "ligger i soffan": the place in a sentence (the chips keep the short words) */
   const onSurf = (it) => { const sf = surfKey(it), v = verbOf(it); return sf === "soffa" && v === "ligger på" ? "ligger i soffan" : `${v} ${({ golv: "golvet", bord: "bordet", vagg: "väggen", sang: "sängen", soffa: "soffan" })[sf] || SURF[sf]}`; };
   const placeView = () => {
-    const live = !!(window.RQ_CONFIG && RQ_CONFIG.studio && RQ_CONFIG.studio.aiLive);
+    const live = !!(window.RQ_CONFIG && window.RQ_CONFIG.studio && window.RQ_CONFIG.studio.aiLive);
     return {
       title: "Placera och skapa · RumIQ",
       html: `<section class="wrap rm-top has-room pl-top">${RQ.crumbs([["Hem", "hem"], ["Studio", "studio"], ["Mitt rum"]])}<div class="rm-title"><h1 class="h1">Placera och skapa</h1>${projChips()}<p class="lead">${room.sample ? "Här står sakerna i rummet. Flytta dem dit du vill. Sedan gör AI:n en verklighetstrogen bild av rummet åt dig." : "Här står sakerna i ditt rum. Flytta dem dit du vill. Sedan gör AI:n en verklighetstrogen bild av rummet åt dig."}</p></div></section>
@@ -1138,7 +1126,6 @@
         const stepNow = (n) => ($(".pl-steps", root).dataset.now = n, root).querySelectorAll("[data-step]").forEach((li) => { const on = +li.dataset.step === n; li.classList.toggle("now", on); li.classList.toggle("done", +li.dataset.step < n); if (on) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
         const name = (h) => RQ.byHandle(h).name;
         const pinLabel = (it, i) => `Punkt ${i + 1}, ${name(it.h)}, flytta med piltangenterna`;
-        const boxOf = (it) => { const p = itemOf(it), k = kindOf(p), ar = room.w / room.h, hP = it.w * meta(p)[2] * (it.sy || 1) * ar; return { l: it.x - it.w / 2, t: it.y - hP, w: it.w, h: hP }; };
         /* pins close together on a small screen are pushed apart so each can be tapped (review M2); a small dot and a line
            keep showing the exact spot the thing stands on */
         const spread = (pins) => { const W = inner.offsetWidth, H = inner.offsetHeight; if (!W || !H) return; const D = 48, m = 22;
@@ -1675,7 +1662,7 @@
         // messages come in over the top edge of the room picture (site.css), so they cover neither the title nor the controls
         const rootS = ($("#toast") || document.documentElement).style; let tRaf = 0; /* kept on the message itself: a value on <html> makes the browser restyle the whole page for every step of the scroll */
         const setS = (k, v) => { if (rootS.getPropertyValue(k) !== v) rootS.setProperty(k, v); };
-        const toastAt = () => { tRaf = 0; const r = stage.getBoundingClientRect();
+        const toastAt = () => { tRaf = 0; if (!stage.isConnected) return; /* it is also called a moment after a message, and the visitor can have left the page by then */ const r = stage.getBoundingClientRect();
           const cs = getComputedStyle(document.documentElement), rem = parseFloat(cs.fontSize) || 16, minTop = (parseFloat(cs.getPropertyValue("--nav-h")) + 0.75) * rem; // where site.css lets it start
           let tp = Math.max(minTop, Math.min(innerHeight * 0.5, r.top + 12)); // where it really lands (the picture's top may be scrolled away), so the checks below see the truth (D8)
           // the word goes where the thing you just chose or swapped is not: over the top of the picture, or lower when the thing stands there (studio2 review minor 7)
@@ -1862,7 +1849,7 @@
         $("#rmAdd", root).addEventListener("click", () => { select(null); if (view.on) scrollTo({ top: Math.max(0, stage.getBoundingClientRect().top + scrollY - ((document.querySelector("header") || {}).offsetHeight || 58) - 8) }); RQ.room.openPicker(); });
         $("#rmLook", root).addEventListener("click", () => { const hs = R.scene().map((it) => (S.several(RQ.byHandle(it.h)) ? `${it.h}::${it.v || 0}` : it.h)); if (hs.length < 2) return;
           if (S.looks().some((l) => l.handles.join() === hs.join())) { RQ.toast('Den looken är redan sparad. <a href="#mitt-hem">Se dina rum</a>'); return; }
-          S.saveLook(hs, "Mitt rum " + new Date().toLocaleDateString("sv-SE")); RQ.toast('Looken är sparad. <a href="#mitt-hem">Se dina rum</a>'); });
+          S.saveLook(hs, "Mitt rum " + RQ.day(Date.now())); RQ.toast('Looken är sparad. <a href="#mitt-hem">Se dina rum</a>'); });
         $("#rmCart", root).addEventListener("click", (e) => R.cartAll(e.currentTarget)); $("#rmCart2", root).addEventListener("click", (e) => R.cartAll(e.currentTarget));
         ["#rmCart", "#rmCart2"].forEach((id) => paintCart.push(RQ.addAllBtn($(id, root), () => R.scene().filter((it) => !R.gone(it)).map((it) => it.h), () => "Lägg allt i varukorgen")));
         // evening: the room dims and every lamp and candle you placed glows, so you see the light at home
@@ -1930,7 +1917,6 @@
   const setPre = (l) => { if (RQ.ss) RQ.ss.set(PRE, l.length ? JSON.stringify(l.slice(0, PLACE_MAX)) : ""); };
   const preTotal = (l) => l.reduce((t, it) => t + (itemOf(it).price || 0), 0);
   R.preList = preList;
-  const groupOf = (p) => { const k = kindOf(p); return p.cat === "belysning-atmosfar" ? "ljus" : k === "wall" ? "vagg" : k === "floor" || k === "rug" ? "golv" : k === "surface" && !/handduk/.test(p.handle) ? "bord" : "textil"; };
   /* search that forgives: word stems ("kudde" finds kuddfodral), one wrong or missing letter ("lmpa"), everyday words */
   const ALSO = { gron: "salvia", gront: "salvia", beige: "havre sand", tavla: "affisch", tavlor: "affisch", poster: "affisch", filt: "plad", ljus: "doftljus ljusstake lampa", gardiner: "gardin", kruka: "kruka", vaxt: "kruka", sang: "paslakan", sangklader: "paslakan", burk: "burkar", korg: "korg", lada: "lada", spegel: "" };
   const near = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return d + (a.length - i) + (b.length - j) <= 1; };
@@ -1984,7 +1970,7 @@
   /* searching looks in every category (founder 29 nov, Lovable's flow): a word finds the thing wherever it is */
   $("#pickQ", picker).addEventListener("input", () => { if ($("#pickQ", picker).value.trim()) pickG = ""; pickN = PAGE; renderPicker(); });
   /* the things chosen first go into the room once there is one: a sample room or your own photo (signing in on the way) */
-  R.goPre = () => { const its = preList(); R.setWay("place"); R.openSetup(() => { const l = preList(); setPre([]); R._resume({ items: l }); }); };
+  R.goPre = () => { R.setWay("place"); R.openSetup(() => { const l = preList(); setPre([]); R._resume({ items: l }); }); };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && picker.classList.contains("open")) { e.stopImmediatePropagation(); closePicker(); } }, true);
   R.closePicker = () => { if (picker.classList.contains("open")) closePicker(); };
   R.pickerHeight = () => $(".sheet-card", picker).offsetHeight;
@@ -2025,7 +2011,7 @@
   });
   document.addEventListener("DOMContentLoaded", paint);
 
-  /* global clicks: put a product in the room, open the setup */
+  /* clicks anywhere on the page: put a product in the room, open the setup */
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-room-btn],[data-room-setup],[data-room-sample-now],[data-room-all],[data-room-prepick],[data-room-pregp],[data-room-suggestgo]"); if (!b) return;
     e.preventDefault();

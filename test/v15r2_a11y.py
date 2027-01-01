@@ -218,6 +218,23 @@ with sync_playwright() as p:
     ok(pg.evaluate("document.querySelector('.tools .lang').getAttribute('aria-label').startsWith(document.querySelector('.tools .lang').textContent)"), "[names] the language button's name starts with what it shows")
     ctx.close()
 
+    # ------------------------------------------------------------ the filter panel on a phone lies over the page (1 jan)
+    ctx, pg, errs = new(b, 390, 800, True)
+    go(pg, "butik", 500); pg.click("#toggleFilters"); pg.wait_for_timeout(300)
+    ok(pg.evaluate("(() => { const a = document.querySelector('#filters'); return a.getAttribute('role') === 'dialog' && a.getAttribute('aria-modal') === 'true'; })()"), "[filter 390] the open panel is told as a dialog")
+    out = 0
+    for i in range(66):
+        pg.keyboard.press("Tab" if i < 56 else "Shift+Tab")
+        out += not pg.evaluate("!!document.activeElement.closest('#filters')")
+    ok(out == 0, f"[filter 390] the keyboard stays in the panel ({out} of 66 steps outside)")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+    ok(pg.evaluate("(() => { const a = document.querySelector('#filters'); return !a.classList.contains('show') && !a.hasAttribute('role') && document.activeElement.id === 'toggleFilters'; })()"), "[filter 390] Esc closes it and the focus is back on Filter")
+    # a message in Mitt rum, and the page left at once: the message's place is worked out a moment later, when the room is gone
+    go(pg, "mitt-rum", 300); pg.evaluate(SAMPLE, "sovrum"); go(pg, "mitt-rum", 700); errs.clear()
+    pg.evaluate("RQ.toast('Sparat.')"); pg.evaluate("location.hash = '#butik'"); pg.wait_for_timeout(700)
+    ok(errs == [], f"[room] leaving right after a message gives no error {errs}")
+    ctx.close()
+
     # ------------------------------------------------------------ axe-core
     if AXE.exists():
         src = AXE.read_text()

@@ -6,7 +6,6 @@
    sidan säger det. Projekten sparas på enheten (IndexedDB "rumiq-skapa"). */
 (function () {
   const RQ = window.RQ, S = RQ.shop, V = RQ.views, $ = RQ.$, $$ = RQ.$$, esc = RQ.esc, kr = S.kr, AI = RQ.ai, K = AI.kit, LIM = K.LIM;
-  const CFG = () => (window.RQ_CONFIG || {}).studio || {};
   const FREE = LIM.createFree == null ? 3 : LIM.createFree, MAXP = 4, MAXT = 600;
   const OK = "rumiq-skapa-ok", ACTIVE = "rumiq-skapa-active", COUNT = "rumiq-skapa-n";
   const uid = (a) => a + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

@@ -12,7 +12,7 @@ Inget av det här skickas härifrån. Du klistrar in mejlen i Shopify.
 ## Filerna
 | Mapp | Vad |
 |---|---|
-| `mejl/shopify/` | Åtta aviseringar som Shopify skickar automatiskt |
+| `mejl/shopify/` | Nio aviseringar som Shopify skickar automatiskt |
 | `mejl/utskick/` | Tre utskick till Shopify Messaging |
 | `mejl/forhandsvisning/` | Varje mejl med exempeldata, öppnas i webbläsaren |
 | `mejl/amnesrader.json` | Ämnesraden till varje mejl |
@@ -34,14 +34,15 @@ Shopify: **Inställningar > Aviseringar > Kundaviseringar**. För varje mejl: ö
 | Order avbruten | `order-avbruten.liquid` | `Din beställning {{ order_name }} är avbruten` |
 | Återbetalning av order | `aterbetalning.liquid` | `Vi har betalat tillbaka {{ amount \| money }}` |
 | Övergiven kassa | `overgiven-kassa.liquid` | `Din varukorg väntar på dig` |
+| Presentkort skapat | `presentkort.liquid` | `{% if gift_card.recipient %}Du har fått ett presentkort{% else %}Ditt presentkort{% endif %} på {{ gift_card.initial_value \| money }}` |
 
 Innan du sparar den första:
-1. **Överst i varje fil** finns två rader att ändra: sajtens adress (`site`) och företagsuppgifterna (`bolag`, till exempel `RumIQ AB · Org.nr 559000-0000 · Gatan 1, 123 45 Ort`). Företagsraden visas längst ner när den är ifylld. En orderbekräftelse ska ha den.
+1. **Kör `python3 tools/mejl/build_mejl.py`** när `config.js` är ifylld. Företagets namn, organisationsnummer och adress, leveranstiden, öppet köp och vem som betalar returfrakten hämtas därifrån, så att mejlen alltid säger samma sak som sajten. Ändras något av det: kör igen och klistra in mejlen på nytt. `tools/redo.py` säger till om företagsuppgifterna saknas.
 2. **Inställningar > Aviseringar > Anpassa e-postmallar:** ladda upp `assets/brand/mejl/rumiq-logo.png` som logga med bredden 132 och välj accentfärgen `#2C4A3E`. Mejlen använder den loggan; utan den används loggan från sajten.
 3. **Avsändare:** Inställningar > Aviseringar > Avsändarens e-post. Använd en adress på RumIQ:s egen domän (till exempel `hej@rumiq.se`) och verifiera domänen, annars hamnar mejlen lättare i skräpposten.
 4. **Provskicka:** varje avisering har **Skicka testmejl**. Titta på det i telefonen och i Gmail.
 
-Shopifys egna mejl som inte finns här (till exempel presentkort, kontoinbjudan och returer) får sin färg och logga från punkt 2. RumIQ:s inloggning går via Supabase och Firebase, inte Shopify, så Shopifys kontomejl används inte.
+Shopifys egna mejl som inte finns här (till exempel kontoinbjudan och returer) får sin färg och logga från punkt 2. RumIQ:s inloggning går via Supabase och Firebase, inte Shopify, så Shopifys kontomejl används inte.
 
 ## 2. Utskicken i Shopify Messaging
 Shopify Messaging hette förut Shopify Email. Skapa ett mejl, lägg till sektionen **Anpassad Liquid** (Custom Liquid) och klistra in filen.

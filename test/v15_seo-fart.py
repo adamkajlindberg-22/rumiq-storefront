@@ -128,6 +128,18 @@ for it in items:
     ok(it.find("link").text == url(r) and it.find(g + "price").text == o["price"] + " SEK", f"feed and page agree on address and price: {r}")
     ok(it.find(g + "shipping").find(g + "price").text == o["shippingDetails"]["shippingRate"]["value"] + " SEK", f"feed and page agree on shipping: {r}")
 
+# Google's limits: a product outside them is dropped without a word (long names, many sizes, a reduced price)
+longp = {"handle": "handvavd-ullmatta-osterlen-i-naturvitt-och-havre-med-halkskydd", "name": "Handvävd ullmatta " + "Österlen " * 20, "short": "Kort.", "story": "Text. " * 1200, "price": 4990, "cat": "hem-inredning", "out": False, "real": True, "maker": "Väveriet " * 12,
+         "codes": [], "material": "ull " * 80, "variants": None, "kind": "storlek", "vs": [{"title": t, "slug": s, "price": q, "low30": w, "out": False, "ean": "", "pic": "", "sku": ""} for t, s, q, w in (("200 × 300 cm", "200-300-cm", 4990, 0), ("250 × 350 cm", "250-350-cm", 5990, 7490))]}
+long2 = dict(longp, handle=longp["handle"] + "-rund")
+root = ET.fromstring(build.feed_text({"facts": {"pickup": 49, "home": 89, "freeFrom": 799}, "categories": [{"id": "hem-inredning", "name": "Hem"}], "products": [longp, long2]}))
+rows = root.find("channel").findall("item")
+ids = [i.find(g + "id").text for i in rows]
+ok(len(rows) == 4 and len(set(ids)) == 4 and all(len(i) <= 50 for i in ids) and len({i.find(g + "item_group_id").text for i in rows}) == 2 and all(len(i.find(g + "item_group_id").text) <= 50 for i in rows), f"feed: long names keep their own id within 50 signs {ids}")
+ok(all(len(i.find("title").text) <= 150 and len(i.find("description").text) <= 5000 and len(i.find(g + "brand").text) <= 70 and len(i.find(g + "material").text) <= 200 for i in rows), "feed: title, description, brand and material within Google's lengths")
+ok([(i.find(g + "price").text, i.find(g + "sale_price").text if i.find(g + "sale_price") is not None else None) for i in rows[:2]] == [("4990.00 SEK", None), ("7490.00 SEK", "5990.00 SEK")], "feed: a reduced price goes with the lowest price before it")
+ok(build.feed_id("lysa-keramiklampa") == "lysa-keramiklampa", "feed: a short name is its own id")
+
 nf = (ROOT / "404.html").read_text(encoding="utf-8")
 ok(f'<base href="{PFX}/">' in nf, "404.html starts its addresses from the site root")
 ok(meta(head_of(nf), "robots") == "noindex" and "finns inte" in nf and 'rel="canonical"' not in nf, "404.html is hidden, says so and claims no address")

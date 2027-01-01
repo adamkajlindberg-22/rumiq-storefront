@@ -57,6 +57,7 @@ with sync_playwright() as p:
         f = ROOT / r / "index.html" if r else ROOT / "index.html"
         ok(f.exists(), f"page file exists: {r or 'home'}")
         html = f.read_text(encoding="utf-8")
+        html = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', "", html)  # the page lock names blob: on purpose (the photo reader's own thread)
         ok("blob:" not in html and "127.0.0.1" not in html, f"no build leftovers in {r or 'home'}")
         ok(len(re.search(r'<main id="view"[^>]*>(.*)</main>', html, re.S).group(1)) > 150, f"prerendered content: {r or 'home'}")
         for m in re.finditer(r'<a [^>]*href="([a-z0-9-]+)/"', html):
