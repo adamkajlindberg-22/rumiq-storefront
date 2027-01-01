@@ -346,7 +346,7 @@ with sync_playwright() as p:
 
     # ------------------------------------------------------------ the share picture and its text
     head = (ROOT / "svep-ihop/index.html").read_text(encoding="utf-8")
-    ok("assets/img/og-svep.jpg" in head and 'og:image:width" content="1200"' in head and "Svep 10 kort var för sig" in head, "svep-ihop: its own share picture (1200 × 630) and a one-line description")
+    ok("assets/img/og-svep.jpg" in head and 'og:image:width" content="1200"' in head and "Svep tio kort var för sig" in head and "behöver inget konto" in head, "svep-ihop: its own share picture (1200 × 630) and a one-line description")
     ok("assets/img/og-svep-solo.jpg" in (ROOT / "svep/index.html").read_text(encoding="utf-8"), "svep: its own share picture (Svep fram din stil)")
     from PIL import Image
     ok(Image.open(ROOT / "assets/img/og-svep.jpg").size == (1200, 630) and (ROOT / "assets/img/og-svep.jpg").stat().st_size < 150_000, "the share picture is 1200 × 630 and light")

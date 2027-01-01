@@ -274,6 +274,19 @@
      It takes the place of all the example products above; what names a thing that is not in it goes away (the end of this file). */
   const K = window.RQ_CATALOG;
   if (K && Array.isArray(K.products) && K.products.length) { RQ.CATALOG = K; RQ.CATALOG_SOURCE = K.source || "shopify"; RQ.PRODUCTS = K.products; }
+  /* the texts of the categories above speak of the example products ("50 × 70 cm, tryckta i Sverige"): with the real range they would not be
+     true. Then it is your own text from Shopify (a collection called kategori-…), else one that is true of anything in the category (1 jan 2027) */
+  const LEAD = {
+    "hem-inredning": "Det som gör rummet färdigt: textil, form och detaljer att leva med länge.",
+    "kok-matplats": "För bordet och köket, från vardagens frukost till middagen med vänner.",
+    "badrum-valmaende": "Mjukt och lugnt för morgon och kväll.",
+    "forvaring-organisering": "En plats för allt som annars blir liggande, fin nog att stå framme.",
+    "belysning-atmosfar": "Ljus för dag, kväll och allt däremellan. Några små ljuskällor ger mer stämning än en stark i taket.",
+    "tavlor-vaggar": "Det som gör väggen till en del av rummet.",
+    "sovrum-komfort": "För en säng och ett sovrum att varva ner i.",
+    "uteliv": "För balkongen, trappan och de ljusa kvällarna.",
+  };
+  if (RQ.CATALOG) RQ.CATEGORIES.forEach((c) => { c.lead = (RQ.CATALOG.categories || {})[c.id] || LEAD[c.id] || ""; });
 
   /* What sort of thing a product is, read off its address or name. The first group is also what may stand in for each other in
      Mitt rum (Byt); the second (more = true) only helps to find something alike. The last column: the category it usually is in. */
@@ -385,6 +398,10 @@
     "spa-hemma": [["vaffelhandduk-bomull", 29, 66], ["tvalpump-stengods", 9, 58], ["flatad-forvaringskorg", 85, 78]],
     "fokus": [["skrivbordsorganisator-ek", 54, 58], ["lysa-keramiklampa", 70, 52], ["affisch-linje-ekram", 45, 22], ["forvaringslada-filt", 21, 82]],
   };
+
+  /* the film where a table is laid (duk.js) shows these ten things. It is there, and the way to it on the start page, only while they are sold */
+  RQ.TABLE = ["lin-bordslopare", "jute-tablett", "sten-mattallrik", "sten-djup-tallrik", "linje-bestick", "lin-servett", "sten-serveringsfat", "sten-serveringsskal", "salladsbestick-ek", "sten-skal"];
+  RQ.tableSold = () => RQ.TABLE.filter((h) => RQ.byHandle(h)).length >= 8;
 
   /* with the real range: its own looks (or those of ours whose every thing is still sold), and no dot on a thing that is not */
   if (RQ.CATALOG) {

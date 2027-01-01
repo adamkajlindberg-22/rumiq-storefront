@@ -15,7 +15,7 @@
   const firstTitle = document.title;
   // "#butik" on the address shows another view than the page that was fetched: no view has the fetched head then
   let first = location.hash.length > 1 && !location.hash.includes("=") ? false : null;
-  let book = null, loading = false, failed = false, want = null, own = null;
+  let book = null, loading = false, failed = false, want = null, own = null, mine = "";
 
   const title = (t) => { if (document.title !== t) document.title = t; };
   const attr = (sel, name, val) => { const el = q(sel); if (el && el.getAttribute(name) !== val) el.setAttribute(name, val); };
@@ -30,7 +30,7 @@
   function apply() {
     const k = want; if (k == null) return;
     if (k === first) { // the fetched page: keep what the build wrote, and let its structured data stand alone
-      title(firstTitle);
+      title(mine || firstTitle);
       document.querySelectorAll('#view script[type="application/ld+json"]').forEach((s) => s.remove());
       if (!book) return;
     } else if (!book) { // the router's head stands in until the file is here
@@ -41,7 +41,7 @@
     const h = book.pages[k];
     if (!Array.isArray(h)) { /* an address such as #constructor is no page, though every object answers to the word */ if (own) own(); return; }
     const site = book.site, address = site + (h[2] ? h[2] + "/" : "");
-    title(h[0]);
+    title(mine || h[0]); /* the file arrives after the page: it must not rename a personal page */
     attr('meta[name="description"]', "content", h[1]);
     attr('meta[property="og:title"]', "content", h[0]);
     attr('meta[property="og:description"]', "content", h[1]);
@@ -54,9 +54,9 @@
   }
 
   RQ.headBook = {
-    follow(route, ownHead) {
+    follow(route, ownHead, title) {
       want = /^(hem)?$/.test(route) ? "hem" : route;
-      own = ownHead || null;
+      own = ownHead || null; mine = title || "";
       // 404.html is served for every address without a page of its own (an order page after a reload): its head is not this view's, so the router's own head is used
       if (first === null) first = /^Sidan finns inte/.test(firstTitle) ? false : want;
       apply();

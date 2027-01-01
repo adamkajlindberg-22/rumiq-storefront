@@ -52,6 +52,9 @@ Lägg in leverantörens bilder i så hög upplösning som möjligt, minst 1 200 
 ## 4. Looks, rabatter och presentkort
 - **En look** är en samling vars adress börjar på `look-`, till exempel `look-mjukt-horn`. Två till fem saker. Samlingens namn, text och bild används.
   Metafältet `rumiq.room` på samlingen säger vilket rum den hör till. Gör minst fyra.
+- **Text överst på en kategori:** gör en samling med adressen `kategori-` och kategorins namn ur tabellen ovan, till exempel `kategori-belysning-atmosfar`,
+  och skriv texten som beskrivning. Utan egen text visas en kort allmän rad. Exempelbutikens texter försvinner, för de handlar om exempelvarorna.
+- **Dukningsfilmen** (överst i Dukning & kök och på startsidan) visar exempelbutikens porslin. Den försvinner av sig själv när de sakerna inte säljs.
 - **Rabatt på hela looken:** en rabattkod per look. Koden heter `LOOK-` och lookens namn med stora bokstäver, alltså `LOOK-MJUKT-HORN`. 10 % på den
   samlingen, med minsta antal lika med antalet saker i looken.
 - **Rabatt från Svep:** koden `SVEP`, 10 % från tre saker.

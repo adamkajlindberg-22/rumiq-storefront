@@ -695,7 +695,7 @@
       paint();
       root.addEventListener("submit", (e) => {
         const f = e.target.closest("#ideaForm"); if (!f) return; e.preventDefault();
-        if (!f.title.value.trim()) return RQ.badField(f.title, $("#ideaStatus", root), "Skriv en kort rubrik.");
+        if (!RQ.fieldErr(f.title, f.title.value.trim() ? "" : "Skriv en kort rubrik.")) { f.title.addEventListener("input", () => RQ.fieldErr(f.title, ""), { once: true }); f.title.focus(); return; }
         const title = f.title.value.trim(), text = f.text.value.trim();
         RQ.once(f, () => RQ.send("ide", { title, text }).then((r) => { S.addIdea(title, text); $("#ideer", root).innerHTML = ideasHtml();
           if (r.state === "sent") RQ.toast("Tack för idén! Vi har fått den."); else { const box = $("#ideaMail", root); box.innerHTML = RQ.mailDraft("En idé till RumIQ: " + title, `${title}\n\n${text}`.trim()); box.scrollIntoView({ block: "center", behavior: "auto" }); } }));

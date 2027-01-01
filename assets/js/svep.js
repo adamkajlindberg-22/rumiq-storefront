@@ -978,7 +978,7 @@
         ${bad ? `<p class="note">Länken verkar vara ofullständig. Be om en ny länk, eller starta en egen grupp.</p>` : ""}
         <fieldset class="gr-scope"><legend>Vad ska ni inreda?</legend><div class="chips">${[["", "Hela hemmet"], ...RQ.ROOMS.map((r) => [r.id, r.name])].map(([id, nm], i) => `<button type="button" class="chip" data-gr-scope="${id}" aria-pressed="${!i}">${esc(nm)}</button>`).join("")}</div></fieldset>
         <div class="ctrl-row gr-start"><button class="btn" type="button" id="grStart">${SV.two}<span>Starta en grupp</span></button><a class="btn ghost" href="#svep">Svep själv först</a></div>
-        <ol class="two-steps"><li><b>Svep tio kort</b><span>Höger på det du gillar, vänster på resten.</span></li><li><b>Skicka länken</b><span>Till en eller flera, i ett vanligt meddelande. Inget konto behövs.</span></li><li><b>Se vad ni alla gillar</b><span>Er gemensamma stil och det ni är överens om. Gör ett rum av det med ett tryck.</span></li></ol>
+        <ol class="two-steps"><li><b>Svep tio kort</b><span>Höger på det du gillar, vänster på resten.</span></li><li><b>Skicka länken</b><span>Till en eller flera, i ett vanligt meddelande. De behöver inget konto.</span></li><li><b>Se vad ni alla gillar</b><span>Er gemensamma stil och det ni är överens om. Gör ett rum av det med ett tryck.</span></li></ol>
         <p class="small" style="margin-top:1rem">${privacy()}</p>
         <p class="small hem-promise">Se ditt hem innan du köper.</p></div></section>`,
     mount(root) {

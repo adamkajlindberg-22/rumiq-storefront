@@ -591,5 +591,21 @@
  "Det gäller beställningen från": "It concerns the order from",
  "Det här är fel:": "This is wrong:",
  "Uppdaterad": "Updated",
- "Logga in eller skapa konto": "Sign in or create an account"
+ "Logga in eller skapa konto": "Sign in or create an account",
+ "Bara du behöver ett konto": "Only you need an account",
+ "Det som gör rummet färdigt: textil, form och detaljer att leva med länge.": "What makes the room complete: textiles, form and details to live with for a long time.",
+ "För bordet och köket, från vardagens frukost till middagen med vänner.": "For the table and the kitchen, from an everyday breakfast to dinner with friends.",
+ "Mjukt och lugnt för morgon och kväll.": "Soft and calm for morning and evening.",
+ "En plats för allt som annars blir liggande, fin nog att stå framme.": "A place for everything that would otherwise lie around, good-looking enough to keep out.",
+ "Ljus för dag, kväll och allt däremellan. Några små ljuskällor ger mer stämning än en stark i taket.": "Light for day, evening and everything in between. A few small lamps give more atmosphere than one strong light in the ceiling.",
+ "Det som gör väggen till en del av rummet.": "What makes the wall part of the room.",
+ "För en säng och ett sovrum att varva ner i.": "For a bed and a bedroom to wind down in.",
+ "För balkongen, trappan och de ljusa kvällarna.": "For the balcony, the steps and the light evenings.",
+ "Spara rummet, så finns det här nästa gång.": "Save the room and it will be here next time.",
+ "Öppna rummet": "Open the room",
+ "{0} saker på plats, {1} kr.": "{0} things in place, {1} kr.",
+ "1 sak på plats, {0} kr.": "1 thing in place, {0} kr.",
+ "{0} saker på plats.": "{0} things in place.",
+ "1 sak på plats.": "1 thing in place.",
+ "Till en eller flera, i ett vanligt meddelande. De behöver inget konto.": "To one or more people, in an ordinary message. They need no account."
 }

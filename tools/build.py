@@ -50,7 +50,7 @@ ESBUILD = os.environ.get("ESBUILD", "npx --yes esbuild").split()
 # address at that page and are never listed for search engines
 ALIAS = {"studio-analys": "mitt-rum", "studio-kombinera": "mitt-rum", "kollektioner": "looks",
          "studio-sok": "hitta-ratt", "studio-hemurval": "hitta-ratt", "hitta-ratt-ord": "hitta-ratt", "presentguiden": "hitta-ratt-present",
-         "rosta": "onska", "ideer": "onska", "studio-stil": "svep", "jamfor": "mitt-hem",
+         "rosta": "onska", "ideer": "onska", "studio-stil": "svep", "jamfor": "onskelista",
          "varukorg": "butik"}
 ALIAS_PREFIX = {"mitt-rum-": "mitt-rum", "svep-rum-": "svep", "matthjalpen-": "matthjalpen"}  # one near-identical page per product or room
 # pages that stay hidden from search engines for good: personal, part of a purchase, or empty for now
@@ -303,7 +303,7 @@ DATA = """() => {
   let faq = [];
   try { faq = RQ.INFO.faq.groups.flatMap(([g, qs]) => qs.map(([q, a]) => [q, text(a)])); } catch (e) {}
   return {
-    facts: { openDays: F.openDays || d.openPurchaseDays || 0, freeFrom: F.freeFrom || C.freeShippingFrom || 0, pickup: F.pickup || 0, home: F.home || 0,
+    facts: { email: (C.company || {}).email || "", openDays: F.openDays || d.openPurchaseDays || 0, freeFrom: F.freeFrom || C.freeShippingFrom || 0, pickup: F.pickup || 0, home: F.home || 0,
              minDays: d.minDays || 0, maxDays: d.maxDays || 0, deliveryConfirmed: d.confirmed === true, lookDiscount: C.lookDiscount || 0,
              email: (C.company || {}).email || 'support@rumiq.se', company: C.company || {} },
     products: RQ.PRODUCTS.map((p) => ({ handle: p.handle, name: p.name, short: p.short, story: p.story || '', price: S.priceRange(p).min, cat: p.cat,
@@ -471,9 +471,22 @@ def ld_product(p, cat, f):
     return ld
 
 
+def seo_texts():
+    """tools/seo.json: what Google shows for each page. An entry may hold "catalog": {...}, used when the real range is in (the other texts name
+    the example products), and "open": {...}, used when the shop is open. What is true is chosen here, so nothing has to be remembered."""
+    texts = json.loads((ROOT / "tools/seo.json").read_text(encoding="utf-8"))
+    for e in texts.values():
+        real, opened = e.pop("catalog", None), e.pop("open", None)
+        if real and real_range():
+            e.update(real)
+        if opened and LAUNCH:
+            e.update(opened)
+    return texts
+
+
 def fill(text, f):
-    """tools/seo.json names the promised figures instead of typing them: {openDays}, {freeFrom}, {pickup}, {home}, {minDays}, {maxDays}."""
-    return re.sub(r"\{(openDays|freeFrom|pickup|home|minDays|maxDays)\}", lambda m: str(f[m.group(1)]), text) if text else text
+    """tools/seo.json names the promised figures instead of typing them: {openDays}, {freeFrom}, {pickup}, {home}, {minDays}, {maxDays}, {email}."""
+    return re.sub(r"\{(openDays|freeFrom|pickup|home|minDays|maxDays|email)\}", lambda m: str(f[m.group(1)]), text) if text else text
 
 
 def list_description(name, lead, handles, products, tail):
@@ -518,7 +531,7 @@ def build_meta(route, got, data, seo):
     elif kind == "rum" and key:
         r = next((x for x in data["rooms"] if x["id"] == key), None)
         if r:
-            m["description"] = entry.get("description") or list_description(r["name"], r["lead"], r["items"], products, (r.get("tips") or []) + ["Tryck på prickarna i bilden och handla rummet."])
+            m["description"] = entry.get("description") or list_description(r["name"], r["lead"], r["items"], products, (r.get("tips") or []) + ([] if real_range() else ["Tryck på prickarna i bilden och handla rummet."]))
             m["image"] = f"assets/img/rum/{key}-1600.webp"
             m["ld"].append(ld_itemlist(route, r["name"], r["lead"], r["items"], names, m["image"]))
     elif kind == "kollektion":
@@ -768,7 +781,7 @@ def prerender(v):
     assert "<!--seo-->" in shell_head, "tools/shell.html has lost its <!--seo--> line"
     empty_main = '<main id="view" class="view" tabindex="-1"></main>'
     assert empty_main in shell_body and NAV in shell_body
-    seo = json.loads((ROOT / "tools/seo.json").read_text(encoding="utf-8"))
+    seo = seo_texts()
     # the pages are drawn from a plain page with the same scripts, so a route needs no page of its own to be built
     stage = "__build.html"
     (ROOT / stage).write_text(shell_head.replace("<!--seo-->", "<title>RumIQ</title>") + shell_body, encoding="utf-8")

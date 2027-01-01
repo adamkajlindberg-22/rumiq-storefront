@@ -270,6 +270,8 @@ with sync_playwright() as p:
         if pg.evaluate("!!document.querySelector('.sheet.open #varGo')"): pg.evaluate("document.querySelector('.sheet.open #varGo').click()"); pg.wait_for_timeout(300)
         ok(pg.evaluate(QTY) - q0 == want and want >= 4, f"{tag} Sparat: a double click on 'Lägg alla' adds each new thing once ({q0} -> {pg.evaluate(QTY)}, {want} new)")
         go(pg, "onska", 800)
+        pg.click("#ideaForm button[type=submit]"); pg.wait_for_timeout(200)
+        ok(pg.evaluate("(() => { const e = document.querySelector('#ideaForm [name=title] + .ferr'); return e && !e.hidden && e.textContent; })()") == "Skriv en kort rubrik.", f"{tag} Önska: a missing heading is told under its field, as in the other forms")
         for t in ("Större krukor", "Fler mattor"):
             pg.fill("#ideaForm [name=title]", t); pg.click("#ideaForm button[type=submit]"); pg.wait_for_timeout(400)
         ok(pg.evaluate("RQ.shop.ideas().length") == 2 and pg.evaluate("new Set(RQ.shop.ideas().map(i => i.id)).size") == 2, f"{tag} Önska (direct load): one idea per click, each with its own id")

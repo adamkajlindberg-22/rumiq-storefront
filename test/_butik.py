@@ -168,7 +168,9 @@ class Shop:
             part = SHOP[at:at + step]
             return {"products": {"pageInfo": {"hasNextPage": at + step < len(SHOP), "endCursor": str(at + step)}, "nodes": [self.product(at + k, s, en) for k, s in enumerate(part)] + ([] if at else [self.card()])}}
         if "collections(first: 50" in query:
-            return {"collections": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": [{"handle": "allt", "title": "Allt", "description": "", "image": None, "metafield": None, "products": {"nodes": []}}] + [
+            return {"collections": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": [{"handle": "allt", "title": "Allt", "description": "", "image": None, "metafield": None, "products": {"nodes": []}},
+                {"handle": "kategori-belysning-atmosfar", "title": "Belysning", "description": "Lamps and candles, chosen one by one." if en else "Lampor och ljus, valda ett i taget.", "image": None, "metafield": None, "products": {"nodes": []}},
+                {"handle": "kategori-finns-inte", "title": "Fel adress", "description": "Syns ingenstans.", "image": None, "metafield": None, "products": {"nodes": []}}] + [
                 {"handle": h, "title": te if en else t, "description": le if en else l, "image": {"url": f"{self.base}/bild/{im}.jpg", "width": 1600, "height": 893} if im else None, "metafield": {"value": room} if room else None, "products": {"nodes": [{"handle": x} for x in hs]}} for h, t, te, l, le, room, hs, im in LOOKS]}}
         every = {x["id"]: x for i, s in enumerate(SHOP) for x in self.variants(i, s)}
         every.update({x["id"]: x for x in self.card()["variants"]["nodes"]})

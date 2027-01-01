@@ -53,7 +53,10 @@
  },
  "butik": {
   "description": "Hela sortimentet hos RumIQ: bordslampor, plädar, kuddfodral, förvaring och tavlor i skandinavisk stil. Se varje produkt i ditt eget rum innan du köper.",
-  "title": "Skandinavisk inredning online – alla produkter · RumIQ"
+  "title": "Skandinavisk inredning online – alla produkter · RumIQ",
+  "catalog": {
+   "description": "Hela sortimentet hos RumIQ: belysning, textil, förvaring och detaljer i skandinavisk stil. Se varje produkt i ditt eget rum innan du köper."
+  }
  },
  "delad": {
   "description": "Länken saknar produkter, eller så har den klippts av. Be om en ny länk, eller titta runt i butiken.",
@@ -81,7 +84,10 @@
  },
  "hem": {
   "description": "Skandinavisk inredning du ser i ditt eget rum innan du köper: lampor, textil, förvaring och tavlor. Fri frakt från {freeFrom} kr och {openDays} dagars öppet köp.",
-  "title": "RumIQ – skandinavisk inredning du ser i ditt eget rum"
+  "title": "RumIQ – skandinavisk inredning du ser i ditt eget rum",
+  "catalog": {
+   "description": "Skandinavisk inredning du ser i ditt eget rum innan du köper: belysning, textil, förvaring och detaljer. Fri frakt från {freeFrom} kr och {openDays} dagars öppet köp."
+  }
  },
  "hitta-ratt": {
   "description": "Hitta rätt inredning: svara på några frågor om rum, behov och budget, så visar vi produkter som passar ditt hem.",
@@ -136,43 +142,74 @@
   "title": "Kassa · RumIQ"
  },
  "kategori-badrum-valmaende": {
-  "title": "Badrum – handdukar, tvålpumpar och förvaring · RumIQ"
+  "title": "Badrum – handdukar, tvålpumpar och förvaring · RumIQ",
+  "catalog": {
+   "title": "Badrum & välmående – textil och detaljer · RumIQ"
+  }
  },
  "kategori-belysning-atmosfar": {
-  "title": "Belysning – bordslampor, doftljus och ljusstakar · RumIQ"
+  "title": "Belysning – bordslampor, doftljus och ljusstakar · RumIQ",
+  "catalog": {
+   "title": "Belysning – lampor och ljus för hemmet · RumIQ"
+  }
  },
  "kategori-forvaring-organisering": {
-  "title": "Förvaring – korgar, lådor och burkar för hemmet · RumIQ"
+  "title": "Förvaring – korgar, lådor och burkar för hemmet · RumIQ",
+  "catalog": {
+   "title": "Förvaring för hemmet – fin nog att stå framme · RumIQ"
+  }
  },
  "kategori-hem-inredning": {
-  "title": "Heminredning – gardiner, mattor, vaser och kuddar · RumIQ"
+  "title": "Heminredning – gardiner, mattor, vaser och kuddar · RumIQ",
+  "catalog": {
+   "title": "Heminredning – textil och detaljer för rummet · RumIQ"
+  }
  },
  "kategori-kok-matplats": {
-  "title": "Dukning & kök – tallrikar, bestick och linne · RumIQ"
+  "title": "Dukning & kök – tallrikar, bestick och linne · RumIQ",
+  "catalog": {
+   "title": "Dukning & kök – för bordet och köket · RumIQ"
+  }
  },
  "kategori-sovrum-komfort": {
-  "title": "Sovrum – påslakanset i lin och plädar · RumIQ"
+  "title": "Sovrum – påslakanset i lin och plädar · RumIQ",
+  "catalog": {
+   "title": "Sovrum – textil och ljus att varva ner i · RumIQ"
+  }
  },
  "kategori-tavlor-vaggar": {
-  "title": "Tavlor och affischer med ram i ek · RumIQ"
+  "title": "Tavlor och affischer med ram i ek · RumIQ",
+  "catalog": {
+   "title": "Tavlor och väggdekor för hemmet · RumIQ"
+  }
  },
  "kategori-uteliv": {
-  "title": "Uteliv – krukor och inredning för balkongen · RumIQ"
+  "title": "Uteliv – krukor och inredning för balkongen · RumIQ",
+  "catalog": {
+   "title": "Uteliv – inredning för balkong och uteplats · RumIQ"
+  }
  },
  "kollektion-det-organiserade-hemmet": {
   "description": "Det organiserade hemmet: korgar, lådor och burkar som ger varje sak en plats. Förvaring som är fin nog att stå framme.",
-  "title": "Det organiserade hemmet – förvaring som får synas · RumIQ"
+  "title": "Det organiserade hemmet – förvaring som får synas · RumIQ",
+  "catalog": {
+   "description": "Det organiserade hemmet: genomtänkt förvaring som ger varje sak en plats och är fin nog att stå framme."
+  }
  },
  "kollektion-skandinaviskt-hemmaliv": {
   "description": "Skandinaviskt hemmaliv: ljust trä, mjuka textilier och varmt ljus i flera nivåer. Saker som är lätta att leva med, år efter år.",
-  "title": "Skandinaviskt hemmaliv – ljust trä, lin, varmt ljus · RumIQ"
+  "title": "Skandinaviskt hemmaliv – ljust trä, lin, varmt ljus · RumIQ",
+  "catalog": {
+   "title": "Skandinaviskt hemmaliv – stillsam form, varmt ljus · RumIQ",
+   "description": "Skandinaviskt hemmaliv: stillsamma former och varmt ljus. Saker som är lätta att leva med, år efter år."
+  }
  },
  "kollektion-vardagens-favoriter": {
   "description": "Vardagens favoriter: praktiska saker för morgon, middag och kväll. Det du använder varje dag förtjänar att vara bra.",
   "title": "Vardagens favoriter – praktiska saker för hemmet · RumIQ"
  },
  "kontakt": {
-  "description": "Kontakta RumIQ:s kundservice på support@rumiq.se. Här hittar du också snabbaste vägen till spårning, returer och vanliga frågor.",
+  "description": "Kontakta RumIQ:s kundservice på {email}. Här hittar du också snabbaste vägen till spårning, returer och vanliga frågor.",
   "title": "Kontakta RumIQ – kundservice och support"
  },
  "konto": {
@@ -208,7 +245,7 @@
   "title": "Vardagsmiddag – dukning och ljus för köksbordet · RumIQ"
  },
  "looks": {
-  "description": "Looks: tre eller fyra saker som hör ihop, för hall, vardagsrum, kök, sovrum och badrum. Lägg hela looken i varukorgen med ett tryck.",
+  "description": "Looks: saker som hör ihop, rum för rum. Lägg hela looken i varukorgen med ett tryck, eller välj det du vill ha. Se den i ditt eget rum först.",
   "title": "Looks – inredning som hör ihop, rum för rum · RumIQ"
  },
  "magasin": {
@@ -225,7 +262,10 @@
  },
  "nyheter": {
   "description": "Allt i sortimentet är nytt, eftersom butiken precis har börjat. Här visas det senast tillagda först.",
-  "title": "Nyheter · RumIQ"
+  "title": "Nyheter · RumIQ",
+  "open": {
+   "description": "Nyheter hos RumIQ: det senast tillagda visas först. Se allt i ditt eget rum innan du köper."
+  }
  },
  "om": {
   "description": "RumIQ är en svensk webbutik med färre, bättre saker för hemmet. Du ser produkterna i ditt eget rum innan du köper. Så tänker vi och så väljer vi.",
@@ -237,11 +277,15 @@
  },
  "onskelista": {
   "description": "Det du har sparat och dina egna listor, till exempel en per rum. Allt finns kvar i den här webbläsaren.",
-  "title": "Mina listor · RumIQ"
+  "title": "Sparat · RumIQ"
  },
  "presentkort": {
   "description": "Presentkort på skandinavisk inredning: 250, 500, 1 000 eller 1 500 kr, med en egen hälsning. Presentkorten kommer när butiken öppnar.",
-  "title": "Presentkort på inredning, 250–1 500 kr · RumIQ"
+  "title": "Presentkort på inredning, 250–1 500 kr · RumIQ",
+  "open": {
+   "title": "Presentkort på inredning · RumIQ",
+   "description": "Presentkort på skandinavisk inredning, med en egen hälsning. Skickas med e-post direkt eller på ett datum du väljer. Mottagaren väljer själv."
+  }
  },
  "produkt-affisch-horisont-ekram": {
   "title": "Affisch Horisont med ekram, 50 × 70 cm – poster · RumIQ"
@@ -348,35 +392,56 @@
  },
  "rum": {
   "description": "Handla efter rum: vardagsrum, sovrum, kök, badrum, hall, hemmakontor och uteliv. Tryck på prickarna i bilden för att se vad som finns i rummet.",
-  "title": "Handla inredning efter rum – vardagsrum, sovrum, kök · RumIQ"
+  "title": "Handla inredning efter rum – vardagsrum, sovrum, kök · RumIQ",
+  "catalog": {
+   "description": "Handla efter rum: vardagsrum, sovrum, kök, badrum, hall, hemmakontor och uteliv. Idéer, tips och produkter som passar i varje rum."
+  }
  },
  "rum-badrum": {
-  "title": "Inredning till badrum – handdukar, tvålpump, korgar · RumIQ"
+  "title": "Inredning till badrum – handdukar, tvålpump, korgar · RumIQ",
+  "catalog": {
+   "title": "Inredning till badrum – se den i ditt eget rum · RumIQ"
+  }
  },
  "rum-hall": {
-  "title": "Inredning till hall – tavlor, lampor och förvaring · RumIQ"
+  "title": "Inredning till hall – tavlor, lampor och förvaring · RumIQ",
+  "catalog": {
+   "title": "Inredning till hall – se den i ditt eget rum · RumIQ"
+  }
  },
  "rum-hemmakontor": {
-  "title": "Inredning till hemmakontor – ordning och bra ljus · RumIQ"
+  "title": "Inredning till hemmakontor – ordning och bra ljus · RumIQ",
+  "catalog": {
+   "title": "Inredning till hemmakontor – se den i ditt eget rum · RumIQ"
+  }
  },
  "rum-kok": {
-  "title": "Inredning till kök – skärbrädor, burkar och detaljer · RumIQ"
+  "title": "Inredning till kök – skärbrädor, burkar och detaljer · RumIQ",
+  "catalog": {
+   "title": "Inredning till kök – se den i ditt eget rum · RumIQ"
+  }
  },
  "rum-sovrum": {
-  "title": "Inredning till sovrum – sängkläder, lampor, plädar · RumIQ"
+  "title": "Inredning till sovrum – sängkläder, lampor, plädar · RumIQ",
+  "catalog": {
+   "title": "Inredning till sovrum – se den i ditt eget rum · RumIQ"
+  }
  },
  "rum-uteliv": {
   "title": "Inredning till balkong och uteplats · RumIQ"
  },
  "rum-vardagsrum": {
-  "title": "Inredning till vardagsrum – lampor, plädar, tavlor · RumIQ"
+  "title": "Inredning till vardagsrum – lampor, plädar, tavlor · RumIQ",
+  "catalog": {
+   "title": "Inredning till vardagsrum – se den i ditt eget rum · RumIQ"
+  }
  },
  "sa-fungerar-det": {
   "description": "Så fungerar RumIQ: ta en bild av ditt rum, ställ in produkterna där du vill ha dem och handla allt på en gång.",
   "title": "Så fungerar RumIQ – se inredningen i ditt eget rum"
  },
  "skapa-konto": {
-  "description": "Skapa ett gratis konto på RumIQ och spara dina rum, listor, looks och din stil. Vi mejlar en kod, inget lösenord behövs.",
+  "description": "Skapa ett gratis konto på RumIQ med Google eller e-post och spara dina rum, listor, looks och din stil. Allt följer med mellan mobilen och datorn.",
   "title": "Skapa konto · RumIQ"
  },
  "spara-order": {
@@ -402,7 +467,7 @@
   "title": "Svep – hitta din inredningsstil på tio kort · RumIQ"
  },
  "svep-ihop": {
-  "description": "Svep 10 kort var för sig, så ser ni vad ni alla gillar och vilken stil ni har gemensamt. Två till sex personer, inget konto. Se ditt hem innan du köper.",
+  "description": "Svep tio kort var för sig, så ser ni vad ni alla gillar och vilken stil ni har gemensamt. Två till sex personer. De du bjuder in behöver inget konto.",
   "image": "assets/img/og-svep.jpg",
   "image_alt": "Tre produktkort att svepa och texten Svep tillsammans. Se ditt hem innan du köper.",
   "title": "Svep tillsammans – hitta er gemensamma stil · RumIQ"

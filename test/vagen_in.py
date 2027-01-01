@@ -55,6 +55,7 @@ def catalog():
 
 
 code, said = fetch()
+SAID = said
 ok(code == 0, f"[hamta] the importer runs: {said[-300:]}")
 K = catalog()
 P = {p["handle"]: p for p in K["products"]}
@@ -62,6 +63,7 @@ P = {p["handle"]: p for p in K["products"]}
 
 def part_hamta():
     t = "[hamta]"
+    ok(K.get("categories") == {"belysning-atmosfar": "Lampor och ljus, valda ett i taget."} and "kategori-finns-inte" in SAID, f"{t} the text of a category comes from its collection, and a wrong address is said: {K.get('categories')}")
     ok(len(P) == len(_butik.SHOP), f"{t} every product, over several pages: {len(P)} of {len(_butik.SHOP)}")
     l, m, k = P["golvlampa-nord"], P["ullmatta-fjord"], P["linnekudde-ask"]
     ok(l["short"].startswith("Golvlampa Nord i ") and "Gjord för vardagen" in l["story"] and len(l["use"]) == 2, f"{t} the description becomes short text, story and advice: {l['short'][:40]} | {l['story'][:40]} | {l['use']}")
@@ -168,6 +170,15 @@ def part_sidor(b, phone):
     rs += [f"produkt-{h}" for h in P] + ["look-mjukt-horn", "look-lugnt-badrum", "mitt-rum-golvlampa-nord", "mitt-rum-ullmatta-fjord", "frakt", "angra"]
     g = page(b, phone)
     ok(g.evaluate("RQ.PRODUCTS.length") == len(P) and g.evaluate("RQ.byHandle('lysa-keramiklampa')") is None, f"{t} only the new range is there")
+    # what the site says itself must be true of the new range too: no text about the example things, no table laid with what is not sold (1 jan 2027)
+    for c in g.evaluate("RQ.CATEGORIES.map((c) => c.id)"):
+        go(g, "kategori-" + c)
+        lead = g.evaluate("(document.querySelector('.page-head .lead') || {}).textContent || ''")
+        ok(lead and not re.search(r"(?i)jute|opalglas|ullbland|stengods|våffel|mässing|i Sverige|räffl|\d+ × \d+|ekram|filt\b|flätad|terrakotta|stål|sladdlös|\blin\b|bomull", lead), f"{t} kategori-{c}: the text is true of the real range: {lead!r}")
+        ok(not (c == "belysning-atmosfar") or lead == "Lampor och ljus, valda ett i taget.", f"{t} kategori-{c}: your own text from Shopify: {lead!r}")
+        ok(g.evaluate("!document.querySelector('#dk')"), f"{t} kategori-{c}: no film with things that are not sold")
+    go(g, "", 500)
+    ok(g.evaluate("!document.querySelector('.hduk')"), f"{t} the start page does not invite to a table that is not sold")
     for r in dict.fromkeys(rs):
         g.errs.clear(), g.gone.clear()
         go(g, r)
@@ -484,6 +495,15 @@ def part_bygge():
     f.write_text("global.window = global;\n" + js + "\nconsole.log(RQ.PRODUCTS.length, RQ.CATALOG_SOURCE, RQ.LOOKS.length);", encoding="utf-8")
     r = subprocess.run(["node", str(f)], capture_output=True, text=True)
     ok(r.stdout.split() == [str(len(P)), "shopify", "2"], f"{t} the built file runs: {r.stdout} {r.stderr[-200:]}")
+    # what Google shows: nothing about the example things, and nothing about a shop that has not opened (1 jan 2027)
+    words = re.compile(r"(?i)ekram|ram i ek|jute|i lin\b|\blin,|linne|tvålpump|skärbräd|doftljus|ljusstak|plädar|krukor|bordslampor|burkar|korgar|prickarna")
+    texts = {k: " ".join(str(x) for x in v.values()) for k, v in build.seo_texts().items() if not re.match(r"produkt-|artikel-|look-", k)}
+    ok(not [k for k, v in texts.items() if words.search(v)], f"{t} the search texts are true of the real range: {[(k, words.search(v).group(0)) for k, v in texts.items() if words.search(v)][:4]}")
+    was, build.LAUNCH = build.LAUNCH, True
+    late = {k: v.get("description") or "" for k, v in build.seo_texts().items()}
+    build.LAUNCH = was
+    ok(not [k for k, v in late.items() if re.search(r"när butiken öppnar|precis har börjat|mejlar en kod|inget lösenord", v)], f"{t} an open shop does not say that it will open: {[k for k, v in late.items() if 'öppnar' in v]}")
+    ok(all("catalog" not in v and "open" not in v for v in build.seo_texts().values()), f"{t} the two kinds of texts are chosen between, never shown")
     # the feed and the structured data: each colour and size with its own price, picture and address
     g = page_data(build)
     f = dict(openDays=30, freeFrom=799, pickup=49, home=89, minDays=4, maxDays=7, deliveryConfirmed=False)

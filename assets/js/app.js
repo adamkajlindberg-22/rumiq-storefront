@@ -429,7 +429,7 @@
   V.kategori = (id) => {
     const c = RQ.catById(id); if (!c) return null;
     const v = shopView({ title: c.name, lead: c.lead, cat: id, trail: [["Hem", "hem"], ["Butik", "butik"], [c.name]] }), F = RQ.dukFilm;
-    if (!F || F.cat !== id) return v;
+    if (!F || F.cat !== id || !RQ.tableSold()) return v;
     /* the table-laying film lies on top of this category; its cleanup runs with the shop's own */
     const m0 = v.mount; v.html = F.html() + v.html;
     v.mount = (root) => { const a = m0 ? m0(root) : null, b = RQ.part ? RQ.part("dukfilm", () => F.mount(root)) : F.mount(root); return () => { if (typeof a === "function") a(); if (typeof b === "function") b(); }; };
@@ -758,17 +758,18 @@
     if (active !== "fav" && !lists.some((l) => l.id === active)) active = "fav";
     const cur = active === "fav" ? { id: "fav", name: "Allt sparat", handles: S._wish } : lists.find((l) => l.id === active);
     const items = cur.handles.map(RQ.byHandle).filter(Boolean);
-    const now = RQ.listNow(items.map((p) => p.handle)), inn = !!S.customer();
+    const now = RQ.listNow(items.map((p) => p.handle)), inn = !!S.customer(), none = !S._wish.length && !lists.length; /* nothing saved yet: one thing to do, no form for lists */
     return { title: (inn ? "Mina listor" : "Sparat") + " · RumIQ",
       html: `${head(crumbs(inn ? [["Hem", "hem"], ["Min profil", "mitt-hem"], ["Mina listor"]] : [["Hem", "hem"], ["Sparat"]]), inn ? "Mina listor" : "Sparat", inn && RQ.auth && RQ.auth.follows && RQ.auth.follows() ? "Det du har sparat och dina egna listor, till exempel en per rum. Allt följer med ditt konto." : "Det du har sparat och dina egna listor, till exempel en per rum. Allt finns kvar i den här webbläsaren.")}
       <section class="wrap" style="padding-bottom:6rem">${!inn && S._wish.length ? RQ.keepNudge("onskelista") : ""}
-        <div class="listtabs" role="group" aria-label="Dina listor"><button class="chip" type="button" data-tab="fav" aria-pressed="${active === "fav"}">Allt sparat (${S._wish.length})</button>${lists.map((l) => `<button class="chip" type="button" data-tab="${l.id}" aria-pressed="${active === l.id}">${esc(l.name)} (${l.handles.length})</button>`).join("")}
+        ${none ? `<div class="empty"><h2 class="h3">Inget sparat än.</h2><p>Tryck på hjärtat på en produkt, så hamnar den här.</p><a class="btn ghost" href="#butik">Utforska butiken</a></div>${RQ.svepNudge ? RQ.svepNudge() : ""}` : `<div class="listtabs" role="group" aria-label="Dina listor"><button class="chip" type="button" data-tab="fav" aria-pressed="${active === "fav"}">Allt sparat (${S._wish.length})</button>${lists.map((l) => `<button class="chip" type="button" data-tab="${l.id}" aria-pressed="${active === l.id}">${esc(l.name)} (${l.handles.length})</button>`).join("")}
           <form id="mkList" style="display:flex;gap:.4rem"><label class="sr" for="mkl">Ny lista</label><input id="mkl" placeholder="Ny lista" maxlength="40" style="min-height:var(--field-h-s);padding-block:0;width:11rem"><button class="chip" type="submit">Skapa</button></form></div>
         <div class="listhead"><div><h2 class="h3">${esc(cur.name)}</h2>${items.length ? `<p class="small">${[`<span>${now.n} ${now.n === 1 ? "produkt" : "produkter"}</span>`, now.price, now.out].filter(Boolean).join(" · ")}</p>` : ""}</div>
           <div class="ctrl-row" style="margin:0">${items.length ? `${now.left ? `<button class="btn sm" type="button" id="allCart">${now.label}</button>` : ""}<button class="btn ghost sm" type="button" data-room-all="${items.slice(0, 8).map((p) => p.handle).join(",")}">Se dem i ditt rum</button><button class="btn ghost sm" type="button" id="share">Dela listan</button>` : ""}${active !== "fav" ? `<button class="chip" type="button" id="ren">Byt namn</button><button class="chip" type="button" id="del">Ta bort listan</button>` : ""}</div></div>
-        ${items.length ? RQ.grid(items) + (active === "fav" && RQ.priceWatch ? `<div style="margin-top:2rem">${RQ.priceWatch.html(items.map((x) => x.handle))}</div>` : "") : `<div class="empty"><h3>Listan är tom</h3><p>${active === "fav" ? "Tryck på hjärtat på en produkt för att spara den här." : "Öppna en produkt och välj Spara i ett rum."}</p><a class="btn ghost" href="#butik">Utforska butiken</a></div>${active === "fav" && RQ.svepNudge ? RQ.svepNudge() : ""}`}
+        ${items.length ? RQ.grid(items) + (active === "fav" && RQ.priceWatch ? `<div style="margin-top:2rem">${RQ.priceWatch.html(items.map((x) => x.handle))}</div>` : "") : `<div class="empty"><h3>Listan är tom</h3><p>${active === "fav" ? "Tryck på hjärtat på en produkt för att spara den här." : "Öppna en produkt och välj Spara i ett rum."}</p><a class="btn ghost" href="#butik">Utforska butiken</a></div>${active === "fav" && RQ.svepNudge ? RQ.svepNudge() : ""}`}`}
       </section>`,
       mount(root) {
+        if (none) return;
         root.addEventListener("click", (e) => { const t = e.target.closest("[data-tab]"); if (t) { RQ.ss.set("rumiq-list", t.dataset.tab); RQ.router(); } });
         $("#mkList", root).addEventListener("submit", (e) => { e.preventDefault(); const v = $("#mkl", root).value.trim(); if (!v) return; const l = S.createList(v); RQ.ss.set("rumiq-list", l.id); RQ.router(); });
         const ac = $("#allCart", root); if (ac) ac.addEventListener("click", () => RQ.addMany(items.map((p) => p.handle), ac, cur.name)); // addMany ignores a double tap
@@ -1014,7 +1015,7 @@
     [/^butik$/, () => V.butik()], [/^nyheter$/, () => V.nyheter()], [/^favoriter$/, () => V.favoriter()], [/^erbjudanden$/, () => V.erbjudanden()],
     [/^kategori-(.+)$/, (m) => V.kategori(m[1])], [/^rum$/, () => V.rumindex()], [/^rum-(.+)$/, (m) => V.rum(m[1])],
     [/^kollektioner$/, () => V.looks()], [/^kollektion-(.+)$/, (m) => V.kollektion(m[1])],
-    [/^produkt-(.+)$/, (m) => V.produkt(m[1])], [/^onskelista$/, () => V.onskelista()], [/^jamfor$/, gated("mitt-hem", "mitt-hem", () => { RQ.ss.set("rumiq-hem-jump", "mh-fav"); return V.myHome(); })], // the compare tool is gone: its old address opens Sparat
+    [/^produkt-(.+)$/, (m) => V.produkt(m[1])], [/^onskelista$/, () => V.onskelista()], [/^jamfor$/, () => { if (!S.customer()) return V.onskelista(); RQ.ss.set("rumiq-hem-jump", "mh-fav"); return V.myHome(); }], // the compare tool is gone: its old address opens Sparat, for a guest too
     [/^magasin$/, () => V.magasin()], [/^artikel-(.+)$/, (m) => V.artikel(m[1])], [/^inspiration$/, () => V.inspiration()],
     [/^juridik-(.+)$/, (m) => V.juridik(m[1])], [/^ideer$/, () => V.onska()],
     [/^(kontakt|faq|frakt|returer|betalning|om|sa-fungerar-det)$/, (m) => V[m[1]]()], [/^app$/, () => V.app()],
@@ -1063,7 +1064,7 @@
      no head for. Without it (English, an older build) the router writes the head itself: RQ.META[route] =
      { title, description, image } wins when provided; otherwise the view's own title and lead are used.
      Routes that show another page point their canonical address at that page. */
-  const CANON = { __proto__: null, "studio-analys": "mitt-rum", "studio-kombinera": "mitt-rum", kollektioner: "looks", ideer: "onska", rosta: "onska", jamfor: "mitt-hem", presentguiden: "hitta-ratt-present", "studio-sok": "hitta-ratt-ord", "studio-hemurval": "hitta-ratt" };
+  const CANON = { __proto__: null, "studio-analys": "mitt-rum", "studio-kombinera": "mitt-rum", kollektioner: "looks", ideer: "onska", rosta: "onska", jamfor: "onskelista", presentguiden: "hitta-ratt-present", "studio-sok": "hitta-ratt-ord", "studio-hemurval": "hitta-ratt" };
   const HOME_TITLE = "RumIQ – skandinavisk inredning du ser i ditt eget rum";
   const metaEl = (sel) => document.head.querySelector(sel);
   const HEAD0 = { desc: (metaEl('meta[name="description"]') || {}).content || "", image: (metaEl('meta[property="og:image"]') || {}).content || "" };
@@ -1080,8 +1081,10 @@
   const setMeta = (sel, attr, val) => { const el = metaEl(sel); if (el && val != null && el.getAttribute(attr) !== val) el.setAttribute(attr, val); };
   function paintHead(raw, view, root, found) {
     const own = () => ownHead(raw, view, root, found);
-    if (RQ.headBook && !view.crashed) RQ.headBook.follow(raw, own); else own();
-    if (view.title && /^(konto|mitt-hem|logga-in|skapa-konto)$/.test(raw) && document.title !== view.title) document.title = view.title; /* personal pages: what the tab says depends on whether you are signed in, which the build cannot know */
+    /* personal pages: what the tab says depends on whether you are signed in, which the build cannot know */
+    const mine = view.title && /^(konto|mitt-hem|logga-in|skapa-konto|onskelista|jamfor)$/.test(raw) ? view.title : "";
+    if (RQ.headBook && !view.crashed) RQ.headBook.follow(raw, own, mine); else own();
+    if (mine && document.title !== mine) document.title = mine;
   }
   function ownHead(raw, view, root, found) {
     const M = (RQ.META && Object.prototype.hasOwnProperty.call(RQ.META, raw) && RQ.META[raw]) || {};

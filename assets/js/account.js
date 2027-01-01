@@ -47,7 +47,7 @@
   };
   const PERKS = [
     ["Dina rum", "Varje rum som ett eget projekt, med budget, det som saknas och en bock när det är klart."],
-    ["Bilderna", "Alla bilder från Mitt rum, före och efter, och de du har delat."],
+    ["Bilderna", "Alla bilder från Mitt rum och Skapa fritt, före och efter, och de du har delat."],
     ["Det du gillar", "Allt du sparat, från Svep och med hjärtat. Det du älskar ligger överst."],
     ["Din stil", "Svep lär sig vad du gillar, och butiken sorteras efter dig."],
     ["Tillsammans", "Skicka korten till dem du bor med och se vad ni gillar tillsammans."],
@@ -525,8 +525,8 @@
       const f = $("#wdForm", root); const pre = RQ.ss.get("rumiq-prefill"); if (pre) { f.num.value = pre; const o = S.findOrder(pre); if (o) f.email.value = o.contact.email; }
       f.addEventListener("submit", (e) => {
         e.preventDefault(); const st = $("#wdStatus", root);
-        if (!f.num.value.trim()) return RQ.badField(f.num, st, "Skriv ordernumret, till exempel TEST-1001.");
-        if (!emailOk(f.email.value)) return RQ.badField(f.email, st, "Skriv e-postadressen du använde vid köpet.");
+        const bad = [[f.num, f.num.value.trim() ? "" : "Skriv ordernumret, till exempel TEST-1001."], [f.email, emailOk(f.email.value) ? "" : "Skriv e-postadressen du använde vid köpet."]].filter(([el, m]) => !RQ.fieldErr(el, m)).map((x) => x[0]);
+        if (bad.length) { st.textContent = ""; bad.forEach((el) => el.addEventListener("input", () => RQ.fieldErr(el, ""), { once: true })); bad[0].focus(); return; }
         const o = S.findOrder(f.num.value, f.email.value);
         if (!o) { st.textContent = "Vi hittar ingen beställning med de uppgifterna. Kontrollera ordernumret, eller skriv till support@rumiq.se."; return; }
         if (allGone(o)) { $("#wdStep2", root).innerHTML = ""; st.innerHTML = `<span>Köpet ångrades redan</span> ${date(o.withdrawnAt)}.`; return; }

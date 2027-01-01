@@ -64,7 +64,11 @@ def go(p, path):
 
 
 def find(p):
+    # a fault is told under the field it is about, in the same way in every form (1 jan 2027)
+    p.fill("#wdForm [name=num]", ""); p.fill("#wdForm [name=email]", ""); p.locator("#wdForm button").click(); p.wait_for_timeout(200)
+    ok(p.evaluate("[...document.querySelectorAll('#wdForm .ferr:not([hidden])')].map(e => e.previousElementSibling.name)") == ["num", "email"] and p.evaluate("document.activeElement.name") == "num", "ångra: both empty fields say what is missing, and the first has the focus")
     p.fill("#wdForm [name=num]", "TEST-1001")
+    ok(p.evaluate("document.querySelectorAll('#wdForm .ferr:not([hidden])').length") == 1, "ångra: the message goes as soon as you write")
     p.fill("#wdForm [name=email]", "anna@example.se")
     p.locator("#wdForm button").click()
     p.wait_for_timeout(300)

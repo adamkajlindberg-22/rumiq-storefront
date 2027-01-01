@@ -764,8 +764,10 @@ def main():
     card = [{"id": v["id"], "price": round(float(v["price"]["amount"]))} for n in nodes if n.get("isGiftCard") for v in n["variants"]["nodes"] if v["availableForSale"]]
     nodes = [n for n in nodes if not n.get("isGiftCard")]
     english = {n["id"]: n for n in s.pages(Q_PRODUCTS, "products", {"land": "SE", "sprak": "EN"})}
-    cols = [c for c in s.pages(Q_LOOKS, "collections", {"sprak": "SV"}) if c["handle"].startswith("look-")]
-    cols_en = {c["handle"]: c for c in s.pages(Q_LOOKS, "collections", {"sprak": "EN"})} if cols else {}
+    every = s.pages(Q_LOOKS, "collections", {"sprak": "SV"})
+    cols = [c for c in every if c["handle"].startswith("look-")]
+    texts = {c["handle"][9:]: c for c in every if c["handle"].startswith("kategori-") and clean(c["description"])}  # the text on top of a category
+    cols_en = {c["handle"]: c for c in s.pages(Q_LOOKS, "collections", {"sprak": "EN"})} if cols or texts else {}
 
     keep = to / "tools/katalog"
     read = lambda name: json.loads((keep / name).read_text(encoding="utf-8")) if (keep / name).exists() else {}  # noqa: E731
@@ -827,8 +829,17 @@ def main():
             if x and y and x != y:
                 eng[x] = y
         looks.append(l)
+    leads = {}
+    for cid, c in texts.items():
+        if cid not in site["cats"]:
+            notes.setdefault("samlingen " + c["title"], []).append(f"adressen kategori-{cid} är ingen kategori på sajten, så texten används inte")
+            continue
+        leads[cid] = clean(c["description"])
+        y = clean((cols_en.get(c["handle"]) or {}).get("description") or "")
+        if y and y != leads[cid]:
+            eng[leads[cid]] = y
 
-    text = "/* Sortimentet från Shopify. Skrivs av tools/hamta_produkter.py, ändra det i Shopify i stället. */\nwindow.RQ_CATALOG = " + json.dumps({"source": "shopify", "at": today, "products": products, "looks": looks, **({"giftCard": sorted(card, key=lambda x: x["price"])} if card else {})}, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    text = "/* Sortimentet från Shopify. Skrivs av tools/hamta_produkter.py, ändra det i Shopify i stället. */\nwindow.RQ_CATALOG = " + json.dumps({"source": "shopify", "at": today, "products": products, "looks": looks, **({"categories": leads} if leads else {}), **({"giftCard": sorted(card, key=lambda x: x["price"])} if card else {})}, ensure_ascii=False, separators=(",", ":")) + ";\n"
     sheet = [(h, files.get(f"assets/img/cut/{h}.webp") or (to / f"assets/img/cut/{h}.webp").read_bytes()) for h in sold]
     for h, p in sold.items():  # and each colour that has a cut-out of its own
         for name, x in zip(p.get("variants") or [], p["vinfo"]):
