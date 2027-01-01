@@ -414,7 +414,7 @@ def ld_itemlist(route, name, desc, handles, by_handle, image=None, kind="produkt
     if image:
         page["image"] = SITE + image
     page["mainEntity"] = {"@type": "ItemList", "numberOfItems": len(handles), "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "url": url(kind + h), "name": by_handle[h]} for i, h in enumerate(handles) if h in by_handle]}
+        {"@type": "ListItem", "position": i + 1, "url": url(kind + h), "name": by_handle[h]} for i, h in enumerate(handles[:60]) if h in by_handle]}  # the first sixty are enough: every product has a page of its own in the sitemap
     return page
 
 

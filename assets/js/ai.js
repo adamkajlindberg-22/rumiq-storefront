@@ -835,7 +835,7 @@
     title: "Studio Plus · RumIQ",
     html: `<section class="wrap sp-hero">${RQ.crumbs([["Hem", "hem"], ["Studio", "studio"], ["Studio Plus och Pro"]])}
         <div id="spThanks" role="status"></div>
-        <div class="sp-top"><div><span class="eyebrow">Studio Plus och Pro</span><h1 class="display">Se ditt hem innan du ändrar något.</h1>
+        <div class="sp-top"><div><h1 class="display">Se ditt hem innan du ändrar något.</h1>
         <p class="lead">Du får ${FREE_IMAGES} AI-bilder gratis varje månad. Vill du göra fler väljer du ett abonnemang. Det går att säga upp när du vill.</p><a class="btn ghost sp-jump" href="#spPlans" data-sp-jump>Se abonnemangen</a></div>
         <figure class="sp-pair"><div><img src="assets/img/rum/sovrum-fore-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-fore-900.webp")}" sizes="(max-width: 700px) 46vw, 24rem" alt="Ett sovrum med tomt nattduksbord och bar säng" width="900" height="504" decoding="async"><span>Ditt foto</span></div><div><img src="assets/img/rum/sovrum-efter-900.webp" srcset="${RQ.srcset("assets/img/rum/sovrum-efter-900.webp")}" sizes="(max-width: 700px) 46vw, 24rem" alt="Samma sovrum med lampa, pläd och korg på plats" width="900" height="504" decoding="async"><span>Med sakerna på plats</span></div><figcaption>Exempel: samma rum före och efter.</figcaption></figure></div></section>
       <section class="wrap sp-plans" id="spPlans">

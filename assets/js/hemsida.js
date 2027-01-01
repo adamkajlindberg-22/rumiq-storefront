@@ -306,7 +306,7 @@
   board.innerHTML = `<div class="sheet-scrim" data-mb-close></div><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="mbTitle" tabindex="-1"><div class="sheet-grab" aria-hidden="true"><span></span></div><button class="iconbtn sheet-x" type="button" data-mb-close aria-label="Stäng">${RQ.ICO5 ? RQ.ICO5.x : "×"}</button><div class="mb-body"></div></div>`;
   document.body.appendChild(board); if (RQ.layers && RQ.layers.watch) RQ.layers.watch(board);
   const mbody = $(".mb-body", board), mbox = $(".sheet-in", board);
-  let justDragged = false, B = null, sel = null, mret = null, addOpen = false, addTab = "fav", addQ = "", tryOpen = false;
+  let justDragged = false, B = null, sel = null, mret = null, addOpen = false, addTab = "fav", addQ = "", addTop = 24, tryOpen = false;
   const mopen = () => { mret = document.activeElement; board.inert = false; board.classList.add("open"); board.setAttribute("aria-hidden", "false"); document.documentElement.classList.add("sheet-lock"); setTimeout(() => { if (!mbox.contains(document.activeElement)) mbox.focus({ preventScroll: true }); }, 40); };
   const mclose = () => { board.classList.remove("open"); board.setAttribute("aria-hidden", "true"); board.inert = true; if (!sheet.classList.contains("open")) document.documentElement.classList.remove("sheet-lock"); if (mret && document.contains(mret)) mret.focus({ preventScroll: true }); if (RQ.currentRoute() === "mitt-hem" && !sheet.classList.contains("open")) RQ.router(); };
   board.addEventListener("click", (e) => { if (e.target.closest("[data-mb-close]")) mclose(); });
@@ -321,7 +321,7 @@
   const mbItems = () => B.items.filter((it) => RQ.byHandle(it.h)).map((it, i) => { const p = RQ.byHandle(it.h); return `<button type="button" class="mb-it${sel === i ? " on" : ""}" data-mb-i="${i}" style="left:${it.x}%;top:${it.y}%;width:${it.w}%;z-index:${it.z || 0}" aria-label="${esc(p.name)}" aria-pressed="${sel === i}"><img src="${RQ.cut(p, it.v || 0)}" alt="" draggable="false"></button>`; }).join("");
   const addList = () => { const q = S.norm ? S.norm(addQ) : addQ.toLowerCase(); let ps = addTab === "fav" ? S.wishlist() : addTab === "look" ? [...new Set((RQ.LOOKS || []).flatMap((l) => l.items))].map(RQ.byHandle).filter(Boolean) : RQ.PRODUCTS;
     if (q) ps = ps.filter((p) => (S.searchText ? S.norm(S.searchText(p)) : p.name.toLowerCase()).includes(q));
-    return ps.length ? ps.slice(0, 24).map((p) => `<button type="button" class="mb-add-it" data-mb-add="${p.handle}" aria-label="Lägg till ${esc(p.name)}"${B.items.some((it) => it.h === p.handle) ? ' aria-pressed="true"' : ""}><img src="${RQ.cut(p)}" alt=""><span>${esc(p.name)}</span></button>`).join("") : `<p class="small">${addTab === "fav" && !q ? "Inget sparat än. Välj Alla för hela sortimentet." : "Inget hittades."}</p>`; };
+    const most = ps.length - addTop < 4 ? ps.length : addTop; return ps.length ? ps.slice(0, most).map((p) => `<button type="button" class="mb-add-it" data-mb-add="${p.handle}" aria-label="Lägg till ${esc(p.name)}"${B.items.some((it) => it.h === p.handle) ? ' aria-pressed="true"' : ""}><img src="${RQ.cut(p)}" alt=""><span>${esc(p.name)}</span></button>`).join("") + (ps.length > most ? `<button type="button" class="btn ghost sm mb-more" data-mb-more>Visa fler (${ps.length - most} till)</button>` : "") : `<p class="small">${addTab === "fav" && !q ? "Inget sparat än. Välj Alla för hela sortimentet." : "Inget hittades."}</p>`; };
   const mpaint = (focusSel) => {
     const room = B.room && H.room(B.room), sp = sel != null ? B.items[sel] : null;
     mbody.innerHTML = `<div class="mb-wrap"><div class="mb-head"><span class="eyebrow">Moodboard${room ? ` · ${esc(H.name(room))}` : ""}</span><label class="mb-name"><span class="sr">Namn</span><input id="mbName" maxlength="40" value="${esc(B.name || "")}" placeholder="Min moodboard"></label><h2 id="mbTitle" class="sr">Moodboard</h2></div>
@@ -359,7 +359,7 @@
     $("#mbName", mbody).addEventListener("input", (e) => { B.name = e.target.value.slice(0, 40); persist(); });
     $("#mbNote", mbody).addEventListener("change", (e) => { B.note = e.target.value.trim().slice(0, 200); persist(); const bd2 = $("#mbStrip", mbody); let nt = $(".mb-note", bd2); if (!B.note) { if (nt) nt.remove(); bd2.hidden = !$(".mb-tones", bd2); return; } if (!nt) { nt = document.createElement("p"); nt.className = "mb-note"; bd2.appendChild(nt); } nt.textContent = B.note; bd2.hidden = false; }); // the note under the board (never on top of the things), without drawing the field again
     const mv0 = $("#mbVar", mbody); if (mv0) mv0.addEventListener("change", () => { B.items[sel].v = +mv0.value; persist(); mpaint("#mbVar"); });
-    const q = $("#mbQ", mbody); if (q) q.addEventListener("input", () => { addQ = q.value; $(".mb-add-list", mbody).innerHTML = addList(); });
+    const q = $("#mbQ", mbody); if (q) q.addEventListener("input", () => { addQ = q.value; addTop = 24; $(".mb-add-list", mbody).innerHTML = addList(); });
     // drag: a pointer moves the thing (in % of the board), arrows move the chosen one
     $$(".mb-it", bd).forEach((el) => {
       el.addEventListener("pointerdown", (e) => { const i = +el.dataset.mbI, r = bd.getBoundingClientRect(), it = B.items[i], sx = e.clientX, sy = e.clientY, x0 = it.x, y0 = it.y; let moved = false;
@@ -372,7 +372,8 @@
     });
   }
   mbody.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-mb-tab]"); if (t) { addTab = t.dataset.mbTab; mpaint(`[data-mb-tab="${addTab}"]`); return; }
+    const t = e.target.closest("[data-mb-tab]"); if (t) { addTab = t.dataset.mbTab; addTop = 24; mpaint(`[data-mb-tab="${addTab}"]`); return; }
+    if (e.target.closest("[data-mb-more]")) { const at = addTop, l = $(".mb-add-list", mbody); addTop += 24; l.innerHTML = addList(); const f = $$("[data-mb-add]", l)[at]; if (f && !e.detail) f.focus({ preventScroll: true }); return; }
     const a = e.target.closest("[data-mb-add]"); if (a) { const h = a.dataset.mbAdd, i = B.items.findIndex((it) => it.h === h);
       if (i > -1) B.items.splice(i, 1); else B.items.push({ h, v: S.firstOf(h), x: 50, y: 50, w: 28, z: B.items.length });
       if (i < 0 && B.items.length <= 6) B.items = autoLayout(B.items); persist(); mpaint(`[data-mb-add="${h}"]`); return; }
@@ -416,7 +417,7 @@
     const old = id && boards().find((b) => b.id === id);
     B = old ? JSON.parse(JSON.stringify(old)) : { id: "mb" + Date.now().toString(36), name: preset.name || "", room: preset.room || null, items: autoLayout((preset.items || []).slice(0, 12).map((x) => { const [h, v] = String(x).split("::"); return { h, v: v != null ? +v || 0 : S.firstOf(h) }; }).filter((x) => RQ.byHandle(x.h))), note: "", at: new Date().toISOString() };
     if (!old && B.items.length) persist();
-    sel = null; tryOpen = false; addOpen = !B.items.length; addTab = S.wishlist().length ? "fav" : "all"; addQ = ""; mpaint(); mopen();
+    sel = null; tryOpen = false; addOpen = !B.items.length; addTab = S.wishlist().length ? "fav" : "all"; addQ = ""; addTop = 24; mpaint(); mopen();
   };
   // leaving for Mitt rum: the sheets step aside without drawing the page again
   document.addEventListener("rq-hem-go", () => { if (board.classList.contains("open")) { board.classList.remove("open"); board.inert = true; board.setAttribute("aria-hidden", "true"); } if (sheet.classList.contains("open")) { sheet.classList.remove("open"); sheet.inert = true; sheet.setAttribute("aria-hidden", "true"); sid = null; RQ.aiLib && RQ.aiLib.restore(); } document.documentElement.classList.remove("sheet-lock"); });

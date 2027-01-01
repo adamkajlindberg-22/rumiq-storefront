@@ -110,7 +110,7 @@ with sync_playwright() as p:
             pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
             if mobile and W < 900:
                 pg.click("#burger"); pg.wait_for_timeout(500)
-                m = pg.evaluate("(() => { const a = document.querySelector('#mnav a[data-open-cart]'); return [a.textContent.trim(), [...document.querySelectorAll('#mnav h4')].map((h) => h.textContent)]; })()")
+                m = pg.evaluate("(() => { const a = document.querySelector('#mnav a[data-open-cart]'); return [a.textContent.trim(), [...document.querySelectorAll('#mnav .nav-h')].map((h) => h.textContent)]; })()")
                 ok(m[0].startswith("Varukorg") and m[0].endswith("1"), f"{tag} the phone menu has Varukorg with its count: {m[0]}")
                 pg.evaluate("document.querySelector('#mnav a[data-open-cart]').scrollIntoView({block:'center'})"); pg.click("#mnav a[data-open-cart]"); pg.wait_for_timeout(600)
                 st = pg.evaluate("[document.querySelector('#cart').classList.contains('open'), document.querySelector('#mnav').classList.contains('open'), location.pathname.endsWith('/produkt-lysa-keramiklampa/')]")
@@ -252,7 +252,7 @@ with sync_playwright() as p:
         pg.locator(".bav .rh-tag").first.click(); pg.wait_for_timeout(700)
         ok("lysa-keramiklampa" in pg.url and "Lysa" in pg.inner_text("h1"), f"{tag} pressing the lamp's dot opens the lamp: {pg.url[-40:]}")
         pg.goto(BASE, wait_until="load"); pg.wait_for_timeout(500)
-        groups = pg.evaluate("(() => { const out = {}; let h = ''; [...document.querySelectorAll('#mnav > *')].forEach((e) => { if (e.tagName === 'H4') h = e.textContent; else e.querySelectorAll ? [...(e.matches('a') ? [e] : e.querySelectorAll('a'))].forEach((a) => (out[a.getAttribute('href')] = h)) : 0; }); return [out['for-dig/'], out['rum/']]; })()")
+        groups = pg.evaluate("(() => { const out = {}; let h = ''; [...document.querySelectorAll('#mnav > *')].forEach((e) => { if (e.classList.contains('nav-h')) h = e.textContent; else e.querySelectorAll ? [...(e.matches('a') ? [e] : e.querySelectorAll('a'))].forEach((a) => (out[a.getAttribute('href')] = h)) : 0; }); return [out['for-dig/'], out['rum/']]; })()")
         ok(groups == ["Upptäck", "Butik"], f"{tag} the menu groups För dig and Handla efter rum as the dock does: {groups}")
         # (% färgmatch on the shop's cards is gone with the room mode, founder's decision: the cards show the product's colours)
         pg.evaluate(SAMPLE, "vardagsrum"); pg.goto(BASE + "butik/", wait_until="load"); pg.wait_for_timeout(700)

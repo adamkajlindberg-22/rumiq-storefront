@@ -173,6 +173,31 @@
   };
   /* vOf: which variant each card is about (a colour filter, a search for "grön kudde") */
   RQ.grid = (list, cls = "", top = false, why = null, mix = null, vOf = null) => (list.length ? `<div class="grid ${cls}">${list.map((p, i) => RQ.card(p, top && i < 2 ? "high" : top && i < 4 ? "eager" : "", why ? why(p) : "", vOf ? vOf(p) : null) + ((mix && mix[i + 1]) || "")).join("")}</div>` : `<div class="empty"><h3>Inga produkter här än</h3><p>Sortimentet växer. Titta in igen snart, eller se allt vi har just nu.</p><a class="btn ghost" href="#butik">Alla produkter</a></div>`);
+  /* A long list comes in portions: 36 cards first (full rows of two, three and four), more on a tap. A real range is hundreds of things; all of
+     them at once made the shop 120 screens long, with 1 200 pictures, and the footer out of reach on a phone (1 jan 2027).
+     o.key: the list's name, so Back from a product shows as many as before. o.tail: what follows the last card. o.card: a card of its own. */
+  const PAGE = 36, LEFT = 7, MORE = new Map(); let moreId = 0;
+  const shownMem = () => { try { const v = JSON.parse(RQ.ss.get("rumiq-more") || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
+  const shownSet = (key, n) => { if (!key) return; const m = shownMem(); if (n) m[key] = n; else if (key in m) delete m[key]; else return; RQ.ss.set("rumiq-more", JSON.stringify(m)); };
+  const moreCard = (o, p) => (o.card ? o.card(p) : RQ.card(p, "", o.why ? o.why(p) : "", o.vOf ? o.vOf(p) : null));
+  const moreSay = (n, all) => `Du har sett ${n} av ${nProd(all)}.`;
+  const upTo = (n, all) => (all - n < LEFT ? all : n); /* never a button for two things */
+  RQ.gridMore = (list, o = {}) => {
+    const all = list.length, step = o.step || PAGE, was = o.key && RQ.returning ? +shownMem()[o.key] || 0 : 0, n = upTo(Math.min(Math.max(step, was), all), all);
+    if (o.key && !RQ.returning) shownSet(o.key, 0);
+    const some = list.slice(0, n), grid = o.card ? `<div class="grid ${o.cls || ""}">${some.map(o.card).join("")}</div>` : RQ.grid(some, o.cls || "", !!o.top, o.why || null, o.mix || null, o.vOf || null);
+    if (n >= all) return grid + (o.tail || "");
+    const id = ++moreId; MORE.set(id, { list, n, step, o }); if (MORE.size > 6) MORE.delete(MORE.keys().next().value);
+    return `${grid}<div class="more"><p role="status">${moreSay(n, all)}</p><span class="more-bar" aria-hidden="true"><i style="width:${(n / all) * 100}%"></i></span><button class="btn ghost" type="button" data-more="${id}">Visa fler</button></div>`;
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-more]"), m = b && MORE.get(+b.dataset.more), row = m && b.closest(".more"), grid = row && row.previousElementSibling; if (!grid) return;
+    const all = m.list.length, from = m.n, at = grid.querySelectorAll(".card").length, box = row.parentElement; m.n = upTo(Math.min(from + m.step, all), all);
+    grid.insertAdjacentHTML("beforeend", m.list.slice(from, m.n).map((p) => moreCard(m.o, p)).join("")); shownSet(m.o.key, m.n);
+    if (m.n >= all) row.outerHTML = m.o.tail || ""; else { row.querySelector("p").textContent = moreSay(m.n, all); row.querySelector("i").style.width = (m.n / all) * 100 + "%"; }
+    if (RQ.markImages) RQ.markImages(box); RQ.watch(box); if (m.o.after) m.o.after();
+    if (!e.detail) { const a = grid.querySelectorAll(".card")[at], l = a && a.querySelector(".ct a, a"); if (l) l.focus({ preventScroll: true }); } /* with the keyboard: on to the first new card */
+  });
   const crumbs = (items) => `<nav aria-label="Brödsmulor"><ol class="crumbs">${items.map(([t, h], i) => `<li>${h ? `<a href="#${h}">${esc(t)}</a>` : i === items.length - 1 ? `<span aria-current="page">${esc(t)}</span>` : esc(t)}</li>`).join("")}</ol></nav>`;
   RQ.crumbs = crumbs;
   const head = (kicker, title, lead, extra = "") => `<header class="page-head wrap">${kicker}<h1 class="h1">${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}${extra}</header>`;
@@ -318,7 +343,7 @@
     };
     /* everything, unfiltered: a look after 12 and after 24 things (12 fills the rows with two, three and four columns) */
     const pause = (list) => (cat || room || col || only || nActive() || !RQ.lookBreak || list.length < 20 ? null : { 12: RQ.lookBreak("sov-gott", 0), 24: list.length > 26 ? RQ.lookBreak("vardagsmiddag", 1) : "" });
-    const results = (list) => (list.length ? RQ.grid(list, "three", true, st.sort === "dig" && RQ.why ? RQ.why.shop() : null, pause(list), vOf) : "") + tail(list);
+    const results = (list) => (list.length ? RQ.gridMore(list, { key, cls: "three", top: true, why: st.sort === "dig" && RQ.why ? RQ.why.shop() : null, mix: pause(list), vOf, tail: tail(list) }) : tail(list));
     /* phones have no filter column: the categories lie in a row under the heading, one tap away */
     const rail = room || col || only ? "" : `<nav class="wrap cat-rail" aria-label="Kategorier"><div>${[["butik", "Alla"], ...RQ.CATEGORIES.filter((c) => RQ.PRODUCTS.some((p) => p.cat === c.id)).map((c) => ["kategori-" + c.id, c.name])].map(([h, n]) => { const on = cat ? h === "kategori-" + cat : h === "butik"; return `<a class="chip${on ? " on" : ""}" href="#${h}"${on ? ' aria-current="page"' : ""}>${esc(n)}</a>`; }).join("")}</div></nav>`;
     const first = listFor(st.sort);
@@ -1038,7 +1063,7 @@
      no head for. Without it (English, an older build) the router writes the head itself: RQ.META[route] =
      { title, description, image } wins when provided; otherwise the view's own title and lead are used.
      Routes that show another page point their canonical address at that page. */
-  const CANON = { "studio-analys": "mitt-rum", "studio-kombinera": "mitt-rum", kollektioner: "looks", ideer: "onska", rosta: "onska", jamfor: "mitt-hem", presentguiden: "hitta-ratt-present", "studio-sok": "hitta-ratt-ord", "studio-hemurval": "hitta-ratt" };
+  const CANON = { __proto__: null, "studio-analys": "mitt-rum", "studio-kombinera": "mitt-rum", kollektioner: "looks", ideer: "onska", rosta: "onska", jamfor: "mitt-hem", presentguiden: "hitta-ratt-present", "studio-sok": "hitta-ratt-ord", "studio-hemurval": "hitta-ratt" };
   const HOME_TITLE = "RumIQ – skandinavisk inredning du ser i ditt eget rum";
   const metaEl = (sel) => document.head.querySelector(sel);
   const HEAD0 = { desc: (metaEl('meta[name="description"]') || {}).content || "", image: (metaEl('meta[property="og:image"]') || {}).content || "" };
@@ -1059,7 +1084,7 @@
     if (view.title && /^(konto|mitt-hem|logga-in|skapa-konto)$/.test(raw) && document.title !== view.title) document.title = view.title; /* personal pages: what the tab says depends on whether you are signed in, which the build cannot know */
   }
   function ownHead(raw, view, root, found) {
-    const M = (RQ.META && RQ.META[raw]) || {};
+    const M = (RQ.META && Object.prototype.hasOwnProperty.call(RQ.META, raw) && RQ.META[raw]) || {};
     const isHome = isHomeRaw(raw), h1 = !view.title && !isHome && root.querySelector("h1");
     const title = M.title || view.title || (isHome ? HOME_TITLE : h1 ? `${h1.textContent.trim().replace(/\s+/g, " ")} · RumIQ` : "RumIQ");
     document.title = title;
@@ -1131,6 +1156,8 @@
   EARLY.late = () => { if (EARLY.on) return; const l = EARLY.files, root = $("#view"); EARLY.files = []; document.documentElement.classList.remove("loading-tools"); l.forEach((x) => { const s = early.sig(x.b), el = [...root.querySelectorAll("input[type=file]")].find((n) => early.sig(n) === s); if (el && x.p === location.pathname) early.put(el, x.l); }); };
   function render(raw) {
     let view = null, found = true;
+    /* Back or a reload: a long list shows as many cards as when you left it (RQ.gridMore) */
+    RQ.returning = popNav; if (!drawn) { try { RQ.returning = /reload|back_forward/.test(performance.getEntriesByType("navigation")[0].type); } catch (e) {} }
     try { view = lookup(raw); } catch (e) { console.error(e); view = V.crashed(e); }
     if (!view) { view = V.notfound(raw); found = false; }
     if (view.lazy) { // a tool that has not loaded yet: keep what is on screen (the prerendered page), load, then draw
@@ -1161,7 +1188,7 @@
     if (moved && !first && !S.customer() && !/^(logga-in|konto|skapa-konto|mitt-hem|jamfor|studio-stylist|svep-ihop)$/.test(raw)) ["rumiq-login-why", "rumiq-after-login"].forEach((k) => { if (RQ.ss.get(k)) RQ.ss.set(k, ""); });
     const did = first ? early.take(root) : null, seenAt = first && !location.hash ? Math.round(window.scrollY) : 0; /* read before the page is drawn anew */
     if (first) document.documentElement.classList.add("ready"); /* site.css: what the prerendered page (drawn on a computer) needs on a phone until now */
-    root.innerHTML = view.html;
+    root.innerHTML = view.html; RQ.returning = false;
     toPathLinks(root);
     paintHead(raw, view, root, found && !view.crashed);
     let backTo = moved && popNav ? scrolls.get(raw) || 0 : 0;
@@ -1538,7 +1565,7 @@
     said(!q && !ext ? "" : ext ? (ext.list.length ? nProd(ext.list.length) : "Inga träffar") : "");
     $("#search").classList.toggle("has-q", !!q);
     if (!q && !ext) { sRes.innerHTML = `${toolRow(TOOLS.slice(0, 3), "Gå direkt till")}${POPULAR()}${tones}`; return; }
-    if (ext) { sRes.innerHTML = `${tones}${ext.note ? `<p class="small s-note">${ext.note}</p>` : ""}${ext.list.length ? `<p class="eyebrow" style="margin-bottom:1rem">${nProd(ext.list.length)}</p>${RQ.grid(ext.list, "", false, null, null, ext.vOf)}` : `<div class="empty"><h3>Inga träffar</h3><p>Prova en annan färg eller ett annat ord.</p></div>`}`; RQ.watch(sRes); pick(); return; }
+    if (ext) { sRes.innerHTML = `${tones}${ext.note ? `<p class="small s-note">${ext.note}</p>` : ""}${ext.list.length ? `<p class="eyebrow" style="margin-bottom:1rem">${nProd(ext.list.length)}</p>${RQ.gridMore(ext.list, { step: 24, vOf: ext.vOf })}` : `<div class="empty"><h3>Inga träffar</h3><p>Prova en annan färg eller ett annat ord.</p></div>`}`; RQ.watch(sRes); pick(); return; }
     const base = pr ? pr.rest : q; let found = pr && !base ? { list: RQ.PRODUCTS.slice() } : S.search(base), sized = "";
     /* a size nobody has ("matta 200x300"): the thing itself, with a line that says so */
     if ((!found.list.length || found.part) && !found.short) { const m = /\d+\s*(?:[x×*]\s*\d+)?\s*(?:cm|mm|m)?/i.exec(base), rest = m && base.replace(m[0], " ").replace(/\s+/g, " ").trim(); if (rest && rest.length > 2) { const f2 = S.search(rest); if (f2.list.length) { found = f2; sized = m[0].trim(); } } }
@@ -1562,7 +1589,7 @@
     const nl = tools.length + help.length + cats.length;
     said(ans && ASKS.test(q) ? "Svar" : list.length ? nProd(list.length) : tools.length ? `${nl} ${nl === 1 ? "länk" : "länkar"}` : help.length || cats.length ? `${help.length + cats.length} ${help.length + cats.length === 1 ? "länk" : "länkar"}` : "Inga träffar");
     sRes.innerHTML = `${found.fixed ? `<p class="s-fix">Menade du <b>${esc(found.fixed)}</b>? Här är träffarna för det.</p>` : ""}${no ? `<p class="s-fix">${no.text.map(RQ.bits).join(" ")}</p>` : ""}${found.part ? `<p class="s-fix">Alla ord gav ingen träff. Det här har vi när det gäller <b>${esc(found.part)}</b>.</p>` : ""}${sized ? `<p class="s-fix">Inget med måttet ${esc(sized)} just nu. Det här har vi.</p>` : ""}${ans}${toolRow(tools, "Verktyg och sidor")}${links ? `<div class="chips" style="margin-bottom:1.6rem">${links}</div>` : ""}
-      ${list.length ? `<p class="eyebrow" style="margin-bottom:1rem">${nProd(list.length)}</p>${RQ.grid(list, "", false, null, null, (p) => RQ.wordVar(p, base || q))}` : nl || ans ? "" : `<div class="empty"><h3>Inga träffar på ”${esc(q)}”</h3><p>Prova ett annat ord, eller beskriv med egna ord vad du behöver.</p><div class="ctrl-row"><button class="btn" type="button" data-ask-q="${esc(q)}">Fråga RumIQ</button><a class="btn ghost" href="#studio-sok" data-close>Beskriv med egna ord</a></div></div>${RQ.svepNudge ? RQ.svepNudge("Hittar du inte rätt ord?", "Svep i stället. Tio kort, så visar vi vad som passar dig.").replace('class="sv-nudge"', 'class="sv-nudge" data-close') : ""}`}
+      ${list.length ? `<p class="eyebrow" style="margin-bottom:1rem">${nProd(list.length)}</p>${RQ.gridMore(list, { step: 24, vOf: (p) => RQ.wordVar(p, base || q) })}` : nl || ans ? "" : `<div class="empty"><h3>Inga träffar på ”${esc(q)}”</h3><p>Prova ett annat ord, eller beskriv med egna ord vad du behöver.</p><div class="ctrl-row"><button class="btn" type="button" data-ask-q="${esc(q)}">Fråga RumIQ</button><a class="btn ghost" href="#studio-sok" data-close>Beskriv med egna ord</a></div></div>${RQ.svepNudge ? RQ.svepNudge("Hittar du inte rätt ord?", "Svep i stället. Tio kort, så visar vi vad som passar dig.").replace('class="sv-nudge"', 'class="sv-nudge" data-close') : ""}`}
       ${arts.length ? `<p class="eyebrow" style="margin:2.4rem 0 1rem">Från magasinet</p><div class="mag-grid">${arts.slice(0, 3).map(RQ.magCard).join("")}</div>` : ""}`;
     RQ.watch(sRes);
     pick();
@@ -1671,7 +1698,7 @@
   (() => {
     const dock = $("#dock"); if (!dock) return;
     const OWN = /^(produkt-|kassa$|mitt-rum|studio-|skapa$|svep|logga-in$)/;
-    const PLACE = { hem: /^(hem)?$/, butik: /^(butik|kategori-|nyheter|erbjudanden|kollektion|presentkort|favoriter)/, looks: /^looks?(-|$)/, svep: /^svep/, studio: /^(studio|mitt-rum|skapa$|mala-vaggen$|tavelvaggen$|matthjalpen)/ };
+    const PLACE = { hem: /^(hem)?$/, svep: /^svep/, butik: NAV_AT[0][0], looks: NAV_AT[1][0], studio: NAV_AT[2][0] }; /* the same list as the menu at the top, with Svep and the start page on their own */
     let here = "", lastY = scrollY, acc = 0, busy = false;
     const cookieOpen = () => { const c = $("#cookie"); return !!(c && c.classList.contains("show")); };
     const tick = () => {

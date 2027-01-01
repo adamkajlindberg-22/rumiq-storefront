@@ -3281,7 +3281,7 @@ section.pl{margin-top:.4rem;margin-bottom:3rem}
 .pl-list ol{list-style:none;margin:.6rem 0;padding:0;display:grid;gap:.35rem}
 .pl-li{display:flex;align-items:center;gap:.6rem;width:100%;min-height:2.75rem;padding:.35rem .4rem;border:1px solid transparent;border-radius:var(--r-s);background:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .pl-li[aria-pressed=true]{border-color:var(--ink);background:var(--bg)}
-.pl-li img{width:2.6rem;height:2.6rem;object-fit:contain;border-radius:5px;background:radial-gradient(circle at 50% 60%,var(--paper),var(--sunk))}
+.pl-li img{flex:none;width:2.6rem;height:2.6rem;object-fit:contain;border-radius:5px;background:radial-gradient(circle at 50% 60%,var(--paper),var(--sunk))}
 .pl-li-t{display:grid;gap:.05rem;min-width:0}
 .pl-li-t b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl-list li.out{opacity:.62}
@@ -5167,3 +5167,9 @@ h1,h2,h3{text-wrap:balance}
 /* Varv 2: något är fel på en beställning */
 .order-help{margin-top:.9rem}
 .cf-fault .check+.check{margin-top:.1rem}.cf-fault p{margin-top:.6rem}
+/* a long list in portions (RQ.gridMore): how far you have come, and the button for more */
+.more{display:grid;justify-items:center;gap:.9rem;margin-top:clamp(2.2rem,4vw,3.2rem);text-align:center;color:var(--muted);font-size:.95rem}
+.more-bar{display:block;width:min(14rem,60%);height:3px;border-radius:3px;background:var(--line2);overflow:hidden}
+.more-bar i{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.more .btn{min-width:11rem;justify-content:center}
+.sk-grid2 .sk-more,.mb-add-list .mb-more{grid-column:1/-1;justify-self:center;display:inline-flex;padding:.7rem 1.3rem;margin-top:.6rem}

@@ -15,7 +15,7 @@
   // only when someone writes to the stylist in English (RQ_toEn loads the dictionary then, never before)
   function make() {
     const EN = window.RQ_EN || { dict: {}, prods: [] };
-    const D = EN.dict;
+    const D = Object.setPrototypeOf(EN.dict, null); /* only its own words: a customer may write "constructor", which every other object answers to */
     // product names: data.js says each product's English name (field en), so a name is written in one place;
     // the dictionary's own list is only for names data.js does not have
     const own = [...((window.RQ && window.RQ.PRODUCTS) || []), ...((window.RQ && window.RQ.LOOKS) || [])].filter((p) => p.en).map((p) => [p.name, p.en]);

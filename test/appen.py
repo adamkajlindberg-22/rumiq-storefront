@@ -128,10 +128,19 @@ with sync_playwright() as pw:
     ok(p.evaluate("!document.querySelector('.app-back')"), "in the browser there is none (the browser has its own)")
     p.context.close()
 
+    # the row at the bottom marks the same place as the menu at the top: two lists of their own drifted apart (1 jan 2027)
+    p = new(b, 390, 844, True); bad = []
+    for r, want in (("hitta-ratt", "studio"), ("mala-vaggen", "studio"), ("matthjalpen", "studio"), ("studio", "studio"), ("rum-sovrum", "butik"), ("for-dig", "butik"), ("nyheter", "butik"), ("looks", "looks"), ("svep", "svep"), ("", "hem"), ("faq", None)):
+        go(p, r + "/" if r else "")
+        got = p.evaluate("(() => { const a = document.querySelector('#dock a[aria-current]'); return a ? a.dataset.dock : null; })()")
+        if got != want: bad.append((r, got, want))
+    ok(not bad, f"[nedre menyn] every page marks its place: {bad}")
+    p.context.close()
+
     # the phone menu
     p = new(b, 390, 844, True)
     go(p, "butik/"); p.click("#burger"); p.wait_for_timeout(500)
-    g = p.evaluate("(() => { const o = {}; let h = ''; [...document.querySelectorAll('#mnav > *')].forEach((e) => { if (e.tagName === 'H4') { h = e.textContent; o[h] = []; } else if (h) (e.matches('a') ? [e] : [...e.querySelectorAll('a')]).forEach((a) => o[h].push(a.textContent.trim())); }); return o; })()")
+    g = p.evaluate("(() => { const o = {}; let h = ''; [...document.querySelectorAll('#mnav > *')].forEach((e) => { if (e.matches('.nav-h')) { h = e.textContent; o[h] = []; } else if (h) (e.matches('a') ? [e] : [...e.querySelectorAll('a')]).forEach((a) => o[h].push(a.textContent.trim())); }); return o; })()")
     ok(list(g) == ["Butik", "Studio", "Upptäck", "Konto och hjälp"], f"[meny] four groups: {list(g)}")
     foot = p.evaluate("[...document.querySelectorAll('footer.site .cols a[href]')].map((a) => a.getAttribute('href'))")
     ok(set(g["Studio"]) == {"Alla verktyg", "Mitt rum", "Skapa fritt", "Måla väggen", "Tavelväggen", "Måtthjälpen", "Svep", "Hitta rätt", "Studio Plus"}, f"[meny] every tool under Studio: {g['Studio']}")

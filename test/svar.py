@@ -75,6 +75,17 @@ def ask(pg, q):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
+    # ---------------------------------------------------------------- 0: the sentence search reads words as they are written
+    ctx = ctx_for(b, 1280, 900, False); pg = new_page(ctx); go(pg, "hitta-ratt-ord/")
+    read = lambda s: pg.evaluate("(s) => { const q = RQ.parseNeed(s); return [q.fixed.map((f) => f.join('>')), q.rooms, q.styles, q.words]; }", s)
+    odd = {w: read(w)[0] for w in "varm varma ombonad enkel naturlig personliga lugn soprum inramning städning lördagen granit plast flyttbar taburett wedding wireless relaxing stunning sturdy bathrobe winner seasonal".split()}
+    ok(not any(odd.values()), f"[ord] words that are spelt right are not corrected: { {k: v for k, v in odd.items() if v} }")
+    ok(read("varm lampa")[2] == read("varmt ljus")[2] and read("varm lampa")[2], f"[ord] another ending means the same: {read('varm lampa')[2]}")
+    ok(not read("en hylla till soprummet")[1], f"[ord] the bin room is no bedroom: {read('en hylla till soprummet')[1]}")
+    slip = {w: read(w)[0] for w in ("lmpa", "belysnig", "trädgrd", "köksbrod", "städninng")}
+    ok(slip["lmpa"] and slip["belysnig"] and slip["trädgrd"], f"[ord] a real slip is still understood: {slip}")
+    ok(read("lampa till badrumet")[1] == ["badrum"] and read("lampa till sovrumet")[1] == ["sovrum"], "[ord] a room with a letter missing is still the room")
+    ok(not pg.errs, f"[ord] no script errors: {pg.errs[:2]}"); ctx.close()
     # ---------------------------------------------------------------- 1: search
     ctx = ctx_for(b, 390, 844, True); pg = new_page(ctx); go(pg, "butik/")
 
@@ -88,6 +99,15 @@ with sync_playwright() as p:
         ok(any(name in g for g in got), f"[sok] {q!r} finds {name}: {got}")
     find("hur säger jag upp abonnemanget?"); a = pg.evaluate("(document.querySelector('.s-ans') || {}).innerText || ''")
     ok("Min profil" in a, f"[sok] a question gets an answer: {a[:120]}")
+    # a word every object in the browser answers to: the whole search stopped on "constructor" (1 jan 2027)
+    for q in ("constructor", "toString", "en valueOf till köket", "__proto__"):
+        find(q)
+    ok(not pg.errs, f"[sok] no word can stop the search: {pg.errs[:2]}"); pg.errs.clear()
+    ok("Lysa" in find("lampa"), "[sok] and it finds things afterwards")
+    odd = []
+    for w in ("constructor", "valueOf"):
+        pg.evaluate("(w) => { location.hash = '#' + w; }", w); pg.wait_for_timeout(500); odd.append(pg.title())
+    ok(all(x == "Den här sidan finns inte · RumIQ" for x in odd), f"[sok] and the tab has a name on such an address: {odd}"); go(pg, "butik/")
     ok("Inget under 50 kr" in find("lampa under 50"), "[sok] a price limit without hits says so")
     ok("Inget med måttet 900x900" in find("matta 900x900"), "[sok] a size we do not have says so")
     ok(not pg.errs, f"[sok] no script errors: {pg.errs[:2]}")
@@ -128,7 +148,8 @@ with sync_playwright() as p:
     pg.evaluate("RQ.ask.open('What is Studio Plus?')"); pg.wait_for_function("() => document.querySelectorAll('#ask .msg.ai').length > 1 && !document.querySelector('#ask .typing')", timeout=9000); pg.wait_for_timeout(700)
     txt = pg.evaluate(LAST)
     ok("pictures" in txt and "bilder" not in txt, f"[en] the answer about Studio Plus is in English: {txt[:160]}")
-    ok(not pg.errs, f"[en] no script errors: {pg.errs[:2]}")
+    pg.evaluate("RQ.openSearch()"); pg.fill("#searchInput", "constructor"); pg.wait_for_timeout(900)
+    ok(not pg.errs, f"[en] no script errors, not even for a word every object answers to: {pg.errs[:2]}")
     ctx.close(); b.close()
 
 print(f"{n - len(fails)}/{n} passed")

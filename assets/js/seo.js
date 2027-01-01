@@ -39,7 +39,7 @@
       return;
     }
     const h = book.pages[k];
-    if (!h) { if (own) own(); return; }
+    if (!Array.isArray(h)) { /* an address such as #constructor is no page, though every object answers to the word */ if (own) own(); return; }
     const site = book.site, address = site + (h[2] ? h[2] + "/" : "");
     title(h[0]);
     attr('meta[name="description"]', "content", h[1]);

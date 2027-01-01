@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-eval' 'sha256-WDALQA19VDCjfSvz3Mb2WhLSstqK9i16rwwZA0/s/EI=' 'sha256-qOTyKm/Du5Kj9oOHgkNJ3gF9LxsRrVSPGFEBt4/Qflk=' 'sha256-dSWsQ4hDtRNuKHnHFrrJ/a+DHSy9KD60HF8dJ+UW/0c=' 'sha256-rWez9JtklueHNhO9AgQEKyqbNs2WSlMa1wbANkWOjm0=' https://www.gstatic.com/firebasejs/ https://apis.google.com https://*.europe-west1.firebasedatabase.app; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-eval' 'sha256-WDALQA19VDCjfSvz3Mb2WhLSstqK9i16rwwZA0/s/EI=' 'sha256-qOTyKm/Du5Kj9oOHgkNJ3gF9LxsRrVSPGFEBt4/Qflk=' 'sha256-dSWsQ4hDtRNuKHnHFrrJ/a+DHSy9KD60HF8dJ+UW/0c=' 'sha256-KCQt/QjIGFcZ8L5HSAU84p/Z4PjScw9/9qA+BACFo0o=' https://www.gstatic.com/firebasejs/ https://apis.google.com https://*.europe-west1.firebasedatabase.app; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <base href="../">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Belysning i lager: så blir hemmet mysigt på kvällen · RumIQ</title>
@@ -67,7 +67,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
    No code is ever written in an attribute: the page's lock (script-src, tools/build.py) stops all such code, whoever wrote it */
 d.addEventListener("error",function(e){var t=e.target,g;if(!t||!t.getAttribute)return;if(t.tagName==="SCRIPT"){if(t.src.indexOf("/site.min.js")>0)q.fail();return}
 if((g=t.getAttribute("data-else"))){t.removeAttribute("data-else");t.removeAttribute("srcset");t.src=g}else if((g=t.getAttribute("data-gone"))!==null){g=g?t.closest(g):t;if(g&&g.parentNode)g.parentNode.removeChild(g)}},true);})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=5af6ad85">
+<link rel="stylesheet" href="assets/css/site.min.css?v=627d1b74">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -220,8 +220,8 @@ if((g=t.getAttribute("data-else"))){t.removeAttribute("data-else");t.removeAttri
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=26b9c7d4"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=94c538af"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=59cb48d9"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
-<script src="assets/js/i18n.min.js?v=4e916e81"></script>
-<script src="assets/js/site.min.js?v=5ab407b4"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=ffeae134"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=59cb48d9"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
+<script src="assets/js/i18n.min.js?v=b9a46f3a"></script>
+<script src="assets/js/site.min.js?v=54973b43"></script>
 </body>
 </html>

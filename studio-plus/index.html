@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-eval' 'sha256-WDALQA19VDCjfSvz3Mb2WhLSstqK9i16rwwZA0/s/EI=' 'sha256-qOTyKm/Du5Kj9oOHgkNJ3gF9LxsRrVSPGFEBt4/Qflk=' 'sha256-dSWsQ4hDtRNuKHnHFrrJ/a+DHSy9KD60HF8dJ+UW/0c=' 'sha256-rWez9JtklueHNhO9AgQEKyqbNs2WSlMa1wbANkWOjm0=' https://www.gstatic.com/firebasejs/ https://apis.google.com https://*.europe-west1.firebasedatabase.app; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-eval' 'sha256-WDALQA19VDCjfSvz3Mb2WhLSstqK9i16rwwZA0/s/EI=' 'sha256-qOTyKm/Du5Kj9oOHgkNJ3gF9LxsRrVSPGFEBt4/Qflk=' 'sha256-dSWsQ4hDtRNuKHnHFrrJ/a+DHSy9KD60HF8dJ+UW/0c=' 'sha256-KCQt/QjIGFcZ8L5HSAU84p/Z4PjScw9/9qA+BACFo0o=' https://www.gstatic.com/firebasejs/ https://apis.google.com https://*.europe-west1.firebasedatabase.app; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <base href="../">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio Plus – AI-bilder av ditt rum med inredningen · RumIQ</title>
@@ -66,7 +66,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
    No code is ever written in an attribute: the page's lock (script-src, tools/build.py) stops all such code, whoever wrote it */
 d.addEventListener("error",function(e){var t=e.target,g;if(!t||!t.getAttribute)return;if(t.tagName==="SCRIPT"){if(t.src.indexOf("/site.min.js")>0)q.fail();return}
 if((g=t.getAttribute("data-else"))){t.removeAttribute("data-else");t.removeAttribute("srcset");t.src=g}else if((g=t.getAttribute("data-gone"))!==null){g=g?t.closest(g):t;if(g&&g.parentNode)g.parentNode.removeChild(g)}},true);})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=5af6ad85">
+<link rel="stylesheet" href="assets/css/site.min.css?v=627d1b74">
 </head>
 <body class="on-studio">
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -135,7 +135,7 @@ if((g=t.getAttribute("data-else"))){t.removeAttribute("data-else");t.removeAttri
 <noscript><p class="noscript">Butiken behöver JavaScript för varukorg, sök och Mitt rum. Slå på det i webbläsaren, så fungerar allt.</p></noscript>
 <main id="view" class="view first" tabindex="-1"><section class="wrap sp-hero"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><a href="studio/">Studio</a></li><li><span aria-current="page">Studio Plus och Pro</span></li></ol></nav>
         <div id="spThanks" role="status"></div>
-        <div class="sp-top"><div><span class="eyebrow">Studio Plus och Pro</span><h1 class="display">Se ditt hem innan du ändrar något.</h1>
+        <div class="sp-top"><div><h1 class="display">Se ditt hem innan du ändrar något.</h1>
         <p class="lead">Du får 10 AI-bilder gratis varje månad. Vill du göra fler väljer du ett abonnemang. Det går att säga upp när du vill.</p><a class="btn ghost sp-jump" href="#spPlans" data-sp-jump="">Se abonnemangen</a></div>
         <figure class="sp-pair"><div><img src="assets/img/rum/sovrum-fore-900.webp" srcset="assets/img/rum/sovrum-fore-600.webp 600w, assets/img/rum/sovrum-fore-900.webp 900w, assets/img/rum/sovrum-fore-1344.webp 1344w, assets/img/rum/sovrum-fore-2016.webp 2016w, assets/img/rum/sovrum-fore-2688.webp 2688w" sizes="(max-width: 700px) 46vw, 24rem" alt="Ett sovrum med tomt nattduksbord och bar säng" width="900" height="504" decoding="async"><span>Ditt foto</span></div><div><img src="assets/img/rum/sovrum-efter-900.webp" srcset="assets/img/rum/sovrum-efter-600.webp 600w, assets/img/rum/sovrum-efter-900.webp 900w, assets/img/rum/sovrum-efter-1344.webp 1344w, assets/img/rum/sovrum-efter-2016.webp 2016w, assets/img/rum/sovrum-efter-2688.webp 2688w" sizes="(max-width: 700px) 46vw, 24rem" alt="Samma sovrum med lampa, pläd och korg på plats" width="900" height="504" decoding="async"><span>Med sakerna på plats</span></div><figcaption>Exempel: samma rum före och efter.</figcaption></figure></div></section>
       <section class="wrap sp-plans" id="spPlans">
@@ -195,8 +195,8 @@ if((g=t.getAttribute("data-else"))){t.removeAttribute("data-else");t.removeAttri
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=26b9c7d4"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=94c538af"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=59cb48d9"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
-<script src="assets/js/i18n.min.js?v=4e916e81"></script>
-<script src="assets/js/site.min.js?v=5ab407b4"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=ffeae134"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=59cb48d9"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
+<script src="assets/js/i18n.min.js?v=b9a46f3a"></script>
+<script src="assets/js/site.min.js?v=54973b43"></script>
 </body>
 </html>

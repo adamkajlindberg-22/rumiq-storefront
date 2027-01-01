@@ -837,7 +837,7 @@
   });
 
   /* ------------------------------------------------------------------ colour and mood search */
-  const MOOD = {
+  const MOOD = { __proto__: null,
     lugn: { styles: ["minimalistisk", "skandinavisk"], label: "lugnt" }, lugnt: "lugn", calm: "lugn",
     varm: { styles: ["mjuk", "klassisk"], warm: true, label: "varmt" }, varmt: "varm", warm: "varm", mysig: "varm", mysigt: "varm", ombonat: "varm", cosy: "varm", cozy: "varm",
     mjuk: { styles: ["mjuk"], cats: ["sovrum-komfort", "hem-inredning"], label: "mjukt" }, mjukt: "mjuk", soft: "mjuk",
@@ -845,7 +845,7 @@
     naturlig: { mats: ["ek", "lin", "ull", "terrakotta", "korg", "keramik"], label: "naturligt" }, naturligt: "naturlig", natural: "naturlig",
     ordning: { needs: ["forvaring"], label: "ordning" }, städat: "ordning", tidy: "ordning",
   };
-  const ROOMW = { hall: "hall", hallen: "hall", hallway: "hall", kök: "kok", köket: "kok", kitchen: "kok", sovrum: "sovrum", sovrummet: "sovrum", bedroom: "sovrum", badrum: "badrum", badrummet: "badrum", bathroom: "badrum", vardagsrum: "vardagsrum", vardagsrummet: "vardagsrum", soffan: "vardagsrum", "living": "vardagsrum", kontor: "hemmakontor", hemmakontor: "hemmakontor", office: "hemmakontor", skrivbordet: "hemmakontor", balkong: "uteliv", balkongen: "uteliv", ute: "uteliv", balcony: "uteliv" };
+  const ROOMW = { __proto__: null, hall: "hall", hallen: "hall", hallway: "hall", kök: "kok", köket: "kok", kitchen: "kok", sovrum: "sovrum", sovrummet: "sovrum", bedroom: "sovrum", badrum: "badrum", badrummet: "badrum", bathroom: "badrum", vardagsrum: "vardagsrum", vardagsrummet: "vardagsrum", soffan: "vardagsrum", "living": "vardagsrum", kontor: "hemmakontor", hemmakontor: "hemmakontor", office: "hemmakontor", skrivbordet: "hemmakontor", balkong: "uteliv", balkongen: "uteliv", ute: "uteliv", balcony: "uteliv" };
   const lum = (rgb) => 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
   RQ.searchState = { tone: null, toneName: "" };
   RQ.flowSearch = (q) => {

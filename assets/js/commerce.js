@@ -132,7 +132,8 @@
        compound ("matta" finds "jutematta"), everyday words for the same thing ("poster", "filt") and one typing
        slip ("lmpa"). A hit in the name weighs most, then category and room, then material, then the texts. */
     fold: (s) => S.norm(s).normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
-    _syn: { kudde: ["kuddfodral"], prydnadskudde: ["kuddfodral"], soffkudde: ["kuddfodral"], poster: ["affisch"], tavla: ["affisch"], bild: ["affisch"], konst: ["affisch"], print: ["affisch"], vaggdekor: ["affisch"],
+    /* a list that is looked up with the customer's own words starts with __proto__: null, else "constructor" is found in it and the search stops */
+    _syn: { __proto__: null, kudde: ["kuddfodral"], prydnadskudde: ["kuddfodral"], soffkudde: ["kuddfodral"], poster: ["affisch"], tavla: ["affisch"], bild: ["affisch"], konst: ["affisch"], print: ["affisch"], vaggdekor: ["affisch"],
       filt: ["plad"], sangklader: ["paslakanset"], lakan: ["paslakanset"], paslakan: ["paslakanset"], orngott: ["paslakanset"], tacke: ["paslakanset"], baddset: ["paslakanset"],
       stearinljus: ["ljusstake"], kandelaber: ["ljusstake"], blomkruka: ["kruka"], badlakan: ["handduk"], frotte: ["handduk"], box: ["forvaringslada"], lada: ["forvaringslada"],
       belysning: ["lampa"], nattlampa: ["lampa"], sanglampa: ["lampa"], fonsterlampa: ["lampa"], lykta: ["lampa", "doftljus"], tval: ["tvalpump"], skrivbord: ["skrivbordsorganisator"],

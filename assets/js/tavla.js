@@ -184,8 +184,8 @@
       const buy = () => { const ids = up(), hs = ids.map((x) => x.split("::")[0]), ok = upOk(), b = q("#tvBuy"), note = q("#tvBuyN"), gone = ids.filter((x) => S.isGone(x)), loose = ok.some((x) => noFrame(RQ.byHandle(x.split("::")[0]))); b.hidden = !ok.length; if (ok.length && !paintBuy) paintBuy = RQ.addAllBtn(b, upOk, () => `${upOk().length === 1 ? "Köp affischen på väggen" : `Köp de ${upOk().length} affischerna på väggen`} · ${S.kr(S.sumOf(upOk()))}`); else if (ok.length) paintBuy();
         note.innerHTML = [gone.length ? RQ.goneSaid(gone) : "", loose ? `<span>Ramen du valt ingår inte i priset.</span>` : ""].filter(Boolean).join(" "); note.hidden = !note.innerHTML;
         $$("#tvGoods .card", root).forEach((c, k) => { const p = goods[k], x = $(".tv-put", c); if (!p || !x) return; const on = hs.includes(p.handle); x.textContent = on ? "Hänger på väggen" : "Sätt upp på väggen"; x.disabled = on; }); };
-      const goods = prints(); q("#tvGoods").innerHTML = goods.length ? RQ.grid(goods.slice(0, 8)) : '<p class="mt-none">Vi har inga affischer just nu. <a class="link arrow" href="#onska">Önska en</a></p>';
-      $$("#tvGoods .card", root).forEach((c, k) => { if (!goods[k]) return; const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost sm tv-put"; b.dataset.tvPut = goods[k].handle; c.appendChild(b); }); if (RQ.markImages) RQ.markImages(root);
+      const goods = prints(); q("#tvGoods").innerHTML = goods.length ? RQ.gridMore(goods, { step: 8, after: () => buy(), card: (p) => RQ.card(p).replace("</article>", `<button type="button" class="btn ghost sm tv-put" data-tv-put="${p.handle}"></button></article>`) }) : '<p class="mt-none">Vi har inga affischer just nu. <a class="link arrow" href="#onska">Önska en</a></p>';
+      if (RQ.markImages) RQ.markImages(root);
       const best = (h, v) => { const d = dim(tokOf({ h, v })), l = plan().f.slice(), ours = (f) => { const p = picAt(f.i); return p ? (p.t === "p" ? 2 : 1) : 0; }; return l.sort((a, b) => ours(a) - ours(b) || Math.abs(a.w - d[0]) + Math.abs(a.h - d[1]) - Math.abs(b.w - d[0]) - Math.abs(b.h - d[1]))[0].i; };
 
       /* ---- pictures in */
