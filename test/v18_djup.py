@@ -49,7 +49,7 @@ with sync_playwright() as pw:
             p.evaluate("document.querySelector('[data-ld-list]').click()"); p.wait_for_timeout(1800)
             r = p.evaluate("document.querySelector('.lp-grid').getBoundingClientRect().top"); ok(0 < r < h * .4, f"{t} Se sakerna goes to the things: {r}")
             if AXE:
-                p.evaluate(SCROLL, 0); p.wait_for_timeout(1500); p.add_script_tag(path=AXE); v = p.evaluate("axe.run('#view', { resultTypes: ['violations'] }).then((r) => r.violations.filter((x) => ['serious', 'critical'].includes(x.impact)).map((x) => x.id + ' ' + x.nodes[0].target))"); ok(v == [], f"{t} axe: {v}")
+                p.evaluate(SCROLL, 0); p.wait_for_timeout(1500); p.evaluate(open(AXE).read()); v = p.evaluate("axe.run('#view', { resultTypes: ['violations'] }).then((r) => r.violations.filter((x) => ['serious', 'critical'].includes(x.impact)).map((x) => x.id + ' ' + x.nodes[0].target))"); ok(v == [], f"{t} axe: {v}")
             p.evaluate("location.hash = '#looks'"); p.wait_for_timeout(900); ok(p.evaluate("!document.querySelector('.ld-cv')"), f"{t} leaving the page takes the room down")
         ok(errs == [], f"{t} no script errors: {errs}"); c.close()
     # less motion, and saving data: the look page with its still picture, dots in sight, no extra scroll

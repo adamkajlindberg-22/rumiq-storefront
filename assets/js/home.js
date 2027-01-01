@@ -196,7 +196,7 @@
     const rate = !RQ.lookWhole || RQ.lookWhole(l) ? +((window.RQ_CONFIG || {}).lookDiscount || 0) : 0, sum = S.sumOf(l.items);
     return `<section class="sec wk" id="veckans-rum" aria-labelledby="wkH"><div class="wrap wk-in">
         <a class="wk-im" href="#look-${l.id}" tabindex="-1" aria-hidden="true"><img src="${RQ.lookPic(l)}" srcset="${RQ.srcset(RQ.lookPic(l))}" sizes="(max-width: 900px) 100vw, 50vw" alt="" loading="lazy" decoding="async" width="1600" height="893"></a>
-        <div class="wk-tx"><span class="eyebrow">Veckans rum · vecka ${w}</span><h2 class="h2" id="wkH">${esc(l.name)}</h2><p class="lead">${esc(l.lead)}</p>
+        <div class="wk-tx"><span class="eyebrow">Veckans rum${window.RQ_BUILD ? "" : ` · vecka ${w}`}</span><h2 class="h2" id="wkH">${esc(l.name)}</h2><p class="lead">${esc(l.lead)}</p>
           <div class="wk-items" style="--n:${Math.min(5, ps.length)}">${ps.map((p) => `<a href="#produkt-${p.handle}" class="wk-it"><img src="${RQ.cut(p)}" alt="" loading="lazy"><span>${esc(p.name)}</span></a>`).join("")}</div>
           <p class="small"><span>${ps.length} saker · ${S.kr(sum)}</span>${rate ? ` · <span>hela looken ${Math.round(rate * 100)} % lägre</span>` : ""}</p>
           <div class="ctrl-row"><button class="btn" type="button" data-rh-try="${ps.map((p) => p.handle).join(",")}" data-rh-room="${l.room}">${RQ.roomIco}<span>Prova rummet</span></button><a class="btn ghost" href="#look-${l.id}">Se looken</a></div>

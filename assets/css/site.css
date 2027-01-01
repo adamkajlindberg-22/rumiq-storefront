@@ -5328,3 +5328,6 @@ h1,h2,h3{text-wrap:balance}
 .mnav a[hidden]{display:none}
 /* the paying checkout is two short boxes: they start on the same line */
 @media (min-width:901px){.split.co-live>.panel{margin-top:0}}
+/* Varv 2: något är fel på en beställning */
+.order-help{margin-top:.9rem}
+.cf-fault .check+.check{margin-top:.1rem}.cf-fault p{margin-top:.6rem}

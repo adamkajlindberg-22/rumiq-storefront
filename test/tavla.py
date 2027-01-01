@@ -278,7 +278,7 @@ def lika(b):
         pg.click("[data-tv-f='1']")
         pg.click("#tvHangB")
         pg.wait_for_timeout(200)
-        pg.add_script_tag(path=str(AXE))
+        pg.evaluate(open(AXE).read())
         v = pg.evaluate("async () => (await axe.run('main', { runOnly: ['wcag2a','wcag2aa','wcag21aa'] })).violations.map(v => v.id + ' ' + v.nodes.slice(0, 3).map(n => n.target).join(' '))")
         ok(not v, f"Tillgängligt {'mörkt' if light else 'ljust'} ({v[:3]})")
         c.close()

@@ -133,7 +133,7 @@
     async roomImage(max) {
       const room = RQ.room.get(); const im = await load(room.img);
       const k = Math.min(1, max / Math.max(room.w, room.h)), W = Math.round(room.w * k), H = Math.round(room.h * k);
-      const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").drawImage(im, 0, 0, W, H);
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H; RQ.draw(cv.getContext("2d"), im, 0, 0, W, H);
       return cv.toDataURL("image/jpeg", 0.86);
     },
     /* the arrangement exactly as Mitt rum shows it: bottom-centre anchored cut-outs, width in % of the room */
@@ -155,7 +155,7 @@
     const s = Math.min(nw / rw, nh / rh), sw = rw * s, sh = rh * s, k = Math.min(1, max / Math.max(sw, sh));
     const W = Math.max(1, Math.round(sw * k)), H = Math.max(1, Math.round(sh * k));
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    cv.getContext("2d").drawImage(im, (nw - sw) / 2, (nh - sh) / 2, sw, sh, 0, 0, W, H);
+    RQ.draw(cv.getContext("2d"), im, (nw - sw) / 2, (nh - sh) / 2, sw, sh, 0, 0, W, H);
     return { blob: await toBlob(cv), w: W, h: H, cropped: Math.abs(nw / nh - rw / rh) > 0.01 };
   };
 
@@ -331,7 +331,7 @@
     const stack = W >= H, gap = Math.round(Math.max(W, H) * 0.012), cv = document.createElement("canvas");
     cv.width = stack ? W : W * 2 + gap; cv.height = stack ? H * 2 + gap : H;
     const cx = cv.getContext("2d"); cx.fillStyle = "#F7F7F4"; cx.fillRect(0, 0, cv.width, cv.height);
-    cx.drawImage(b, 0, 0, W, H); const ox = stack ? 0 : W + gap, oy = stack ? H + gap : 0; cx.drawImage(a, ox, oy, W, H);
+    RQ.draw(cx, b, 0, 0, W, H); const ox = stack ? 0 : W + gap, oy = stack ? H + gap : 0; cx.drawImage(a, ox, oy, W, H);
     const fs = Math.max(13, Math.round(Math.max(W, H) * 0.02));
     pill(cx, "Före", fs, fs, fs); pill(cx, v.demo ? "Efter · RumIQ Förhandsvisning" : "Efter · RumIQ AI-bild", ox + fs, oy + fs, fs);
     return toBlob(cv, 0.9);
@@ -361,7 +361,7 @@
   const ICON_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6h14v-6"/></svg>';
 
   /* the parts Skapa fritt (skapa.js) shares with the AI picture in Mitt rum */
-  const dataUrl = async (src, max) => { const im = await load(src), k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas"); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); return cv.toDataURL("image/jpeg", 0.86); };
+  const dataUrl = async (src, max) => { const im = await load(src), k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas"); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); RQ.draw(cv.getContext("2d"), im, 0, 0, cv.width, cv.height); return cv.toDataURL("image/jpeg", 0.86); };
   AI.kit = { cloud, LIM, load, fitTo, dataUrl, blobUrl, isFull, baHtml, baWire, reveal, calm, saveFile, stamp, labelled, pairBlob, pill, T, ICON_SHARE, errText, paid, perPic };
 
   /* ------------------------------------------------------------------ the AI sheet */

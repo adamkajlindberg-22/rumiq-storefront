@@ -166,6 +166,7 @@
     cfg(p) { const c = (window.RQ_CONFIG && window.RQ_CONFIG.delivery) || {}; return Object.assign({}, c, (p && p.ship) || {}); },
     range(c, from) {
       if (!c.minDays || !c.maxDays) return "";
+      if (window.RQ_BUILD) return `${c.minDays}–${c.maxDays} arbetsdagar`; /* the prerendered page may be read weeks after it was built: no dates in it, the browser puts today's there */
       // business days: orders placed after the cut-off hour, at weekends or on a holiday start counting on the next working day
       const add = (n) => { const x = from ? new Date(from) : new Date(); if (x.getHours() >= (c.cutoffHour || 14)) x.setDate(x.getDate() + 1); while (closed(x)) x.setDate(x.getDate() + 1);
         let left = n; while (left > 0) { x.setDate(x.getDate() + 1); if (!closed(x)) left--; } return x; };
@@ -176,7 +177,7 @@
     today() { const r = this.range(this.cfg()); return r ? `Beställer du i dag är målet att paketet är framme ${r.replace(/\.$/, "")}.` : ""; },
     /* the last day to order for the target to be home before Christmas Eve (from 1 Nov, never after that day) */
     xmas(c, now = new Date()) {
-      if (!c.maxDays || now.getMonth() < 10) return null; const eve = new Date(now.getFullYear(), 11, 23, 23, 59);
+      if (!c.maxDays || now.getMonth() < 10 || window.RQ_BUILD) return null; const eve = new Date(now.getFullYear(), 11, 23, 23, 59);
       const end = (d) => { const x = new Date(d); x.setHours(10, 0, 0, 0); while (closed(x)) x.setDate(x.getDate() + 1); let left = c.maxDays; while (left > 0) { x.setDate(x.getDate() + 1); if (!closed(x)) left--; } return x; };
       let last = null; for (let i = now.getHours() >= (c.cutoffHour || 14) ? 1 : 0; i < 62; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 10); if (end(d) <= eve) last = d; else if (last) break; } /* after the cut-off hour today no longer counts (review) */
       return last && last.getFullYear() === now.getFullYear() ? last : null;
@@ -464,7 +465,7 @@
 
   /* ------------------------------------------------------------------ taste profile */
   RQ.taste = {
-    get() { const t = ls.get("rumiq-taste", null) || { styles: {}, cats: {}, tone: null, likes: 0, n: 0 }; t.seen = t.seen || {}; return t; },
+    get() { const t = ls.get("rumiq-taste", { styles: {}, cats: {}, tone: null, likes: 0, n: 0, seen: {} }); if (!Array.isArray(t.tone)) t.tone = null; return t; },
     has() { return this.get().likes > 0; },
     add(h, w) {
       const p = RQ.byHandle(h); if (!p) return; const t = this.get();

@@ -227,10 +227,10 @@ with sync_playwright() as p:
             for eve in (False, True):
                 ctx, pg, errs = new(b, w, h, w < 700, eve=eve)
                 for r in ["", "butik", "produkt-lysa-keramiklampa", "kassa", "svep", "mitt-rum", "hitta-ratt", "looks", "faq", "rum-vardagsrum"]:
-                    go(pg, r, 500); pg.add_script_tag(content=src)
+                    go(pg, r, 500); pg.evaluate(src)
                     v = pg.evaluate(RUN)
                     ok(not v, f"[axe {w}{' evening' if eve else ''}] {r or 'home'}: {v[:3]}")
-                go(pg, "butik", 500); pg.evaluate("RQ.shop.addToCart('lysa-keramiklampa::0', 2); RQ.openCart()"); pg.wait_for_timeout(600); pg.add_script_tag(content=src)
+                go(pg, "butik", 500); pg.evaluate("RQ.shop.addToCart('lysa-keramiklampa::0', 2); RQ.openCart()"); pg.wait_for_timeout(600); pg.evaluate(src)
                 v = pg.evaluate(RUN)
                 ok(not v, f"[axe {w}{' evening' if eve else ''}] cart open: {v[:3]}")
                 ctx.close()

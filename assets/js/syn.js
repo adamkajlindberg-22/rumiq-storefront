@@ -27,7 +27,7 @@
   async function read(img, ms = 20000, fine, turn) {
     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height; if (!iw || !ih || !boot()) return null;
     const A = fine ? 577 * 325 : 385 * 217, k8 = (n) => 8 * Math.round((n - 1) / 8) + 1, w = clamp(k8(Math.sqrt(A * iw / ih)), 129, 801), h = clamp(k8(Math.sqrt(A * ih / iw)), 129, 801);
-    const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const cx = cv.getContext("2d", { willReadFrequently: true }); cx.imageSmoothingQuality = "high"; if (turn) { cx.translate(w, 0); cx.scale(-1, 1); } cx.drawImage(img, 0, 0, w, h);
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const cx = cv.getContext("2d", { willReadFrequently: true }); if (turn) { cx.translate(w, 0); cx.scale(-1, 1); } RQ.draw(cx, img, 0, 0, w, h);
     let d; try { d = cx.getImageData(0, 0, w, h).data; } catch (e) { return null; }
     const rgb = new Float32Array(w * h * 3); for (let p = 0, q = 0; p < d.length; p += 4) { rgb[q++] = d[p]; rgb[q++] = d[p + 1]; rgb[q++] = d[p + 2]; }
     const my = ++id, out = await new Promise((ok) => { const t = setTimeout(() => { delete wait[my]; ok({ error: "slow" }); }, ms); wait[my] = (m) => { clearTimeout(t); ok(m); };
@@ -127,7 +127,7 @@
 
   /* ---------------------------------------------------------------- the wall as a mask, for Måla väggen
      The model says roughly where the wall is; the photo's own colours say exactly where it ends (vagg.js, in a thread of its own) */
-  const pix = (img, W, H) => { const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, W, H); return x.getImageData(0, 0, W, H); };
+  const pix = (img, W, H) => { const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }); RQ.draw(x, img, 0, 0, W, H); return x.getImageData(0, 0, W, H); };
   let edge = null, eWait = {}, eDead = false;
   function vagg(img, o, WW = 720, marks) { const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.min(1, WW / Math.max(iw, ih)), W = Math.max(8, Math.round(iw * k)), H = Math.max(8, Math.round(ih * k)), d = pix(img, W, H).data;
     let P = o.wall; if (!P) { P = o.wall = new Float32Array(o.w * o.h); for (let i = 0; i < P.length; i++) P[i] = o.p[i * K + G.vagg]; }

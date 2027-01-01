@@ -189,7 +189,7 @@
       const best = (h, v) => { const d = dim(tokOf({ h, v })), l = plan().f.slice(), ours = (f) => { const p = picAt(f.i); return p ? (p.t === "p" ? 2 : 1) : 0; }; return l.sort((a, b) => ours(a) - ours(b) || Math.abs(a.w - d[0]) + Math.abs(a.h - d[1]) - Math.abs(b.w - d[0]) - Math.abs(b.h - d[1]))[0].i; };
 
       /* ---- pictures in */
-      const shrink = (cv, long, qual) => { const k = Math.min(1, long / Math.max(cv.width, cv.height)), c = document.createElement("canvas"); c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k); c.getContext("2d").drawImage(cv, 0, 0, c.width, c.height); return { src: c.toDataURL("image/jpeg", qual), w: c.width, h: c.height }; };
+      const shrink = (cv, long, qual) => { const k = Math.min(1, long / Math.max(cv.width, cv.height)), c = document.createElement("canvas"); c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k); RQ.draw(c.getContext("2d"), cv, 0, 0, c.width, c.height); return { src: c.toDataURL("image/jpeg", qual), w: c.width, h: c.height }; };
       const readOne = async (f) => { const ph = await RQ.room.readPhoto(f), o = shrink(ph.cv, 760, 0.84); return { t: "egen", src: o.src, r: +(o.w / o.h).toFixed(3) }; };
       const BAD = "Bilden gick inte att läsa. Prova en JPG eller PNG.";
       const busy = (on) => stage.classList.toggle("busy", on);
@@ -220,12 +220,12 @@
 
       /* ---- the finished picture, and the sheet with the measures */
       const tone = { ek: ["#D0A878", "#B58A58"], svart: ["#34322F", "#22211F"], vit: ["#FAF8F3", "#E6E1D7"], massing: ["#CBA968", "#A5823F"] };
-      const cover = (cx, im, x, y, w, h) => { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.max(w / iw, h / ih), sw = w / k, sh = h / k; cx.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h); };
+      const cover = (cx, im, x, y, w, h) => { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.max(w / iw, h / ih), sw = w / k, sh = h / k; RQ.draw(cx, im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h); };
       const picture = async (W) => {
-        const r = part(), k = W / (r[2] - r[0]), H = Math.round((r[3] - r[1]) * k / ratio()), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d"), back = await loadIm(st.place === "foto" ? st.foto.src : `assets/img/rum/${PLACE[st.place].im}-2400.webp`), pw = 100 * k, ph = pw / ratio(); cx.imageSmoothingQuality = "high"; cx.drawImage(back, -r[0] * k, -r[1] * k / ratio(), pw, ph);
+        const r = part(), k = W / (r[2] - r[0]), H = Math.round((r[3] - r[1]) * k / ratio()), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d"), back = await loadIm(st.place === "foto" ? st.foto.src : `assets/img/rum/${PLACE[st.place].im}-2400.webp`), pw = 100 * k, ph = pw / ratio(); cx.imageSmoothingQuality = "high"; RQ.draw(cx, back, -r[0] * k, -r[1] * k / ratio(), pw, ph);
         const cm = perCm() * k; for (const f of plan().f) { const s = spot(f), x = (s.x - r[0]) * k, y = (s.y - r[1]) * k / ratio(), w = f.w * cm, h = f.h * cm, p = picAt(f.i), im = await loadIm(srcAt(f.i));
           cx.save(); cx.shadowColor = SHADE; cx.shadowBlur = 3.4 * cm; cx.shadowOffsetX = -1 * cm; cx.shadowOffsetY = 1.6 * cm; const g = cx.createLinearGradient(x, y, x + w, y + h), c = tone[st.ram]; g.addColorStop(0, c[0]); g.addColorStop(1, c[1]); cx.fillStyle = g; cx.fillRect(x, y, w, h); cx.restore();
-          if (p && p.t === "p" && !bareP(p)) { cx.drawImage(im, x, y, w, h); continue; } const e = 1.5 * cm, m = st.mat && !bareP(p) ? Math.min(f.w, f.h) * 0.11 * cm : 0; cx.fillStyle = "#FAF7F0"; cx.fillRect(x + e, y + e, w - e * 2, h - e * 2); cover(cx, im, x + e + m, y + e + m, w - (e + m) * 2, h - (e + m) * 2); }
+          if (p && p.t === "p" && !bareP(p)) { RQ.draw(cx, im, x, y, w, h); continue; } const e = 1.5 * cm, m = st.mat && !bareP(p) ? Math.min(f.w, f.h) * 0.11 * cm : 0; cx.fillStyle = "#FAF7F0"; cx.fillRect(x + e, y + e, w - e * 2, h - e * 2); cover(cx, im, x + e + m, y + e + m, w - (e + m) * 2, h - (e + m) * 2); }
         return cv; };
       const sheet = async () => {
         const pl = plan(), P = PLACE[st.place], W = 1240, pad = 90, pic = await picture(W - pad * 2), rows = pl.f.length, k = Math.min((W - pad * 2) / Math.max(pl.W, st.w[st.place] * 0.7), 560 / pl.top), dh = pl.top * k, H = Math.round(pad + 120 + pic.height + 70 + dh + 150 + rows * 54 + 150), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d"), F = (s, b) => { cx.font = `${b ? 600 : 400} ${s}px "Familjen Grotesk", system-ui, sans-serif`; }, mid = W / 2; let y = pad;

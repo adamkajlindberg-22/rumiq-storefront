@@ -400,7 +400,7 @@
       const W = 1200, Hh = 900, cv = document.createElement("canvas"); cv.width = W; cv.height = Hh; const cx = cv.getContext("2d");
       cx.fillStyle = "#F4F2EE"; cx.fillRect(0, 0, W, Hh);
       const ims = await Promise.all(B.items.map((it) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = RQ.cut(RQ.byHandle(it.h), it.v || 0); })));
-      B.items.map((it, i) => [it, ims[i]]).sort((a, b) => (a[0].z || 0) - (b[0].z || 0)).forEach(([it, im]) => { if (!im) return; const w = W * it.w / 100, h = w * im.naturalHeight / im.naturalWidth; cx.drawImage(im, W * it.x / 100 - w / 2, (Hh - 120) * it.y / 100 - h / 2, w, h); });
+      B.items.map((it, i) => [it, ims[i]]).sort((a, b) => (a[0].z || 0) - (b[0].z || 0)).forEach(([it, im]) => { if (!im) return; const w = W * it.w / 100, h = w * im.naturalHeight / im.naturalWidth; RQ.draw(cx, im, W * it.x / 100 - w / 2, (Hh - 120) * it.y / 100 - h / 2, w, h); });
       tones().forEach((c, i) => { cx.fillStyle = c; cx.beginPath(); cx.arc(60 + i * 64, Hh - 60, 24, 0, 7); cx.fill(); });
       cx.fillStyle = "#22252A"; cx.font = '600 30px "Familjen Grotesk", system-ui'; cx.fillText((B.name || "Min moodboard").slice(0, 40), 60 + tones().length * 64 + 20, Hh - 70);
       cx.font = '400 22px "Familjen Grotesk", system-ui'; cx.fillText("RumIQ · " + H.PROMISE, 60 + tones().length * 64 + 20, Hh - 38);

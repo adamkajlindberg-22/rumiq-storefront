@@ -10,6 +10,17 @@
   RQ.$ = $; RQ.$$ = $$; RQ.esc = esc;
   /* a date in the language of the page, in an element of its own: the words around it can then be translated whatever the date is */
   RQ.day = (at, o) => { let t = ""; try { const d = new Date(at); if (!isNaN(d)) t = d.toLocaleString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", o || { day: "numeric", month: "long" }); } catch (e) {} return t ? `<span translate="no">${esc(t)}</span>` : ""; };
+  RQ.ld = (o) => JSON.stringify(o).replace(/</g, "\\u003c"); /* data inside a script tag: a name with a tag in it stays a name */
+  /* a picture drawn smaller in a canvas. Firefox and Safari leave points out when it goes under half its size, and it turns grainy;
+     taken in halves every point counts and it comes out the same in every browser. Same words as drawImage, the canvas first */
+  RQ.draw = (cx, im, ...a) => {
+    let [sx, sy, sw, sh, dx, dy, dw, dh] = a.length > 4 ? a : [0, 0, im.naturalWidth || im.width, im.naturalHeight || im.height, ...a], s = im;
+    for (let i = Math.ceil(Math.log2(Math.max(sw / dw, sh / dh)) - 0.01) - 1; i > 0; i--) {
+      const w = Math.min(Math.ceil(sw), Math.round(dw * 2 ** i)), h = Math.min(Math.ceil(sh), Math.round(dh * 2 ** i)); if ((w >= sw && h >= sh) || w * h > 12e6) continue; /* an iPhone's canvas holds 16 million points */
+      const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(s, sx, sy, sw, sh, 0, 0, w, h); if (s !== im) s.width = 0; s = c; sx = sy = 0; sw = w; sh = h;
+    }
+    cx.drawImage(s, sx, sy, sw, sh, dx, dy, dw, dh); if (s !== im) s.width = 0;
+  };
   RQ.DAY_Y = { day: "numeric", month: "long", year: "numeric" };
 
   /* ---------------------------------------------------------------- icons */
@@ -65,7 +76,7 @@
   /* What a link hands over to the next page (the print for the wall, the order number, the tab or the room in Min profil) is noted here,
      on the window and before every other click handler: on phones, and with reduced motion, the next page is drawn inside the
      same click, so a later listener was too late and the page opened without it (28 dec). */
-  const HAND = [["a[data-tv-take]", "tvTake", "rumiq-tavla-ta"], ["[data-hem-jump]", "hemJump", "rumiq-hem-jump"], ["a[data-hem-open]", "hemOpen", "rumiq-hem-open"], ["a[data-track]", "track", "rumiq-prefill"], ["a[data-wd]", "wd", "rumiq-prefill"]];
+  const HAND = [["a[data-tv-take]", "tvTake", "rumiq-tavla-ta"], ["[data-hem-jump]", "hemJump", "rumiq-hem-jump"], ["a[data-hem-open]", "hemOpen", "rumiq-hem-open"], ["a[data-track]", "track", "rumiq-prefill"], ["a[data-wd]", "wd", "rumiq-prefill"], ["a[data-fault]", "fault", "rumiq-fel"]];
   window.addEventListener("click", (e) => { const T = e.target; if (!T || !T.closest) return;
     HAND.forEach(([sel, name, key]) => { const a = T.closest(sel); if (a && !(name === "hemOpen" && a.closest(".mh"))) RQ.ss.set(key, a.dataset[name]); }); }, true);
   document.addEventListener("click", (e) => { if (e.detail > 0 || e.pointerType) ptr(); }, true);
@@ -149,7 +160,7 @@
       : `<img class="fade" src="${RQ.img(p, 600)}" srcset="${RQ.img(p, 600)} 600w, ${RQ.img(p, 900)} 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="${esc(p.name)}" ${first === "high" ? 'fetchpriority="high"' : first === "eager" ? 'loading="eager"' : 'loading="lazy"'} decoding="async" width="600" height="750">`;
     // three tab stops per card, in reading order: heart, Lägg till, the name. Snabbtitt is a mouse shortcut (the product page has it), so it stays out of the tab order.
     // No room button on a card: the card is the product; the way into the Studio is Prova i Mitt rum on the product page and in Snabbtitt
-    const ph = `${photo}<img class="hov fade" data-src="${print || vg ? RQ.img(p, 600) : !RQ.CATALOG || p.detail ? `assets/img/d/${p.handle}-600.webp` : p.pics > 1 ? `assets/img/p/${p.handle}-b2-600.webp` : RQ.cut(p)}" alt="" decoding="async" width="600" height="750" onerror="this.remove()">`;
+    const ph = `${photo}<img class="hov fade" data-src="${print || vg ? RQ.img(p, 600) : !RQ.CATALOG || p.detail ? `assets/img/d/${p.handle}-600.webp` : p.pics > 1 ? `assets/img/p/${p.handle}-b2-600.webp` : RQ.cut(p)}" alt="" decoding="async" width="600" height="750" data-gone>`;
     return `
     <article class="card" style="--tone:${p.tone[0]}22">
       <a class="ph" href="${to}" tabindex="-1" aria-hidden="true">${ph}${S.isSoldOut(p) ? '<span class="tag-sale tag-out">Slut just nu</span>' : (vv && p.vinfo ? vv.was > vv.price : p.was > p.price) ? '<span class="tag-sale">Rea</span>' : ""}</a>
@@ -264,7 +275,10 @@
     const inUrl = !location.hash;
     if (inUrl) { saved = {}; try { const q = new URLSearchParams(location.search); FKEYS.forEach((k) => { if (q.get(k)) saved[k] = q.get(k).split(",").filter(Boolean).slice(0, 12); }); if (/^[a-z-]{2,12}$/.test(q.get("sort") || "")) saved.sort = q.get("sort"); } catch (e) {} }
     const toUrl = () => { if (!inUrl || location.hash) return; try { const q = []; FKEYS.forEach((k) => { if (st[k].length) q.push(k + "=" + st[k].map(encodeURIComponent).join(",")); }); if (!noSort && st.sort !== sort) q.push("sort=" + encodeURIComponent(st.sort)); const u = location.pathname + (q.length ? "?" + q.join("&") : ""); if (u !== location.pathname + location.search) history.replaceState(history.state, "", u); } catch (e) {} };
-    const st = { sort: noSort ? sort : saved.sort || sort }; FKEYS.forEach((k) => (st[k] = Array.isArray(saved[k]) ? saved[k].slice() : []));
+    const st = { sort: noSort ? sort : saved.sort || sort };
+    /* the address can be written by anyone: only filters the shop itself has are let in, never words from a link (1 Jan 2027) */
+    const known = { cat: (id) => RQ.CATEGORIES.some((c) => c.id === id), room: (id) => RQ.ROOMS.some((r) => r.id === id), price: (id) => SPANS.some((x) => x[0] === id), tone: (id) => FAMS.some((x) => x[0] === id) };
+    FKEYS.forEach((k) => (st[k] = Array.isArray(saved[k]) ? saved[k].filter(known[k]) : []));
     const base = (srt = "rel") => { const l = S.list({ cat, room, col, sort: srt }); return only ? l.filter(only) : l; };
     const all = base();
     /* one test per filter group; choices inside a group add up (or), groups narrow each other (and) */
@@ -292,7 +306,7 @@
     ].join("");
     FKEYS.forEach((k) => { if (!groups.includes(`data-f="${k}"`)) st[k] = []; });
     const label = (k, id) => (k === "cat" ? (RQ.catById(id) || {}).name : k === "room" ? (RQ.roomById(id) || {}).name : k === "price" ? (SPANS.find((x) => x[0] === id) || [])[1] : (FAMS.find((x) => x[0] === id) || [])[1]) || id;
-    const chips = () => (nActive() ? FKEYS.flatMap((k) => st[k].map((id) => `<button type="button" class="chip f-chip" data-f-off="${k}:${id}"><span class="sr">Ta bort filtret</span> <span>${esc(label(k, id))}</span>${xIco}</button>`)).join("") + `<button type="button" class="tlink" data-f-clear>Rensa filter</button>` : "");
+    const chips = () => (nActive() ? FKEYS.flatMap((k) => st[k].map((id) => `<button type="button" class="chip f-chip" data-f-off="${k}:${esc(id)}"><span class="sr">Ta bort filtret</span> <span>${esc(label(k, id))}</span>${xIco}</button>`)).join("") + `<button type="button" class="tlink" data-f-clear>Rensa filter</button>` : "");
     /* the end of a list is never a dead end: a quiet closing line, and for short lists a few things that go with them */
     const tail = (list) => {
       if (!all.length) { const now = RQ.PRODUCTS.filter((p) => !S.isSoldOut(p)).slice(0, 3); return `${RQ.grid([])}${now.length ? `<div class="list-more"><h2 class="h3">Det här finns nu</h2>${RQ.grid(now, "three")}</div>` : ""}`; } /* nothing here yet: not the filter's doing */
@@ -501,7 +515,7 @@
       html: `<section class="wrap pcr">${crumbs([["Hem", "hem"], ["Butik", "butik"], [c.name, "kategori-" + c.id], [p.name]])}</section>
         <section class="wrap pdp">
           <div class="pg">
-            <div class="pg-grid" id="pgGrid" style="--tone:${p.tone[0]}22">${shown.map((g, i) => `<button type="button" class="pg-item${g.cut ? " cut" : ""}" data-gi="${gal.indexOf(g)}"><img class="fade" src="${g.src}"${g.set ? ` srcset="${g.set}" sizes="(max-width:900px) 100vw, 56vw"` : ""} alt="${esc(g.alt)}" ${i === 0 ? 'style="view-transition-name:pimg" fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${g.cut ? "" : g.k === "detail" ? 'width="1200" height="1200"' : 'width="1400" height="1750"'} onerror="this.closest('.pg-item').remove()">${i === 0 && LAMPS.includes(p.handle) ? `<img class="pg-off" src="assets/img/p/${p.handle}-off-1400.webp" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">` : ""}${i === 0 ? window.RQ_WHEN('<span class="tag">Exempel</span>', "") : ""}<span class="zhint">${ic.zoom}Zooma</span></button>${i === 0 && part("film", () => RQ.film(p)) ? `<div class="pg-item pg-film"><video src="${RQ.film(p)}" poster="${RQ.img(p, 900)}" muted playsinline loop autoplay preload="metadata" aria-label="${esc(p.name)} i rörelse"></video><span class="tag">Film</span></div>` : ""}`).join("")}</div>
+            <div class="pg-grid" id="pgGrid" style="--tone:${p.tone[0]}22">${shown.map((g, i) => `<button type="button" class="pg-item${g.cut ? " cut" : ""}" data-gi="${gal.indexOf(g)}"><img class="fade" src="${g.src}"${g.set ? ` srcset="${g.set}" sizes="(max-width:900px) 100vw, 56vw"` : ""} alt="${esc(g.alt)}" ${i === 0 ? 'style="view-transition-name:pimg" fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${g.cut ? "" : g.k === "detail" ? 'width="1200" height="1200"' : 'width="1400" height="1750"'} data-gone=".pg-item">${i === 0 && LAMPS.includes(p.handle) ? `<img class="pg-off" src="assets/img/p/${p.handle}-off-1400.webp" alt="" aria-hidden="true" decoding="async" data-gone>` : ""}${i === 0 ? window.RQ_WHEN('<span class="tag">Exempel</span>', "") : ""}<span class="zhint">${ic.zoom}Zooma</span></button>${i === 0 && part("film", () => RQ.film(p)) ? `<div class="pg-item pg-film"><video src="${RQ.film(p)}" poster="${RQ.img(p, 900)}" muted playsinline loop autoplay preload="metadata" aria-label="${esc(p.name)} i rörelse"></video><span class="tag">Film</span></div>` : ""}`).join("")}</div>
             ${isLamp ? `<button type="button" class="lightswitch" id="lightSw" aria-pressed="true" hidden><i></i><span>Lampan är tänd</span></button>` : ""}
             <div class="pg-dots" id="pgDots" aria-hidden="true"></div>
           </div>
@@ -559,7 +573,7 @@
         ${related.length ? `<section class="sec tight" id="related"><div class="wrap"><div class="sec-row"><div class="sec-head"><h2 class="h2">Liknande produkter</h2></div><a class="link" href="#kategori-${c.id}">Visa alla</a></div>${RQ.grid(related.slice(0, 4), "", false, RQ.why ? RQ.why.shop() : null)}</div></section>` : ""}
         ${seen.length ? `<section class="sec tight" style="padding-top:0"><div class="wrap"><div class="sec-head"><h2 class="h3">Du har tittat på</h2></div>${RQ.grid(seen)}</div></section>` : ""}
         <div class="buybar" id="buybar"><div class="bb-p"><img ${asked != null && v0.pic ? RQ.vImg(p, i0) : `${PRINT(p) ? 'class="cutph" ' : ""}src="${RQ.thumb(p)}"`} alt="" width="600" height="750" decoding="async"><div class="bb-t"><b>${esc(p.name)}</b><span><span id="bbPrice">${kr(v0.price)}</span><span id="bbVar">${asked != null ? ` · ${esc(v0.title)}` : ""}</span></span></div></div><button class="btn sm" type="button" id="add2">Lägg i varukorgen</button></div>
-        <script type="application/ld+json">${JSON.stringify(ld)}</script>`,
+        <script type="application/ld+json">${RQ.ld(ld)}</script>`,
       mount(root) {
         let variant = v0.id, lookUpd = () => {};
         const now = () => S.variantById(variant).variant, isGone = () => out || !!now().soldOut;
@@ -746,7 +760,7 @@
     return { title: `${a.title} · RumIQ Magasin`,
       html: `<header class="page-head wrap" style="padding-bottom:0">${crumbs([["Hem", "hem"], ["Magasin", "magasin"], [a.title]])}<h1 class="h1" style="max-width:22ch">${esc(a.title)}</h1><p class="lead">${esc(a.lead)}</p>
         <div class="ctrl-row"><span class="eyebrow" style="align-self:center">${readMin(a) > 1 ? `${readMin(a)} min läsning` : "Kort läsning"}</span><button class="chip" type="button" id="saveArt" aria-pressed="${saved}">${saved ? savedTxt() : "Spara artikeln"}</button></div></header>
-        <div class="wrap"><div class="article-hero reveal"><img src="${a.img.replace("-1200", "-1600")}" srcset="${RQ.srcset(a.img)}" sizes="(min-width: 1400px) 1320px, 94vw" onerror="this.removeAttribute('srcset');this.src='${a.img}'" alt=""></div></div>
+        <div class="wrap"><div class="article-hero reveal"><img src="${a.img.replace("-1200", "-1600")}" srcset="${RQ.srcset(a.img)}" sizes="(min-width: 1400px) 1320px, 94vw" data-else="${a.img}" alt=""></div></div>
         <div class="wrap art-body"><article class="prose art-prose">${a.body}</article>
           <aside class="art-try" aria-labelledby="artTryH"><span class="eyebrow">Mitt rum</span><h2 id="artTryH">Se sakerna hemma hos dig</h2><p>Prova det som passar till artikeln i ett exempelrum eller i en bild av ditt eget rum.</p>
             <div class="art-try-im" aria-hidden="true">${a.picks.map(RQ.byHandle).filter(Boolean).slice(0, 4).map((p) => `<img src="${RQ.cut(p)}" alt="" loading="lazy">`).join("")}</div>
@@ -842,7 +856,7 @@
       });
     });
   };
-  V.juridik = (k) => { const v = RQ.LEGAL[k]; if (!v) return null; return RQ.infoPage("juridik-" + k, "Juridisk information", v.title, v.lead, v.html()); };
+  V.juridik = (k) => { const v = Object.keys(RQ.LEGAL).includes(k) && RQ.LEGAL[k]; if (!v) return null; return RQ.infoPage("juridik-" + k, "Juridisk information", v.title, v.lead, v.html()); };
   // a message under the field it belongs to (the box is made on first use), and the field marked for screen readers
   // a form's one status line tells what is wrong: the field is marked, tied to the message and gets the focus (3.3.1)
   RQ.badField = (el, st, msg) => {
@@ -863,17 +877,25 @@
     const f = $("#contactForm", root); if (!f) return;
     const RULES = [["name", (v) => (v ? "" : "Skriv ditt namn.")], ["email", (v) => (MAIL_OK.test(v) ? "" : v ? "Skriv en giltig e-postadress, till exempel namn@exempel.se." : "Skriv din e-postadress.")], ["msg", (v) => (v ? "" : "Skriv ditt meddelande.")]];
     RULES.forEach(([n, rule]) => f[n].addEventListener("input", () => { if (f[n].getAttribute("aria-invalid")) RQ.fieldErr(f[n], rule(f[n].value.trim())); }));
-    const sent = RQ.keepForm(f, "kontakt");
+    /* a fault: what has happened is asked for with a few choices. From an order the form comes filled in with what it is about */
+    const fault = $("#cfFault", f), isFault = () => f.topic.selectedIndex === 2, turn = () => { fault.hidden = !isFault(); }; f.topic.addEventListener("change", turn);
+    const sent = RQ.keepForm(f, "kontakt"), who = (S.customer && S.customer()) || {}; if (who.name && !f.name.value) f.name.value = who.name; if (who.email && !f.email.value) f.email.value = who.email;
+    const from = RQ.ss.get("rumiq-fel"); if (from != null) { RQ.ss.del("rumiq-fel"); f.topic.selectedIndex = 2; const o = S.orders().find((x) => x.number === from);
+      if (o) { f.order.value = o.status !== "placed" ? o.number : ""; if (o.contact && o.contact.email && !f.email.value) f.email.value = o.contact.email;
+        const T = (x) => (window.RQ_t && window.RQ_LANG === "en" ? window.RQ_t(x) : x), day = new Date(o.createdAt).toLocaleDateString(window.RQ_LANG === "en" ? "en-GB" : "sv-SE", RQ.DAY_Y);
+        const head = T("Det gäller beställningen från"), ask = T("Det här är fel:"), old = f.msg.value, said = old.startsWith(head) && old.includes(ask) ? old.slice(old.indexOf(ask) + ask.length).trim() : old.trim(); /* what the customer has written stays, also when it turns out to be about another order */
+        f.msg.value = `${head} ${day}:\n${S.orderLeft(o).map((l) => `${l.quantity} × ${l.title}${l.variant !== "Standard" ? ", " + l.variant : ""}`).join("\n")}\n\n${ask} ${said}`; } }
+    turn();
     f.addEventListener("submit", (e) => {
       e.preventDefault();
       const st = $("#contactStatus", root);
       const bad = RULES.filter(([n, rule]) => !RQ.fieldErr(f[n], rule(f[n].value.trim())));
       if (bad.length) { st.textContent = bad.length === 1 ? "En sak behöver rättas innan du kan skicka." : `${bad.length} saker behöver rättas innan du kan skicka.`; st.classList.add("err"); f[bad[0][0]].focus(); return; }
       st.classList.remove("err");
-      const v = (n) => f[n].value.trim(), out = $("#contactOut", root); st.textContent = "";
-      RQ.once(f, () => RQ.send("kontakt", { name: v("name"), email: v("email"), order: v("order"), topic: v("topic"), text: v("msg") }).then((r) => {
+      const v = (n) => f[n].value.trim(), out = $("#contactOut", root), what = isFault() && f.what.value ? (window.RQ_t && window.RQ_LANG === "en" ? window.RQ_t(f.what.value) : f.what.value) + "\n\n" : ""; st.textContent = "";
+      RQ.once(f, () => RQ.send("kontakt", { name: v("name"), email: v("email"), order: v("order"), topic: v("topic"), text: what + v("msg") }).then((r) => {
         if (r.state === "sent") { sent(); out.innerHTML = `<div class="result"><h2 class="h3">Tack, vi har fått ditt meddelande</h2><p style="margin-top:.5rem">Svaret kommer till ${esc(v("email"))}.</p></div>`; f.reset(); f.hidden = true; }
-        else out.innerHTML = `<div class="result"><h2 class="h3">Ett steg kvar</h2>${r.state === "error" ? `<p style="margin-top:.5rem">Det gick inte att skicka härifrån just nu.</p>` : ""}${RQ.mailDraft(`${v("topic")}${v("order") ? `, order ${v("order")}` : ""}`, `${v("msg")}\n\n${v("name")}\n${v("email")}${v("order") ? `\nOrdernummer: ${v("order")}` : ""}`)}</div>`;
+        else out.innerHTML = `<div class="result"><h2 class="h3">Ett steg kvar</h2>${r.state === "error" ? `<p style="margin-top:.5rem">Det gick inte att skicka härifrån just nu.</p>` : ""}${RQ.mailDraft(`${v("topic")}${v("order") ? `, order ${v("order")}` : ""}`, `${what}${v("msg")}\n\n${v("name")}\n${v("email")}${v("order") ? `\nOrdernummer: ${v("order")}` : ""}`)}</div>`;
         out.tabIndex = -1; out.focus({ preventScroll: true }); out.scrollIntoView({ block: "center", behavior: "auto" });
       }));
     });

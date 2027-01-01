@@ -122,6 +122,7 @@
           <label>E-post<input name="email" type="email" autocomplete="email" required></label>
           <label>Ordernummer, om du har ett<input name="order" placeholder="${window.RQ_WHEN("Till exempel TEST-1001", "Till exempel #1001")}"></label>
           <label>Vad gäller det?<select name="topic"><option>En beställning</option><option>En produkt</option><option>Retur eller reklamation</option><option>Mitt rum och verktygen</option><option>Något annat</option></select></label>
+          <fieldset class="full wd-what cf-fault" id="cfFault" hidden><legend>Vad har hänt?</legend>${["Varan kom skadad", "Jag fick fel vara", "Något saknas", "Den har gått sönder"].map((x) => `<label class="check"><input type="radio" name="what" value="${x}"> ${x}</label>`).join("")}<p class="small">${RQ.inboxLive && RQ.inboxLive() ? "Har du en bild? Svara på vårt mejl med den, så går det snabbare." : "Har du en bild? Lägg den i mejlet som öppnas, så går det snabbare."} <span>Vill du ångra köpet?</span> <a href="#angra">Gör det här</a>.</p></fieldset>
           <label class="full">Meddelande<textarea name="msg" rows="6" required></textarea></label>
           <p class="note full">Skicka aldrig lösenord eller fullständiga kortuppgifter.</p>
           <button class="btn" type="submit">Skicka meddelandet</button>
@@ -292,7 +293,7 @@
       <h2>Återbetalning</h2><p>Se <a href="#returer">Returer & återbetalning</a>.</p>` },
     garanti: { title: "Reklamation & garanti", lead: "Om något är fel på varan.", html: () => `${draft}
       <h2>Reklamationsrätt</h2><p>Du har rätt att reklamera ursprungliga fel i tre år från att du tog emot varan, enligt konsumentköplagen. Fel som visar sig inom två år antas ha funnits från början, om vi inte kan visa något annat.</p>
-      <h2>Så reklamerar du</h2><p>Skriv till ${mail} inom skälig tid efter att du upptäckt felet. Två månader räknas alltid som skälig tid. Ange ordernummer, vad som är fel och bifoga gärna en bild.</p>
+      <h2>Så reklamerar du</h2><p>Skriv till ${mail} inom skälig tid efter att du upptäckt felet. Två månader räknas alltid som skälig tid. Ange ordernummer, vad som är fel och bifoga gärna en bild.</p><p><a class="btn" href="#kontakt" data-fault="">Anmäl ett fel</a></p>
       <p>Ser paketet skadat ut när du får det? Ta en bild innan du öppnar och säg till ombudet eller budet, så går det snabbare att lösa.</p>
       <h2>Vad som händer sedan</h2><p>Vi rättar felet, byter varan, sänker priset eller betalar tillbaka, beroende på felet och vad du vill. Vi står för kostnaden för att skicka tillbaka en felaktig vara.</p>
       <h2>Garanti</h2><p>En garanti från tillverkaren är ett tillägg och begränsar aldrig din reklamationsrätt. Om en produkt har garanti står det på produktsidan.</p>` },

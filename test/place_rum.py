@@ -210,7 +210,7 @@ with sync_playwright() as p:
         pg.evaluate("(() => { const x = document.querySelector('.ai-sheet.open [data-ai-close], .ai-sheet.open .sheet-x, .ai-sheet.open [aria-label=Stäng]'); if (x) x.click(); })()"); pg.wait_for_timeout(500)
         if AXE.exists():
             # (.roompill, the nav's Mitt rum pill, is app.js: its label lacks the count it shows; told to the coordinator)
-            pg.add_script_tag(content=AXE.read_text()); v = [x for x in pg.evaluate(RUN_AXE) if not x.startswith("label-content-name-mismatch: .roompill")]; ok(not v, f"{tag} axe: {v[:3]}")
+            pg.evaluate(AXE.read_text()); v = [x for x in pg.evaluate(RUN_AXE) if not x.startswith("label-content-name-mismatch: .roompill")]; ok(not v, f"{tag} axe: {v[:3]}")
         pf = pg.evaluate("RQ.room.pins()[0]")
         ok(pf["fit"] == "auto" and pf["pose"] is None and pf["face"] is None, f"{tag} the AI is told to fit each thing itself (standing, lying, hung) by size and place: {pf.get('fit')}")
         ok(not pg.errs, f"{tag} no script errors: {pg.errs[:2]}")

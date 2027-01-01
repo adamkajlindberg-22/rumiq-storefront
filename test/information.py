@@ -140,7 +140,7 @@ def texter(b, base):
             dead.append(r)
     ok(len(links) > 25 and not dead, f"[texter] {len(links)} links, dead: {dead}")
     if AXE:
-        g.add_script_tag(path=AXE)
+        g.evaluate(open(AXE).read())
         for r in ("juridik-tillganglighet", "juridik-cookies", "juridik-angerratt", "juridik-integritet", "kontakt"):
             go(g, r)
             bad = g.evaluate("axe.run(document.querySelector('main'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] }).then((r) => r.violations.map((v) => v.id + ': ' + v.nodes[0].target))")

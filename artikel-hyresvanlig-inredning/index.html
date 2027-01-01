@@ -2,6 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-eval' 'sha256-WDALQA19VDCjfSvz3Mb2WhLSstqK9i16rwwZA0/s/EI=' 'sha256-qOTyKm/Du5Kj9oOHgkNJ3gF9LxsRrVSPGFEBt4/Qflk=' 'sha256-dSWsQ4hDtRNuKHnHFrrJ/a+DHSy9KD60HF8dJ+UW/0c=' 'sha256-8VU7U2UOOPr2tH6ZfvTHxjBEytww6s3q6NkOFX7aHY8=' https://www.gstatic.com/firebasejs/ https://apis.google.com https://*.europe-west1.firebasedatabase.app; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <base href="../">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hyresvänlig inredning: gör om utan att borra · RumIQ</title>
@@ -61,8 +62,12 @@ d.addEventListener("change",function(e){var t=e.target;if(t.type==="file"&&mine(
 d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e.target)<0)q.fields.push(e.target)},true);
 ["wheel","touchmove","keydown"].forEach(function(t){addEventListener(t,function(){if(q.on)q.moved=true},{passive:true})});
 addEventListener("scroll",function(){if(!q.app&&d.body.classList.contains("on-home"))d.getElementById("nav").classList.toggle("solid",scrollY>innerHeight*.35)},{passive:true});
-q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=82bdf0d8">
+q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink">'+(en?"Reload":"Ladda om")+"</button>";t.lastChild.onclick=function(){location.reload()};t.classList.add("show");q.on=false}};
+/* a file that did not come: the page's code says so, an extra picture is taken away (data-gone), another is shown instead (data-else).
+   No code is ever written in an attribute: the page's lock (script-src, tools/build.py) stops all such code, whoever wrote it */
+d.addEventListener("error",function(e){var t=e.target,g;if(!t||!t.getAttribute)return;if(t.tagName==="SCRIPT"){if(t.src.indexOf("/site.min.js")>0)q.fail();return}
+if((g=t.getAttribute("data-else"))){t.removeAttribute("data-else");t.removeAttribute("srcset");t.src=g}else if((g=t.getAttribute("data-gone"))!==null){g=g?t.closest(g):t;if(g&&g.parentNode)g.parentNode.removeChild(g)}},true);})();</script>
+<link rel="stylesheet" href="assets/css/site.min.css?v=a0ece242">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -130,7 +135,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <noscript><p class="noscript">Butiken behöver JavaScript för varukorg, sök och Mitt rum. Slå på det i webbläsaren, så fungerar allt.</p></noscript>
 <main id="view" class="view first" tabindex="-1"><header class="page-head wrap" style="padding-bottom:0"><nav aria-label="Brödsmulor"><ol class="crumbs"><li><a href="./">Hem</a></li><li><a href="magasin/">Magasin</a></li><li><span aria-current="page">Hyresvänlig inredning: gör om utan att borra</span></li></ol></nav><h1 class="h1" style="max-width:22ch">Hyresvänlig inredning: gör om utan att borra</h1><p class="lead">Bor du i hyresrätt eller i andra hand? Så gör du hemmet personligt utan hål i väggarna.</p>
         <div class="ctrl-row"><span class="eyebrow" style="align-self:center">Kort läsning</span><button class="chip" type="button" id="saveArt" aria-pressed="false">Spara artikeln</button></div></header>
-        <div class="wrap"><div class="article-hero reveal in"><img src="assets/img/mag/hyresvanlig-1600.webp" srcset="assets/img/mag/hyresvanlig-1200.webp 1200w, assets/img/mag/hyresvanlig-1600.webp 1600w, assets/img/mag/hyresvanlig-2400.webp 2400w" sizes="(min-width: 1400px) 1320px, 94vw" onerror="this.removeAttribute('srcset');this.src='assets/img/mag/hyresvanlig-1200.webp'" alt=""></div></div>
+        <div class="wrap"><div class="article-hero reveal in"><img src="assets/img/mag/hyresvanlig-1600.webp" srcset="assets/img/mag/hyresvanlig-1200.webp 1200w, assets/img/mag/hyresvanlig-1600.webp 1600w, assets/img/mag/hyresvanlig-2400.webp 2400w" sizes="(min-width: 1400px) 1320px, 94vw" data-else="assets/img/mag/hyresvanlig-1200.webp" alt=""></div></div>
         <div class="wrap art-body"><article class="prose art-prose"><p>Många vill inte, eller får inte, borra i väggarna. Det mesta som gör ett hem personligt går ändå att lösa utan verktyg, och allt följer med när du flyttar.</p>
         <h2>Ställ tavlorna i stället för att hänga dem</h2><p>Luta en affisch med ram mot väggen på en hylla, en byrå eller direkt på golvet. Flera ramar i olika storlek som lutar mot varandra ser genomtänkt ut, och du kan byta när du vill.</p>
         <h2>Ljus utan sladdar</h2><p>En uppladdningsbar lampa kan stå där det saknas uttag: på hyllan i hallen, på balkongbordet eller i bokhyllan. Ladda den på dagen och låt den lysa på kvällen.</p>
@@ -141,7 +146,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
             <button class="btn" type="button" data-room-all="affisch-linje-ekram,svamp-uppladdningsbar-lampa,strand-jutematta,lin-kuddfodral">Prova i Mitt rum</button></aside></div>
         <section class="sec tight kalk"><div class="wrap"><div class="sec-head"><span class="eyebrow">Från artikeln</span><h2 class="h2">Saker som passar</h2></div><div class="grid ">
     <article class="card" style="--tone:#EFE8DA22">
-      <a class="ph" href="produkt-affisch-linje-ekram/" tabindex="-1" aria-hidden="true"><img class="fade cutph ok" src="assets/img/cut/affisch-linje-ekram.webp" alt="Affisch Linje med ekram, 50 × 70" loading="lazy" decoding="async" width="461" height="600"><img class="hov fade" data-src="assets/img/p/affisch-linje-ekram-600.webp" alt="" decoding="async" width="600" height="750" onerror="this.remove()"></a>
+      <a class="ph" href="produkt-affisch-linje-ekram/" tabindex="-1" aria-hidden="true"><img class="fade cutph ok" src="assets/img/cut/affisch-linje-ekram.webp" alt="Affisch Linje med ekram, 50 × 70" loading="lazy" decoding="async" width="461" height="600"><img class="hov fade" data-src="assets/img/p/affisch-linje-ekram-600.webp" alt="" decoding="async" width="600" height="750" data-gone=""></a>
       <button class="iconbtn fav" type="button" data-wish="affisch-linje-ekram" aria-pressed="false" aria-label="Spara Affisch Linje med ekram, 50 × 70"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
       <button class="qv" type="button" data-sheet="affisch-linje-ekram" tabindex="-1" aria-label="Snabbtitt på Affisch Linje med ekram, 50 × 70"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg><span>Snabbtitt</span></button>
       <button class="qadd" type="button" data-add="affisch-linje-ekram::0" aria-label="Lägg till Affisch Linje med ekram, 50 × 70 i varukorgen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>Lägg till</span></button>
@@ -149,7 +154,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
       <p class="sub"></p>
     </article>
     <article class="card" style="--tone:#F4EFE722">
-      <a class="ph" href="produkt-svamp-uppladdningsbar-lampa/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/svamp-uppladdningsbar-lampa-600.webp" srcset="assets/img/p/svamp-uppladdningsbar-lampa-600.webp 600w, assets/img/p/svamp-uppladdningsbar-lampa-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Svamp uppladdningsbar lampa" loading="lazy" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/svamp-uppladdningsbar-lampa-600.webp" alt="" decoding="async" width="600" height="750" onerror="this.remove()"></a>
+      <a class="ph" href="produkt-svamp-uppladdningsbar-lampa/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/svamp-uppladdningsbar-lampa-600.webp" srcset="assets/img/p/svamp-uppladdningsbar-lampa-600.webp 600w, assets/img/p/svamp-uppladdningsbar-lampa-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Svamp uppladdningsbar lampa" loading="lazy" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/svamp-uppladdningsbar-lampa-600.webp" alt="" decoding="async" width="600" height="750" data-gone=""></a>
       <button class="iconbtn fav" type="button" data-wish="svamp-uppladdningsbar-lampa" aria-pressed="false" aria-label="Spara Svamp uppladdningsbar lampa"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
       <button class="qv" type="button" data-sheet="svamp-uppladdningsbar-lampa" tabindex="-1" aria-label="Snabbtitt på Svamp uppladdningsbar lampa"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg><span>Snabbtitt</span></button>
       <button class="qadd" type="button" data-add="svamp-uppladdningsbar-lampa::0" aria-label="Lägg till Svamp uppladdningsbar lampa i varukorgen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>Lägg till</span></button>
@@ -157,7 +162,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
       <p class="sub"></p>
     </article>
     <article class="card" style="--tone:#B9935F22">
-      <a class="ph" href="produkt-strand-jutematta/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/strand-jutematta-600.webp" srcset="assets/img/p/strand-jutematta-600.webp 600w, assets/img/p/strand-jutematta-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Strand jutematta 160 × 230" loading="lazy" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/strand-jutematta-600.webp" alt="" decoding="async" width="600" height="750" onerror="this.remove()"></a>
+      <a class="ph" href="produkt-strand-jutematta/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/strand-jutematta-600.webp" srcset="assets/img/p/strand-jutematta-600.webp 600w, assets/img/p/strand-jutematta-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Strand jutematta 160 × 230" loading="lazy" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/strand-jutematta-600.webp" alt="" decoding="async" width="600" height="750" data-gone=""></a>
       <button class="iconbtn fav" type="button" data-wish="strand-jutematta" aria-pressed="false" aria-label="Spara Strand jutematta 160 × 230"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
       <button class="qv" type="button" data-sheet="strand-jutematta" tabindex="-1" aria-label="Snabbtitt på Strand jutematta 160 × 230"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg><span>Snabbtitt</span></button>
       <button class="qadd" type="button" data-add="strand-jutematta::0" aria-label="Lägg till Strand jutematta 160 × 230 i varukorgen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>Lägg till</span></button>
@@ -165,7 +170,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
       <p class="sub"></p>
     </article>
     <article class="card" style="--tone:#D9CBB322">
-      <a class="ph" href="produkt-lin-kuddfodral/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/lin-kuddfodral-600.webp" srcset="assets/img/p/lin-kuddfodral-600.webp 600w, assets/img/p/lin-kuddfodral-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Lin kuddfodral" loading="lazy" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/lin-kuddfodral-600.webp" alt="" decoding="async" width="600" height="750" onerror="this.remove()"></a>
+      <a class="ph" href="produkt-lin-kuddfodral/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/lin-kuddfodral-600.webp" srcset="assets/img/p/lin-kuddfodral-600.webp 600w, assets/img/p/lin-kuddfodral-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Lin kuddfodral" loading="lazy" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/lin-kuddfodral-600.webp" alt="" decoding="async" width="600" height="750" data-gone=""></a>
       <button class="iconbtn fav" type="button" data-wish="lin-kuddfodral" aria-pressed="false" aria-label="Spara Lin kuddfodral"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
       <button class="qv" type="button" data-sheet="lin-kuddfodral" tabindex="-1" aria-label="Snabbtitt på Lin kuddfodral"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg><span>Snabbtitt</span></button>
       <button class="qadd" type="button" data-add="lin-kuddfodral::0" aria-label="Lägg till Lin kuddfodral i varukorgen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>Lägg till</span></button>
@@ -213,8 +218,8 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=26b9c7d4"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=5ceb49d3"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=f5a87922"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
-<script src="assets/js/i18n.min.js?v=b710fdfc"></script>
-<script src="assets/js/site.min.js?v=f003ad49" onerror="RQ_EARLY.fail()"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=5e8518fc"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=5f2599cf"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
+<script src="assets/js/i18n.min.js?v=372d35f0"></script>
+<script src="assets/js/site.min.js?v=a915ad01"></script>
 </body>
 </html>

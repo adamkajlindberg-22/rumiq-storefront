@@ -178,7 +178,7 @@ def looks(b):
         for dark in (0, 1):
             c, pg = page(b, w, h, m, init="localStorage.setItem('rumiq-ljus','kvall');" if dark else "", live={"ok": 1}); t = f"{w}{' mörkt' if dark else ''}"
             def axe(where):
-                pg.add_script_tag(path=str(AXE)); v = pg.evaluate("axe.run('#view', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] }).then((r) => r.violations.map((x) => x.id + ': ' + x.nodes.slice(0, 2).map((y) => y.target.join(' ') + ' ' + (y.any[0] ? y.any[0].message.slice(0, 90) : '')).join(' | ')))"); ok(v == [], f"{t} {where} a11y {v}")
+                pg.evaluate(open(AXE).read()); v = pg.evaluate("axe.run('#view', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] }).then((r) => r.violations.map((x) => x.id + ': ' + x.nodes.slice(0, 2).map((y) => y.target.join(' ') + ' ' + (y.any[0] ? y.any[0].message.slice(0, 90) : '')).join(' | ')))"); ok(v == [], f"{t} {where} a11y {v}")
             if w in (390, 1366): axe("start")
             pg.click("[data-sk-place=uteplats]"); photo(pg); write(pg, "Lägg trall och ställ in en kruka"); made(pg, 1)
             ok(pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{t} nothing sticks out")

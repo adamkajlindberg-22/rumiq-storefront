@@ -263,7 +263,7 @@
   /* how much of a rug that would be seen where it lies: 0 on a wall, 1 on an open floor. null: we do not know */
   const floorDots = new Map(), DW = 80, DH = 60;
   const rugSeen = (it) => { const key = floorKey(), im = floorGot.get(key); if (!im) return null; let d = floorDots.get(key);
-    if (!d) { try { const c = document.createElement("canvas"); c.width = DW; c.height = DH; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, DW, DH); d = x.getImageData(0, 0, DW, DH).data; } catch (e) { return null; } floorDots.set(key, d); }
+    if (!d) { try { const c = document.createElement("canvas"); c.width = DW; c.height = DH; const x = c.getContext("2d", { willReadFrequently: true }); RQ.draw(x, im, 0, 0, DW, DH); d = x.getImageData(0, 0, DW, DH).data; } catch (e) { return null; } floorDots.set(key, d); }
     const h = it.w * meta(itemOf(it))[2] * (it.sy || 1) * (drawIn ? 1600 / 893 : room.w / room.h), y1 = it.y / 100 * DH, y0 = (it.y - h) / 100 * DH, w = it.w * 0.44, x0 = (it.x - w) / 100 * DW, x1 = (it.x + w) / 100 * DW; let n = 0, s = 0;
     for (let y = Math.max(0, Math.round(y0)); y < Math.min(DH, y1); y++) for (let x = Math.max(0, Math.round(x0)); x < Math.min(DW, x1); x++) { n++; if (d[(y * DW + x) * 4 + 3] > 40) s++; }
     return n ? s / n : 0; };
@@ -338,7 +338,7 @@
   function analyse(img) {
     const W = 96, H = Math.max(1, Math.round(96 * (img.naturalHeight || img.height) / (img.naturalWidth || img.width)));
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(img, 0, 0, W, H);
+    const cx = cv.getContext("2d", { willReadFrequently: true }); RQ.draw(cx, img, 0, 0, W, H);
     // the same k-means as before (5 colours, 9 rounds, the same start), in flat arrays and one pass per round: a few ms, not a long task (studio2 review minor 10)
     const d = cx.getImageData(0, 0, W, H).data, n = d.length / 4, px = new Float32Array(n * 3);
     for (let i = 0, k = 0; i < d.length; i += 4, k += 3) { px[k] = d[i]; px[k + 1] = d[i + 1]; px[k + 2] = d[i + 2]; }
@@ -395,7 +395,7 @@
       const nw = img.naturalWidth || img.width, nh = img.naturalHeight || img.height, sw = Math.min(nw, Math.round(nh * 2.2)), sh = Math.min(nh, Math.round(nw * 2.2)), sx = Math.round((nw - sw) / 2), sy0 = Math.round((nh - sh) / 2);
       const max = 1600, k = Math.min(1, max / Math.max(sw, sh)); // long side about 1600 px, as JPEG
       const W = Math.round(sw * k), H = Math.round(sh * k);
-      const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").drawImage(img, sx, sy0, sw, sh, 0, 0, W, H);
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H; RQ.draw(cv.getContext("2d"), img, sx, sy0, sw, sh, 0, 0, W, H);
       const reading = meta.sample || meta.karta !== undefined ? null : R.understand(cv); let karta = meta.karta; if (reading) karta = await Promise.race([reading, new Promise((r) => setTimeout(() => r(undefined), 6000))]);
       const ok = await R._keep(cv.toDataURL("image/jpeg", 0.82), W, H, analyse(cv), { ...meta, karta }, cv);
       if (ok && reading && karta === undefined) { const at = room.at; reading.then((k) => { if (room && room.at === at) R._mapped(k, true); }); } /* a slow phone: the room opens anyway and the map comes after */
@@ -712,6 +712,7 @@
   /* ---- reading a photo */
   const isHeic = (f) => /hei[cf]/i.test(f.type || "") || /\.(heic|heif)$/i.test(f.name || "");
   let heicLib = null; // iPhone photos on a browser that cannot open them: a decoder (heic2any, MIT) fetched the first time one is chosen
+  document.addEventListener("load", (e) => { const t = e.target; if (t.matches && t.matches("img[data-tall]") && t.naturalHeight > t.naturalWidth * 1.8) t.classList.add("tall"); }, true);
   const loadHeic = () => heicLib || (heicLib = new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "assets/vendor/heic2any.js"; s.onload = () => (window.heic2any ? ok(window.heic2any) : bad()); s.onerror = () => { heicLib = null; bad(); }; document.head.appendChild(s); }));
   const loadImg = (blob) => new Promise((ok, bad) => { const u = URL.createObjectURL(blob), im = new Image(); im.decoding = "async"; im.onload = () => { ok(im); setTimeout(() => URL.revokeObjectURL(u), 4000); }; im.onerror = () => { URL.revokeObjectURL(u); bad(new Error("decode")); }; im.src = u; });
   /* the camera's own note of which way is up (EXIF orientation 1–8), read from the start of a JPEG */
@@ -727,7 +728,7 @@
   const upright = (im, o) => { const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, k = Math.min(1, 3200 / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k), side = o > 4;
     const cv = document.createElement("canvas"); cv.width = side ? H : W; cv.height = side ? W : H; const cx = cv.getContext("2d");
     const T = { 2: [-1, 0, 0, 1, W, 0], 3: [-1, 0, 0, -1, W, H], 4: [1, 0, 0, -1, 0, H], 5: [0, 1, 1, 0, 0, 0], 6: [0, 1, -1, 0, H, 0], 7: [0, -1, -1, 0, H, W], 8: [0, -1, 1, 0, 0, W] }[o];
-    if (T) cx.setTransform(...T); cx.drawImage(im, 0, 0, W, H); return cv; };
+    if (T) cx.setTransform(...T); RQ.draw(cx, im, 0, 0, W, H); return cv; };
   const readPhoto = async (f) => {
     let im = null; try { im = await loadImg(f); } catch (e) {}
     // the browser cannot open it: only a real HEIC/HEIF file (it says "ftyp" near its start) fetches the decoder
@@ -740,12 +741,12 @@
   R.readPhoto = readPhoto; /* Skapa fritt reads its photos the same way */
   /* founder 29 nov (Lovable's checks): a blurry photo (little fine detail: the mean difference between neighbouring points of a
      small grey copy) and a washed-out one (a third of it pure white). Friendly words, never a stop: the photo can still be used */
-  const sharpness = (cv) => { try { const W = 240, H = Math.max(1, Math.round(W * cv.height / cv.width)), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(cv, 0, 0, W, H);
+  const sharpness = (cv) => { try { const W = 240, H = Math.max(1, Math.round(W * cv.height / cv.width)), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }); RQ.draw(x, cv, 0, 0, W, H);
       const d = x.getImageData(0, 0, W, H).data, g = new Float32Array(W * H); let clip = 0; for (let i = 0, k = 0; i < d.length; i += 4, k++) { g[k] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; if (g[k] > 250) clip++; }
       let e = 0, n = 0; for (let y = 1; y < H - 1; y++) for (let xx = 1; xx < W - 1; xx++) { const k = y * W + xx; e += Math.abs(4 * g[k] - g[k - 1] - g[k + 1] - g[k - W] - g[k + W]); n++; }
       let m = 0; for (let k = 0; k < g.length; k++) m += g[k]; m /= g.length; let va = 0; for (let k = 0; k < g.length; k++) va += (g[k] - m) * (g[k] - m);
       return { edge: n ? e / n : 99, clip: clip / (W * H), sd: Math.sqrt(va / g.length) }; } catch (er) { return { edge: 99, clip: 0, sd: 0 }; } }; /* sd: a blurred room keeps its light and dark areas; a plain, even picture (or a flat drawing, almost no detail at all) is not called blurry */
-  const shot = (cv) => { const k = Math.min(1, 640 / Math.max(cv.width, cv.height)), c = document.createElement("canvas"); c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k); c.getContext("2d").drawImage(cv, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.8); };
+  const shot = (cv) => { const k = Math.min(1, 640 / Math.max(cv.width, cv.height)), c = document.createElement("canvas"); c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k); RQ.draw(c.getContext("2d"), cv, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.8); };
   /* a picture is in: a dark or small one gets a friendly word first, then it becomes the room */
   const takeFile = async (f) => {
     if (!f) return;
@@ -890,17 +891,17 @@
      Resolves a data URL, or null when the room's photo is not in this browser. */
   const snapCache = new Map();
   const imgOf = (src) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
-  const drawScene = async (bg, list, W, lf, calm, map) => { const H = Math.round(W * (bg.naturalHeight || bg.height) / (bg.naturalWidth || bg.width)), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx0 = cv.getContext("2d"); cx0.drawImage(bg, 0, 0, W, H);
+  const drawScene = async (bg, list, W, lf, calm, map) => { const H = Math.round(W * (bg.naturalHeight || bg.height) / (bg.naturalWidth || bg.width)), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx0 = cv.getContext("2d"); RQ.draw(cx0, bg, 0, 0, W, H);
     const ord = map ? inMap(map, () => orderOf(list)) : orderOf(list), rugs = map ? inMap(map, () => rugsIn(ord)) : rugsIn(ord), job = rugs && !map ? findFloor() : null; if (job) await Promise.race([job, new Promise((r) => setTimeout(r, 4000))]);
     let floor = rugs ? await floorP(map ? inMap(map, floorKey) : floorKey()) : null; if (floor && (map ? inMap(map, () => wholeRugs(ord.slice(0, rugs))) : wholeRugs(ord.slice(0, rugs)))) floor = null;
     let cx = cx0, under = null; if (floor) { under = document.createElement("canvas"); under.width = W; under.height = H; cx = under.getContext("2d"); } /* the rugs first, on a sheet of their own, cut by the floor */
     for (let n = 0; n < ord.length; n++) { const it = ord[n], p = itemOf(it); let im; if (under && n === rugs) { cx.globalCompositeOperation = "destination-in"; cx.drawImage(floor, 0, 0, W, H); cx = cx0; cx.drawImage(under, 0, 0); under = null; } try { im = await imgOf(map ? inMap(map, () => cutIn(p)) : cutIn(p)); if (im.decode) await im.decode().catch(() => {}); } catch (e) { continue; }
       if (calm) await new Promise((r) => setTimeout(r, 0)); /* one thing per task: the page can answer a tap between them */
       const w = W * it.w / 100, h = w * im.naturalHeight / im.naturalWidth * (it.sy || 1), x = W * it.x / 100 - w / 2, y = H * it.y / 100 - h; let src = im; const tone = R.tint(it);
-      if (tone) { const t = document.createElement("canvas"); t.width = Math.max(1, Math.round(w)); t.height = Math.max(1, Math.round(h)); const tx = t.getContext("2d"); tx.drawImage(im, 0, 0, t.width, t.height); tx.globalCompositeOperation = "color"; tx.fillStyle = tone; tx.fillRect(0, 0, t.width, t.height); tx.globalCompositeOperation = "destination-in"; tx.drawImage(im, 0, 0, t.width, t.height); src = t; }
+      if (tone) { const t = document.createElement("canvas"); t.width = Math.max(1, Math.round(w)); t.height = Math.max(1, Math.round(h)); const tx = t.getContext("2d"); RQ.draw(tx, im, 0, 0, t.width, t.height); tx.globalCompositeOperation = "color"; tx.fillStyle = tone; tx.fillRect(0, 0, t.width, t.height); tx.globalCompositeOperation = "destination-in"; RQ.draw(tx, im, 0, 0, t.width, t.height); src = t; }
       const k = kindOf(p), sf = surfOf(it); if (k !== "rug" && k !== "throw" && k !== "bedding" && sf !== "vagg") { /* a throw hangs and the linen lies on the bed: only a soft edge there; a soft contact shadow where it stands, so it rests on the surface instead of floating (review M5) */
         const r = w * (k === "throw" || k === "cushion" || k === "bedding" ? 0.42 : 0.5); cx.save(); cx.translate(x + w / 2, y + h - h * 0.015); cx.scale(1, 0.14); const g = cx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, "rgba(30,24,18,.42)"); g.addColorStop(0.55, "rgba(30,24,18,.18)"); g.addColorStop(1, "rgba(30,24,18,0)"); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, r, 0, Math.PI * 2); cx.fill(); cx.restore(); }
-      cx.save(); cx.filter = lf(it.light || 100); if (k === "rug") { cx.shadowColor = "rgba(24,16,8,.38)"; cx.shadowBlur = Math.max(2, w * 0.008); cx.shadowOffsetY = Math.max(1, w * 0.003); } else { cx.shadowColor = sf === "vagg" ? "rgba(20,16,12,.28)" : "rgba(20,16,12,.18)"; cx.shadowBlur = Math.max(2, w * 0.03); cx.shadowOffsetY = sf === "vagg" ? Math.max(1, w * 0.015) : 0; cx.shadowOffsetX = sf === "vagg" ? Math.max(1, w * 0.01) : 0; } if (it.flip) { cx.translate(x + w, y); cx.scale(-1, 1); cx.drawImage(src, 0, 0, w, h); } else cx.drawImage(src, x, y, w, h); cx.restore(); }
+      cx.save(); cx.filter = lf(it.light || 100); if (k === "rug") { cx.shadowColor = "rgba(24,16,8,.38)"; cx.shadowBlur = Math.max(2, w * 0.008); cx.shadowOffsetY = Math.max(1, w * 0.003); } else { cx.shadowColor = sf === "vagg" ? "rgba(20,16,12,.28)" : "rgba(20,16,12,.18)"; cx.shadowBlur = Math.max(2, w * 0.03); cx.shadowOffsetY = sf === "vagg" ? Math.max(1, w * 0.015) : 0; cx.shadowOffsetX = sf === "vagg" ? Math.max(1, w * 0.01) : 0; } if (it.flip) { cx.translate(x + w, y); cx.scale(-1, 1); RQ.draw(cx, src, 0, 0, w, h); } else RQ.draw(cx, src, x, y, w, h); cx.restore(); }
     if (under) { cx.globalCompositeOperation = "destination-in"; cx.drawImage(floor, 0, 0, W, H); cx0.drawImage(under, 0, 0); }
     return cv; };
   /* Svep (v15.9): the room as it stands with one more thing placed the way "Prova i Mitt rum" would place it, nothing saved.
@@ -1880,7 +1881,7 @@
             const key = JSON.stringify(R.scene()) + room.at;
             if (key === lastSave) { RQ.toast('Det här är redan sparat. <a href="#mitt-hem">Se dina rum</a>'); return; }
             const cv = await picture(1100), W = cv.width, H = cv.height, bg = $(".rm-bg", root);
-            const before = document.createElement("canvas"); before.width = 480; before.height = Math.round(480 * H / W); before.getContext("2d").drawImage(bg, 0, 0, before.width, before.height);
+            const before = document.createElement("canvas"); before.width = 480; before.height = Math.round(480 * H / W); RQ.draw(before.getContext("2d"), bg, 0, 0, before.width, before.height);
             const handles = R.scene().map((it) => it.h);
             const ok = S.saveProject({ title: "Mitt rum med " + handles.map((h) => RQ.byHandle(h).name.split(" ")[0]).join(", "), img: cv.toDataURL("image/jpeg", 0.74), before: before.toDataURL("image/jpeg", 0.6), handles });
             if (!ok) { RQ.toast("Webbläsarens lagring är full. Ta bort ett gammalt projekt i din profil."); return; }
@@ -2001,7 +2002,7 @@
   const closeVar = () => { vsheet.classList.remove("open"); document.documentElement.style.overflow = ""; if (varBack && varBack.focus && document.contains(varBack)) varBack.focus({ preventScroll: true }); };
   R.openVariants = (handles, then, lead) => { varThen = then; varBack = document.activeElement; const A = S.ask(handles.map(RQ.byHandle)); $("#varTitle", vsheet).textContent = A.q; $(".lead", vsheet).textContent = lead || A.lead; // lead: when the things come from elsewhere than the room picture
     { const t = document.getElementById("toast"); if (t) t.classList.remove("show"); } // nothing left lying on top of the dimmed page
-    $("#varList", vsheet).innerHTML = handles.map((h) => { const p = RQ.byHandle(h), vs = S.variantsOf(p), on = Math.max(0, vs.findIndex((v) => !v.soldOut)), far = S.kind(p) === "farg"; return `<div class="var-row" data-h="${h}"><img src="${RQ.cut(p)}" alt="" onload="if(this.naturalHeight>this.naturalWidth*1.8)this.classList.add('tall')"><div><b>${esc(p.name)}</b>${lead || !far ? "" : `<small class="var-shown">Bilden visar ${esc(p.variants[0])}</small>`}<div class="chips" role="group" aria-label="${far ? "Färg på" : S.kind(p) === "storlek" ? "Storlek på" : "Välj"} ${esc(p.name)}">${vs.map((v, i) => `<button type="button" class="chip" data-v="${i}" aria-pressed="${i === on}"${v.soldOut ? " disabled" : ""}>${S.dot(p, i) ? `<i style="background:${esc(S.dot(p, i))}"></i>` : ""}${esc(v.title)}${p.vinfo && S.priceRange(p).varies ? ` <small>${kr(v.price)}</small>` : ""}${v.soldOut ? " <small>slut</small>" : ""}</button>`).join("")}</div></div></div>`; }).join("");
+    $("#varList", vsheet).innerHTML = handles.map((h) => { const p = RQ.byHandle(h), vs = S.variantsOf(p), on = Math.max(0, vs.findIndex((v) => !v.soldOut)), far = S.kind(p) === "farg"; return `<div class="var-row" data-h="${h}"><img src="${RQ.cut(p)}" alt="" data-tall><div><b>${esc(p.name)}</b>${lead || !far ? "" : `<small class="var-shown">Bilden visar ${esc(p.variants[0])}</small>`}<div class="chips" role="group" aria-label="${far ? "Färg på" : S.kind(p) === "storlek" ? "Storlek på" : "Välj"} ${esc(p.name)}">${vs.map((v, i) => `<button type="button" class="chip" data-v="${i}" aria-pressed="${i === on}"${v.soldOut ? " disabled" : ""}>${S.dot(p, i) ? `<i style="background:${esc(S.dot(p, i))}"></i>` : ""}${esc(v.title)}${p.vinfo && S.priceRange(p).varies ? ` <small>${kr(v.price)}</small>` : ""}${v.soldOut ? " <small>slut</small>" : ""}</button>`).join("")}</div></div></div>`; }).join("");
     vsheet.classList.add("open"); document.documentElement.style.overflow = "hidden"; setTimeout(() => $(".sheet-x", vsheet).focus(), 60); };
   vsheet.addEventListener("click", (e) => { if (e.target.closest("[data-var-close]")) return closeVar();
     const c = e.target.closest("[data-v]"); if (c) { $$("[data-v]", c.parentElement).forEach((b) => b.setAttribute("aria-pressed", b === c)); return; }

@@ -484,9 +484,9 @@ with sync_playwright() as p:
             for eve in (False, True):
                 ctx, pg, errs = new(b, mob, W, Hh, evening=eve)
                 tag = f"[axe {W}{' evening' if eve else ''}]"
-                go(pg, "mitt-hem", 1300); pg.add_script_tag(content=src)
+                go(pg, "mitt-hem", 1300); pg.evaluate(src)
                 ok(not pg.evaluate(RUN, "#view"), f"{tag} empty Sparat: {pg.evaluate(RUN, '#view')[:3]}")
-                first_room(pg); go(pg, "mitt-hem", 1500); pg.add_script_tag(content=src)
+                first_room(pg); go(pg, "mitt-hem", 1500); pg.evaluate(src)
                 ok(not pg.evaluate(RUN, "#view"), f"{tag} Sparat with a room: {pg.evaluate(RUN, '#view')[:3]}")
                 pg.evaluate("RQ.hem.openRoom(RQ.hem.rooms()[0].id)"); pg.wait_for_timeout(900)
                 ok(not pg.evaluate(RUN, "#hemSheet"), f"{tag} the room sheet: {pg.evaluate(RUN, '#hemSheet')[:3]}")

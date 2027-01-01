@@ -101,7 +101,7 @@
       <div class="sv-ims">${svImgs(p).map((m, k) => `<img class="${k ? "" : "on"}" src="${m.src}" srcset="${m.set}" sizes="(min-width:900px) 26rem, 88vw" alt="${esc(m.alt)}" draggable="false" ${i > 1 || k ? 'loading="lazy"' : ""}>`).join("")}${hasRoom() ? `<img class="sv-roomim" data-room-im alt="${esc(p.name)} i ditt rum" aria-hidden="true" draggable="false">` : ""}</div>
       ${hasRoom() && !i ? `<button type="button" class="sv-roompill" data-sv-room aria-label="Se ${esc(p.name)} i ditt rum">${RQ.roomIco}<span>I ditt rum</span></button>` : ""}
       ${!i && RQ.film && RQ.film(p) ? `<video class="sv-film" src="${RQ.film(p)}" muted playsinline loop autoplay preload="metadata" aria-hidden="true"></video>` : ""}
-      ${!i && RQ.LAMPS && RQ.LAMPS.includes(p.handle) ? `<img class="sv-off" src="assets/img/p/${p.handle}-off-1400.webp" alt="" aria-hidden="true" draggable="false" onerror="this.remove()">` : ""}
+      ${!i && RQ.LAMPS && RQ.LAMPS.includes(p.handle) ? `<img class="sv-off" src="assets/img/p/${p.handle}-off-1400.webp" alt="" aria-hidden="true" draggable="false" data-gone>` : ""}
       <div class="sv-dots" aria-hidden="true"><i class="on"></i>${svImgs(p).length > 1 ? "<i></i>" : ""}${hasRoom() ? "<i></i>" : ""}</div>
       ${why ? `<span class="sv-why">${esc(why)}</span>` : ""}
       ${stamps("Spara", "I varukorgen")}
@@ -471,7 +471,7 @@
       const ims = await Promise.all(picks.map((p) => loadImg(RQ.cut(p))));
       picks.forEach((p, i) => {
         const px = 90 + i * (sz + gap); x.fillStyle = "#F7F7F4"; x.beginPath(); x.roundRect(px, y, sz, sz, 28); x.fill();
-        const im = ims[i]; if (im) { const k = Math.min((sz - 50) / im.width, (sz - 50) / im.height), w = im.width * k, h = im.height * k; x.drawImage(im, px + (sz - w) / 2, y + (sz - h) / 2, w, h); }
+        const im = ims[i]; if (im) { const k = Math.min((sz - 50) / im.width, (sz - 50) / im.height), w = im.width * k, h = im.height * k; RQ.draw(x, im, px + (sz - w) / 2, y + (sz - h) / 2, w, h); }
       });
     }
     x.fillStyle = "#22252A"; x.font = F(500, 40); x.fillText(tr("Svep fram din egen stil på RumIQ"), 90, H - 130);

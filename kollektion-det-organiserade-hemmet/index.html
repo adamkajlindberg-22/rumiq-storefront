@@ -2,6 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-eval' 'sha256-WDALQA19VDCjfSvz3Mb2WhLSstqK9i16rwwZA0/s/EI=' 'sha256-qOTyKm/Du5Kj9oOHgkNJ3gF9LxsRrVSPGFEBt4/Qflk=' 'sha256-dSWsQ4hDtRNuKHnHFrrJ/a+DHSy9KD60HF8dJ+UW/0c=' 'sha256-8VU7U2UOOPr2tH6ZfvTHxjBEytww6s3q6NkOFX7aHY8=' https://www.gstatic.com/firebasejs/ https://apis.google.com https://*.europe-west1.firebasedatabase.app; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <base href="../">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Det organiserade hemmet – förvaring som får synas · RumIQ</title>
@@ -61,8 +62,12 @@ d.addEventListener("change",function(e){var t=e.target;if(t.type==="file"&&mine(
 d.addEventListener("input",function(e){if(q.on&&at(e.target)&&q.fields.indexOf(e.target)<0)q.fields.push(e.target)},true);
 ["wheel","touchmove","keydown"].forEach(function(t){addEventListener(t,function(){if(q.on)q.moved=true},{passive:true})});
 addEventListener("scroll",function(){if(!q.app&&d.body.classList.contains("on-home"))d.getElementById("nav").classList.toggle("solid",scrollY>innerHeight*.35)},{passive:true});
-q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink" onclick="location.reload()">'+(en?"Reload":"Ladda om")+"</button>";t.classList.add("show");q.on=false}};})();</script>
-<link rel="stylesheet" href="assets/css/site.min.css?v=82bdf0d8">
+q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(localStorage.getItem("rumiq-lang")||"")}catch(e){}d.documentElement.classList.remove("loading-tools");if(t){t.innerHTML=(en?"The page could not finish loading. Check your connection.":"Sidan kunde inte laddas klart. Kontrollera anslutningen.")+' <button type="button" class="tlink">'+(en?"Reload":"Ladda om")+"</button>";t.lastChild.onclick=function(){location.reload()};t.classList.add("show");q.on=false}};
+/* a file that did not come: the page's code says so, an extra picture is taken away (data-gone), another is shown instead (data-else).
+   No code is ever written in an attribute: the page's lock (script-src, tools/build.py) stops all such code, whoever wrote it */
+d.addEventListener("error",function(e){var t=e.target,g;if(!t||!t.getAttribute)return;if(t.tagName==="SCRIPT"){if(t.src.indexOf("/site.min.js")>0)q.fail();return}
+if((g=t.getAttribute("data-else"))){t.removeAttribute("data-else");t.removeAttribute("srcset");t.src=g}else if((g=t.getAttribute("data-gone"))!==null){g=g?t.closest(g):t;if(g&&g.parentNode)g.parentNode.removeChild(g)}},true);})();</script>
+<link rel="stylesheet" href="assets/css/site.min.css?v=a0ece242">
 </head>
 <body>
 <a class="skip" href="#view">Hoppa till innehållet</a>
@@ -149,7 +154,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
               <div class="f-active" id="fActive" hidden=""></div>
               <h2 class="sr">Produkter</h2><div id="results"><div class="grid three">
     <article class="card" style="--tone:#E9E4DA22">
-      <a class="ph" href="produkt-forradsburkar-glas-ek-3-pack/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/forradsburkar-glas-ek-3-pack-600.webp" srcset="assets/img/p/forradsburkar-glas-ek-3-pack-600.webp 600w, assets/img/p/forradsburkar-glas-ek-3-pack-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Förrådsburkar glas &amp; ek, 3‑pack" fetchpriority="high" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/forradsburkar-glas-ek-3-pack-600.webp" alt="" decoding="async" width="600" height="750" onerror="this.remove()"></a>
+      <a class="ph" href="produkt-forradsburkar-glas-ek-3-pack/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/forradsburkar-glas-ek-3-pack-600.webp" srcset="assets/img/p/forradsburkar-glas-ek-3-pack-600.webp 600w, assets/img/p/forradsburkar-glas-ek-3-pack-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Förrådsburkar glas &amp; ek, 3‑pack" fetchpriority="high" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/forradsburkar-glas-ek-3-pack-600.webp" alt="" decoding="async" width="600" height="750" data-gone=""></a>
       <button class="iconbtn fav" type="button" data-wish="forradsburkar-glas-ek-3-pack" aria-pressed="false" aria-label="Spara Förrådsburkar glas &amp; ek, 3‑pack"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
       <button class="qv" type="button" data-sheet="forradsburkar-glas-ek-3-pack" tabindex="-1" aria-label="Snabbtitt på Förrådsburkar glas &amp; ek, 3‑pack"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg><span>Snabbtitt</span></button>
       <button class="qadd" type="button" data-add="forradsburkar-glas-ek-3-pack::0" aria-label="Lägg till Förrådsburkar glas &amp; ek, 3‑pack i varukorgen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>Lägg till</span></button>
@@ -157,7 +162,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
       <p class="sub"></p>
     </article>
     <article class="card" style="--tone:#9E989022">
-      <a class="ph" href="produkt-forvaringslada-filt/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/forvaringslada-filt-600.webp" srcset="assets/img/p/forvaringslada-filt-600.webp 600w, assets/img/p/forvaringslada-filt-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Förvaringslåda filt" fetchpriority="high" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/forvaringslada-filt-600.webp" alt="" decoding="async" width="600" height="750" onerror="this.remove()"></a>
+      <a class="ph" href="produkt-forvaringslada-filt/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/forvaringslada-filt-600.webp" srcset="assets/img/p/forvaringslada-filt-600.webp 600w, assets/img/p/forvaringslada-filt-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Förvaringslåda filt" fetchpriority="high" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/forvaringslada-filt-600.webp" alt="" decoding="async" width="600" height="750" data-gone=""></a>
       <button class="iconbtn fav" type="button" data-wish="forvaringslada-filt" aria-pressed="false" aria-label="Spara Förvaringslåda filt"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
       <button class="qv" type="button" data-sheet="forvaringslada-filt" tabindex="-1" aria-label="Snabbtitt på Förvaringslåda filt"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg><span>Snabbtitt</span></button>
       <button class="qadd" type="button" data-add="forvaringslada-filt::0" aria-label="Lägg till Förvaringslåda filt i varukorgen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>Lägg till</span></button>
@@ -165,7 +170,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
       <p class="sub"></p>
     </article>
     <article class="card" style="--tone:#C2A57E22">
-      <a class="ph" href="produkt-flatad-forvaringskorg/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/flatad-forvaringskorg-600.webp" srcset="assets/img/p/flatad-forvaringskorg-600.webp 600w, assets/img/p/flatad-forvaringskorg-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Flätad förvaringskorg" loading="eager" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/flatad-forvaringskorg-600.webp" alt="" decoding="async" width="600" height="750" onerror="this.remove()"></a>
+      <a class="ph" href="produkt-flatad-forvaringskorg/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/flatad-forvaringskorg-600.webp" srcset="assets/img/p/flatad-forvaringskorg-600.webp 600w, assets/img/p/flatad-forvaringskorg-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Flätad förvaringskorg" loading="eager" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/flatad-forvaringskorg-600.webp" alt="" decoding="async" width="600" height="750" data-gone=""></a>
       <button class="iconbtn fav" type="button" data-wish="flatad-forvaringskorg" aria-pressed="false" aria-label="Spara Flätad förvaringskorg"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
       <button class="qv" type="button" data-sheet="flatad-forvaringskorg" tabindex="-1" aria-label="Snabbtitt på Flätad förvaringskorg"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg><span>Snabbtitt</span></button>
       <button class="qadd" type="button" data-add="flatad-forvaringskorg::0" aria-label="Lägg till Flätad förvaringskorg i varukorgen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>Lägg till</span></button>
@@ -173,7 +178,7 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
       <p class="sub"></p>
     </article>
     <article class="card" style="--tone:#B88A5A22">
-      <a class="ph" href="produkt-skrivbordsorganisator-ek/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/skrivbordsorganisator-ek-600.webp" srcset="assets/img/p/skrivbordsorganisator-ek-600.webp 600w, assets/img/p/skrivbordsorganisator-ek-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Skrivbordsorganisatör ek" loading="eager" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/skrivbordsorganisator-ek-600.webp" alt="" decoding="async" width="600" height="750" onerror="this.remove()"></a>
+      <a class="ph" href="produkt-skrivbordsorganisator-ek/" tabindex="-1" aria-hidden="true"><img class="fade ok" src="assets/img/p/skrivbordsorganisator-ek-600.webp" srcset="assets/img/p/skrivbordsorganisator-ek-600.webp 600w, assets/img/p/skrivbordsorganisator-ek-900.webp 900w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" alt="Skrivbordsorganisatör ek" loading="eager" decoding="async" width="600" height="750"><img class="hov fade" data-src="assets/img/d/skrivbordsorganisator-ek-600.webp" alt="" decoding="async" width="600" height="750" data-gone=""></a>
       <button class="iconbtn fav" type="button" data-wish="skrivbordsorganisator-ek" aria-pressed="false" aria-label="Spara Skrivbordsorganisatör ek"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
       <button class="qv" type="button" data-sheet="skrivbordsorganisator-ek" tabindex="-1" aria-label="Snabbtitt på Skrivbordsorganisatör ek"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg><span>Snabbtitt</span></button>
       <button class="qadd" type="button" data-add="skrivbordsorganisator-ek::0" aria-label="Lägg till Skrivbordsorganisatör ek i varukorgen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>Lägg till</span></button>
@@ -225,8 +230,8 @@ q.fail=function(){var t=d.getElementById("toast"),en=false;try{en=/en/.test(loca
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/config.js?v=26b9c7d4"></script>
-<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=5ceb49d3"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=f5a87922"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
-<script src="assets/js/i18n.min.js?v=b710fdfc"></script>
-<script src="assets/js/site.min.js?v=f003ad49" onerror="RQ_EARLY.fail()"></script>
+<script>window.RQ_TOOLS_SRC = "assets/js/site-tools.min.js?v=5e8518fc"; window.RQ_EN_SRC = "assets/js/i18n-en.min.js?v=5f2599cf"; window.RQ_HEADS_SRC = "assets/heads.json?v=b6f5443b";</script>
+<script src="assets/js/i18n.min.js?v=372d35f0"></script>
+<script src="assets/js/site.min.js?v=a915ad01"></script>
 </body>
 </html>

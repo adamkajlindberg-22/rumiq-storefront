@@ -25,7 +25,7 @@ Pages are written only when every route was drawn without a script error.
 
 Needs: node + esbuild (npx esbuild), Python playwright with Chromium.
 """
-import argparse, datetime, hashlib, html, http.server, json, os, re, shutil, socketserver, subprocess, sys, threading
+import argparse, base64, datetime, hashlib, html, http.server, json, os, re, shutil, socketserver, subprocess, sys, threading
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -200,7 +200,21 @@ def stamp(text, v):
     """Give every built file its own ?v= (its content hash)."""
     for name, h in v.items():
         text = re.sub(re.escape(name) + r"(?:\?v=[0-9a-f]{8})?", f"{name}?v={h}", text)
-    return text
+    return lock(text)
+
+
+# The page's lock: a browser runs RumIQ's own files, the few lines written in the page itself (known by their hash) and what the sign-in needs,
+# nothing else. Code that gets in some other way (a link, a name, a product text) is stopped there. Something new that is to be loaded from
+# another address, such as visitor statistics, needs its address here. 'unsafe-eval' is for the reader of iPhone photos (assets/vendor/heic2any.js).
+SCRIPT_HOSTS = ["https://www.gstatic.com/firebasejs/", "https://apis.google.com"]
+
+
+def lock(text):
+    own = [base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode() for s in re.findall(r"<script>(.*?)</script>", text, re.S)]
+    db = re.search(r'databaseURL: "https://[^.]+\.([a-z0-9.-]+)"', (ROOT / "assets/js/config.js").read_text(encoding="utf-8"))  # its spare way in when the socket is closed is a script
+    hosts = SCRIPT_HOSTS + ([f"https://*.{db.group(1)}"] if db else [])
+    rule = f"script-src 'self' 'unsafe-eval' {' '.join(f"'sha256-{h}'" for h in dict.fromkeys(own))} {' '.join(hosts)}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'"
+    return re.sub(r'<!--csp-->|<meta http-equiv="Content-Security-Policy"[^>]*>', lambda m: f'<meta http-equiv="Content-Security-Policy" content="{rule}">', text, count=1)
 
 
 ROUTES = None

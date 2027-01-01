@@ -219,7 +219,7 @@ with sync_playwright() as p:
         pg.goto(BASE + "mala-vaggen/")
         pg.wait_for_function(READY, timeout=40000)
         pg.wait_for_timeout(700)
-        pg.add_script_tag(path=str(AXE))
+        pg.evaluate(open(AXE).read())
         bad = pg.evaluate("async () => (await axe.run('#view', { resultTypes: ['violations'] })).violations.map((v) => v.id + ' ' + v.nodes[0].target)")
         ok(not bad, f"tillgängligt för alla {bad}")
     ok(not pg.errs, f"inga skriptfel på datorn {pg.errs}")

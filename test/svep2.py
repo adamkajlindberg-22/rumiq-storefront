@@ -378,15 +378,15 @@ with sync_playwright() as p:
             small = pg.evaluate("[...document.querySelectorAll('.svep-result button, .svep-result a, .svep-result summary')].filter((e) => e.offsetParent && !e.closest('.sv-liked > div > button[data-sheet]')).map((e) => [e.textContent.trim().slice(0, 20), Math.round(e.getBoundingClientRect().height)]).filter((x) => x[1] < 44 && !/^Bara|^Det /.test(x[0]))")
             ok(not small, f"{tag} the result's controls are at least 44 px high: {small[:4]}")
             if size in ("390", "1440") and AXE.exists():
-                pg.add_script_tag(content=AXE.read_text())
+                pg.evaluate(AXE.read_text())
                 RUN = """async () => { const r = await axe.run(document.querySelector('#view'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }, resultTypes: ['violations'] });
                   return r.violations.map((v) => v.id + ': ' + v.nodes.slice(0, 2).map((x) => x.target.join(' ')).join(' | ')); }"""
                 ok(not pg.evaluate(RUN), f"[axe {tag}] the group result: {pg.evaluate(RUN)[:3]}")
                 pg.click("[data-gr-room]"); pg.wait_for_timeout(500); pg.click(".svep-result [data-more]"); pg.wait_for_timeout(500)
                 ok(not pg.evaluate(RUN), f"[axe {tag}] the room panel and Mer som det här: {pg.evaluate(RUN)[:3]}")
-                go(pg, "svep-ihop"); pg.add_script_tag(content=AXE.read_text())
+                go(pg, "svep-ihop"); pg.evaluate(AXE.read_text())
                 ok(not pg.evaluate(RUN), f"[axe {tag}] the intro: {pg.evaluate(RUN)[:3]}")
-                pg.goto(u); pg.wait_for_timeout(900); pg.evaluate("localStorage.removeItem('rumiq-groups')"); pg.reload(); pg.wait_for_timeout(900); pg.add_script_tag(content=AXE.read_text())
+                pg.goto(u); pg.wait_for_timeout(900); pg.evaluate("localStorage.removeItem('rumiq-groups')"); pg.reload(); pg.wait_for_timeout(900); pg.evaluate(AXE.read_text())
                 ok(not pg.evaluate(RUN), f"[axe {tag}] the invitation: {pg.evaluate(RUN)[:3]}")
                 pg.click("[data-gr-new]"); pg.wait_for_timeout(600)
                 ok(not pg.evaluate(RUN), f"[axe {tag}] the shared page with the deck: {pg.evaluate(RUN)[:3]}")

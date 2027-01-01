@@ -17,6 +17,8 @@
       if (v == null) return d;
       if (any) return v;
       if (Array.isArray(d)) return Array.isArray(v) ? v.filter((x) => x != null) : d;
+      /* what the default holds (a list, an object) is there in what comes back too, also when a part of it has been lost or spoilt */
+      if (isObj(d) && isObj(v)) Object.keys(d).forEach((x) => { const a = d[x], b = v[x]; if (Array.isArray(a) ? !Array.isArray(b) : isObj(a) ? !isObj(b) : typeof a === "number" && typeof b !== "number") v[x] = a; else if (Array.isArray(a)) v[x] = b.filter((y) => y != null); });
       if (d == null || isObj(d)) return isObj(v) ? v : d;
       return typeof v === typeof d ? v : d;
     },
@@ -42,11 +44,14 @@
   const FORM = "rumiq-form-";
   RQ.keepForm = (f, key, skip = []) => {
     const k = FORM + key, own = (el) => el.name && !skip.includes(el.name) && !/^(password|file|hidden|submit|button)$/.test(el.type), all = () => [...f.elements].filter(own);
+    /* a choice without a value of its own is its words, which change with the language: it is remembered by its place in the list */
+    const byPlace = (el) => el.tagName === "SELECT" && !!el.options[0] && !el.options[0].hasAttribute("value");
     let was = null; try { was = JSON.parse(RQ.ss.get(k) || "null"); } catch (e) {}
     if (isObj(was)) all().forEach((el) => { const v = was[el.name]; if (typeof v !== "string") return;
       if (el.type === "radio" || el.type === "checkbox") { const on = v === el.value; if (el.checked !== on && (on || el.type === "checkbox")) { el.checked = on; el.dispatchEvent(new Event("change", { bubbles: true })); } }
+      else if (byPlace(el)) { const i = +v; if (v && el.options[i] && el.selectedIndex !== i) { el.selectedIndex = i; el.dispatchEvent(new Event("input", { bubbles: true })); } }
       else if (v && el.value !== v) { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); } });
-    const save = () => { const o = {}; all().forEach((el) => { if (el.type === "radio" || el.type === "checkbox") { if (el.checked) o[el.name] = el.value; else if (el.type === "checkbox") o[el.name] = ""; } else o[el.name] = el.value; }); RQ.ss.set(k, JSON.stringify(o)); };
+    const save = () => { const o = {}; all().forEach((el) => { if (el.type === "radio" || el.type === "checkbox") { if (el.checked) o[el.name] = el.value; else if (el.type === "checkbox") o[el.name] = ""; } else o[el.name] = byPlace(el) ? String(el.selectedIndex) : el.value; }); RQ.ss.set(k, JSON.stringify(o)); };
     ["input", "change"].forEach((t) => f.addEventListener(t, save));
     return () => { ["input", "change"].forEach((t) => f.removeEventListener(t, save)); RQ.ss.del(k); };
   };

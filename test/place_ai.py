@@ -177,7 +177,7 @@ with sync_playwright() as p:
         small = pg.evaluate("""[...document.querySelectorAll('.ai-sheet.open button, .ai-sheet.open a')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height && r.bottom > 0 && r.top < innerHeight && (r.width < 44 || r.height < 44) && !e.closest('.ai-vers'); }).map((e) => [e.innerText.trim().slice(0, 20), Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)])""")
         ok(not small, f"{tag} every control in the result is 44 px: {small}")
         if AXE.exists():
-            pg.add_script_tag(path=str(AXE))
+            pg.evaluate(open(AXE).read())
             v_ = pg.evaluate("axe.run(document.querySelector('.ai-sheet.open'), { runOnly: ['wcag2a', 'wcag2aa'] }).then((r) => r.violations.map((x) => x.id + ': ' + x.nodes.length))")
             ok(not v_, f"{tag} axe: the result is clean: {v_}")
         over = pg.evaluate("[document.scrollingElement.scrollWidth, innerWidth]")
